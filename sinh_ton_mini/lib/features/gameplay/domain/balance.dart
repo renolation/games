@@ -19,6 +19,15 @@ abstract final class Balance {
   static const playerSpeed = 140.0;
   static const hitInvulnerability = 0.5;
 
+  /// Cỡ vẽ ảnh skin; va chạm vẫn theo bán kính, không theo ảnh.
+  static const characterWidth = 54.0;
+  static const characterHeight = 64.0;
+  static const bulletWidth = 45.0;
+  static const bulletHeight = 24.0;
+
+  /// Radian mỗi giây, cho loại đạn tự xoay.
+  static const bulletSpinSpeed = 15.0;
+
   /// Viên XP lọt vào bán kính này thì bay về phía người chơi.
   static const magnetRadius = 60.0;
   static const xpOrbSpeed = 360.0;
@@ -64,6 +73,9 @@ abstract final class Balance {
 
   /// XP cần để từ [level] lên cấp kế tiếp.
   static int xpToNext(int level) => 5 + (level - 1) * 4;
+
+  /// XP cần để Level người chơi đi từ [level] lên kế tiếp.
+  static int playerXpToNext(int level) => 400 + (level - 1) * 200;
 
   static const upgradeChoices = 3;
   static int maxUpgradeLevel(UpgradeType type) =>

@@ -12,6 +12,7 @@ import '../../../../core/widgets/menu_layout.dart';
 import '../../../../core/widgets/screen_title.dart';
 import '../../../gameplay/domain/balance.dart';
 import '../../domain/entities/permanent_upgrade.dart';
+import '../../domain/entities/skin.dart';
 import '../providers/progress_notifier.dart';
 
 class HomeScreen extends ConsumerWidget {
@@ -23,6 +24,7 @@ class HomeScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final progress = ref.watch(progressProvider);
+    final level = progress.playerLevel.level;
     return Scaffold(
       bottomNavigationBar: bottomBar == null
           ? null
@@ -37,14 +39,16 @@ class HomeScreen extends ConsumerWidget {
           const SizedBox(height: 8),
           Text(
             AppStrings.homeSummary(
+              level,
               formatThousands(progress.bestScore),
               formatThousands(progress.coins),
             ),
+            textAlign: TextAlign.center,
             style: const TextStyle(color: AppColors.textMuted, fontSize: 15),
           ),
-          const SizedBox(height: 48),
-          const _Mascots(),
-          const SizedBox(height: 48),
+          const SizedBox(height: 32),
+          _Mascots(skin: progress.skin),
+          const SizedBox(height: 32),
           MenuButton(
             label: AppStrings.play,
             isPrimary: true,
@@ -77,6 +81,14 @@ class HomeScreen extends ConsumerWidget {
           const SizedBox(height: 32),
           const Spacer(flex: 3),
           MenuButton(
+            label: AppStrings.skinsButton(
+              Skin.unlockedCount(level),
+              Skin.values.length,
+            ),
+            onPressed: () => Navigator.pushNamed(context, AppRoutes.skins),
+          ),
+          const SizedBox(height: 16),
+          MenuButton(
             label: AppStrings.settings,
             onPressed: () => Navigator.pushNamed(context, AppRoutes.settings),
           ),
@@ -88,24 +100,21 @@ class HomeScreen extends ConsumerWidget {
 }
 
 class _Mascots extends StatelessWidget {
-  const _Mascots();
+  const _Mascots({required this.skin});
+
+  final Skin skin;
 
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: 96,
+      height: 128,
       child: Stack(
         children: [
           const Align(
             alignment: Alignment(-0.8, 0.8),
             child: CharacterView(draw: drawSlime, size: 32),
           ),
-          Align(
-            child: CharacterView(
-              draw: (canvas) => drawPlayer(canvas, 48),
-              size: 96,
-            ),
-          ),
+          Center(child: Image.asset(skin.characterAsset)),
           const Align(
             alignment: Alignment(0.85, -0.7),
             child: CharacterView(draw: drawBat, size: 44),

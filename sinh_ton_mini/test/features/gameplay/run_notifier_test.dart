@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sinh_ton_mini/features/gameplay/domain/entities/run_state.dart';
 import 'package:sinh_ton_mini/features/gameplay/domain/entities/upgrade_type.dart';
 import 'package:sinh_ton_mini/features/gameplay/presentation/providers/run_notifier.dart';
+import 'package:sinh_ton_mini/features/progression/progression_di.dart';
 
 import '../../support/fakes.dart';
 
@@ -51,6 +52,17 @@ void main() {
       ..pause()
       ..abandon();
     expect(state().phase, RunPhase.finished);
+  });
+
+  test('abandoning still earns player xp', () {
+    run
+      ..updateClock(80)
+      ..pause()
+      ..abandon();
+    final progress = container.read(progressRepositoryProvider).current;
+    expect(progress.totalXp, 500);
+    expect(progress.playerLevel.level, 2);
+    expect(progress.completedRuns, 0);
   });
 
   test('reroll works once per run, not once per level', () {
@@ -117,6 +129,10 @@ void main() {
       ..doubleCoins()
       ..doubleCoins();
     expect(state().coins, 40);
+    final progress = container.read(progressRepositoryProvider).current;
+    expect(progress.coins, 40);
+    // Video x2 không nhân XP người chơi.
+    expect(progress.totalXp, 1030);
   });
 
   test('restart clears once-per-run rewards', () {

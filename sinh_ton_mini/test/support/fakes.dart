@@ -1,14 +1,17 @@
 import 'dart:async';
 import 'dart:math';
 
+import 'package:flame/flame.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/misc.dart';
+import 'package:flutter_test/flutter_test.dart';
 import 'package:sinh_ton_mini/core/audio/game_audio.dart';
 import 'package:sinh_ton_mini/core/core_di.dart';
 import 'package:sinh_ton_mini/core/storage/key_value_store.dart';
 import 'package:sinh_ton_mini/features/ads/ads_di.dart';
 import 'package:sinh_ton_mini/features/ads/domain/entities/ad_status.dart';
 import 'package:sinh_ton_mini/features/ads/domain/services/ad_service.dart';
+import 'package:sinh_ton_mini/features/progression/domain/entities/skin.dart';
 import 'package:sinh_ton_mini/features/settings/settings_di.dart';
 
 /// Quảng cáo giả: đang hiện cho tới khi test gọi [earn] hoặc [close].
@@ -80,6 +83,16 @@ class FakeAudio implements GameAudio {
 
   @override
   void setMusicPlaying({required bool playing}) => isMusicPlaying = playing;
+}
+
+/// Gọi trong `setUpAll`: giải mã ảnh cần thời gian thật, mà `testWidgets` chạy
+/// bằng đồng hồ giả nên game sẽ kẹt ở bước tải nếu ảnh chưa có sẵn trong cache.
+Future<void> preloadSkinImages() async {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  Flame.images.prefix = '';
+  await Flame.images.loadAll([
+    for (final skin in Skin.values) ...[skin.characterAsset, skin.bulletAsset],
+  ]);
 }
 
 List<Override> testOverrides({

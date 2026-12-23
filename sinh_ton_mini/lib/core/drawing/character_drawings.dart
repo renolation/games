@@ -4,7 +4,6 @@ import '../constants/app_colors.dart';
 
 // Dùng chung cho trang chủ và component Flame. Paint và Path tạo một lần để
 // không cấp phát lại trong mỗi frame.
-final _playerPaint = Paint()..color = AppColors.primary;
 final _slimePaint = Paint()..color = AppColors.slime;
 final _batPaint = Paint()..color = AppColors.bat;
 final _giantPaint = Paint()..color = AppColors.danger;
@@ -43,13 +42,6 @@ final _xpPath = Path()
   ], true);
 
 /// Các hàm dưới đây vẽ nhân vật với tâm tại gốc tọa độ của [canvas].
-void drawPlayer(Canvas canvas, double radius) {
-  canvas
-    ..drawCircle(Offset.zero, radius, _playerPaint)
-    ..drawCircle(const Offset(-7, -4), 3.5, _eyePaint)
-    ..drawCircle(const Offset(7, -4), 3.5, _eyePaint);
-}
-
 void drawXpOrb(Canvas canvas) => canvas.drawPath(_xpPath, _xpPaint);
 
 void drawSlime(Canvas canvas) => canvas.drawPath(_slimePath, _slimePaint);

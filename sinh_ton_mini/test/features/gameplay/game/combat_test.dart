@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flame/extensions.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sinh_ton_mini/features/gameplay/domain/balance.dart';
@@ -10,10 +12,14 @@ import 'package:sinh_ton_mini/features/gameplay/presentation/game/components/ene
 import 'package:sinh_ton_mini/features/gameplay/presentation/game/components/xp_orb.dart';
 import 'package:sinh_ton_mini/features/gameplay/presentation/game/survival_game.dart';
 import 'package:sinh_ton_mini/features/gameplay/presentation/providers/run_notifier.dart';
+import 'package:sinh_ton_mini/features/progression/domain/entities/skin.dart';
 
+import '../../../support/fakes.dart';
 import 'pump_survival_game.dart';
 
 void main() {
+  setUpAll(preloadSkinImages);
+
   const frame = 1 / 60;
 
   /// Chạy từng frame và nhường microtask để hitbox kịp tải.
@@ -205,5 +211,37 @@ void main() {
     expect(bullets(game), 0);
     expect(game.world.children.query<Enemy>().length, game.enemies.length);
     expect(state().secondsLeft, Balance.runSeconds);
+  });
+
+  testWidgets('bullet images point along the flight, but a shuriken spins', (
+    tester,
+  ) async {
+    for (final (skin, spins) in [(Skin.robot, false), (Skin.ninjaCat, true)]) {
+      final (:game, state: _) = await pumpSurvivalGame(tester, skin: skin);
+      place(game, EnemyType.giant, const Offset(0, 200));
+      await run(tester, game, 0.1);
+      final bullet = game.world.children.query<Bullet>().single;
+      final before = bullet.imageAngle;
+      if (!spins) expect(before, closeTo(pi / 2, 0.01));
+      await run(tester, game, 0.1);
+      expect(bullet.imageAngle, spins ? greaterThan(before) : before);
+    }
+  });
+
+  testWidgets('every skin plays with the same numbers', (tester) async {
+    for (final skin in Skin.values) {
+      final (:game, :state) = await pumpSurvivalGame(tester, skin: skin);
+      expect(game.stats, PlayerStats(), reason: skin.id);
+      expect(game.player.size, Vector2.all(Balance.playerRadius * 2));
+      final giant = place(game, EnemyType.giant, const Offset(150, 0));
+      await run(tester, game, 0.2);
+      expect(
+        game.world.children.query<Bullet>().single.size,
+        Vector2.all(Balance.bulletRadius * 2),
+      );
+      await run(tester, game, 1.2);
+      expect(giant.hp, 80 - 2 * Balance.bulletDamage, reason: skin.id);
+      expect(state().hp, Balance.playerHp);
+    }
   });
 }

@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../domain/entities/permanent_upgrade.dart';
 import '../../domain/entities/player_progress.dart';
+import '../../domain/entities/skin.dart';
 import '../../progression_di.dart';
 
 final progressProvider = NotifierProvider<ProgressNotifier, PlayerProgress>(
@@ -20,4 +21,7 @@ class ProgressNotifier extends Notifier<PlayerProgress> {
 
   void buy(PermanentUpgradeType type) =>
       ref.read(progressRepositoryProvider).save(state.buy(type));
+
+  void useSkin(Skin skin) =>
+      ref.read(progressRepositoryProvider).save(state.useSkin(skin));
 }

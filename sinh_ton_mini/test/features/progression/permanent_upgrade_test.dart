@@ -36,13 +36,21 @@ void main() {
     );
     expect(
       worse,
-      const PlayerProgress(bestScore: 500, coins: 12, completedRuns: 1),
+      const PlayerProgress(
+        bestScore: 500,
+        coins: 12,
+        completedRuns: 1,
+        totalXp: 100,
+      ),
     );
     final abandoned = progress.withFinishedRun(
       score: 600,
       coins: 12,
       completed: false,
     );
-    expect(abandoned, const PlayerProgress(bestScore: 600, coins: 22));
+    expect(
+      abandoned,
+      const PlayerProgress(bestScore: 600, coins: 22, totalXp: 600),
+    );
   });
 }

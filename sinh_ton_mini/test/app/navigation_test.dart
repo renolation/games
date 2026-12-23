@@ -8,6 +8,8 @@ import 'package:sinh_ton_mini/core/constants/app_strings.dart';
 import 'package:sinh_ton_mini/features/gameplay/domain/balance.dart';
 import 'package:sinh_ton_mini/features/gameplay/presentation/game/survival_game.dart';
 import 'package:sinh_ton_mini/features/gameplay/presentation/providers/run_notifier.dart';
+import 'package:sinh_ton_mini/features/progression/domain/entities/skin.dart';
+import 'package:sinh_ton_mini/features/progression/presentation/widgets/skin_tile.dart';
 
 import '../support/fakes.dart';
 
@@ -21,6 +23,7 @@ void main() {
 
   late FakeAdService ads;
   late FakeAudio audio;
+  setUpAll(preloadSkinImages);
   setUp(() {
     ads = FakeAdService();
     audio = FakeAudio();
@@ -266,6 +269,9 @@ void main() {
     await tap(tester, '[Gục ngã]');
     await tap(tester, AppStrings.declineRevive);
     expect(find.text(AppStrings.finished), findsOneWidget);
+    await tap(tester, AppStrings.home);
+    await tap(tester, AppStrings.skinsButton(1, 10));
+    await tap(tester, AppStrings.playerLevel(20));
   });
 
   testWidgets('video buttons are hidden until an ad is loaded', (tester) async {
@@ -323,5 +329,84 @@ void main() {
       tester.element(find.byTooltip(AppStrings.pauseTooltip)),
     );
     expect(container.read(runProvider).maxHp, 110);
+  });
+
+  testWidgets('home shows the level and how many skins are unlocked', (
+    tester,
+  ) async {
+    await start(
+      tester,
+      stored: {
+        'progress.best_score': 1800,
+        'progress.coins': 240,
+        'progress.total_xp': 5400 + 700,
+      },
+    );
+    expect(find.text('Level 7 · Kỷ lục 1.800 · 240 xu'), findsOneWidget);
+    expect(find.text('Kho skin · 4/10'), findsOneWidget);
+  });
+
+  testWidgets('a locked skin can be previewed but not used', (tester) async {
+    await start(tester);
+    await tap(tester, 'Kho skin · 1/10');
+    expect(find.text('Level 2 mở Mèo Ninja'), findsOneWidget);
+    await tap(tester, 'Level 4');
+    expect(find.text('Robot Bíp'), findsOneWidget);
+    expect(find.text('Đạn: Tia laser'), findsOneWidget);
+    await tap(tester, AppStrings.unlocksAtLevel(4));
+    await tester.tap(find.byTooltip(AppStrings.back));
+    await settle(tester);
+    await tap(tester, AppStrings.play);
+    expect(game(tester).skin, Skin.chicken);
+  });
+
+  testWidgets('a chosen skin is used by the next run', (tester) async {
+    await start(tester, stored: {'progress.total_xp': 400});
+    await tap(tester, 'Kho skin · 2/10');
+    // Tiêu đề cũng ghi "Level 2", nên bấm vào ô trong lưới.
+    await tester.tap(find.widgetWithText(SkinTile, 'Level 2'));
+    await settle(tester);
+    await tap(tester, AppStrings.useSkin);
+    expect(find.text(AppStrings.skinInUse), findsOneWidget);
+    await tester.tap(find.byTooltip(AppStrings.back));
+    await settle(tester);
+    await tap(tester, AppStrings.play);
+    expect(game(tester).skin, Skin.ninjaCat);
+  });
+
+  testWidgets('the new skin card opens the skins, then goes back home', (
+    tester,
+  ) async {
+    await start(tester, stored: {'progress.completed_runs': 2});
+    await tap(tester, AppStrings.play);
+    ProviderScope.containerOf(
+      tester.element(find.byTooltip(AppStrings.pauseTooltip)),
+    ).read(runProvider.notifier).updateClock(100);
+    await tap(tester, '[Thắng]');
+    expect(find.text('Level 1 → 2'), findsOneWidget);
+    expect(find.text('+400 XP'), findsOneWidget);
+    expect(find.text('Mèo Ninja'), findsOneWidget);
+
+    // Rời màn kết quả bằng thẻ cũng theo luật quảng cáo xen kẽ.
+    await tap(tester, AppStrings.newSkin);
+    expect(ads.interstitialsShown, 1);
+    expect(find.text(AppStrings.skinsTitle), findsNothing);
+    ads.close();
+    await settle(tester);
+    expect(find.text(AppStrings.skinsTitle), findsOneWidget);
+    // Không tự đổi skin của người chơi.
+    expect(find.text(AppStrings.skinInUse), findsOneWidget);
+    expect(find.text('Gà Chiến'), findsOneWidget);
+    await tester.tap(find.byTooltip(AppStrings.back));
+    await settle(tester);
+    expect(find.text(AppStrings.play), findsOneWidget);
+  });
+
+  testWidgets('no new skin card when no skin was unlocked', (tester) async {
+    await start(tester);
+    await tap(tester, AppStrings.play);
+    await tap(tester, '[Thắng]');
+    expect(find.text('Level 1'), findsOneWidget);
+    expect(find.text(AppStrings.newSkin), findsNothing);
   });
 }

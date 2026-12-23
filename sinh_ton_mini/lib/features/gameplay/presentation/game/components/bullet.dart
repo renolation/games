@@ -1,10 +1,11 @@
+import 'dart:math';
 import 'dart:ui';
 
 import 'package:flame/collisions.dart';
 import 'package:flame/components.dart';
 
-import '../../../../../core/constants/app_colors.dart';
 import '../../../domain/balance.dart';
+import '../image_bounds.dart';
 import '../survival_game.dart';
 import 'enemy.dart';
 
@@ -14,12 +15,20 @@ class Bullet extends PositionComponent
   Bullet()
     : super(size: Vector2.all(Balance.bulletRadius * 2), anchor: Anchor.center);
 
-  static final _paint = Paint()..color = AppColors.primary;
+  static final _paint = Paint()..filterQuality = FilterQuality.medium;
+  static final _imageRect = Rect.fromCenter(
+    center: Offset.zero,
+    width: Balance.bulletWidth,
+    height: Balance.bulletHeight,
+  );
 
   final Vector2 _direction = Vector2.zero();
   double _damage = 0;
   double _distanceLeft = 0;
   bool _isSpent = true;
+
+  /// Góc xoay của ảnh. Hitbox tròn nên không cần xoay theo.
+  double imageAngle = 0;
 
   /// [turn] là góc lệch so với hướng tới [target], cho đạn bắn cùng lúc.
   void fire(
@@ -38,6 +47,7 @@ class Bullet extends PositionComponent
     _direction
       ..normalize()
       ..rotate(turn);
+    imageAngle = atan2(_direction.y, _direction.x);
     _distanceLeft = Balance.bulletMaxDistance;
     _isSpent = false;
   }
@@ -53,6 +63,7 @@ class Bullet extends PositionComponent
     if (_isSpent) return;
     final step = Balance.bulletSpeed * dt;
     position.addScaled(_direction, step);
+    if (game.skin.bulletSpins) imageAngle += Balance.bulletSpinSpeed * dt;
     _distanceLeft -= step;
     if (_distanceLeft <= 0) _expire();
   }
@@ -72,10 +83,10 @@ class Bullet extends PositionComponent
 
   @override
   void render(Canvas canvas) {
-    canvas.drawCircle(
-      const Offset(Balance.bulletRadius, Balance.bulletRadius),
-      Balance.bulletRadius,
-      _paint,
-    );
+    final image = game.bulletImage;
+    canvas
+      ..translate(Balance.bulletRadius, Balance.bulletRadius)
+      ..rotate(imageAngle)
+      ..drawImageRect(image, image.bounds, _imageRect, _paint);
   }
 }

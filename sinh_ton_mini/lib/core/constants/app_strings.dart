@@ -9,10 +9,38 @@ abstract final class AppStrings {
   static const permanentHp = 'Máu +10';
   static const permanentDamage = 'Sát thương +2';
   static const settings = 'Cài đặt';
-  static String homeSummary(String best, String coins) =>
-      'Kỷ lục $best · $coins xu';
+  static String homeSummary(int level, String best, String coins) =>
+      'Level $level · Kỷ lục $best · $coins xu';
   static String permanentLevel(int level, int max, int? cost) =>
       cost == null ? 'Cấp $level/$max · Tối đa' : 'Cấp $level/$max · $cost xu';
+
+  static String skinsButton(int unlocked, int total) =>
+      'Kho skin · $unlocked/$total';
+
+  // Kho skin
+  static const skinsTitle = 'KHO SKIN';
+  static const useSkin = 'Dùng skin này';
+  static const skinInUse = 'Đang dùng';
+  static const skinSelected = 'Đã chọn';
+  static const allSkinsUnlocked = 'Đã mở hết skin';
+  static String playerLevel(int level) => 'Level $level';
+  static String playerXp(String xp, String needed) => '$xp / $needed XP';
+  static String nextSkin(int level, String name) => 'Level $level mở $name';
+  static String unlocksAtLevel(int level) => 'Mở ở Level $level';
+  static String skinName(String id) => _skins[id]!.name;
+  static String skinBullet(String id) => 'Đạn: ${_skins[id]!.bullet}';
+  static const _skins = {
+    'chicken': (name: 'Gà Chiến', bullet: 'Trứng nổ'),
+    'ninja_cat': (name: 'Mèo Ninja', bullet: 'Phi tiêu'),
+    'robot': (name: 'Robot Bíp', bullet: 'Tia laser'),
+    'witch': (name: 'Phù Thủy Mina', bullet: 'Cầu sao'),
+    'astronaut': (name: 'Phi Hành Gia Bo', bullet: 'Bong bóng'),
+    'fire_fox': (name: 'Cáo Lửa', bullet: 'Cầu lửa'),
+    'penguin': (name: 'Cánh Cụt Pông', bullet: 'Mũi băng'),
+    'toxic_frog': (name: 'Ếch Độc Bụp', bullet: 'Bọt độc'),
+    'knight': (name: 'Hiệp Sĩ Tí', bullet: 'Sóng kiếm'),
+    'thunder_bunny': (name: 'Thỏ Sấm', bullet: 'Tia sét'),
+  };
 
   // Đang chơi
   static const pauseTooltip = 'Tạm dừng';
@@ -51,6 +79,10 @@ abstract final class AppStrings {
   static const time = 'Thời gian';
   static const kills = 'Quái đã hạ';
   static const coinsEarned = 'Xu nhận';
+  static const newSkin = 'Mở skin mới';
+  static String levelChange(int before, int after) =>
+      before == after ? 'Level $after' : 'Level $before → $after';
+  static String xpEarned(String xp) => '+$xp XP';
   static const watchToDoubleCoins = 'Xem video: x2 xu';
   static const playAgain = 'Chơi lại';
   static const home = 'Trang chủ';

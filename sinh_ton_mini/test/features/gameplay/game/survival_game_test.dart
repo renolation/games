@@ -3,9 +3,12 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sinh_ton_mini/features/gameplay/domain/balance.dart';
 
+import '../../../support/fakes.dart';
 import 'pump_survival_game.dart';
 
 void main() {
+  setUpAll(preloadSkinImages);
+
   const size = Balance.arenaSize;
   const tolerance = 0.01;
 

@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/audio/game_audio.dart';
 import '../../../ads/ads_di.dart';
+import '../../../progression/progression_di.dart';
 import '../../../settings/settings_di.dart';
 import '../../domain/entities/run_state.dart';
 import '../game/survival_game.dart';
@@ -30,6 +31,7 @@ class _GameScreenState extends ConsumerState<GameScreen> {
     super.initState();
     final view = WidgetsBinding.instance.platformDispatcher.implicitView;
     _game = SurvivalGame(
+      skin: ref.read(progressRepositoryProvider).current.skin,
       safeArea: view == null
           ? EdgeInsets.zero
           : EdgeInsets.fromViewPadding(view.viewPadding, view.devicePixelRatio),

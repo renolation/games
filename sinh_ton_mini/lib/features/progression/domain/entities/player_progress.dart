@@ -1,6 +1,8 @@
 import 'dart:math';
 
 import 'permanent_upgrade.dart';
+import 'player_level.dart';
+import 'skin.dart';
 
 /// Những gì người chơi giữ lại giữa các ván.
 class PlayerProgress {
@@ -10,6 +12,8 @@ class PlayerProgress {
     this.hpLevel = 0,
     this.damageLevel = 0,
     this.completedRuns = 0,
+    this.totalXp = 0,
+    this.skin = Skin.chicken,
   });
 
   final int bestScore;
@@ -19,6 +23,14 @@ class PlayerProgress {
 
   /// Số ván chơi tới khi thắng hoặc thua; "Bỏ ván" không tính.
   final int completedRuns;
+
+  /// Tổng XP người chơi từ trước tới nay.
+  final int totalXp;
+
+  /// Skin đang dùng.
+  final Skin skin;
+
+  PlayerLevel get playerLevel => PlayerLevel.fromTotalXp(totalXp);
 
   int levelOf(PermanentUpgradeType type) => switch (type) {
     PermanentUpgradeType.hp => hpLevel,
@@ -41,8 +53,13 @@ class PlayerProgress {
     );
   }
 
+  /// Trả về chính nó khi [skin] còn khóa.
+  PlayerProgress useSkin(Skin skin) =>
+      skin.isUnlockedAt(playerLevel.level) ? _copyWith(skin: skin) : this;
+
   PlayerProgress addCoins(int amount) => _copyWith(coins: coins + amount);
 
+  /// XP người chơi nhận được bằng đúng điểm của ván.
   PlayerProgress withFinishedRun({
     required int score,
     required int coins,
@@ -51,6 +68,7 @@ class PlayerProgress {
     bestScore: max(bestScore, score),
     coins: this.coins + coins,
     completedRuns: completed ? completedRuns + 1 : null,
+    totalXp: totalXp + score,
   );
 
   PlayerProgress _copyWith({
@@ -59,15 +77,20 @@ class PlayerProgress {
     int? hpLevel,
     int? damageLevel,
     int? completedRuns,
+    int? totalXp,
+    Skin? skin,
   }) => PlayerProgress(
     bestScore: bestScore ?? this.bestScore,
     coins: coins ?? this.coins,
     hpLevel: hpLevel ?? this.hpLevel,
     damageLevel: damageLevel ?? this.damageLevel,
     completedRuns: completedRuns ?? this.completedRuns,
+    totalXp: totalXp ?? this.totalXp,
+    skin: skin ?? this.skin,
   );
 
-  Object get _values => (bestScore, coins, hpLevel, damageLevel, completedRuns);
+  Object get _values =>
+      (bestScore, coins, hpLevel, damageLevel, completedRuns, totalXp, skin);
 
   @override
   bool operator ==(Object other) =>

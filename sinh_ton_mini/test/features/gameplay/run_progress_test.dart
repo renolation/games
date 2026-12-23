@@ -101,12 +101,18 @@ void main() {
     expect(state().score, 500);
     expect(
       progress(),
-      const PlayerProgress(bestScore: 500, coins: 15, completedRuns: 1),
+      const PlayerProgress(
+        bestScore: 500,
+        coins: 15,
+        completedRuns: 1,
+        totalXp: 500,
+      ),
     );
     run
       ..doubleCoins()
       ..doubleCoins();
     expect(progress().coins, 25);
+    expect(progress().totalXp, 500);
     expect(progress().completedRuns, 1);
   });
 

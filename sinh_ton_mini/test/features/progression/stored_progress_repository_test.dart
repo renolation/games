@@ -3,6 +3,7 @@ import 'package:mocktail/mocktail.dart';
 import 'package:sinh_ton_mini/core/storage/key_value_store.dart';
 import 'package:sinh_ton_mini/features/progression/data/repositories/stored_progress_repository.dart';
 import 'package:sinh_ton_mini/features/progression/domain/entities/player_progress.dart';
+import 'package:sinh_ton_mini/features/progression/domain/entities/skin.dart';
 
 class _MockStore extends Mock implements KeyValueStore {}
 
@@ -15,9 +16,44 @@ void main() {
       hpLevel: 2,
       damageLevel: 1,
       completedRuns: 7,
+      totalXp: 6100,
+      skin: Skin.witch,
     );
     StoredProgressRepository(store).save(progress);
     expect(StoredProgressRepository(store).current, progress);
+  });
+
+  test('progress saved before levels existed is kept, starting at level 1', () {
+    final store = MemoryStore({
+      'progress.best_score': 1800,
+      'progress.coins': 240,
+      'progress.hp_level': 2,
+      'progress.damage_level': 1,
+      'progress.completed_runs': 7,
+    });
+    final progress = StoredProgressRepository(store).current;
+    expect(
+      progress,
+      const PlayerProgress(
+        bestScore: 1800,
+        coins: 240,
+        hpLevel: 2,
+        damageLevel: 1,
+        completedRuns: 7,
+      ),
+    );
+    expect(progress.playerLevel.level, 1);
+  });
+
+  test('an unknown, mistyped or locked saved skin becomes the chicken', () {
+    Skin load(Object skin) => StoredProgressRepository(
+      MemoryStore({'progress.total_xp': 400, 'progress.skin': skin}),
+    ).current.skin;
+    expect(load(2), Skin.ninjaCat);
+    expect(load(3), Skin.chicken);
+    expect(load(0), Skin.chicken);
+    expect(load(11), Skin.chicken);
+    expect(load('oops'), Skin.chicken);
   });
 
   test('missing, mistyped or impossible values fall back to defaults', () {

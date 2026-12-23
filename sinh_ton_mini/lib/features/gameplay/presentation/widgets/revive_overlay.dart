@@ -3,13 +3,12 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_strings.dart';
-import '../../../../core/drawing/character_drawings.dart';
 import '../../../../core/utils/formatters.dart';
-import '../../../../core/widgets/character_view.dart';
 import '../../../../core/widgets/menu_button.dart';
 import '../../../../core/widgets/menu_layout.dart';
 import '../../../../core/widgets/screen_title.dart';
 import '../../../ads/ads_di.dart';
+import '../../../progression/progression_di.dart';
 import '../providers/run_notifier.dart';
 
 class ReviveOverlay extends ConsumerWidget {
@@ -21,6 +20,7 @@ class ReviveOverlay extends ConsumerWidget {
     final adReady = ref.watch(
       adStatusProvider.select((status) => status.rewardedReady),
     );
+    final skin = ref.read(progressRepositoryProvider).current.skin;
     final notifier = ref.read(runProvider.notifier);
     return ColoredBox(
       color: AppColors.overlayScrim,
@@ -34,7 +34,7 @@ class ReviveOverlay extends ConsumerWidget {
             style: const TextStyle(fontSize: 16),
           ),
           const SizedBox(height: 40),
-          CharacterView(draw: (canvas) => drawPlayer(canvas, 40), size: 80),
+          Image.asset(skin.characterAsset, height: 96),
           const SizedBox(height: 56),
           if (adReady) ...[
             MenuButton(

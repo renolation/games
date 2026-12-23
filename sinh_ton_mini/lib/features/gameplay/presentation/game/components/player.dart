@@ -4,8 +4,8 @@ import 'dart:ui';
 import 'package:flame/collisions.dart';
 import 'package:flame/components.dart';
 
-import '../../../../../core/drawing/character_drawings.dart';
 import '../../../domain/balance.dart';
+import '../image_bounds.dart';
 import '../survival_game.dart';
 import 'enemy.dart';
 
@@ -20,6 +20,15 @@ class Player extends PositionComponent
   }
 
   static const _blinksPerSecond = 10;
+
+  static final _paint = Paint()..filterQuality = FilterQuality.medium;
+
+  /// Ảnh lớn hơn hitbox nhưng chung tâm.
+  static final _imageRect = Rect.fromCenter(
+    center: const Offset(Balance.playerRadius, Balance.playerRadius),
+    width: Balance.characterWidth,
+    height: Balance.characterHeight,
+  );
 
   /// Hướng đi, độ dài từ 0 (đứng yên) đến 1 (hết tốc độ).
   final Vector2 direction = Vector2.zero();
@@ -70,7 +79,7 @@ class Player extends PositionComponent
   void render(Canvas canvas) {
     // Nhấp nháy khi bất tử.
     if ((_invulnerableFor * _blinksPerSecond).floor().isOdd) return;
-    canvas.translate(width / 2, height / 2);
-    drawPlayer(canvas, Balance.playerRadius);
+    final image = game.characterImage;
+    canvas.drawImageRect(image, image.bounds, _imageRect, _paint);
   }
 }

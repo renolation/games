@@ -11,6 +11,7 @@ import 'package:flutter/widgets.dart' show EdgeInsets;
 import '../../../../core/constants/app_colors.dart';
 import '../../domain/balance.dart';
 import '../../../../core/audio/game_audio.dart';
+import '../../../progression/domain/entities/skin.dart';
 import '../../../settings/domain/game_feedback.dart';
 import '../../../settings/settings_di.dart';
 import '../../domain/entities/player_stats.dart';
@@ -28,10 +29,13 @@ import 'systems/spawn_position.dart';
 
 class SurvivalGame extends FlameGame
     with RiverpodGameMixin, HasCollisionDetection {
-  SurvivalGame({EdgeInsets safeArea = EdgeInsets.zero, Random? random})
-    : this._(safeArea, random ?? Random());
+  SurvivalGame({
+    EdgeInsets safeArea = EdgeInsets.zero,
+    Random? random,
+    Skin skin = Skin.chicken,
+  }) : this._(safeArea, random ?? Random(), skin);
 
-  SurvivalGame._(this.safeArea, this._random)
+  SurvivalGame._(this.safeArea, this._random, this.skin)
     : joystick = MovementJoystick(bottomInset: safeArea.bottom),
       _spawnSchedule = SpawnSchedule(_random);
 
@@ -41,6 +45,11 @@ class SurvivalGame extends FlameGame
   /// Phần màn hình bị tai thỏ và thanh điều hướng chiếm.
   final EdgeInsets safeArea;
   final Random _random;
+
+  /// Cố định cả ván; đổi skin chỉ có hiệu lực từ ván sau.
+  final Skin skin;
+  late final Image characterImage;
+  late final Image bulletImage;
   final SpawnSchedule _spawnSchedule;
 
   final Player player = Player();
@@ -73,6 +82,10 @@ class SurvivalGame extends FlameGame
   @override
   Future<void> onLoad() async {
     await super.onLoad();
+    // Dùng thẳng đường dẫn asset của skin thay cho `assets/images/` mặc định.
+    images.prefix = '';
+    characterImage = await images.load(skin.characterAsset);
+    bulletImage = await images.load(skin.bulletAsset);
     ref.listenManual(
       runProvider.select((run) => run.stats),
       (_, next) => _applyStats(next),
