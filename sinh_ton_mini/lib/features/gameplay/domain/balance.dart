@@ -49,6 +49,15 @@ abstract final class Balance {
       damage: 10,
       radius: 16,
       xp: 1,
+      imageWidth: 44,
+      attack: EnemyAttack(
+        startsFrom: 45,
+        damage: 6,
+        interval: 3.5,
+        range: 180,
+        speed: 130,
+        radius: 7,
+      ),
     ),
     EnemyType.bat: EnemyStats(
       spawnsFrom: 60,
@@ -57,6 +66,14 @@ abstract final class Balance {
       damage: 8,
       radius: 14,
       xp: 1,
+      imageWidth: 52,
+      attack: EnemyAttack(
+        damage: 5,
+        interval: 2.8,
+        range: 200,
+        speed: 190,
+        radius: 8,
+      ),
     ),
     EnemyType.giant: EnemyStats(
       spawnsFrom: 120,
@@ -65,8 +82,28 @@ abstract final class Balance {
       damage: 20,
       radius: 26,
       xp: 5,
+      imageWidth: 72,
+      attack: EnemyAttack(
+        damage: 14,
+        interval: 4.0,
+        range: 260,
+        speed: 110,
+        radius: 12,
+      ),
     ),
   };
+
+  /// Cao chia rộng của ảnh quái và ảnh đạn quái.
+  static const enemyImageAspect = 1.05;
+  static const projectileAspect = 132 / 208;
+  static const projectileWidthPerRadius = 4.0;
+
+  /// Quái đứng yên lấy đà từng này giây trước khi bắn, để người chơi kịp né.
+  static const enemyWindUp = 0.4;
+  static const enemyHurtTime = 0.15;
+  static const maxEnemyProjectiles = 12;
+  static const projectileMaxDistance = 320.0;
+
   static const spawnIntervalStart = 1.2;
   static const spawnIntervalEnd = 0.5;
   static const maxEnemies = 80;

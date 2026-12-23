@@ -18,7 +18,7 @@ import '../../../support/fakes.dart';
 import 'pump_survival_game.dart';
 
 void main() {
-  setUpAll(preloadSkinImages);
+  setUpAll(preloadGameImages);
 
   const frame = 1 / 60;
 
@@ -38,7 +38,12 @@ void main() {
 
   Enemy place(SurvivalGame game, EnemyType type, Offset fromPlayer) {
     final enemy = Enemy()
-      ..spawn(type, game.player.position.toOffset() + fromPlayer);
+      ..spawn(
+        type,
+        game.player.position.toOffset() + fromPlayer,
+        // Các test ở đây chỉ xét va chạm và đạn của người chơi.
+        firstAttackDelay: double.infinity,
+      );
     game.enemies.add(enemy);
     game.world.add(enemy);
     return enemy;

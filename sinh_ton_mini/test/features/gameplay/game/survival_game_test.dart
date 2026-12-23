@@ -7,7 +7,7 @@ import '../../../support/fakes.dart';
 import 'pump_survival_game.dart';
 
 void main() {
-  setUpAll(preloadSkinImages);
+  setUpAll(preloadGameImages);
 
   const size = Balance.arenaSize;
   const tolerance = 0.01;

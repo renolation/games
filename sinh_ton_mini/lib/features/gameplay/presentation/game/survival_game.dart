@@ -14,6 +14,7 @@ import '../../../../core/audio/game_audio.dart';
 import '../../../progression/domain/entities/skin.dart';
 import '../../../settings/domain/game_feedback.dart';
 import '../../../settings/settings_di.dart';
+import '../../domain/entities/enemy_type.dart';
 import '../../domain/entities/player_stats.dart';
 import '../../domain/entities/run_state.dart';
 import '../../domain/spawn_schedule.dart';
@@ -25,6 +26,8 @@ import 'components/enemy.dart';
 import 'components/movement_joystick.dart';
 import 'components/player.dart';
 import 'components/xp_orb.dart';
+import 'enemy_images.dart';
+import 'systems/enemy_fire.dart';
 import 'systems/spawn_position.dart';
 
 class SurvivalGame extends FlameGame
@@ -50,6 +53,7 @@ class SurvivalGame extends FlameGame
   final Skin skin;
   late final Image characterImage;
   late final Image bulletImage;
+  late final Map<EnemyType, EnemyImages> enemyImages;
   final SpawnSchedule _spawnSchedule;
 
   final Player player = Player();
@@ -65,10 +69,14 @@ class SurvivalGame extends FlameGame
 
   /// Địch còn sống. Giữ riêng để tìm mục tiêu mà không phải lọc cây component.
   final List<Enemy> enemies = [];
+  late final EnemyFire enemyFire = EnemyFire(world);
   PlayerStats stats = PlayerStats();
   bool _isPlaying = true;
   bool _isCoveredByAd = false;
   double _elapsed = 0;
+
+  /// Số giây đã chơi của ván.
+  double get elapsed => _elapsed;
 
   /// Giá trị đã đẩy sang provider; null để frame đầu của ván luôn đẩy lại.
   int? _secondsLeft;
@@ -82,10 +90,11 @@ class SurvivalGame extends FlameGame
   @override
   Future<void> onLoad() async {
     await super.onLoad();
-    // Dùng thẳng đường dẫn asset của skin thay cho `assets/images/` mặc định.
+    // Dùng thẳng đường dẫn asset của ảnh thay cho `assets/images/` mặc định.
     images.prefix = '';
     characterImage = await images.load(skin.characterAsset);
     bulletImage = await images.load(skin.bulletAsset);
+    enemyImages = await EnemyImages.loadAll(images);
     ref.listenManual(
       runProvider.select((run) => run.stats),
       (_, next) => _applyStats(next),
@@ -130,6 +139,7 @@ class SurvivalGame extends FlameGame
         ..removeFromParent();
     }
     enemies.clear();
+    enemyFire.clear();
     world.children.query<Bullet>().forEach(world.remove);
     world.children.query<XpOrb>().forEach(world.remove);
     player.reset();
@@ -142,6 +152,7 @@ class SurvivalGame extends FlameGame
   /// Dọn chỗ quanh người chơi để không chết lại ngay khi vừa hồi sinh.
   void revivePlayer() {
     player.makeInvulnerable(Balance.reviveInvulnerability);
+    enemyFire.clear();
     for (final enemy in enemies) {
       final offset = enemy.position - player.position;
       if (offset.length >= Balance.revivePushRadius) continue;
@@ -182,7 +193,7 @@ class SurvivalGame extends FlameGame
 
   void damageEnemy(Enemy enemy, double amount) {
     enemy.hp -= amount;
-    if (enemy.hp > 0) return;
+    if (enemy.hp > 0) return enemy.showHurt();
     enemy
       ..isAlive = false
       ..removeFromParent();
@@ -232,12 +243,14 @@ class SurvivalGame extends FlameGame
       alive: enemies.length,
     );
     if (type == null) return;
-    final at = spawnPosition(
-      _random,
-      camera.visibleWorldRect,
-      Balance.enemies[type]!.radius,
-    );
-    final enemy = _enemyPool.acquire()..spawn(type, at);
+    final stats = Balance.enemies[type]!;
+    final at = spawnPosition(_random, camera.visibleWorldRect, stats.radius);
+    final enemy = _enemyPool.acquire()
+      ..spawn(
+        type,
+        at,
+        firstAttackDelay: _random.nextDouble() * stats.attack.interval,
+      );
     enemies.add(enemy);
     world.add(enemy);
   }

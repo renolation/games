@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:sinh_ton_mini/app/app.dart';
 import 'package:sinh_ton_mini/core/constants/app_strings.dart';
 import 'package:sinh_ton_mini/features/gameplay/domain/balance.dart';
+import 'package:sinh_ton_mini/features/gameplay/domain/entities/enemy_type.dart';
 import 'package:sinh_ton_mini/features/gameplay/presentation/game/survival_game.dart';
 import 'package:sinh_ton_mini/features/gameplay/presentation/providers/run_notifier.dart';
 import 'package:sinh_ton_mini/features/progression/domain/entities/skin.dart';
@@ -23,7 +24,7 @@ void main() {
 
   late FakeAdService ads;
   late FakeAudio audio;
-  setUpAll(preloadSkinImages);
+  setUpAll(preloadGameImages);
   setUp(() {
     ads = FakeAdService();
     audio = FakeAudio();
@@ -250,6 +251,25 @@ void main() {
     foreground();
     await settle(tester);
     expect(game(tester).paused, isTrue);
+  });
+
+  testWidgets('enemy projectiles stand still while the run is paused', (
+    tester,
+  ) async {
+    await start(tester);
+    await tap(tester, AppStrings.play);
+    final fire = game(tester).enemyFire
+      ..shoot(
+        EnemyType.slime,
+        from: Vector2(100, 100),
+        target: Vector2(500, 100),
+      );
+    await tester.pump(const Duration(milliseconds: 100));
+    await pause(tester);
+    final paused = fire.projectiles.single.position.clone();
+    expect(paused.x, greaterThan(100));
+    await settle(tester);
+    expect(fire.projectiles.single.position, paused);
   });
 
   // Tràn layout làm test hỏng, nên chỉ cần đi qua mọi màn trên máy nhỏ.

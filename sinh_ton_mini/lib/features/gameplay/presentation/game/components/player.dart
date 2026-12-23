@@ -8,6 +8,7 @@ import '../../../domain/balance.dart';
 import '../image_bounds.dart';
 import '../survival_game.dart';
 import 'enemy.dart';
+import 'enemy_projectile.dart';
 
 class Player extends PositionComponent
     with HasGameReference<SurvivalGame>, CollisionCallbacks {
@@ -70,9 +71,20 @@ class Player extends PositionComponent
   @override
   void onCollision(Set<Vector2> intersectionPoints, PositionComponent other) {
     super.onCollision(intersectionPoints, other);
-    if (isInvulnerable || other is! Enemy || !other.isAlive) return;
+    switch (other) {
+      case Enemy(isAlive: true) when !isInvulnerable:
+        _takeHit(other.stats.damage);
+      case EnemyProjectile(isHarmful: true) when isInvulnerable:
+        other.isHarmful = false;
+      case EnemyProjectile(isHarmful: true):
+        game.enemyFire.remove(other);
+        _takeHit(other.attack.damage);
+    }
+  }
+
+  void _takeHit(int damage) {
     makeInvulnerable(Balance.hitInvulnerability);
-    game.damagePlayer(other.stats.damage);
+    game.damagePlayer(damage);
   }
 
   @override

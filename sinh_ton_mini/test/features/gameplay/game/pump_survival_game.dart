@@ -16,7 +16,7 @@ typedef TestRun = ({SurvivalGame game, RunState Function() state});
 
 /// `RiverpodGameMixin` chỉ chạy được bên trong `RiverpodAwareGameWidget`. Vòng
 /// lặp của widget không tự trôi vì test không pump thêm thời gian; mỗi test tự
-/// gọi `game.update`. File test phải gọi [preloadSkinImages] trong `setUpAll`.
+/// gọi `game.update`. File test phải gọi [preloadGameImages] trong `setUpAll`.
 Future<TestRun> pumpSurvivalGame(
   WidgetTester tester, {
   Vector2? screen,

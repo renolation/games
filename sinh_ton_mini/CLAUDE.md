@@ -56,7 +56,7 @@ Theo Clean Architecture ở `../CLAUDE.md`, với các feature:
 
 **Theme:** nền `#14162B`, thẻ `#232645`, viền `#5B6097`, chính `#FFD60A`, nguy hiểm `#FB7185`, XP `#38BDF8`, chữ `#F4F5FF`. Bo góc 14.
 
-**Hình ảnh:** người chơi và đạn dùng ảnh PNG theo skin (mục 5, Skin). Quái và viên XP vẫn vẽ bằng Canvas: Slime là vòm xanh `#4ADE80`; Dơi tím `#C084FC`; Khổng lồ là vuông bo góc hồng.
+**Hình ảnh:** người chơi và đạn dùng ảnh PNG theo skin (mục 5, Skin). Quái và đạn của quái dùng ảnh PNG trong `assets/enemies/` (mục 5, Quái bắn đạn). Viên XP vẽ bằng Canvas.
 
 ## 5. Gameplay
 
@@ -94,6 +94,24 @@ Số liệu là giá trị khởi đầu, sẽ chỉnh sau khi chơi thử. Đơ
 Còn dưới 3 loại thì hiện đúng số còn lại; hết sạch thì không mở màn chọn.
 
 **Nâng cấp vĩnh viễn:** Máu +10 và Sát thương +2 mỗi cấp, tối đa 5 cấp. Giá cấp k là `50 * k` xu.
+
+### Quái bắn đạn
+
+Va chạm thân quái giữ như bảng địch ở trên; đạn là đòn thêm.
+
+| Địch | Đạn | Bắn từ | Sát thương | Nhịp | Tầm | Tốc độ đạn | Bán kính đạn |
+|---|---|---|---|---|---|---|---|
+| Slime | Nhổ nhớt | giây 45 của ván | 6 | 3,5 s | 180 | 130 | 7 |
+| Dơi | Sóng âm | khi xuất hiện | 5 | 2,8 s | 200 | 190 | 8 |
+| Khổng lồ | Ném đá lửa | khi xuất hiện | 14 | 4,0 s | 260 | 110 | 12 |
+
+- Chỉ bắn khi người chơi trong tầm. Quái đứng yên lấy đà 0,4 s (hình đang bắn) rồi bắn thẳng về vị trí người chơi lúc bắn; đạn không đuổi theo. Hết đà mà người chơi đã ra khỏi tầm thì bỏ phát đó.
+- Nhịp tính từ phát này tới phát sau. Phát đầu của mỗi con lệch ngẫu nhiên trong một nhịp để không bắn đồng loạt.
+- Tối đa 12 viên đạn quái cùng lúc, đủ thì quái chờ. Đạn bay tối đa 320 rồi biến mất, không trúng quái khác, không bị đạn người chơi phá.
+- Trúng người chơi thì trừ máu và bất tử 0,5 s như va chạm thân. Đang bất tử thì đạn xuyên qua, viên đó không gây hại nữa.
+- Hồi sinh và bắt đầu ván mới thì xóa hết đạn quái.
+
+**Ảnh:** `assets/enemies/<slime|bat|giant>_<idle|shoot|hurt>.png` (400x420) và `<slime|bat|giant>_projectile.png` (208x132, hướng sang phải, xoay theo hướng bay), nền trong suốt. Đạn quái luôn có viền đỏ. Hình `hurt` hiện 0,15 s khi quái trúng đạn.
 
 ### Level người chơi
 
@@ -193,7 +211,7 @@ Kỷ lục, xu, cấp nâng cấp vĩnh viễn, tổng XP người chơi, skin �
 ## 8. Hiệu năng
 
 - Mục tiêu 60 FPS với 80 địch trên máy Android tầm trung.
-- Dùng object pool cho đạn, địch, viên XP.
+- Dùng object pool cho đạn, địch, đạn của quái, viên XP.
 - Bật `HasCollisionDetection` với hitbox hình tròn; địch không va chạm với nhau.
 - Không tạo `Paint`, `Vector2` mới trong mỗi frame nếu tái dùng được.
 
@@ -202,6 +220,7 @@ Kỷ lục, xu, cấp nâng cấp vĩnh viễn, tổng XP người chơi, skin �
 - XP, điểm, xu, giá nâng cấp.
 - Level người chơi: 0, 399, 400, 999, 1000 XP; lên nhiều Level trong một ván; x2 xu không đổi XP.
 - Skin: khóa ngay trước và mở đúng ở Level yêu cầu; không dùng được skin bị khóa; dữ liệu lưu sai thì về Gà Chiến; mọi skin cho cùng chỉ số.
+- Quái bắn đạn: ngoài tầm không bắn; Slime chỉ bắn từ giây 45; lấy đà 0,4 s; không quá 12 viên; bay tối đa 320; bất tử thì đạn xuyên qua; hồi sinh và ván mới xóa đạn; tạm dừng thì đạn đứng yên.
 - Chọn nâng cấp: không trùng, không chọn loại đã đầy.
 - `AdPolicy`: từng điều kiện ở mục 6, cả trường hợp biên 60 s và 2 ván.
 - Không trao thưởng hai lần; nút x2 và hồi sinh chỉ dùng một lần.
@@ -217,6 +236,7 @@ Kỷ lục, xu, cấp nâng cấp vĩnh viễn, tổng XP người chơi, skin �
 6. `AdService`, `AdPolicy`, consent, ID thử nghiệm.
 7. Âm thanh, rung, đo hiệu năng trên máy thật.
 8. Level người chơi và skin: luật và lưu trữ, màn Kho skin, ảnh nhân vật và đạn trong trận, Trang chủ và Kết quả.
+9. Quái bắn đạn: hình quái và đạn, nhịp bắn, giới hạn số đạn.
 
 **Một mốc xong khi:** chạy được trên máy hoặc giả lập, `flutter analyze` không lỗi, test qua, và đã nói rõ phần nào chưa kiểm được.
 

@@ -4,13 +4,12 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_routes.dart';
 import '../../../../core/constants/app_strings.dart';
-import '../../../../core/drawing/character_drawings.dart';
 import '../../../../core/utils/formatters.dart';
-import '../../../../core/widgets/character_view.dart';
 import '../../../../core/widgets/menu_button.dart';
 import '../../../../core/widgets/menu_layout.dart';
 import '../../../../core/widgets/screen_title.dart';
 import '../../../gameplay/domain/balance.dart';
+import '../../../gameplay/domain/entities/enemy_type.dart';
 import '../../domain/entities/permanent_upgrade.dart';
 import '../../domain/entities/skin.dart';
 import '../providers/progress_notifier.dart';
@@ -110,14 +109,14 @@ class _Mascots extends StatelessWidget {
       height: 128,
       child: Stack(
         children: [
-          const Align(
-            alignment: Alignment(-0.8, 0.8),
-            child: CharacterView(draw: drawSlime, size: 32),
+          Align(
+            alignment: const Alignment(-0.85, 0.8),
+            child: Image.asset(EnemyType.slime.idleAsset, width: 52),
           ),
           Center(child: Image.asset(skin.characterAsset)),
-          const Align(
-            alignment: Alignment(0.85, -0.7),
-            child: CharacterView(draw: drawBat, size: 44),
+          Align(
+            alignment: const Alignment(0.9, -0.7),
+            child: Image.asset(EnemyType.bat.idleAsset, width: 60),
           ),
         ],
       ),

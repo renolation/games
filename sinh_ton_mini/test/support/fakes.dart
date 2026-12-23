@@ -11,6 +11,7 @@ import 'package:sinh_ton_mini/core/storage/key_value_store.dart';
 import 'package:sinh_ton_mini/features/ads/ads_di.dart';
 import 'package:sinh_ton_mini/features/ads/domain/entities/ad_status.dart';
 import 'package:sinh_ton_mini/features/ads/domain/services/ad_service.dart';
+import 'package:sinh_ton_mini/features/gameplay/domain/entities/enemy_type.dart';
 import 'package:sinh_ton_mini/features/progression/domain/entities/skin.dart';
 import 'package:sinh_ton_mini/features/settings/settings_di.dart';
 
@@ -87,11 +88,17 @@ class FakeAudio implements GameAudio {
 
 /// Gọi trong `setUpAll`: giải mã ảnh cần thời gian thật, mà `testWidgets` chạy
 /// bằng đồng hồ giả nên game sẽ kẹt ở bước tải nếu ảnh chưa có sẵn trong cache.
-Future<void> preloadSkinImages() async {
+Future<void> preloadGameImages() async {
   TestWidgetsFlutterBinding.ensureInitialized();
   Flame.images.prefix = '';
   await Flame.images.loadAll([
     for (final skin in Skin.values) ...[skin.characterAsset, skin.bulletAsset],
+    for (final type in EnemyType.values) ...[
+      type.idleAsset,
+      type.shootAsset,
+      type.hurtAsset,
+      type.projectileAsset,
+    ],
   ]);
 }
 
