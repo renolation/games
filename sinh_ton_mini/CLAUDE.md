@@ -2,7 +2,7 @@
 
 Game mobile sinh tồn 2D, màn dọc, mỗi ván 3 phút. Người chơi chỉ điều khiển di chuyển, nhân vật tự bắn. Nền tảng: Android, iOS. Ngôn ngữ giao diện: tiếng Việt.
 
-Bản vẽ nằm trong `docs/blueprint/`: `01` tổng quan game, `02` hệ thống quảng cáo dùng chung, `03`–`09` bảy màn hình. Xem bản vẽ trước khi dựng giao diện. Nếu bản vẽ và file này khác nhau thì theo file này. Tấm `02` là quy tắc chung cho nhiều game; mục 6 mới là phần áp dụng cho game này.
+Bản vẽ nằm trong `docs/blueprint/`: `01` tổng quan game, `02` hệ thống quảng cáo dùng chung, `03`–`09` bảy màn hình, `10` Kho skin, `11` danh sách 10 skin, `12` Trang chủ và `13` Kết quả bản có skin (thay cho `03` và `08`). Xem bản vẽ trước khi dựng giao diện. Nếu bản vẽ và file này khác nhau thì theo file này. Tấm `02` là quy tắc chung cho nhiều game; mục 6 mới là phần áp dụng cho game này.
 
 Quy ước kiến trúc và code (Flame, Riverpod, Clean Architecture) nằm ở `../CLAUDE.md`. Đọc file đó trước.
 
@@ -34,8 +34,8 @@ Theo Clean Architecture ở `../CLAUDE.md`, với các feature:
 
 | Feature | domain | data / presentation |
 |---|---|---|
-| `gameplay` | `balance.dart`, XP, điểm, chọn nâng cấp | `game/` (FlameGame, components, systems), overlay HUD, nâng cấp, tạm dừng, hồi sinh, kết quả |
-| `progression` | xu, kỷ lục, nâng cấp vĩnh viễn | repository lưu bằng `shared_preferences`, màn trang chủ |
+| `gameplay` | `balance.dart`, XP trong ván, điểm, chọn nâng cấp | `game/` (FlameGame, components, systems), overlay HUD, nâng cấp, tạm dừng, hồi sinh, kết quả |
+| `progression` | xu, kỷ lục, nâng cấp vĩnh viễn, Level người chơi, skin | repository lưu bằng `shared_preferences`, màn trang chủ, màn Kho skin |
 | `ads` | `AdPolicy`, interface `AdService` | cài đặt `AdService` bằng `google_mobile_ads`, ID quảng cáo |
 | `settings` | nhạc, âm thanh, rung | lưu trữ, màn cài đặt |
 
@@ -43,19 +43,20 @@ Theo Clean Architecture ở `../CLAUDE.md`, với các feature:
 
 | Màn | Nội dung | Đi tới |
 |---|---|---|
-| Trang chủ | Tên game, kỷ lục, xu, nút CHƠI, 2 nâng cấp vĩnh viễn, Cài đặt | Đang chơi, Cài đặt |
+| Trang chủ | Tên game, Level, kỷ lục, xu, skin đang dùng, nút CHƠI, 2 nâng cấp vĩnh viễn, nút "Kho skin · số đã mở/10", Cài đặt | Đang chơi, Kho skin, Cài đặt |
+| Kho skin | Level và thanh XP, skin kế tiếp sẽ mở, xem trước nhân vật và đạn, nút dùng skin, lưới 10 skin | Trang chủ |
 | Đang chơi | Thanh máu (đỏ), thanh XP (xanh), "Máu · Cấp · Hạ", đồng hồ đếm ngược, nút tạm dừng 44x44, cần ảo góc trái dưới | Nâng cấp, Tạm dừng, Hồi sinh, Kết quả |
 | Chọn nâng cấp | Game dừng. 3 thẻ ghi tên và cấp; nút xem video đổi lựa chọn | Đang chơi |
 | Tạm dừng | Tiếp tục, Cài đặt, Bỏ ván | Đang chơi, Cài đặt, Kết quả |
 | Hồi sinh | Thời gian đã trụ; nút xem video hồi sinh; "Không, xem kết quả" | Đang chơi, Kết quả |
-| Kết quả | Điểm, thời gian, số quái hạ, xu; xem video x2 xu; Chơi lại; Trang chủ | Đang chơi, Trang chủ |
+| Kết quả | Điểm, thời gian, số quái hạ, xu, XP nhận và Level; thẻ "Mở skin mới" nếu có; xem video x2 xu; Chơi lại; Trang chủ | Đang chơi, Trang chủ, Kho skin |
 | Cài đặt | Nhạc, Âm thanh, Rung, Quyền riêng tư quảng cáo, quay lại | Màn trước đó |
 
 Đang chơi, Chọn nâng cấp, Tạm dừng, Hồi sinh, Kết quả dùng `overlays` của `GameWidget`. Cài đặt mở từ Tạm dừng phải quay về đúng ván đang dở.
 
 **Theme:** nền `#14162B`, thẻ `#232645`, viền `#5B6097`, chính `#FFD60A`, nguy hiểm `#FB7185`, XP `#38BDF8`, chữ `#F4F5FF`. Bo góc 14.
 
-**Hình ảnh bản đầu:** vẽ bằng Canvas, chưa cần sprite. Người chơi là hình tròn vàng có mắt; Slime là vòm xanh `#4ADE80`; Dơi tím `#C084FC`; Khổng lồ là vuông bo góc hồng.
+**Hình ảnh:** người chơi và đạn dùng ảnh PNG theo skin (mục 5, Skin). Quái và viên XP vẫn vẽ bằng Canvas: Slime là vòm xanh `#4ADE80`; Dơi tím `#C084FC`; Khổng lồ là vuông bo góc hồng.
 
 ## 5. Gameplay
 
@@ -94,6 +95,49 @@ Còn dưới 3 loại thì hiện đúng số còn lại; hết sạch thì khô
 
 **Nâng cấp vĩnh viễn:** Máu +10 và Sát thương +2 mỗi cấp, tối đa 5 cấp. Giá cấp k là `50 * k` xu.
 
+### Level người chơi
+
+Level người chơi giữ lại giữa các ván, khác với **cấp** trong ván (về 1 mỗi ván mới). Trên giao diện luôn ghi "Level" cho loại này và "Cấp" cho loại trong ván.
+
+- Mỗi ván kết thúc cộng XP người chơi bằng đúng điểm của ván, kể cả "Bỏ ván" (giống xu). Video x2 xu không nhân XP.
+- Từ Level n lên n+1 cần `400 + (n - 1) * 200` XP. Một ván có thể lên nhiều Level. Không giới hạn Level.
+- Chỉ lưu tổng XP; Level và phần XP dư tính ra từ tổng đó.
+- Người chơi cũ chưa có dữ liệu này thì bắt đầu ở Level 1.
+
+### Skin
+
+Skin chỉ đổi **hình nhân vật và hình đạn**. Mọi skin dùng chung sát thương, nhịp bắn, tốc độ đạn, bán kính va chạm ở trên. Mở bằng Level, không mua bằng xu và không mở bằng quảng cáo.
+
+| Số | `id` | Skin | Đạn | Mở ở Level |
+|---|---|---|---|---|
+| 1 | `chicken` | Gà Chiến (mặc định) | Trứng nổ | 1 |
+| 2 | `ninja_cat` | Mèo Ninja | Phi tiêu | 2 |
+| 3 | `robot` | Robot Bíp | Tia laser | 4 |
+| 4 | `witch` | Phù Thủy Mina | Cầu sao | 6 |
+| 5 | `astronaut` | Phi Hành Gia Bo | Bong bóng | 8 |
+| 6 | `fire_fox` | Cáo Lửa | Cầu lửa | 10 |
+| 7 | `penguin` | Cánh Cụt Pông | Mũi băng | 12 |
+| 8 | `toxic_frog` | Ếch Độc Bụp | Bọt độc | 14 |
+| 9 | `knight` | Hiệp Sĩ Tí | Sóng kiếm | 17 |
+| 10 | `thunder_bunny` | Thỏ Sấm | Tia sét | 20 |
+
+**Luật**
+
+- Đã mở hay chưa luôn tính từ Level, không lưu danh sách skin đã mở.
+- Chỉ dùng được skin đã mở. Đổi skin ở Kho skin, có hiệu lực từ ván sau; không đổi giữa ván.
+- Bấm vào ô skin bị khóa vẫn xem trước được, nút ghi "Mở ở Level N" và không bấm được.
+- Mở skin mới thì màn Kết quả hiện thẻ "Mở skin mới", bấm vào sang Kho skin. Mở nhiều skin cùng lúc thì hiện skin có Level cao nhất. Không tự đổi skin của người chơi.
+- Thẻ đó cũng là một cách rời màn Kết quả, nên áp dụng luật quảng cáo xen kẽ ở mục 6.
+
+**Ảnh:** `assets/skins/<id>_character.png` (380x450) và `assets/skins/<id>_bullet.png` (240x128), nền trong suốt. Khai báo `assets/skins/` trong `pubspec.yaml`.
+
+- Nhân vật vẽ cỡ 54x64 trong trận, tâm ảnh trùng tâm hitbox. Hitbox giữ bán kính 22.
+- Đạn vẽ cỡ 45x24, hitbox giữ bán kính 5. Ảnh gốc hướng sang phải, xoay theo hướng bay; riêng phi tiêu tự xoay tròn.
+- Tải ảnh của skin đang dùng một lần khi vào ván, đạn trong pool dùng chung ảnh đó.
+- Hiệu ứng riêng của từng loại đạn (nổ lan, làm chậm, đốt, sét lan) và các biểu cảm khác trên bản vẽ chưa làm.
+
+**Trong code:** danh sách skin, Level mở và luật tính Level là Dart thuần ở `progression/domain`; các hằng số XP nằm trong `balance.dart`. `gameplay` chỉ đọc skin đang dùng qua `progression/domain`.
+
 ## 6. Quảng cáo
 
 Mọi lời gọi plugin đi qua `AdService`; mọi quyết định "có được hiện không" nằm trong `AdPolicy` (thuần Dart, nhận thời gian từ ngoài vào).
@@ -121,6 +165,10 @@ Hiện khi người chơi rời màn Kết quả (bấm Chơi lại hoặc Trang
 
 "Bỏ ván" không tính là ván hoàn tất. Không hiện lúc mở app, thoát app hay đang chơi. Quảng cáo chưa sẵn sàng thì đi tiếp ngay, không bắt chờ.
 
+### Banner
+
+Banner 320x50 ở đáy Trang chủ, giữ chỗ sẵn để không đẩy nút khi tải xong. Không hiện ở màn chơi hay các màn khác.
+
 ### Vòng đời
 
 - Tải sẵn khi khởi động và sau mỗi lần hiện; tải lỗi thì thử lại với thời gian chờ tăng dần.
@@ -134,12 +182,13 @@ Hiện khi người chơi rời màn Kết quả (bấm Chơi lại hoặc Trang
 |---|---|---|
 | Rewarded | `ca-app-pub-3940256099942544/5224354917` | `ca-app-pub-3940256099942544/1712485313` |
 | Interstitial | `ca-app-pub-3940256099942544/1033173712` | `ca-app-pub-3940256099942544/4411468910` |
+| Banner | `ca-app-pub-3940256099942544/6300978111` | `ca-app-pub-3940256099942544/2934735716` |
 
 App ID mẫu trong `AndroidManifest.xml` và `Info.plist`, cùng yêu cầu phiên bản hệ điều hành: lấy theo trang quick-start của AdMob cho Flutter.
 
 ## 7. Lưu dữ liệu
 
-Kỷ lục, xu, cấp nâng cấp vĩnh viễn, số ván đã hoàn tất, ván hiện quảng cáo gần nhất, cài đặt. Đọc lỗi hoặc thiếu thì dùng mặc định, không crash.
+Kỷ lục, xu, cấp nâng cấp vĩnh viễn, tổng XP người chơi, skin đang dùng (lưu bằng cột Số ở bảng Skin), số ván đã hoàn tất, ván hiện quảng cáo gần nhất, cài đặt. Đọc lỗi hoặc thiếu thì dùng mặc định, không crash. Skin đã lưu mà không tồn tại hoặc chưa đủ Level thì dùng Gà Chiến.
 
 ## 8. Hiệu năng
 
@@ -151,6 +200,8 @@ Kỷ lục, xu, cấp nâng cấp vĩnh viễn, số ván đã hoàn tất, ván
 ## 9. Kiểm thử bắt buộc
 
 - XP, điểm, xu, giá nâng cấp.
+- Level người chơi: 0, 399, 400, 999, 1000 XP; lên nhiều Level trong một ván; x2 xu không đổi XP.
+- Skin: khóa ngay trước và mở đúng ở Level yêu cầu; không dùng được skin bị khóa; dữ liệu lưu sai thì về Gà Chiến; mọi skin cho cùng chỉ số.
 - Chọn nâng cấp: không trùng, không chọn loại đã đầy.
 - `AdPolicy`: từng điều kiện ở mục 6, cả trường hợp biên 60 s và 2 ván.
 - Không trao thưởng hai lần; nút x2 và hồi sinh chỉ dùng một lần.
@@ -165,9 +216,10 @@ Kỷ lục, xu, cấp nâng cấp vĩnh viễn, số ván đã hoàn tất, ván
 5. Thắng/thua, điểm, xu, lưu dữ liệu, nâng cấp vĩnh viễn.
 6. `AdService`, `AdPolicy`, consent, ID thử nghiệm.
 7. Âm thanh, rung, đo hiệu năng trên máy thật.
+8. Level người chơi và skin: luật và lưu trữ, màn Kho skin, ảnh nhân vật và đạn trong trận, Trang chủ và Kết quả.
 
 **Một mốc xong khi:** chạy được trên máy hoặc giả lập, `flutter analyze` không lỗi, test qua, và đã nói rõ phần nào chưa kiểm được.
 
 ## Ngoài phạm vi bản đầu
 
-Đăng nhập, backend, bảng xếp hạng online, mua trong app, trùm cuối, nhiều nhân vật, nhiều bản đồ.
+Đăng nhập, backend, bảng xếp hạng online, mua trong app, trùm cuối, nhân vật có chỉ số hoặc kỹ năng riêng, nhiều bản đồ.
