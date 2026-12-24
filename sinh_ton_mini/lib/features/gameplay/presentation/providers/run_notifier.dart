@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/core_di.dart';
@@ -7,8 +8,11 @@ import '../../../progression/domain/repositories/progress_repository.dart';
 import '../../../progression/progression_di.dart';
 import '../../domain/balance.dart';
 import '../../domain/entities/run_state.dart';
-import '../../domain/entities/upgrade_type.dart';
-import '../../domain/upgrade_roller.dart';
+import '../../domain/entities/stat_type.dart';
+import '../../domain/entities/upgrade_card.dart';
+import '../../domain/shop.dart';
+import '../../domain/upgrade_cards_roller.dart';
+import 'first_weapon_provider.dart';
 
 final runProvider = NotifierProvider.autoDispose<RunNotifier, RunState>(
   RunNotifier.new,
@@ -28,33 +32,41 @@ class RunNotifier extends Notifier<RunState> {
   }
 
   RunState _newRun() => RunState.start(
+    character: Balance.characters[_progress.current.skin]!,
+    firstWeapon: ref.read(firstWeaponProvider),
     permanentHpLevel: _progress.current.hpLevel,
     permanentDamageLevel: _progress.current.damageLevel,
   );
-
-  void restart() => state = _newRun();
 
   void pause() => _move(from: RunPhase.playing, to: RunPhase.paused);
 
   void resume() => _move(from: RunPhase.paused, to: RunPhase.playing);
 
   void abandon() {
-    if (state.phase == RunPhase.paused) _finish(completed: false);
+    if (state.phase == RunPhase.paused) _finish(RunEnding.abandoned);
   }
 
   void win() {
-    if (state.phase == RunPhase.playing) _finish(completed: true);
+    if (state.phase == RunPhase.playing) _finish(RunEnding.won);
   }
 
-  /// Hết giờ mà còn sống là thắng.
+  /// Hết giờ mà trùm còn sống: vào thẳng kết quả, không mời hồi sinh.
+  void loseToClock() {
+    if (state.phase == RunPhase.playing) _finish(RunEnding.timeUp);
+  }
+
   void updateClock(int secondsLeft) {
     if (state.phase != RunPhase.playing) return;
     state = state.copyWith(secondsLeft: max(0, secondsLeft));
-    if (secondsLeft <= 0) win();
+  }
+
+  void updateBossHp(double hp) {
+    if (state.phase != RunPhase.playing) return;
+    state = state.copyWith(bossHp: max(0, hp.ceil()));
   }
 
   void addKill() {
-    if (!_isInAction) return;
+    if (state.phase != RunPhase.playing) return;
     state = state.copyWith(kills: state.kills + 1);
   }
 
@@ -64,92 +76,183 @@ class RunNotifier extends Notifier<RunState> {
     state = state.copyWith(hp: state.hp - amount);
   }
 
-  /// Hạ địch và nhặt XP được tính cả khi vừa chuyển sang chọn nâng cấp, vì
-  /// chúng có thể xảy ra trong cùng frame với viên XP làm lên cấp.
-  bool get _isInAction =>
-      state.phase == RunPhase.playing ||
-      state.phase == RunPhase.choosingUpgrade;
-
-  void gainXp(int amount) {
-    if (!_isInAction) return;
-    state = state.copyWith(xp: state.xp + amount);
-    _levelUpIfReady();
+  void heal(int amount) {
+    if (state.phase != RunPhase.playing || state.hp >= state.maxHp) return;
+    state = state.copyWith(hp: min(state.maxHp, state.hp + amount));
   }
 
-  void chooseUpgrade(UpgradeType type) {
-    if (state.phase != RunPhase.choosingUpgrade ||
-        !state.options.contains(type)) {
-      return;
-    }
-    final upgrades = {...state.upgrades, type: (state.upgrades[type] ?? 0) + 1};
+  void collectGems(int amount) {
+    if (state.phase != RunPhase.playing) return;
     state = state.copyWith(
-      phase: RunPhase.playing,
-      upgrades: upgrades,
-      options: const [],
-      hp: type == UpgradeType.maxHp ? state.hp + Balance.hpPerUpgrade : null,
+      wallet: state.wallet.collect(
+        amount,
+        bonusPercent: state.loadout.stats[StatType.gems],
+      ),
     );
-    // XP dư có thể đủ cho thêm một cấp nữa.
-    _levelUpIfReady();
   }
 
+  /// Đợt đã xong và ngọc đã về hết.
+  void clearWave() {
+    if (state.phase != RunPhase.playing) return;
+    state = state.copyWith(secondsLeft: 0);
+    _offerUpgradeOrMoveOn();
+  }
+
+  void chooseUpgrade(UpgradeCard card) {
+    if (state.phase != RunPhase.levelUp || !state.cards.contains(card)) return;
+    state = state.copyWith(
+      loadout: state.loadout.addUpgrade(card),
+      wallet: state.wallet.useUpgrade(),
+    );
+    _offerUpgradeOrMoveOn();
+  }
+
+  /// Phần thưởng của video, không giới hạn số lần.
   void rerollUpgrades() {
-    if (state.phase != RunPhase.choosingUpgrade || state.rerollUsed) return;
+    if (state.phase != RunPhase.levelUp) return;
+    state = state.copyWith(cards: _rollCards(), usedRewardedAd: true);
+  }
+
+  /// Trả về false khi không đủ ngọc hoặc không còn chỗ.
+  bool buy(int slot) {
+    final bought = _openShop?.buy(
+      slot,
+      wallet: state.wallet,
+      loadout: state.loadout,
+    );
+    if (bought == null) return false;
     state = state.copyWith(
-      rerollUsed: true,
-      options: rollUpgrades(_random, state.upgrades, avoid: state.options),
+      shop: bought.shop,
+      wallet: bought.wallet,
+      loadout: bought.loadout,
+    );
+    return true;
+  }
+
+  void toggleHeld(int slot) =>
+      state = state.copyWith(shop: _openShop?.toggleHeld(slot));
+
+  bool rerollShop() {
+    final rerolled = _openShop?.reroll(_random, state.wallet);
+    if (rerolled == null) return false;
+    state = state.copyWith(shop: rerolled.shop, wallet: rerolled.wallet);
+    return true;
+  }
+
+  /// Phần thưởng của video, không giới hạn số lần.
+  bool rerollShopFree() {
+    final rerolled = _openShop?.rerollFree(_random);
+    if (rerolled == null) return false;
+    state = state.copyWith(shop: rerolled, usedRewardedAd: true);
+    return true;
+  }
+
+  /// Phần thưởng của video, không giới hạn số lần.
+  void collectVideoGems() {
+    if (_openShop == null) return;
+    state = state.copyWith(
+      wallet: state.wallet.addMoney(Balance.videoGems),
+      usedRewardedAd: true,
     );
   }
 
-  /// Mỗi ván chỉ hồi sinh một lần, nên lần gục thứ hai vào thẳng kết quả.
+  /// Phần thưởng của video ở màn kết quả, không cộng XP.
+  void collectVideoCoins() {
+    if (state.phase != RunPhase.finished) return;
+    state = state.copyWith(
+      videoCoins: state.videoCoins + Balance.videoCoins,
+      usedRewardedAd: true,
+    );
+    _progress.save(_progress.current.addCoins(Balance.videoCoins));
+  }
+
+  /// Trả về false khi không có món thứ hai giống hệt.
+  bool mergeWeapon(int index) {
+    final merged = _openShop == null ? null : state.loadout.mergeAt(index);
+    if (merged == null) return false;
+    state = state.copyWith(loadout: merged);
+    return true;
+  }
+
+  /// Trả về false khi đó là vũ khí cuối cùng.
+  bool sellWeaponAt(int index) {
+    if (_openShop == null) return false;
+    final sold = sellWeapon(
+      index,
+      wallet: state.wallet,
+      loadout: state.loadout,
+    );
+    if (sold == null) return false;
+    state = state.copyWith(wallet: sold.wallet, loadout: sold.loadout);
+    return true;
+  }
+
+  Shop? get _openShop => state.phase == RunPhase.shop ? state.shop : null;
+
   void die() {
     if (state.phase != RunPhase.playing) return;
-    state = state.copyWith(hp: 0);
-    if (state.reviveUsed) {
-      _finish(completed: true);
-    } else {
-      state = state.copyWith(phase: RunPhase.reviving);
-    }
+    state = state.copyWith(hp: 0, phase: RunPhase.reviving);
   }
 
+  /// Phần thưởng của video, không giới hạn số lần. Đồng hồ của đợt chạy tiếp.
   void revive() {
     if (state.phase != RunPhase.reviving) return;
     state = state.copyWith(
       hp: (state.maxHp * Balance.reviveHpRatio).round(),
       phase: RunPhase.playing,
-      reviveUsed: true,
+      usedRewardedAd: true,
     );
   }
 
   void declineRevive() {
-    if (state.phase == RunPhase.reviving) _finish(completed: true);
+    if (state.phase == RunPhase.reviving) _finish(RunEnding.died);
   }
 
-  void doubleCoins() {
-    if (state.phase != RunPhase.finished || state.coinsDoubled) return;
-    _progress.save(_progress.current.addCoins(state.coins));
-    state = state.copyWith(coinsDoubled: true);
+  /// Công cụ thử: coi như vừa xong đợt [wave]. Không có tác dụng ở bản release.
+  void debugClearWave(int wave) {
+    if (!kDebugMode || state.phase != RunPhase.playing) return;
+    if (wave >= Balance.waveCount) return win();
+    state = state.copyWith(wave: wave);
+    clearWave();
   }
 
-  void _levelUpIfReady() {
-    while (state.phase == RunPhase.playing && state.xp >= state.xpNeeded) {
-      final options = rollUpgrades(_random, state.upgrades);
+  void _offerUpgradeOrMoveOn() {
+    if (state.wallet.pendingUpgrades > 0) {
+      state = state.copyWith(phase: RunPhase.levelUp, cards: _rollCards());
+    } else {
       state = state.copyWith(
-        level: state.level + 1,
-        xp: state.xp - state.xpNeeded,
-        options: options,
-        phase: options.isEmpty ? null : RunPhase.choosingUpgrade,
+        phase: RunPhase.shop,
+        cards: const [],
+        shop: Shop.open(_random, clearedWave: state.wave, previous: state.shop),
       );
     }
   }
 
+  List<UpgradeCard> _rollCards() => rollUpgradeCards(
+    _random,
+    level: state.wallet.choosingLevel,
+    stats: state.loadout.stats,
+  );
+
+  void leaveShop() {
+    if (state.phase != RunPhase.shop) return;
+    final wave = state.wave + 1;
+    state = state.copyWith(
+      phase: RunPhase.playing,
+      wave: wave,
+      secondsLeft: Balance.waveSeconds[wave - 1],
+      hp: state.maxHp,
+    );
+  }
+
   /// Ghi thưởng ngay khi ván kết thúc, để tắt app ở màn kết quả không mất xu.
-  void _finish({required bool completed}) {
-    state = state.copyWith(phase: RunPhase.finished);
+  void _finish(RunEnding ending) {
+    state = state.copyWith(phase: RunPhase.finished, ending: ending);
     _progress.save(
       _progress.current.withFinishedRun(
         score: state.score,
         coins: state.coins,
-        completed: completed,
+        completed: ending != RunEnding.abandoned,
       ),
     );
   }

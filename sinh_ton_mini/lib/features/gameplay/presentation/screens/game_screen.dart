@@ -10,10 +10,11 @@ import '../../domain/entities/run_state.dart';
 import '../game/survival_game.dart';
 import '../providers/run_notifier.dart';
 import '../widgets/hud_overlay.dart';
+import '../widgets/level_up_overlay.dart';
 import '../widgets/pause_overlay.dart';
 import '../widgets/result_overlay.dart';
 import '../widgets/revive_overlay.dart';
-import '../widgets/upgrade_overlay.dart';
+import '../widgets/shop/shop_overlay.dart';
 
 class GameScreen extends ConsumerStatefulWidget {
   const GameScreen({super.key});
@@ -25,6 +26,7 @@ class GameScreen extends ConsumerStatefulWidget {
 class _GameScreenState extends ConsumerState<GameScreen> {
   final _gameKey = GlobalKey<RiverpodAwareGameWidgetState<SurvivalGame>>();
   late final SurvivalGame _game;
+  late final AppLifecycleListener _lifecycle;
 
   @override
   void initState() {
@@ -36,18 +38,40 @@ class _GameScreenState extends ConsumerState<GameScreen> {
           ? EdgeInsets.zero
           : EdgeInsets.fromViewPadding(view.viewPadding, view.devicePixelRatio),
     );
+    // onHide chỉ báo lúc rời app. Trạng thái `hidden` còn xuất hiện cả khi quay
+    // lại, nên nghe thẳng trạng thái sẽ tạm dừng nhầm sau khi quảng cáo đóng.
+    _lifecycle = AppLifecycleListener(onHide: _pauseWhenLeaving);
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
+
+  /// Rời app giữa đợt thì khi quay lại gặp màn Tạm dừng. Quảng cáo và bảng xin
+  /// đồng ý cũng có thể che app, nhưng khi đó phải trở lại đúng trạng thái cũ.
+  void _pauseWhenLeaving() {
+    if (ref.read(adStatusProvider).isShowing) return;
+    ref.read(runProvider.notifier).pause();
   }
 
   @override
   Widget build(BuildContext context) {
-    ref.listen(runProvider.select((run) => run.phase), (previous, phase) {
-      // Từ kết quả quay lại chơi chỉ có thể là "Chơi lại".
-      if (previous == RunPhase.finished) _game.startRun();
+    ref.listen(runProvider.select((run) => (run.phase, run.wave)), (
+      before,
+      now,
+    ) {
+      final (phase, wave) = now;
+      final previous = before?.$1;
+      if (phase == RunPhase.playing && before?.$2 != wave) {
+        _game.startWave();
+      }
       if (previous == RunPhase.reviving && phase == RunPhase.playing) {
         _game.revivePlayer();
       }
       _game.showPhase(phase);
-      _playPhaseSound(phase);
+      if (phase != previous) _playPhaseSound(phase);
     });
     ref.listen(
       adStatusProvider.select((status) => status.isShowing),
@@ -66,7 +90,8 @@ class _GameScreenState extends ConsumerState<GameScreen> {
           initialActiveOverlays: [RunPhase.playing.name],
           overlayBuilderMap: {
             RunPhase.playing.name: (_, _) => const HudOverlay(),
-            RunPhase.choosingUpgrade.name: (_, _) => const UpgradeOverlay(),
+            RunPhase.levelUp.name: (_, _) => const LevelUpOverlay(),
+            RunPhase.shop.name: (_, _) => const ShopOverlay(),
             RunPhase.paused.name: (_, _) => const PauseOverlay(),
             RunPhase.reviving.name: (_, _) => const ReviveOverlay(),
             RunPhase.finished.name: (_, _) => const ResultOverlay(),
@@ -80,16 +105,19 @@ class _GameScreenState extends ConsumerState<GameScreen> {
     final feedback = ref.read(gameFeedbackProvider);
     final run = ref.read(runProvider);
     switch (phase) {
-      case RunPhase.choosingUpgrade:
+      case RunPhase.levelUp:
         feedback.play(SoundEffect.levelUp);
       case RunPhase.reviving:
         feedback.play(SoundEffect.defeat);
-      case RunPhase.finished when run.secondsLeft == 0:
+      case RunPhase.finished when run.ending == RunEnding.won:
         feedback.play(SoundEffect.victory);
-      // Lần gục thứ hai bỏ qua màn hồi sinh nên phải phát ở đây.
-      case RunPhase.finished when run.hp == 0 && run.reviveUsed:
+      // Gục ngã thì tiếng thua đã phát ở màn hồi sinh.
+      case RunPhase.finished when run.ending == RunEnding.timeUp:
         feedback.play(SoundEffect.defeat);
-      case RunPhase.playing || RunPhase.paused || RunPhase.finished:
+      case RunPhase.playing ||
+          RunPhase.shop ||
+          RunPhase.paused ||
+          RunPhase.finished:
         break;
     }
   }
@@ -104,7 +132,8 @@ class _GameScreenState extends ConsumerState<GameScreen> {
         notifier.resume();
       case RunPhase.finished:
         Navigator.of(context).pop();
-      case RunPhase.choosingUpgrade:
+      case RunPhase.levelUp:
+      case RunPhase.shop:
       case RunPhase.reviving:
         break;
     }

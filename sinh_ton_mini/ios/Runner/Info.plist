@@ -54,7 +54,16 @@
 	<key>UIMainStoryboardFile</key>
 	<string>Main</string>
 	<key>GADApplicationIdentifier</key>
-	<string>ca-app-pub-3940256099942544~1458002511</string>
+	<string>$(AD_APP_ID)</string>
+	<key>AdUnitIds</key>
+	<dict>
+		<key>banner</key>
+		<string>$(AD_BANNER_ID)</string>
+		<key>interstitial</key>
+		<string>$(AD_INTERSTITIAL_ID)</string>
+		<key>rewarded</key>
+		<string>$(AD_REWARDED_ID)</string>
+	</dict>
 	<key>NSUserTrackingUsageDescription</key>
 	<string>Mã định danh giúp hiển thị quảng cáo phù hợp với bạn hơn.</string>
 	<key>SKAdNetworkItems</key>

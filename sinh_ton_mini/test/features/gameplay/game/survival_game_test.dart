@@ -102,7 +102,7 @@ void main() {
     game.player.position.setValues(100, 100);
     game.update(0);
     game
-      ..startRun()
+      ..startWave()
       ..update(0);
     expect(game.player.position, Vector2.all(size / 2));
     expect(game.camera.visibleWorldRect.center.dx, closeTo(size / 2, 0.01));

@@ -23,7 +23,6 @@ class HomeScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final progress = ref.watch(progressProvider);
-    final level = progress.playerLevel.level;
     return Scaffold(
       bottomNavigationBar: bottomBar == null
           ? null
@@ -38,7 +37,7 @@ class HomeScreen extends ConsumerWidget {
           const SizedBox(height: 8),
           Text(
             AppStrings.homeSummary(
-              level,
+              progress.playerLevel.level,
               formatThousands(progress.bestScore),
               formatThousands(progress.coins),
             ),
@@ -52,7 +51,7 @@ class HomeScreen extends ConsumerWidget {
             label: AppStrings.play,
             isPrimary: true,
             height: 72,
-            onPressed: () => Navigator.pushNamed(context, AppRoutes.game),
+            onPressed: () => Navigator.pushNamed(context, AppRoutes.characters),
           ),
           const SizedBox(height: 32),
           const Text(
@@ -79,14 +78,6 @@ class HomeScreen extends ConsumerWidget {
           ),
           const SizedBox(height: 32),
           const Spacer(flex: 3),
-          MenuButton(
-            label: AppStrings.skinsButton(
-              Skin.unlockedCount(level),
-              Skin.values.length,
-            ),
-            onPressed: () => Navigator.pushNamed(context, AppRoutes.skins),
-          ),
-          const SizedBox(height: 16),
           MenuButton(
             label: AppStrings.settings,
             onPressed: () => Navigator.pushNamed(context, AppRoutes.settings),

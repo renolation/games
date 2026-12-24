@@ -1,0 +1,23 @@
+// ID quảng cáo theo kiểu build. Info.plist đọc các biến AD_* ở đây.
+//   Debug, Profile trên máy thật: ID thử nghiệm của Google.
+//   Simulator: ID thật nếu có, vì AdMob luôn coi simulator là thiết bị thử.
+//   Release: ID thật; check_ad_ids.sh chặn build khi thiếu.
+#include? "../ad_ids.local.xcconfig"
+
+TEST_AD_APP_ID = ca-app-pub-3940256099942544~1458002511
+TEST_AD_BANNER_ID = ca-app-pub-3940256099942544/2934735716
+TEST_AD_INTERSTITIAL_ID = ca-app-pub-3940256099942544/4411468910
+TEST_AD_REWARDED_ID = ca-app-pub-3940256099942544/1712485313
+
+AD_APP_ID = $(TEST_AD_APP_ID)
+AD_APP_ID[sdk=iphonesimulator*] = $(REAL_AD_APP_ID:default=$(TEST_AD_APP_ID))
+AD_APP_ID[config=Release][sdk=iphoneos*] = $(REAL_AD_APP_ID)
+AD_BANNER_ID = $(TEST_AD_BANNER_ID)
+AD_BANNER_ID[sdk=iphonesimulator*] = $(REAL_AD_BANNER_ID:default=$(TEST_AD_BANNER_ID))
+AD_BANNER_ID[config=Release][sdk=iphoneos*] = $(REAL_AD_BANNER_ID)
+AD_INTERSTITIAL_ID = $(TEST_AD_INTERSTITIAL_ID)
+AD_INTERSTITIAL_ID[sdk=iphonesimulator*] = $(REAL_AD_INTERSTITIAL_ID:default=$(TEST_AD_INTERSTITIAL_ID))
+AD_INTERSTITIAL_ID[config=Release][sdk=iphoneos*] = $(REAL_AD_INTERSTITIAL_ID)
+AD_REWARDED_ID = $(TEST_AD_REWARDED_ID)
+AD_REWARDED_ID[sdk=iphonesimulator*] = $(REAL_AD_REWARDED_ID:default=$(TEST_AD_REWARDED_ID))
+AD_REWARDED_ID[config=Release][sdk=iphoneos*] = $(REAL_AD_REWARDED_ID)

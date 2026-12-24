@@ -1,5 +1,5 @@
-/// Skin chỉ đổi hình nhân vật và hình đạn, không đổi chỉ số. Xếp theo Level mở
-/// tăng dần. [number] là giá trị được lưu trên máy nên không được đổi.
+/// Nhân vật chơi được. Chỉ số riêng nằm trong `Balance.characters`. Xếp theo
+/// Level mở tăng dần. [number] là giá trị được lưu trên máy nên không được đổi.
 enum Skin {
   chicken(1, 'chicken', unlockLevel: 1),
   ninjaCat(2, 'ninja_cat', unlockLevel: 2, bulletSpins: true),
@@ -36,9 +36,6 @@ enum Skin {
     (skin) => skin.number == number && skin.isUnlockedAt(level),
     orElse: () => chicken,
   );
-
-  static int unlockedCount(int level) =>
-      values.where((skin) => skin.isUnlockedAt(level)).length;
 
   /// Skin kế tiếp sẽ mở, hoặc null khi đã mở hết.
   static Skin? nextAfter(int level) =>

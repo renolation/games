@@ -4,6 +4,7 @@ import 'package:flame/extensions.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sinh_ton_mini/features/gameplay/domain/balance.dart';
 import 'package:sinh_ton_mini/features/gameplay/domain/entities/enemy_type.dart';
+import 'package:sinh_ton_mini/features/gameplay/domain/wave.dart';
 import 'package:sinh_ton_mini/features/gameplay/presentation/game/components/enemy.dart';
 import 'package:sinh_ton_mini/features/gameplay/presentation/game/components/enemy_projectile.dart';
 import 'package:sinh_ton_mini/features/gameplay/presentation/game/survival_game.dart';
@@ -33,11 +34,13 @@ void main() {
     EnemyType type,
     Offset fromPlayer, {
     double delay = 0,
+    int wave = 7,
   }) {
     final enemy = Enemy()
       ..spawn(
         type,
         game.player.position.toOffset() + fromPlayer,
+        wave: Wave(wave),
         firstAttackDelay: delay,
       )
       ..hp = 9999;
@@ -55,6 +58,8 @@ void main() {
     final player = game.player.position;
     game.enemyFire.shoot(
       type,
+      Balance.enemies[type]!.attack,
+      damage: Balance.enemies[type]!.attack.damage.toDouble(),
       from: player - Vector2(distance, 0),
       target: player,
     );
@@ -68,13 +73,9 @@ void main() {
     expect(
       [
         for (final a in attacks)
-          (a.startsFrom, a.damage, a.interval, a.range, a.speed, a.radius),
+          (a.damage, a.interval, a.range, a.speed, a.radius),
       ],
-      [
-        (45, 6, 3.5, 180, 130, 7),
-        (0, 5, 2.8, 200, 190, 8),
-        (0, 14, 4.0, 260, 110, 12),
-      ],
+      [(6, 3.5, 180, 130, 7), (5, 2.8, 200, 190, 8), (14, 4.0, 260, 110, 12)],
     );
   });
 
@@ -119,18 +120,27 @@ void main() {
     }
   });
 
-  testWidgets('slimes only shoot from the 45th second, not all at once', (
-    tester,
-  ) async {
-    final (:game, state: _) = await pumpSurvivalGame(tester);
-    game.update(44.8);
-    final early = place(game, EnemyType.slime, const Offset(100, 0));
-    final late = place(game, EnemyType.slime, const Offset(-100, 0), delay: 1);
-    await run(tester, game, 0.1);
-    expect(early.isWindingUp, isFalse);
-    await run(tester, game, 0.2);
-    expect(early.isWindingUp, isTrue);
-    expect(late.isWindingUp, isFalse);
+  testWidgets('each type only shoots from its own wave on', (tester) async {
+    for (final (type, from) in [
+      (EnemyType.slime, 3),
+      (EnemyType.bat, 5),
+      (EnemyType.giant, 7),
+    ]) {
+      final (:game, state: _) = await pumpSurvivalGame(tester);
+      final early = place(game, type, const Offset(100, 0), wave: from - 1);
+      final ready = place(game, type, const Offset(-100, 0), wave: from);
+      final late = place(
+        game,
+        type,
+        const Offset(0, 100),
+        wave: from,
+        delay: 1,
+      );
+      await run(tester, game, 0.2);
+      expect(early.isWindingUp, isFalse, reason: type.name);
+      expect(ready.isWindingUp, isTrue, reason: type.name);
+      expect(late.isWindingUp, isFalse, reason: type.name);
+    }
   });
 
   testWidgets('at most 12 projectiles fly; the rest of the enemies wait', (
@@ -158,6 +168,8 @@ void main() {
     final (:game, state: _) = await pumpSurvivalGame(tester);
     game.enemyFire.shoot(
       EnemyType.bat,
+      Balance.enemies[EnemyType.bat]!.attack,
+      damage: 5,
       from: Vector2(100, 100),
       target: Vector2(200, 100),
     );
@@ -181,7 +193,7 @@ void main() {
       final (:game, :state) = await pumpSurvivalGame(tester);
       shootAtPlayer(game, type);
       await run(tester, game, 0.4);
-      expect(state().hp, 100 - damage, reason: type.name);
+      expect(state().hp, 110 - damage, reason: type.name);
       expect(game.player.isInvulnerable, isTrue);
       expect(game.enemyFire.projectiles, isEmpty);
     }
@@ -201,7 +213,7 @@ void main() {
       lessThan(Balance.playerRadius),
     );
     await run(tester, game, 1);
-    expect(state().hp, 100);
+    expect(state().hp, 110);
     expect(projectile.position.x, greaterThan(game.player.position.x));
   });
 
@@ -219,7 +231,7 @@ void main() {
     final projectile = shootAtPlayer(game, EnemyType.giant, distance: 160);
     await run(tester, game, 0.7);
     expect(giant.hp, lessThan(9999));
-    expect(9999 - giant.hp, Balance.bulletDamage);
+    expect(9999 - giant.hp, 12);
     expect(game.enemyFire.projectiles, [projectile]);
     expect(projectile.isHarmful, isTrue);
   });
@@ -228,7 +240,7 @@ void main() {
     tester,
   ) async {
     final (:game, state: _) = await pumpSurvivalGame(tester);
-    for (final clear in [game.revivePlayer, game.startRun]) {
+    for (final clear in [game.revivePlayer, game.startWave]) {
       shootAtPlayer(game, EnemyType.slime, distance: 200);
       await run(tester, game, 0.05);
       expect(game.world.children.query<EnemyProjectile>(), isNotEmpty);

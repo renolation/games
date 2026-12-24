@@ -14,6 +14,7 @@ class GoogleAdService implements AdService {
   final _changes = StreamController<AdStatus>.broadcast(sync: true);
   AdStatus _status = const AdStatus();
   Future<void>? _starting;
+  late AdUnitIds _unitIds;
   bool _isDisposed = false;
 
   RewardedAd? _rewarded;
@@ -37,11 +38,12 @@ class GoogleAdService implements AdService {
 
   Future<void> _start() async {
     try {
+      _unitIds = await AdUnitIds.load();
       await _askForConsent();
       if (!await ConsentInformation.instance.canRequestAds()) return;
       await MobileAds.instance.initialize();
       if (_isDisposed) return;
-      _update(_status.copyWith(canRequestAds: true));
+      _update(_status.copyWith(canRequestAds: true, rewardedLoading: true));
       _loadRewarded();
       _loadInterstitial();
     } on Object catch (error) {
@@ -61,10 +63,34 @@ class GoogleAdService implements AdService {
       },
     );
     await updated.future;
-    await ConsentForm.loadAndShowConsentFormIfRequired((error) {
-      if (error != null) debugPrint('Consent form failed: ${error.message}');
-    });
+    if (await ConsentInformation.instance.getConsentStatus() ==
+        ConsentStatus.required) {
+      await _showConsentForm();
+    }
     await _refreshPrivacyRequirement();
+  }
+
+  /// Tải và hiện thành hai bước để biết lúc nào bảng che màn hình: mạng chậm
+  /// thì nó có thể hiện ra giữa trận, và game phải dừng như khi có quảng cáo.
+  Future<void> _showConsentForm() async {
+    final loaded = Completer<ConsentForm?>();
+    ConsentForm.loadConsentForm(loaded.complete, (error) {
+      debugPrint('Consent form failed to load: ${error.message}');
+      loaded.complete(null);
+    });
+    final form = await loaded.future;
+    if (form == null || _isDisposed) return;
+    final dismissed = Completer<void>();
+    _update(_status.copyWith(isShowing: true));
+    try {
+      form.show((error) {
+        if (error != null) debugPrint('Consent form failed: ${error.message}');
+        dismissed.complete();
+      });
+      await dismissed.future;
+    } finally {
+      _update(_status.copyWith(isShowing: false));
+    }
   }
 
   Future<void> _refreshPrivacyRequirement() async {
@@ -93,18 +119,23 @@ class GoogleAdService implements AdService {
   void _loadRewarded() {
     unawaited(
       RewardedAd.load(
-        adUnitId: AdUnitIds.rewarded,
+        adUnitId: _unitIds.rewarded,
         request: const AdRequest(),
         rewardedAdLoadCallback: RewardedAdLoadCallback(
           onAdLoaded: (ad) {
             if (_isDisposed) return unawaited(ad.dispose());
             _rewardedFailures = 0;
             _rewarded = ad;
-            _update(_status.copyWith(rewardedReady: true));
+            _update(
+              _status.copyWith(rewardedReady: true, rewardedLoading: false),
+            );
           },
           onAdFailedToLoad: (error) {
-            debugPrint('Rewarded ad failed to load: ${error.message}');
+            debugPrint(
+              'Rewarded ad failed to load: ${error.code} ${error.message}',
+            );
             if (_isDisposed) return;
+            _update(_status.copyWith(rewardedLoading: false));
             _rewardedRetry = Timer(
               _retryDelay(_rewardedFailures++),
               _loadRewarded,
@@ -118,7 +149,7 @@ class GoogleAdService implements AdService {
   void _loadInterstitial() {
     unawaited(
       InterstitialAd.load(
-        adUnitId: AdUnitIds.interstitial,
+        adUnitId: _unitIds.interstitial,
         request: const AdRequest(),
         adLoadCallback: InterstitialAdLoadCallback(
           onAdLoaded: (ad) {
@@ -127,7 +158,9 @@ class GoogleAdService implements AdService {
             _interstitial = ad;
           },
           onAdFailedToLoad: (error) {
-            debugPrint('Interstitial ad failed to load: ${error.message}');
+            debugPrint(
+              'Interstitial ad failed to load: ${error.code} ${error.message}',
+            );
             if (_isDisposed) return;
             _interstitialRetry = Timer(
               _retryDelay(_interstitialFailures++),
@@ -148,7 +181,7 @@ class GoogleAdService implements AdService {
     final ad = _rewarded;
     if (ad == null) return false;
     _rewarded = null;
-    _update(_status.copyWith(rewardedReady: false));
+    _update(_status.copyWith(rewardedReady: false, rewardedLoading: true));
     final shown = await _present<RewardedAd>(
       ad,
       attach: (callback) => ad.fullScreenContentCallback = callback,

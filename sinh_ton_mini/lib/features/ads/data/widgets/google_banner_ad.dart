@@ -20,8 +20,20 @@ class _GoogleBannerAdState extends State<GoogleBannerAd> {
   @override
   void initState() {
     super.initState();
+    unawaited(_load());
+  }
+
+  Future<void> _load() async {
+    final String unitId;
+    try {
+      unitId = (await AdUnitIds.load()).banner;
+    } on Object catch (error) {
+      debugPrint('Banner unavailable: $error');
+      return;
+    }
+    if (!mounted) return;
     final ad = BannerAd(
-      adUnitId: AdUnitIds.banner,
+      adUnitId: unitId,
       size: AdSize.banner,
       request: const AdRequest(),
       listener: BannerAdListener(
@@ -29,7 +41,9 @@ class _GoogleBannerAdState extends State<GoogleBannerAd> {
           if (mounted) setState(() => _isLoaded = true);
         },
         onAdFailedToLoad: (ad, error) {
-          debugPrint('Banner ad failed to load: ${error.message}');
+          debugPrint(
+            'Banner ad failed to load: ${error.code} ${error.message}',
+          );
           unawaited(ad.dispose());
           if (mounted) setState(() => _ad = null);
         },

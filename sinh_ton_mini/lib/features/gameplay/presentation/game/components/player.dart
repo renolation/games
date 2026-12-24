@@ -72,17 +72,18 @@ class Player extends PositionComponent
   void onCollision(Set<Vector2> intersectionPoints, PositionComponent other) {
     super.onCollision(intersectionPoints, other);
     switch (other) {
-      case Enemy(isAlive: true) when !isInvulnerable:
-        _takeHit(other.stats.damage);
+      case Enemy(canTouch: true) when !isInvulnerable:
+        takeHit(other.touchDamage);
       case EnemyProjectile(isHarmful: true) when isInvulnerable:
         other.isHarmful = false;
       case EnemyProjectile(isHarmful: true):
-        game.enemyFire.remove(other);
-        _takeHit(other.attack.damage);
+        other.owner.remove(other);
+        takeHit(other.damage);
     }
   }
 
-  void _takeHit(int damage) {
+  /// Né được đòn vẫn bất tử, để không phải né lại ngay ở frame sau.
+  void takeHit(double damage) {
     makeInvulnerable(Balance.hitInvulnerability);
     game.damagePlayer(damage);
   }

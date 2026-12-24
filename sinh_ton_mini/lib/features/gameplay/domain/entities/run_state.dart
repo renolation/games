@@ -1,144 +1,151 @@
 import '../balance.dart';
-import 'player_stats.dart';
-import 'upgrade_type.dart';
+import '../shop.dart';
+import 'character_bonus.dart';
+import 'loadout.dart';
+import 'run_wallet.dart';
+import 'upgrade_card.dart';
+import 'weapon.dart';
 
 /// Ván đang ở đâu. Mỗi giá trị ứng với đúng một overlay trên màn chơi.
-enum RunPhase { playing, choosingUpgrade, paused, reviving, finished }
+enum RunPhase { playing, levelUp, shop, paused, reviving, finished }
+
+enum RunEnding { won, died, timeUp, abandoned }
 
 /// Phần trạng thái ván đổi theo sự kiện. Vị trí, đạn, địch đổi theo frame nên
 /// nằm trong component Flame, không nằm ở đây.
 class RunState {
   const RunState._({
     required this.phase,
-    required this.permanentHpLevel,
-    required this.permanentDamageLevel,
-    required this.stats,
-    required this.hp,
-    required this.level,
-    required this.xp,
-    required this.upgrades,
-    required this.options,
-    required this.kills,
+    required this.wave,
     required this.secondsLeft,
-    required this.reviveUsed,
-    required this.rerollUsed,
-    required this.coinsDoubled,
+    required this.loadout,
+    required this.wallet,
+    required this.hp,
+    required this.kills,
+    required this.cards,
+    required this.shop,
+    required this.ending,
+    required this.usedRewardedAd,
+    required this.videoCoins,
+    required this.bossHp,
   });
 
   factory RunState.start({
+    CharacterBonus character = const CharacterBonus(),
+    WeaponType firstWeapon = WeaponType.pistol,
     int permanentHpLevel = 0,
     int permanentDamageLevel = 0,
   }) {
-    final stats = PlayerStats(
+    final loadout = Loadout(
+      character: character,
+      weapons: [Weapon(firstWeapon)],
       permanentHpLevel: permanentHpLevel,
       permanentDamageLevel: permanentDamageLevel,
     );
     return RunState._(
       phase: RunPhase.playing,
-      permanentHpLevel: permanentHpLevel,
-      permanentDamageLevel: permanentDamageLevel,
-      stats: stats,
-      hp: stats.maxHp,
-      level: 1,
-      xp: 0,
-      upgrades: const {},
-      options: const [],
+      wave: 1,
+      secondsLeft: Balance.waveSeconds.first,
+      loadout: loadout,
+      wallet: const RunWallet(),
+      hp: loadout.stats.maxHp,
       kills: 0,
-      secondsLeft: Balance.runSeconds,
-      reviveUsed: false,
-      rerollUsed: false,
-      coinsDoubled: false,
+      cards: const [],
+      shop: null,
+      ending: null,
+      usedRewardedAd: false,
+      videoCoins: 0,
+      bossHp: Balance.boss.hp.round(),
     );
   }
 
   final RunPhase phase;
-  final int permanentHpLevel;
-  final int permanentDamageLevel;
-  final PlayerStats stats;
-  final int hp;
-  final int level;
 
-  /// XP đã có trong cấp hiện tại.
-  final int xp;
-  final Map<UpgradeType, int> upgrades;
+  /// Đợt đang chơi hoặc vừa chơi xong, đếm từ 1.
+  final int wave;
 
-  /// Các nâng cấp đang chờ người chơi chọn.
-  final List<UpgradeType> options;
-  final int kills;
+  /// Số giây còn lại của đợt.
   final int secondsLeft;
-  final bool reviveUsed;
-  final bool rerollUsed;
-  final bool coinsDoubled;
+  final Loadout loadout;
+  final RunWallet wallet;
+  final int hp;
+  final int kills;
 
-  int get maxHp => stats.maxHp;
+  /// Các thẻ nâng cấp đang chờ chọn.
+  final List<UpgradeCard> cards;
 
-  int get xpNeeded => Balance.xpToNext(level);
+  /// Cửa hàng gần nhất, giữ lại qua đợt sau để nhớ món đang giữ. null trước
+  /// lần mở đầu tiên.
+  final Shop? shop;
 
-  /// Tiến độ tới cấp kế tiếp, từ 0 đến 1.
-  double get xpProgress => (xp / xpNeeded).clamp(0, 1);
+  /// null khi ván chưa kết thúc.
+  final RunEnding? ending;
 
-  int get secondsSurvived => Balance.runSeconds - secondsLeft;
+  /// Đã nhận thưởng từ ít nhất một quảng cáo trong ván.
+  final bool usedRewardedAd;
+
+  /// Xu nhận từ video ở màn kết quả, chỉ để hiện cho người chơi.
+  final int videoCoins;
+
+  /// Máu còn lại của trùm, chỉ có nghĩa ở đợt trùm.
+  final int bossHp;
+
+  int get maxHp => loadout.stats.maxHp;
+
+  /// Chỉ tính thời gian trong đợt, không tính lúc nâng cấp hay mua hàng.
+  int get secondsSurvived =>
+      Balance.waveSeconds.take(wave).reduce((a, b) => a + b) - secondsLeft;
 
   int get score =>
       kills * Balance.scorePerKill + secondsSurvived * Balance.scorePerSecond;
 
-  int get coins => score ~/ Balance.scorePerCoin * (coinsDoubled ? 2 : 1);
-
-  /// Đã nhận thưởng từ ít nhất một quảng cáo trong ván.
-  bool get usedRewardedAd => reviveUsed || rerollUsed || coinsDoubled;
+  int get coins => score ~/ Balance.scorePerCoin;
 
   RunState copyWith({
     RunPhase? phase,
-    int? hp,
-    int? level,
-    int? xp,
-    Map<UpgradeType, int>? upgrades,
-    List<UpgradeType>? options,
-    int? kills,
+    int? wave,
     int? secondsLeft,
-    bool? reviveUsed,
-    bool? rerollUsed,
-    bool? coinsDoubled,
-  }) {
-    return RunState._(
-      phase: phase ?? this.phase,
-      permanentHpLevel: permanentHpLevel,
-      permanentDamageLevel: permanentDamageLevel,
-      stats: upgrades == null
-          ? stats
-          : PlayerStats(
-              permanentHpLevel: permanentHpLevel,
-              permanentDamageLevel: permanentDamageLevel,
-              upgrades: upgrades,
-            ),
-      hp: hp ?? this.hp,
-      level: level ?? this.level,
-      xp: xp ?? this.xp,
-      upgrades: upgrades ?? this.upgrades,
-      options: options ?? this.options,
-      kills: kills ?? this.kills,
-      secondsLeft: secondsLeft ?? this.secondsLeft,
-      reviveUsed: reviveUsed ?? this.reviveUsed,
-      rerollUsed: rerollUsed ?? this.rerollUsed,
-      coinsDoubled: coinsDoubled ?? this.coinsDoubled,
-    );
-  }
+    Loadout? loadout,
+    RunWallet? wallet,
+    int? hp,
+    int? kills,
+    List<UpgradeCard>? cards,
+    Shop? shop,
+    RunEnding? ending,
+    bool? usedRewardedAd,
+    int? videoCoins,
+    int? bossHp,
+  }) => RunState._(
+    phase: phase ?? this.phase,
+    wave: wave ?? this.wave,
+    secondsLeft: secondsLeft ?? this.secondsLeft,
+    loadout: loadout ?? this.loadout,
+    wallet: wallet ?? this.wallet,
+    hp: hp ?? this.hp,
+    kills: kills ?? this.kills,
+    cards: cards ?? this.cards,
+    shop: shop ?? this.shop,
+    ending: ending ?? this.ending,
+    usedRewardedAd: usedRewardedAd ?? this.usedRewardedAd,
+    videoCoins: videoCoins ?? this.videoCoins,
+    bossHp: bossHp ?? this.bossHp,
+  );
 
+  /// Loadout, cửa hàng và danh sách thẻ bất biến nên so theo tham chiếu là đủ.
   Object get _values => (
     phase,
-    permanentHpLevel,
-    permanentDamageLevel,
-    hp,
-    level,
-    xp,
-    // Map và List so sánh theo tham chiếu, nên đổi ra chuỗi để so theo giá trị.
-    [for (final type in UpgradeType.values) upgrades[type] ?? 0].join(','),
-    options.join(','),
-    kills,
+    wave,
     secondsLeft,
-    reviveUsed,
-    rerollUsed,
-    coinsDoubled,
+    loadout,
+    wallet,
+    hp,
+    kills,
+    cards,
+    shop,
+    ending,
+    usedRewardedAd,
+    videoCoins,
+    bossHp,
   );
 
   @override

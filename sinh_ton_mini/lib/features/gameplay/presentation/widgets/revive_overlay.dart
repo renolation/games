@@ -3,52 +3,47 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_strings.dart';
-import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/menu_button.dart';
 import '../../../../core/widgets/menu_layout.dart';
 import '../../../../core/widgets/screen_title.dart';
-import '../../../ads/ads_di.dart';
 import '../../../progression/progression_di.dart';
+import '../../domain/balance.dart';
 import '../providers/run_notifier.dart';
+import 'reward_button.dart';
 
 class ReviveOverlay extends ConsumerWidget {
   const ReviveOverlay({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final seconds = ref.watch(runProvider.select((run) => run.secondsSurvived));
-    final adReady = ref.watch(
-      adStatusProvider.select((status) => status.rewardedReady),
-    );
+    final wave = ref.watch(runProvider.select((run) => run.wave));
     final skin = ref.read(progressRepositoryProvider).current.skin;
     final notifier = ref.read(runProvider.notifier);
     return ColoredBox(
-      color: AppColors.overlayScrim,
+      color: AppColors.background,
       child: MenuLayout(
         children: [
           const Spacer(),
-          const ScreenTitle(AppStrings.defeated, color: AppColors.danger),
+          const ScreenTitle(
+            AppStrings.defeated,
+            color: AppColors.danger,
+            fontSize: 36,
+          ),
           const SizedBox(height: 12),
           Text(
-            AppStrings.survivedFor(formatClock(seconds)),
+            AppStrings.diedAtWave(wave, Balance.waveCount),
             style: const TextStyle(fontSize: 16),
           ),
-          const SizedBox(height: 40),
-          Image.asset(skin.characterAsset, height: 96),
-          const SizedBox(height: 56),
-          if (adReady) ...[
-            MenuButton(
-              label: AppStrings.watchToRevive,
-              subtitle: AppStrings.reviveReward,
-              isPrimary: true,
-              isVideo: true,
-              height: 80,
-              onPressed: () => ref
-                  .read(adCoordinatorProvider)
-                  .showRewarded(onEarned: notifier.revive),
-            ),
-            const SizedBox(height: 20),
-          ],
+          const SizedBox(height: 24),
+          Image.asset(skin.characterAsset, height: 208),
+          const SizedBox(height: 32),
+          RewardButton(
+            label: AppStrings.watchToRevive,
+            subtitle: AppStrings.reviveReward,
+            note: AppStrings.unlimitedVideos,
+            height: 76,
+            onEarned: notifier.revive,
+          ),
           MenuButton(
             label: AppStrings.declineRevive,
             onPressed: notifier.declineRevive,

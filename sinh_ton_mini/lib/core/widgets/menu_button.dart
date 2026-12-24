@@ -29,12 +29,19 @@ class MenuButton extends StatelessWidget {
     return Opacity(
       opacity: onPressed == null ? 0.6 : 1,
       child: Material(
-        color: isPrimary ? AppColors.primary : AppColors.card,
+        color: switch ((isPrimary, isVideo)) {
+          (true, _) => AppColors.primary,
+          (_, true) => AppColors.video,
+          _ => AppColors.card,
+        },
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(14),
           side: isPrimary
               ? BorderSide.none
-              : const BorderSide(color: AppColors.border, width: 3),
+              : BorderSide(
+                  color: isVideo ? AppColors.videoBorder : AppColors.border,
+                  width: 3,
+                ),
         ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(

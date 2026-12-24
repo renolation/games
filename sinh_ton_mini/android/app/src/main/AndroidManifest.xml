@@ -26,10 +26,19 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>
-        <!-- App ID thử nghiệm của Google; thiếu mục này app sẽ văng khi mở. -->
+        <!-- ID quảng cáo do build.gradle.kts chọn; thiếu App ID app sẽ văng khi mở. -->
         <meta-data
             android:name="com.google.android.gms.ads.APPLICATION_ID"
-            android:value="ca-app-pub-3940256099942544~3347511713" />
+            android:value="${ad_app}" />
+        <meta-data
+            android:name="ad_unit.banner"
+            android:value="${ad_banner}" />
+        <meta-data
+            android:name="ad_unit.interstitial"
+            android:value="${ad_interstitial}" />
+        <meta-data
+            android:name="ad_unit.rewarded"
+            android:value="${ad_rewarded}" />
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
         <meta-data

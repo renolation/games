@@ -46,3 +46,7 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# ID quảng cáo thật, chỉ có trên máy này
+/android/ad_ids.local.properties
+/ios/ad_ids.local.xcconfig

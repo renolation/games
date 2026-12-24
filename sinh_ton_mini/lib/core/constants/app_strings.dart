@@ -7,59 +7,241 @@ abstract final class AppStrings {
   static const play = 'CHƠI';
   static const permanentUpgrades = 'NÂNG CẤP VĨNH VIỄN';
   static const permanentHp = 'Máu +10';
-  static const permanentDamage = 'Sát thương +2';
+  static const permanentDamage = 'Sát thương +4%';
   static const settings = 'Cài đặt';
   static String homeSummary(int level, String best, String coins) =>
       'Level $level · Kỷ lục $best · $coins xu';
   static String permanentLevel(int level, int max, int? cost) =>
       cost == null ? 'Cấp $level/$max · Tối đa' : 'Cấp $level/$max · $cost xu';
 
-  static String skinsButton(int unlocked, int total) =>
-      'Kho skin · $unlocked/$total';
-
-  // Kho skin
-  static const skinsTitle = 'KHO SKIN';
-  static const useSkin = 'Dùng skin này';
-  static const skinInUse = 'Đang dùng';
-  static const skinSelected = 'Đã chọn';
-  static const allSkinsUnlocked = 'Đã mở hết skin';
+  // Chọn nhân vật
+  static const charactersTitle = 'CHỌN NHÂN VẬT';
+  static const nextPickWeapon = 'Tiếp: chọn vũ khí';
+  static String playToUnlock(int level) =>
+      'Level $level · Chơi nhiều để mở thêm nhân vật';
+  static String allCharactersUnlocked(int level) =>
+      'Level $level · Đã mở hết nhân vật';
   static String playerLevel(int level) => 'Level $level';
-  static String playerXp(String xp, String needed) => '$xp / $needed XP';
-  static String nextSkin(int level, String name) => 'Level $level mở $name';
   static String unlocksAtLevel(int level) => 'Mở ở Level $level';
   static String skinName(String id) => _skins[id]!.name;
-  static String skinBullet(String id) => 'Đạn: ${_skins[id]!.bullet}';
+  static String skinStrength(String id) => _skins[id]!.plus;
+  static String skinWeakness(String id) => _skins[id]!.minus;
   static const _skins = {
-    'chicken': (name: 'Gà Chiến', bullet: 'Trứng nổ'),
-    'ninja_cat': (name: 'Mèo Ninja', bullet: 'Phi tiêu'),
-    'robot': (name: 'Robot Bíp', bullet: 'Tia laser'),
-    'witch': (name: 'Phù Thủy Mina', bullet: 'Cầu sao'),
-    'astronaut': (name: 'Phi Hành Gia Bo', bullet: 'Bong bóng'),
-    'fire_fox': (name: 'Cáo Lửa', bullet: 'Cầu lửa'),
-    'penguin': (name: 'Cánh Cụt Pông', bullet: 'Mũi băng'),
-    'toxic_frog': (name: 'Ếch Độc Bụp', bullet: 'Bọt độc'),
-    'knight': (name: 'Hiệp Sĩ Tí', bullet: 'Sóng kiếm'),
-    'thunder_bunny': (name: 'Thỏ Sấm', bullet: 'Tia sét'),
+    'chicken': (
+      name: 'Gà Chiến',
+      plus: '+10 máu tối đa',
+      minus: 'Không có điểm yếu',
+    ),
+    'ninja_cat': (
+      name: 'Mèo Ninja',
+      plus: '+15% tốc độ chạy',
+      minus: '−15 máu tối đa',
+    ),
+    'robot': (name: 'Robot Bíp', plus: '+4 giáp', minus: '−10% tốc độ chạy'),
+    'witch': (
+      name: 'Phù Thủy Mina',
+      plus: '+25% sát thương vũ khí Phép',
+      minus: '−15% sát thương vũ khí khác',
+    ),
+    'astronaut': (
+      name: 'Phi Hành Gia Bo',
+      plus: '+40% tầm hút ngọc',
+      minus: '−10% sát thương',
+    ),
+    'fire_fox': (name: 'Cáo Lửa', plus: '+15% sát thương', minus: '−3 giáp'),
+    'penguin': (
+      name: 'Cánh Cụt Pông',
+      plus: 'Quái chậm hơn 8%',
+      minus: '−10% tốc độ bắn',
+    ),
+    'toxic_frog': (
+      name: 'Ếch Độc Bụp',
+      plus: 'Hồi 1 máu mỗi 3 giây',
+      minus: '−20 máu tối đa',
+    ),
+    'knight': (
+      name: 'Hiệp Sĩ Tí',
+      plus: '+30% sát thương vũ khí Chém',
+      minus: '−20% tầm bắn',
+    ),
+    'thunder_bunny': (
+      name: 'Thỏ Sấm',
+      plus: '+12% chí mạng',
+      minus: '−15 máu tối đa',
+    ),
   };
+
+  // Chọn vũ khí đầu
+  static const firstWeaponTitle = 'VŨ KHÍ ĐẦU TIÊN';
+  static String firstWeaponNote(int slots) =>
+      'Tự bắn. Mang được tối đa $slots món.';
+  static String damageAndInterval(String damage, String seconds) =>
+      'Sát thương $damage · $seconds s';
 
   // Đang chơi
   static const pauseTooltip = 'Tạm dừng';
-  static String hudStatus(int hp, int maxHp, int level, int kills) =>
-      'Máu $hp/$maxHp · Cấp $level · Hạ $kills';
+  static String hudHp(int hp, int maxHp) => 'Máu $hp/$maxHp';
+  static String waveOf(int wave, int total) => 'Đợt $wave / $total';
+  static const bossName = 'VUA SLIME';
+  static String gems(int amount) => '$amount ngọc';
 
-  // Chọn nâng cấp
-  static const chooseUpgrade = 'Chọn 1 nâng cấp';
-  static const upgradeDamage = 'Sát thương +25%';
-  static const upgradeFireRate = 'Tốc độ bắn +15%';
-  static const upgradeMoveSpeed = 'Tốc độ chạy +10%';
-  static const upgradeMaxHp = 'Máu tối đa +20';
-  static const upgradeExtraBullet = 'Đạn thêm +1';
-  static const upgradeMagnet = 'Hút XP +30%';
-  static const watchToReroll = 'Xem video: đổi 3 lựa chọn';
-  static const oncePerRun = '1 lần mỗi ván';
+  // Chỉ số
+  static String statName(String id) => _stats[id]!;
+  static const _stats = {
+    'maxHp': 'Máu tối đa',
+    'regen': 'Hồi máu',
+    'armor': 'Giáp',
+    'dodge': 'Né đòn',
+    'lifesteal': 'Hút máu',
+    'damage': 'Sát thương',
+    'fireRate': 'Tốc độ bắn',
+    'crit': 'Chí mạng',
+    'range': 'Tầm bắn',
+    'moveSpeed': 'Tốc độ chạy',
+    'magnet': 'Tầm hút ngọc',
+    'gems': 'Ngọc nhận',
+  };
+  static String tier(int index) => 'Bậc ${tierNumerals[index]}';
+  static const tierNumerals = ['I', 'II', 'III', 'IV'];
+
+  // Video có thưởng
+  static const videoLoading = 'Đang tải video';
+  static const unlimitedVideos = 'Không giới hạn số lần';
+
+  // Lên cấp
+  static const watchToReroll = 'Xem video: đổi 4 lựa chọn';
+  static const rerollNote = 'Mỗi video đổi cả 4 thẻ một lần';
+  static String rerollsWatched(int count) => 'Đã xem $count video ở lượt này';
   static String levelUp(int level) => 'LÊN CẤP $level';
-  static String upgradeLevel(int current) =>
-      current == 0 ? 'Mới' : 'Cấp $current → ${current + 1}';
+  static String picksLeft(int wave, int picks) =>
+      'Hết đợt $wave · Còn $picks lượt chọn';
+
+  // Vũ khí và đồ
+  static String weaponName(String id) => _weapons[id]!.name;
+  static String weaponInfo(String id) => _weapons[id]!.info;
+  static String weaponTrait(String id) => _weapons[id]!.trait;
+  static const _weapons = {
+    'pistol': (
+      name: 'Súng lục',
+      info: 'Bắn thẳng, đều tay',
+      trait: 'Bắn thẳng',
+    ),
+    'shotgun': (
+      name: 'Súng hoa cải',
+      info: '4 viên xòe rộng, tầm gần',
+      trait: 'Tầm gần',
+    ),
+    'crossbow': (
+      name: 'Nỏ tre',
+      info: 'Mũi tên xuyên 2 quái',
+      trait: 'Xuyên 2 quái',
+    ),
+    'dart': (
+      name: 'Phi tiêu',
+      info: 'Nhanh, sát thương nhỏ',
+      trait: 'Bắn rất nhanh',
+    ),
+    'lightningStaff': (
+      name: 'Gậy sét',
+      info: 'Sét nhảy sang 2 quái',
+      trait: 'Nhảy 2 quái',
+    ),
+    'woodenSword': (
+      name: 'Kiếm gỗ',
+      info: 'Quét ngang, đẩy lùi',
+      trait: 'Đẩy lùi quái',
+    ),
+  };
+  static String weaponGroup(String id) => _groups[id]!;
+  static const _groups = {
+    'gun': 'Súng',
+    'thrown': 'Ném',
+    'magic': 'Phép',
+    'melee': 'Chém',
+  };
+  static String itemName(String id) => _items[id]!;
+  static const _items = {
+    'bread': 'Bánh mì',
+    'chili': 'Ớt hiểm',
+    'flipFlops': 'Dép lào',
+    'conicalHat': 'Nón lá',
+    'milkCoffee': 'Cà phê sữa',
+    'magnet': 'Nam châm',
+  };
+  static const itemKind = 'Đồ';
+  static String withTier(String kind, int tier) =>
+      '$kind · ${AppStrings.tier(tier)}';
+  static String nameWithTier(String name, int tier) =>
+      '$name bậc ${tierNumerals[tier]}';
+
+  // Cửa hàng
+  static const shopTitle = 'CỬA HÀNG';
+  static const bought = 'Đã mua';
+  static const hold = 'Giữ món này';
+  static const release = 'Bỏ giữ món này';
+  static const reroll = 'Đổi';
+  static const freeReroll = 'Đổi miễn phí';
+  static const freeRerollNote = 'Xem video, không giới hạn';
+  static const oddsLink = 'Tỉ lệ ra món';
+  static const upgradeOddsLink = 'Có thể nhận được gì?';
+  static const statsLink = 'Chỉ số và đồ';
+  static const merge = 'Ghép';
+  static const emptySlot = 'Trống';
+  static String gainGems(int amount) => 'Nhận $amount ngọc';
+  static String weaponCount(int count, int max) => 'Vũ khí $count/$max';
+  static String enterWave(int wave) => 'Vào đợt $wave';
+  static String damageLine(String damage) => '$damage sát thương';
+  static const shopHint = 'Bấm vũ khí để ghép, giữ lâu để bán';
+  static const slotsFull = 'Đã đủ 6 vũ khí. Ghép hoặc bán bớt trước';
+  static const held = 'Đã giữ, đổi hàng không mất món này';
+  static const unheld = 'Đã bỏ giữ';
+  static const rerolled = 'Đã đổi hàng bằng ngọc';
+  static const rerolledFree =
+      'Đã đổi hàng bằng video, giá đổi bằng ngọc giữ nguyên';
+  static const cannotAffordReroll = 'Chưa đủ ngọc để đổi';
+  static const allHeld = 'Đang giữ cả 4 món nên không đổi được';
+  static const cannotSellLast = 'Phải giữ lại ít nhất 1 vũ khí';
+  static const notEnoughGems = 'Chưa đủ ngọc để mua';
+  static String cannotAfford(int videoGems) =>
+      'Chưa đủ ngọc. Xem video để nhận thêm $videoGems ngọc';
+  static String boughtItem(String name) => 'Đã mua $name';
+  static String boughtAndMerged(String name) => 'Đã mua và ghép $name';
+  static String needsMatch(String name) => 'Cần một $name cùng bậc để ghép';
+  static String mergedInto(String name) => 'Đã ghép thành $name';
+  static String soldFor(String name, int gems) => 'Đã bán $name, +$gems ngọc';
+  static String gotGems(int gems) => 'Đã nhận $gems ngọc';
+
+  // Tỉ lệ nhận
+  static const oddsTitle = 'TỈ LỆ NHẬN';
+  static const upgradesTab = 'Nâng cấp';
+  static const shopTab = 'Cửa hàng';
+  static const levelColumn = 'Cấp';
+  static const waveColumn = 'Đợt';
+  static const understood = 'Đã hiểu';
+  static String range(int from, int? to) => to == null
+      ? '$from trở lên'
+      : from == to
+      ? '$from'
+      : '$from–$to';
+  static String guaranteed(String levels) =>
+      'Cấp $levels: chắc chắn có ít nhất 1 thẻ từ Bậc II.';
+  static String evenUpgrades(int count) => '$count nâng cấp, tỉ lệ ra như nhau';
+  static const valuesByTier = 'Giá trị theo Bậc I / II / III / IV';
+  static String shopSplit(int weapon) =>
+      'Mỗi ô: $weapon% vũ khí, ${100 - weapon}% đồ';
+  static const evenShop = 'Cùng nhóm thì tỉ lệ như nhau. Giá ngọc ở Bậc I.';
+  static const videoSameOdds = 'Đổi bằng video dùng cùng tỉ lệ này.';
+  static const weapons = 'Vũ khí';
+
+  // Chỉ số và đồ
+  static const statsTitle = 'CHỈ SỐ VÀ ĐỒ';
+  static const setsTitle = 'Bộ vũ khí';
+  static const backToShop = 'Quay lại cửa hàng';
+  static String carriedItems(int count) => 'Đồ đang mang: $count';
+  static String setCount(String group, int count, int max) =>
+      '$group $count/$max';
+  static String setNext(int needed, String bonus) => 'đủ $needed món: $bonus';
+  static String groupDamage(String group) => 'sát thương $group';
 
   // Tạm dừng
   static const paused = 'TẠM DỪNG';
@@ -69,24 +251,35 @@ abstract final class AppStrings {
   // Hồi sinh
   static const defeated = 'GỤC NGÃ!';
   static const watchToRevive = 'Xem video: hồi sinh';
-  static const reviveReward = 'Hồi 50% máu, đẩy lùi quái · 1 lần mỗi ván';
+  static const reviveReward = 'Hồi 50% máu, đẩy lùi quái, xóa đạn';
   static const declineRevive = 'Không, xem kết quả';
-  static String survivedFor(String time) => 'Bạn đã trụ được $time';
+  static String diedAtWave(int wave, int total) =>
+      'Bạn đang ở đợt $wave / $total';
 
   // Kết quả
-  static const finished = 'KẾT THÚC';
+  static const wonTitle = 'CHIẾN THẮNG!';
+  static const wonDetail = 'Bạn đã hạ Vua Slime';
+  static const diedTitle = 'GỤC NGÃ';
+  static String diedDetail(int wave, int total) =>
+      'Bạn dừng ở đợt $wave / $total';
+  static const timeUpTitle = 'HẾT GIỜ';
+  static const timeUpDetail = 'Vua Slime vẫn còn sống';
+  static const abandonedTitle = 'KẾT THÚC';
+  static String abandonedDetail(int wave, int total) =>
+      'Bạn đã bỏ ván ở đợt $wave / $total';
   static const points = 'điểm';
-  static const time = 'Thời gian';
+  static const waveReached = 'Đợt đạt được';
+  static String waveCount(int wave, int total) => '$wave / $total';
   static const kills = 'Quái đã hạ';
   static const coinsEarned = 'Xu nhận';
-  static const newSkin = 'Mở skin mới';
+  static const newSkin = 'Mở nhân vật mới';
   static String levelChange(int before, int after) =>
-      before == after ? 'Level $after' : 'Level $before → $after';
+      before == after ? 'Level $after' : 'Lên Level $after';
+  static const finalWeapons = 'Vũ khí cuối ván';
+  static String watchForCoins(int amount) => 'Xem video: thêm $amount xu';
   static String xpEarned(String xp) => '+$xp XP';
-  static const watchToDoubleCoins = 'Xem video: x2 xu';
   static const playAgain = 'Chơi lại';
   static const home = 'Trang chủ';
-  static String extraCoins(int coins) => 'Nhận thêm $coins xu';
 
   // Cài đặt
   static const settingsTitle = 'CÀI ĐẶT';

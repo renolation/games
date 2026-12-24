@@ -1,0 +1,6 @@
+// Mẫu cho ad_ids.local.xcconfig (file đó không được commit).
+// Chép thành ad_ids.local.xcconfig rồi điền ID AdMob dùng cho iOS.
+REAL_AD_APP_ID =
+REAL_AD_BANNER_ID =
+REAL_AD_INTERSTITIAL_ID =
+REAL_AD_REWARDED_ID =

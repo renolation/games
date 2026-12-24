@@ -15,17 +15,24 @@ import '../../../progression/domain/entities/skin.dart';
 import '../../../settings/domain/game_feedback.dart';
 import '../../../settings/settings_di.dart';
 import '../../domain/entities/enemy_type.dart';
-import '../../domain/entities/player_stats.dart';
+import '../../domain/entities/character_bonus.dart';
+import '../../domain/entities/combat_stats.dart';
+import '../../domain/entities/loadout.dart';
 import '../../domain/entities/run_state.dart';
-import '../../domain/spawn_schedule.dart';
+import '../../domain/entities/weapon.dart';
+import '../../domain/regeneration.dart';
+import '../../domain/wave.dart';
+import '../../domain/wave_spawner.dart';
 import '../providers/run_notifier.dart';
 import 'components/arena.dart';
-import 'components/auto_gun.dart';
+import 'components/attack_effects.dart';
+import 'components/boss.dart';
 import 'components/bullet.dart';
 import 'components/enemy.dart';
+import 'components/gem.dart';
 import 'components/movement_joystick.dart';
 import 'components/player.dart';
-import 'components/xp_orb.dart';
+import 'components/weapon_rig.dart';
 import 'enemy_images.dart';
 import 'systems/enemy_fire.dart';
 import 'systems/spawn_position.dart';
@@ -40,7 +47,7 @@ class SurvivalGame extends FlameGame
 
   SurvivalGame._(this.safeArea, this._random, this.skin)
     : joystick = MovementJoystick(bottomInset: safeArea.bottom),
-      _spawnSchedule = SpawnSchedule(_random);
+      _spawner = WaveSpawner(_random);
 
   /// Chiều cao HUD tính từ mép dưới của tai thỏ, theo pixel màn hình.
   static const _hudHeight = 100.0;
@@ -54,32 +61,58 @@ class SurvivalGame extends FlameGame
   late final Image characterImage;
   late final Image bulletImage;
   late final Map<EnemyType, EnemyImages> enemyImages;
-  final SpawnSchedule _spawnSchedule;
+  final WaveSpawner _spawner;
+  final _regeneration = Regeneration();
 
   final Player player = Player();
   final MovementJoystick joystick;
-  final AutoGun _gun = AutoGun();
+  final WeaponRig _rig = WeaponRig();
 
   final _enemyPool = ComponentPool<Enemy>(
     factory: Enemy.new,
     maxSize: Balance.maxEnemies,
   );
-  final _bulletPool = ComponentPool<Bullet>(factory: Bullet.new);
-  final _orbPool = ComponentPool<XpOrb>(factory: XpOrb.new);
+  final _bulletPool = ComponentPool<Bullet>(
+    factory: Bullet.new,
+    maxSize: Balance.maxPlayerBullets,
+  );
+  final _gemPool = ComponentPool<Gem>(factory: Gem.new);
 
-  /// Địch còn sống. Giữ riêng để tìm mục tiêu mà không phải lọc cây component.
+  // Component chỉ rời cây ở frame sau, nên những gì còn hiệu lực trên sân được
+  // giữ trong danh sách riêng.
   final List<Enemy> enemies = [];
-  late final EnemyFire enemyFire = EnemyFire(world);
-  PlayerStats stats = PlayerStats();
+  final List<Bullet> bullets = [];
+  final Set<Gem> gems = {};
+  late final EnemyFire enemyFire = EnemyFire(
+    world,
+    limit: Balance.maxEnemyProjectiles,
+  );
+  late final EnemyFire bossFire = EnemyFire(
+    world,
+    limit: Balance.maxBossProjectiles,
+  );
+
+  /// Trùm của đợt đang chơi, hoặc null ở các đợt thường.
+  Boss? boss;
+  CombatStats stats = CombatStats();
+  CharacterBonus _character = const CharacterBonus();
+
+  /// Nhân vào tốc độ đi của quái thường.
+  double get enemySpeedFactor => 1 - _character.enemySlowPercent / 100;
   bool _isPlaying = true;
   bool _isCoveredByAd = false;
+
+  Wave _wave = const Wave(1);
   double _elapsed = 0;
 
-  /// Số giây đã chơi của ván.
-  double get elapsed => _elapsed;
+  /// Thời gian còn lại để ngọc bay về, hoặc null khi đợt chưa hết giờ.
+  double? _collectLeft;
 
-  /// Giá trị đã đẩy sang provider; null để frame đầu của ván luôn đẩy lại.
+  /// Giá trị đã đẩy sang provider; null để frame đầu của đợt luôn đẩy lại.
   int? _secondsLeft;
+
+  /// Đợt đã hết giờ, chỉ còn chờ ngọc bay về.
+  bool get isWaveOver => _collectLeft != null;
 
   RunNotifier get _run => ref.read(runProvider.notifier);
   late final GameFeedback _feedback = ref.read(gameFeedbackProvider);
@@ -96,13 +129,15 @@ class SurvivalGame extends FlameGame
     bulletImage = await images.load(skin.bulletAsset);
     enemyImages = await EnemyImages.loadAll(images);
     ref.listenManual(
-      runProvider.select((run) => run.stats),
-      (_, next) => _applyStats(next),
+      runProvider.select((run) => run.loadout),
+      (_, next) => _applyLoadout(next),
       fireImmediately: true,
     );
     // Người chơi vẽ trên địch để luôn nhìn thấy mình trong đám đông.
     player.priority = 1;
-    await world.addAll([Arena(), player, _gun]);
+    _rig.priority = 2;
+    await world.addAll([Arena(), player, _rig]);
+    startWave();
     camera.viewfinder.visibleGameSize = Vector2(
       Balance.viewWidth,
       Balance.viewHeight,
@@ -121,38 +156,103 @@ class SurvivalGame extends FlameGame
   @override
   void update(double dt) {
     joystick.readDirection(player.direction);
+    if (isWaveOver) {
+      _gatherGems(dt);
+    } else {
+      _advanceWave(dt);
+    }
+    super.update(dt);
+  }
+
+  void _advanceWave(double dt) {
     _elapsed += dt;
-    final secondsLeft = (Balance.runSeconds - _elapsed).ceil();
+    final secondsLeft = (_wave.seconds - _elapsed).ceil();
     if (secondsLeft != _secondsLeft) {
       _secondsLeft = secondsLeft;
       _run.updateClock(secondsLeft);
     }
-    _spawnEnemies(dt);
-    super.update(dt);
+    switch (_wave.outcome(
+      elapsed: _elapsed,
+      bossDefeated: !(boss?.isAlive ?? true),
+    )) {
+      case WaveOutcome.ongoing:
+        _spawnEnemies(dt);
+        final healed = _regeneration.update(
+          dt,
+          stats,
+          healEverySeconds: _character.healEverySeconds,
+        );
+        if (healed > 0) _run.heal(healed);
+      case WaveOutcome.cleared:
+        _clearDangers();
+        _collectLeft = Balance.waveEndCollectSeconds;
+      case WaveOutcome.won:
+        _run.win();
+      case WaveOutcome.lost:
+        _run.loseToClock();
+    }
   }
 
-  /// Đưa sân đấu về đầu ván.
-  void startRun() {
+  void _gatherGems(double dt) {
+    final left = _collectLeft! - dt;
+    _collectLeft = left;
+    if (left <= 0) gems.toList().forEach(collectGem);
+    if (gems.isEmpty) _run.clearWave();
+  }
+
+  /// Tốc độ để ngọc về kịp trước khi hết đợt hẳn, hoặc null khi đợt còn chạy.
+  double? gemHomeSpeed(double distance) => switch (_collectLeft) {
+    final left? when left > 0 => distance / left,
+    _ => null,
+  };
+
+  /// Đưa sân đấu về đầu đợt mà ván đang ở.
+  void startWave() {
+    _clearDangers();
+    for (final gem in gems) {
+      gem.removeFromParent();
+    }
+    gems.clear();
+    _wave = Wave(ref.read(runProvider).wave);
+    _elapsed = 0;
+    _secondsLeft = null;
+    _collectLeft = null;
+    _spawner.reset();
+    _regeneration.reset();
+    player.reset();
+    _rig.equip(ref.read(runProvider).loadout.weapons);
+    if (_wave.isBoss) _summonBoss();
+  }
+
+  void _summonBoss() {
+    final summoned = boss = Boss()
+      ..appear(player.position - Vector2(0, Balance.bossSpawnDistance));
+    enemies.add(summoned);
+    world.add(summoned);
+  }
+
+  /// Dọn quái và mọi loại đạn khỏi sân.
+  void _clearDangers() {
     for (final enemy in enemies) {
       enemy
         ..isAlive = false
         ..removeFromParent();
     }
     enemies.clear();
+    boss = null;
     enemyFire.clear();
-    world.children.query<Bullet>().forEach(world.remove);
-    world.children.query<XpOrb>().forEach(world.remove);
-    player.reset();
-    _gun.reset();
-    _spawnSchedule.reset();
-    _elapsed = 0;
-    _secondsLeft = null;
+    bossFire.clear();
+    for (final bullet in bullets.toList()) {
+      bullet.expire();
+    }
   }
 
   /// Dọn chỗ quanh người chơi để không chết lại ngay khi vừa hồi sinh.
   void revivePlayer() {
     player.makeInvulnerable(Balance.reviveInvulnerability);
     enemyFire.clear();
+    bossFire.clear();
+    boss?.cancelLeap();
     for (final enemy in enemies) {
       final offset = enemy.position - player.position;
       if (offset.length >= Balance.revivePushRadius) continue;
@@ -164,41 +264,145 @@ class SurvivalGame extends FlameGame
     }
   }
 
-  void fireAt(Enemy target) {
-    final count = stats.bulletCount;
-    for (var i = 0; i < count; i++) {
-      world.add(
-        _bulletPool.acquire()..fire(
-          player.position,
-          target.position,
-          damage: stats.damage,
-          turn: (i - (count - 1) / 2) * Balance.bulletSpread,
-        ),
-      );
+  /// Địch gần [from] nhất trong khoảng [within], bỏ qua những con trong
+  /// [except].
+  Enemy? nearestEnemy(
+    Vector2 from, {
+    required double within,
+    List<Enemy> except = const [],
+  }) {
+    Enemy? nearest;
+    var best = within * within;
+    for (final enemy in enemies) {
+      final distance = enemy.position.distanceToSquared(from);
+      if (distance <= best && !except.contains(enemy)) {
+        best = distance;
+        nearest = enemy;
+      }
+    }
+    return nearest;
+  }
+
+  /// Dùng [weapon] đánh [target]. Đòn xuất phát từ [from], chỗ vẽ vũ khí.
+  void attack(Weapon weapon, {required Vector2 from, required Enemy target}) {
+    switch (weapon.spec.group) {
+      case WeaponGroup.gun || WeaponGroup.thrown:
+        _shoot(weapon, from, target);
+      case WeaponGroup.magic:
+        _strikeLightning(weapon, from, target);
+      case WeaponGroup.melee:
+        _slash(weapon, target);
     }
     _feedback.play(SoundEffect.shoot);
   }
 
-  void damagePlayer(int amount) {
+  void _shoot(Weapon weapon, Vector2 from, Enemy target) {
+    final count = weapon.spec.pellets;
+    for (var i = 0; i < count; i++) {
+      if (bullets.length >= Balance.maxPlayerBullets) return;
+      final bullet = _bulletPool.acquire()
+        ..fire(
+          weapon,
+          from: from,
+          target: target.position,
+          damage: stats.weaponDamage(weapon),
+          range: stats.weaponRange(weapon),
+          turn: (i - (count - 1) / 2) * Balance.pelletSpread,
+        );
+      bullets.add(bullet);
+      world.add(bullet);
+    }
+  }
+
+  void _strikeLightning(Weapon weapon, Vector2 from, Enemy target) {
+    final struck = [target];
+    while (struck.length <= weapon.spec.chain) {
+      final next = nearestEnemy(
+        struck.last.position,
+        within: Balance.chainRadius,
+        except: struck,
+      );
+      if (next == null) break;
+      struck.add(next);
+    }
+    world.add(
+      LightningEffect([from, for (final enemy in struck) enemy.position]),
+    );
+    for (final enemy in struck) {
+      hitEnemy(enemy, stats.weaponDamage(weapon));
+    }
+  }
+
+  void _slash(Weapon weapon, Enemy target) {
+    final center = player.position;
+    final aim = target.position - center;
+    if (aim.isZero()) aim.setValues(0, -1);
+    final range = stats.weaponRange(weapon);
+    world.add(
+      SlashEffect(
+        center: center,
+        angle: atan2(aim.y, aim.x),
+        halfAngle: Balance.slashHalfAngle,
+        radius: range,
+      ),
+    );
+    final offset = Vector2.zero();
+    for (final enemy in enemies.toList()) {
+      offset
+        ..setFrom(enemy.position)
+        ..sub(center);
+      if (offset.length > range) continue;
+      if (!offset.isZero() && aim.angleTo(offset) > Balance.slashHalfAngle) {
+        continue;
+      }
+      enemy.knockBack(center);
+      hitEnemy(enemy, stats.weaponDamage(weapon));
+    }
+  }
+
+  void damagePlayer(double amount) {
+    if (stats.dodges(_random)) return;
     _feedback
       ..play(SoundEffect.hurt)
       ..vibrate();
-    _run.takeDamage(amount);
+    _run.takeDamage(stats.damageTaken(amount));
   }
 
-  void collectXp(int amount) {
+  /// Trùm dậm xuống [center]: trúng khi người chơi còn chạm vào vòng báo.
+  void slamPlayer(Vector2 center) {
+    const reach = Balance.bossSlamRadius + Balance.playerRadius;
+    if (player.isInvulnerable) return;
+    if (player.position.distanceTo(center) >= reach) return;
+    player.takeHit(Balance.bossSlamDamage);
+  }
+
+  void collectGem(Gem gem) {
+    if (!gems.remove(gem)) return;
+    gem.removeFromParent();
     _feedback.play(SoundEffect.pickup);
-    _run.gainXp(amount);
+    _run.collectGems(gem.value);
   }
 
-  void damageEnemy(Enemy enemy, double amount) {
-    enemy.hp -= amount;
+  void dropGem(Vector2 at, int value) {
+    final gem = _gemPool.acquire()..drop(at, value);
+    gems.add(gem);
+    world.add(gem);
+  }
+
+  /// Một lần trúng đòn: xét chí mạng, hút máu rồi trừ máu quái.
+  void hitEnemy(Enemy enemy, double damage) {
+    if (!enemy.isAlive) return;
+    if (stats.stealsLife(_random)) _run.heal(1);
+    enemy.hp -= stats.isCritical(_random)
+        ? damage * Balance.critMultiplier
+        : damage;
+    if (enemy == boss) _run.updateBossHp(enemy.hp);
     if (enemy.hp > 0) return enemy.showHurt();
     enemy
       ..isAlive = false
       ..removeFromParent();
     enemies.remove(enemy);
-    world.add(_orbPool.acquire()..drop(enemy.position, enemy.stats.xp));
+    if (enemy.stats.gems > 0) dropGem(enemy.position, enemy.stats.gems);
     _feedback.play(SoundEffect.kill);
     _run.addKill();
   }
@@ -230,18 +434,14 @@ class SurvivalGame extends FlameGame
     }
   }
 
-  void _applyStats(PlayerStats next) {
-    stats = next;
-    player.speed = next.moveSpeed;
-    _gun.interval = next.fireInterval;
+  void _applyLoadout(Loadout next) {
+    _character = next.character;
+    stats = next.stats;
+    player.speed = stats.moveSpeed;
   }
 
   void _spawnEnemies(double dt) {
-    final type = _spawnSchedule.update(
-      dt,
-      elapsed: _elapsed,
-      alive: enemies.length,
-    );
+    final type = _spawner.update(dt, wave: _wave, alive: enemies.length);
     if (type == null) return;
     final stats = Balance.enemies[type]!;
     final at = spawnPosition(_random, camera.visibleWorldRect, stats.radius);
@@ -249,6 +449,7 @@ class SurvivalGame extends FlameGame
       ..spawn(
         type,
         at,
+        wave: _wave,
         firstAttackDelay: _random.nextDouble() * stats.attack.interval,
       );
     enemies.add(enemy);

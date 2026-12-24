@@ -4,7 +4,7 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../../../progression/domain/entities/skin.dart';
 
-/// Thẻ báo skin vừa mở ở màn kết quả.
+/// Thẻ báo nhân vật vừa mở ở màn kết quả.
 class NewSkinCard extends StatelessWidget {
   const NewSkinCard({required this.skin, required this.onTap, super.key});
 
@@ -25,10 +25,10 @@ class NewSkinCard extends StatelessWidget {
         child: InkWell(
           onTap: onTap,
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
             child: Row(
               children: [
-                Image.asset(skin.characterAsset, height: 60),
+                Image.asset(skin.characterAsset, height: 52),
                 const SizedBox(width: 16),
                 Expanded(
                   child: Column(

@@ -37,11 +37,8 @@ void main() {
     expect(progress.useSkin(Skin.ninjaCat).skin, Skin.ninjaCat);
   });
 
-  test('counts unlocked skins and finds the next one', () {
-    expect(Skin.unlockedCount(1), 1);
-    expect(Skin.unlockedCount(7), 4);
+  test('finds the next skin to unlock', () {
     expect(Skin.nextAfter(7), Skin.astronaut);
-    expect(Skin.unlockedCount(20), 10);
     expect(Skin.nextAfter(20), isNull);
   });
 
@@ -52,12 +49,11 @@ void main() {
     expect(Skin.newlyUnlocked(before: 1, after: 7), Skin.witch);
   });
 
-  test('every skin has both images, a name and a bullet name', () {
+  test('every skin has both images, a name', () {
     for (final skin in Skin.values) {
       expect(File(skin.characterAsset).existsSync(), isTrue);
       expect(File(skin.bulletAsset).existsSync(), isTrue);
       expect(AppStrings.skinName(skin.id), isNotEmpty);
-      expect(AppStrings.skinBullet(skin.id), isNotEmpty);
     }
   });
 }

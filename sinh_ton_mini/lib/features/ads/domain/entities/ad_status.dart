@@ -2,6 +2,7 @@ class AdStatus {
   const AdStatus({
     this.canRequestAds = false,
     this.rewardedReady = false,
+    this.rewardedLoading = false,
     this.isShowing = false,
     this.privacyOptionsRequired = false,
   });
@@ -10,7 +11,11 @@ class AdStatus {
   final bool canRequestAds;
   final bool rewardedReady;
 
-  /// Có quảng cáo đang che toàn màn hình.
+  /// Đang tải video kế tiếp và chưa gặp lỗi. Sau một lần lỗi thì service tự
+  /// thử lại ngầm, không tính là đang tải.
+  final bool rewardedLoading;
+
+  /// Có quảng cáo hoặc bảng xin đồng ý đang che màn hình.
   final bool isShowing;
 
   /// Luật ở khu vực này yêu cầu luôn có nút mở lại lựa chọn đồng ý.
@@ -19,18 +24,25 @@ class AdStatus {
   AdStatus copyWith({
     bool? canRequestAds,
     bool? rewardedReady,
+    bool? rewardedLoading,
     bool? isShowing,
     bool? privacyOptionsRequired,
   }) => AdStatus(
     canRequestAds: canRequestAds ?? this.canRequestAds,
     rewardedReady: rewardedReady ?? this.rewardedReady,
+    rewardedLoading: rewardedLoading ?? this.rewardedLoading,
     isShowing: isShowing ?? this.isShowing,
     privacyOptionsRequired:
         privacyOptionsRequired ?? this.privacyOptionsRequired,
   );
 
-  Object get _values =>
-      (canRequestAds, rewardedReady, isShowing, privacyOptionsRequired);
+  Object get _values => (
+    canRequestAds,
+    rewardedReady,
+    rewardedLoading,
+    isShowing,
+    privacyOptionsRequired,
+  );
 
   @override
   bool operator ==(Object other) =>

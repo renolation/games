@@ -1,11 +1,15 @@
+import '../../progression/domain/entities/skin.dart';
+import 'entities/character_bonus.dart';
 import 'entities/enemy_type.dart';
-import 'entities/upgrade_type.dart';
+import 'entities/item.dart';
+import 'entities/stat_type.dart';
+import 'entities/tier.dart';
+import 'entities/weapon.dart';
+import 'tier_odds.dart';
 
 /// Mọi con số gameplay nằm ở đây; component không được viết cứng số liệu.
 /// Đơn vị độ dài là pixel logic, thời gian là giây.
 abstract final class Balance {
-  static const runSeconds = 180;
-
   /// Sân đấu là hình vuông, góc trên trái ở (0, 0).
   static const arenaSize = 1600.0;
 
@@ -28,30 +32,29 @@ abstract final class Balance {
   /// Radian mỗi giây, cho loại đạn tự xoay.
   static const bulletSpinSpeed = 15.0;
 
-  /// Viên XP lọt vào bán kính này thì bay về phía người chơi.
+  /// Viên ngọc lọt vào bán kính này thì bay về phía người chơi.
   static const magnetRadius = 60.0;
-  static const xpOrbSpeed = 360.0;
+  static const gemSpeed = 360.0;
 
-  static const fireRange = 220.0;
-  static const fireInterval = 0.8;
-  static const bulletDamage = 10.0;
+  /// Hết đợt, ngọc còn trên sân bay hết về người chơi trong từng này giây.
+  static const waveEndCollectSeconds = 0.7;
+
   static const bulletSpeed = 420.0;
   static const bulletRadius = 5.0;
+  static const maxPlayerBullets = 120;
 
-  /// Đạn trượt mục tiêu bay thêm một đoạn ngoài tầm bắn rồi biến mất.
-  static const bulletMaxDistance = 400.0;
+  /// Đạn trượt mục tiêu bay quá tầm bắn thêm một đoạn rồi biến mất.
+  static const bulletTravelPerRange = 1.5;
 
   static const enemies = {
     EnemyType.slime: EnemyStats(
-      spawnsFrom: 0,
       hp: 20,
       speed: 60,
       damage: 10,
       radius: 16,
-      xp: 1,
+      gems: 1,
       imageWidth: 44,
       attack: EnemyAttack(
-        startsFrom: 45,
         damage: 6,
         interval: 3.5,
         range: 180,
@@ -60,12 +63,11 @@ abstract final class Balance {
       ),
     ),
     EnemyType.bat: EnemyStats(
-      spawnsFrom: 60,
       hp: 12,
       speed: 110,
       damage: 8,
       radius: 14,
-      xp: 1,
+      gems: 1,
       imageWidth: 52,
       attack: EnemyAttack(
         damage: 5,
@@ -76,12 +78,11 @@ abstract final class Balance {
       ),
     ),
     EnemyType.giant: EnemyStats(
-      spawnsFrom: 120,
       hp: 80,
       speed: 40,
       damage: 20,
       radius: 26,
-      xp: 5,
+      gems: 5,
       imageWidth: 72,
       attack: EnemyAttack(
         damage: 14,
@@ -114,23 +115,10 @@ abstract final class Balance {
   /// XP cần để Level người chơi đi từ [level] lên kế tiếp.
   static int playerXpToNext(int level) => 400 + (level - 1) * 200;
 
-  static const upgradeChoices = 3;
-  static int maxUpgradeLevel(UpgradeType type) =>
-      type == UpgradeType.extraBullet ? 2 : 5;
-  static const damagePerUpgrade = 0.25;
-  static const fireRatePerUpgrade = 0.15;
-  static const moveSpeedPerUpgrade = 0.1;
-  static const hpPerUpgrade = 20;
-  static const magnetPerUpgrade = 0.3;
-
-  /// Góc giữa hai viên đạn bắn cùng lúc (radian). Đủ hẹp để hai viên vẫn
-  /// trúng một Slime ở hết tầm bắn.
-  static const bulletSpread = 0.15;
-
   static const permanentMaxLevel = 5;
   static const permanentCostPerLevel = 50;
   static const permanentHpPerLevel = 10;
-  static const permanentDamagePerLevel = 2.0;
+  static const permanentDamagePercentPerLevel = 4.0;
 
   static const reviveHpRatio = 0.5;
   static const reviveInvulnerability = 2.0;
@@ -139,4 +127,256 @@ abstract final class Balance {
   static const scorePerKill = 10;
   static const scorePerSecond = 5;
   static const scorePerCoin = 50;
+
+  static const waveSeconds = [20, 25, 30, 35, 40, 45, 45, 50, 50, 60];
+  static const waveCount = 10;
+  static const enemyFromWave = {
+    EnemyType.slime: 1,
+    EnemyType.bat: 4,
+    EnemyType.giant: 6,
+  };
+  static const enemyShootsFromWave = {
+    EnemyType.slime: 3,
+    EnemyType.bat: 5,
+    EnemyType.giant: 7,
+  };
+  static const enemyHpPercentPerWave = 20;
+  static const enemyDamagePercentPerWave = 8;
+  static const bossWaveSpawnInterval = 2.0;
+
+  /// Máu và sát thương trùm không tăng theo đợt. `attack` là mỗi viên của loạt
+  /// bắn tỏa tròn.
+  static const boss = EnemyStats(
+    hp: 4500,
+    speed: 35,
+    damage: 25,
+    radius: 60,
+    gems: 0,
+    imageWidth: 184,
+    attack: EnemyAttack(
+      damage: 12,
+      interval: bossShotInterval,
+      range: projectileMaxDistance,
+      speed: 130,
+      radius: 7,
+    ),
+  );
+
+  /// Trùm hiện ra phía trên người chơi, trong vùng nhìn.
+  static const bossSpawnDistance = 240.0;
+  static const bossShotInterval = 3.0;
+  static const bossShotCount = 8;
+  static const maxBossProjectiles = 16;
+  static const bossJumpInterval = 6.0;
+  static const bossJumpWarning = 1.0;
+  static const bossSlamRadius = 62.0;
+  static const bossSlamDamage = 30.0;
+
+  static const characters = <Skin, CharacterBonus>{
+    Skin.chicken: CharacterBonus(stats: {StatType.maxHp: 10}),
+    Skin.ninjaCat: CharacterBonus(
+      stats: {StatType.moveSpeed: 15, StatType.maxHp: -15},
+    ),
+    Skin.robot: CharacterBonus(
+      stats: {StatType.armor: 4, StatType.moveSpeed: -10},
+    ),
+    Skin.witch: CharacterBonus(
+      groupDamage: {
+        WeaponGroup.magic: 25,
+        WeaponGroup.gun: -15,
+        WeaponGroup.thrown: -15,
+        WeaponGroup.melee: -15,
+      },
+    ),
+    Skin.astronaut: CharacterBonus(
+      stats: {StatType.magnet: 40, StatType.damage: -10},
+    ),
+    Skin.fireFox: CharacterBonus(
+      stats: {StatType.damage: 15, StatType.armor: -3},
+    ),
+    Skin.penguin: CharacterBonus(
+      stats: {StatType.fireRate: -10},
+      enemySlowPercent: 8,
+    ),
+    Skin.toxicFrog: CharacterBonus(
+      stats: {StatType.maxHp: -20},
+      healEverySeconds: 3,
+    ),
+    Skin.knight: CharacterBonus(
+      stats: {StatType.range: -20},
+      groupDamage: {WeaponGroup.melee: 30},
+    ),
+    Skin.thunderBunny: CharacterBonus(
+      stats: {StatType.crit: 12, StatType.maxHp: -15},
+    ),
+  };
+
+  static const videoGems = 20;
+  static const videoCoins = 20;
+
+  static const upgradeCardCount = 4;
+
+  /// Mức cộng ở Bậc I đến IV.
+  static const upgradeAmounts = <StatType, List<double>>{
+    StatType.maxHp: [10, 15, 20, 30],
+    StatType.regen: [1, 2, 3, 4],
+    StatType.armor: [1, 2, 3, 4],
+    StatType.dodge: [2, 3, 4, 6],
+    StatType.lifesteal: [1, 2, 3, 4],
+    StatType.damage: [5, 8, 12, 18],
+    StatType.fireRate: [5, 8, 12, 18],
+    StatType.crit: [3, 5, 7, 10],
+    StatType.range: [5, 8, 12, 16],
+    StatType.moveSpeed: [3, 5, 7, 10],
+    StatType.magnet: [15, 25, 35, 50],
+    StatType.gems: [5, 8, 12, 18],
+  };
+
+  /// Giới hạn tính trên tổng mọi nguồn, không riêng nâng cấp.
+  static const statLimits = <StatType, double>{
+    StatType.armor: 20,
+    StatType.dodge: 40,
+    StatType.lifesteal: 15,
+    StatType.crit: 60,
+    StatType.moveSpeed: 50,
+  };
+  static const minPercentBonus = -90.0;
+  static const regenSeconds = 5.0;
+  static const armorPercent = 3;
+  static const critMultiplier = 2.0;
+
+  static const upgradeTierOdds = [
+    TierOdds(1, [100, 0, 0, 0]),
+    TierOdds(4, [80, 20, 0, 0]),
+    TierOdds(7, [60, 30, 10, 0]),
+    TierOdds(11, [45, 34, 17, 4]),
+    TierOdds(16, [35, 35, 22, 8]),
+  ];
+
+  /// Ở các cấp này luôn có ít nhất một thẻ từ Bậc II.
+  static const guaranteedTierLevels = {5, 10, 15, 20};
+
+  static const shopTierOdds = [
+    TierOdds(1, [100, 0, 0, 0]),
+    TierOdds(3, [80, 20, 0, 0]),
+    TierOdds(5, [58, 32, 10, 0]),
+    TierOdds(8, [42, 36, 18, 4]),
+  ];
+
+  /// Nhân vào sát thương vũ khí và điểm cộng của đồ.
+  static const tierPower = {
+    Tier.one: 1.0,
+    Tier.two: 1.5,
+    Tier.three: 2.0,
+    Tier.four: 2.5,
+  };
+  static const tierPrice = {
+    Tier.one: 1.0,
+    Tier.two: 1.8,
+    Tier.three: 2.6,
+    Tier.four: 3.4,
+  };
+
+  static const weaponSlots = 6;
+  static const sellPercent = 50;
+  static const weapons = {
+    WeaponType.pistol: WeaponSpec(
+      group: WeaponGroup.gun,
+      damage: 12,
+      interval: 1.0,
+      range: 220,
+      price: 15,
+    ),
+    WeaponType.shotgun: WeaponSpec(
+      group: WeaponGroup.gun,
+      damage: 6,
+      interval: 1.5,
+      range: 150,
+      price: 18,
+      pellets: 4,
+    ),
+    WeaponType.crossbow: WeaponSpec(
+      group: WeaponGroup.thrown,
+      damage: 18,
+      interval: 1.4,
+      range: 280,
+      price: 19,
+      pierce: 2,
+    ),
+    WeaponType.dart: WeaponSpec(
+      group: WeaponGroup.thrown,
+      damage: 7,
+      interval: 0.55,
+      range: 200,
+      price: 13,
+    ),
+    WeaponType.lightningStaff: WeaponSpec(
+      group: WeaponGroup.magic,
+      damage: 10,
+      interval: 1.2,
+      range: 210,
+      price: 20,
+      chain: 2,
+    ),
+    WeaponType.woodenSword: WeaponSpec(
+      group: WeaponGroup.melee,
+      damage: 20,
+      interval: 1.1,
+      range: 90,
+      price: 17,
+    ),
+  };
+
+  /// Vũ khí giống nhau bắn lệch nhau một chút, để không dồn vào một tiếng nổ.
+  static const weaponStagger = 0.12;
+
+  /// Góc giữa hai viên cạnh nhau của một phát bắn nhiều viên (radian).
+  static const pelletSpread = 0.2;
+
+  /// Sét chỉ nhảy sang quái cách con vừa trúng không quá đoạn này.
+  static const chainRadius = 130.0;
+
+  /// Nửa góc quét của vũ khí Chém (radian) và quãng đẩy lùi quái.
+  static const slashHalfAngle = 1.05;
+  static const knockbackDistance = 45.0;
+  static const knockbackSpeed = 450.0;
+
+  /// Số món cùng nhóm cần có và mức thưởng, xếp tăng dần. Súng cộng tầm bắn,
+  /// Ném cộng chí mạng, Phép cộng sát thương Phép, Chém cộng giáp.
+  static const setBonuses = <WeaponGroup, Map<int, double>>{
+    WeaponGroup.gun: {2: 5, 4: 10, 6: 15},
+    WeaponGroup.thrown: {2: 3, 4: 6, 6: 10},
+    WeaponGroup.magic: {2: 8, 4: 16, 6: 25},
+    WeaponGroup.melee: {2: 1, 4: 2, 6: 4},
+  };
+
+  static const items = {
+    ItemType.bread: ItemSpec(bonus: {StatType.maxHp: 12}, price: 14),
+    ItemType.chili: ItemSpec(
+      bonus: {StatType.damage: 10},
+      penalty: {StatType.maxHp: -5},
+      price: 18,
+    ),
+    ItemType.flipFlops: ItemSpec(
+      bonus: {StatType.moveSpeed: 8},
+      penalty: {StatType.armor: -1},
+      price: 12,
+    ),
+    ItemType.conicalHat: ItemSpec(
+      bonus: {StatType.armor: 3},
+      penalty: {StatType.moveSpeed: -4},
+      price: 16,
+    ),
+    ItemType.milkCoffee: ItemSpec(
+      bonus: {StatType.fireRate: 12},
+      penalty: {StatType.armor: -3},
+      price: 19,
+    ),
+    ItemType.magnet: ItemSpec(bonus: {StatType.magnet: 30}, price: 10),
+  };
+
+  static const shopSlots = 4;
+  static const shopWeaponPercent = 50;
+  static const rerollPriceStart = 4;
+  static const rerollPriceStep = 2;
 }

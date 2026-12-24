@@ -17,11 +17,8 @@ class EnemyAttack {
     required this.range,
     required this.speed,
     required this.radius,
-    this.startsFrom = 0,
   });
 
-  /// Trước giây này của ván thì loại quái chưa biết bắn.
-  final double startsFrom;
   final int damage;
   final double interval;
   final double range;
@@ -31,23 +28,22 @@ class EnemyAttack {
 
 class EnemyStats {
   const EnemyStats({
-    required this.spawnsFrom,
     required this.hp,
     required this.speed,
     required this.damage,
     required this.radius,
-    required this.xp,
+    required this.gems,
     required this.imageWidth,
     required this.attack,
   });
 
-  /// Giây thứ mấy của ván thì loại này bắt đầu xuất hiện.
-  final double spawnsFrom;
   final double hp;
   final double speed;
   final int damage;
   final double radius;
-  final int xp;
+
+  /// Số ngọc rơi ra khi bị hạ.
+  final int gems;
 
   /// Bề ngang ảnh. Rộng hơn hitbox vì ảnh có lề, cánh và sừng.
   final double imageWidth;

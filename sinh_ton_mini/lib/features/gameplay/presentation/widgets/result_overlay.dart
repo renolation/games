@@ -14,8 +14,13 @@ import '../../../ads/ads_di.dart';
 import '../../../progression/domain/entities/player_level.dart';
 import '../../../progression/domain/entities/skin.dart';
 import '../../../progression/progression_di.dart';
+import '../../domain/balance.dart';
+import '../../domain/entities/run_state.dart';
 import '../providers/run_notifier.dart';
+import 'loadout_text.dart';
 import 'new_skin_card.dart';
+import 'reward_button.dart';
+import 'tier_tile.dart';
 
 class ResultOverlay extends ConsumerStatefulWidget {
   const ResultOverlay({super.key});
@@ -51,10 +56,10 @@ class _ResultOverlayState extends ConsumerState<ResultOverlay> {
     Navigator.pop(context);
   }
 
-  /// Thay màn chơi, để quay lại từ Kho skin thì về Trang chủ.
-  void _goToSkins() {
+  /// Thay màn chơi, để quay lại từ Chọn nhân vật thì về Trang chủ.
+  void _goToCharacters() {
     _retryAds();
-    unawaited(Navigator.pushReplacementNamed(context, AppRoutes.skins));
+    unawaited(Navigator.pushReplacementNamed(context, AppRoutes.characters));
   }
 
   /// Lần xin đồng ý lúc mở app có thể đã lỗi vì mất mạng; ra khỏi màn chơi thì
@@ -63,9 +68,6 @@ class _ResultOverlayState extends ConsumerState<ResultOverlay> {
 
   @override
   Widget build(BuildContext context) {
-    final adReady = ref.watch(
-      adStatusProvider.select((status) => status.rewardedReady),
-    );
     final run = ref.watch(runProvider);
     final notifier = ref.read(runProvider.notifier);
     // Điểm của ván đã được cộng vào tổng XP ngay khi ván kết thúc.
@@ -76,56 +78,127 @@ class _ResultOverlayState extends ConsumerState<ResultOverlay> {
     return ColoredBox(
       color: AppColors.background,
       child: MenuLayout(
-        // Lề dọc hẹp để thẻ skin mới còn nằm trong màn hình.
-        padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
+        // Lề dọc hẹp để thẻ nhân vật mới còn nằm trong màn hình.
+        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
         children: [
           const Spacer(),
-          const ScreenTitle(AppStrings.finished),
-          const SizedBox(height: 16),
+          _EndingTitle(run),
           ScreenTitle(
             formatThousands(run.score),
             color: AppColors.text,
-            fontSize: 64,
+            fontSize: 60,
           ),
           const Text(
             AppStrings.points,
             style: TextStyle(color: AppColors.textMuted, fontSize: 15),
           ),
-          const SizedBox(height: 24),
-          _StatRow(AppStrings.time, formatClock(run.secondsSurvived)),
+          const SizedBox(height: 8),
+          _StatRow(
+            AppStrings.waveReached,
+            AppStrings.waveCount(run.wave, Balance.waveCount),
+          ),
           _StatRow(AppStrings.kills, formatThousands(run.kills)),
-          _StatRow(AppStrings.coinsEarned, formatThousands(run.coins)),
+          _StatRow(
+            AppStrings.coinsEarned,
+            formatThousands(run.coins + run.videoCoins),
+          ),
           _StatRow(
             AppStrings.levelChange(before, after),
             AppStrings.xpEarned(formatThousands(run.score)),
           ),
-          const SizedBox(height: 24),
-          if (!run.coinsDoubled && run.coins > 0 && adReady) ...[
-            MenuButton(
-              label: AppStrings.watchToDoubleCoins,
-              subtitle: AppStrings.extraCoins(run.coins),
-              isVideo: true,
-              height: 72,
-              onPressed: () => ref
-                  .read(adCoordinatorProvider)
-                  .showRewarded(onEarned: notifier.doubleCoins),
+          const SizedBox(height: 14),
+          const Align(
+            alignment: Alignment.centerLeft,
+            child: Text(
+              AppStrings.finalWeapons,
+              style: TextStyle(color: AppColors.textMuted, fontSize: 14),
             ),
-            const SizedBox(height: 20),
+          ),
+          const SizedBox(height: 6),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final weapon in run.loadout.weapons)
+                  TierTile(
+                    icon: weapon.type,
+                    label: weapon.nameWithTier,
+                    tier: weapon.tier,
+                    size: 46,
+                  ),
+              ],
+            ),
+          ),
+          if (newSkin != null) ...[
+            const SizedBox(height: 14),
+            NewSkinCard(skin: newSkin, onTap: () => _leave(_goToCharacters)),
           ],
+          const SizedBox(height: 20),
+          RewardButton(
+            label: AppStrings.watchForCoins(Balance.videoCoins),
+            subtitle: AppStrings.unlimitedVideos,
+            height: 72,
+            onEarned: notifier.collectVideoCoins,
+          ),
+          const SizedBox(height: 14),
           MenuButton(
             label: AppStrings.playAgain,
             isPrimary: true,
-            onPressed: () => _leave(notifier.restart),
+            height: 64,
+            onPressed: () => _leave(_goToCharacters),
           ),
           const SizedBox(height: 14),
           MenuButton(label: AppStrings.home, onPressed: () => _leave(_goHome)),
-          if (newSkin != null) ...[
-            const SizedBox(height: 24),
-            NewSkinCard(skin: newSkin, onTap: () => _leave(_goToSkins)),
-          ],
           const Spacer(flex: 2),
         ],
       ),
+    );
+  }
+}
+
+/// Cho biết ván kết thúc vì sao.
+class _EndingTitle extends StatelessWidget {
+  const _EndingTitle(this.run);
+
+  final RunState run;
+
+  @override
+  Widget build(BuildContext context) {
+    final wave = run.wave;
+    const total = Balance.waveCount;
+    final (title, detail, color) = switch (run.ending) {
+      RunEnding.won => (
+        AppStrings.wonTitle,
+        AppStrings.wonDetail,
+        AppColors.primary,
+      ),
+      RunEnding.died => (
+        AppStrings.diedTitle,
+        AppStrings.diedDetail(wave, total),
+        AppColors.danger,
+      ),
+      RunEnding.timeUp => (
+        AppStrings.timeUpTitle,
+        AppStrings.timeUpDetail,
+        AppColors.danger,
+      ),
+      RunEnding.abandoned || null => (
+        AppStrings.abandonedTitle,
+        AppStrings.abandonedDetail(wave, total),
+        AppColors.text,
+      ),
+    };
+    return Column(
+      children: [
+        ScreenTitle(title, color: color),
+        Text(
+          detail,
+          textAlign: TextAlign.center,
+          style: const TextStyle(color: AppColors.textMuted, fontSize: 16),
+        ),
+      ],
     );
   }
 }
@@ -139,10 +212,9 @@ class _StatRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 16),
-      padding: const EdgeInsets.symmetric(vertical: 12),
+      padding: const EdgeInsets.symmetric(vertical: 9),
       decoration: const BoxDecoration(
-        border: Border(bottom: BorderSide(color: AppColors.border)),
+        border: Border(bottom: BorderSide(color: AppColors.line)),
       ),
       child: Row(
         children: [

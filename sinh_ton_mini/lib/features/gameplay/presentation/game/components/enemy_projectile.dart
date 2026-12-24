@@ -8,6 +8,7 @@ import '../../../domain/balance.dart';
 import '../../../domain/entities/enemy_type.dart';
 import '../image_bounds.dart';
 import '../survival_game.dart';
+import '../systems/enemy_fire.dart';
 
 /// Đạn của quái: bay thẳng, không đuổi theo. Lấy từ pool, nên mọi trạng thái
 /// phải được đặt lại trong [fire]. Va chạm do người chơi xử lý.
@@ -19,6 +20,7 @@ class EnemyProjectile extends PositionComponent
 
   final Vector2 _velocity = Vector2.zero();
   EnemyType _type = EnemyType.slime;
+  double _speed = 0;
   double _distanceLeft = 0;
   double _imageAngle = 0;
   Rect _imageRect = Rect.zero;
@@ -27,10 +29,21 @@ class EnemyProjectile extends PositionComponent
   /// bất tử: viên đó xuyên qua luôn, không chờ hết bất tử để trúng.
   bool isHarmful = false;
 
-  EnemyAttack get attack => Balance.enemies[_type]!.attack;
+  /// Nơi đếm viên này.
+  late EnemyFire owner;
+  double damage = 0;
 
-  void fire(EnemyType type, Vector2 from, Vector2 target) {
+  /// [type] chỉ quyết định hình của viên đạn.
+  void fire(
+    EnemyType type,
+    EnemyAttack attack, {
+    required double damage,
+    required Vector2 from,
+    required Vector2 target,
+  }) {
     _type = type;
+    this.damage = damage;
+    _speed = attack.speed;
     size.setAll(attack.radius * 2);
     position.setFrom(from);
     _velocity
@@ -61,9 +74,12 @@ class EnemyProjectile extends PositionComponent
   @override
   void update(double dt) {
     super.update(dt);
+    // Flame bỏ qua lệnh gỡ một component dùng lại mà chưa kịp gắn vào sân, nên
+    // phải gỡ lại ở đây.
+    if (!owner.projectiles.contains(this)) return removeFromParent();
     position.addScaled(_velocity, dt);
-    _distanceLeft -= attack.speed * dt;
-    if (_distanceLeft <= 0) game.enemyFire.remove(this);
+    _distanceLeft -= _speed * dt;
+    if (_distanceLeft <= 0) owner.remove(this);
   }
 
   @override

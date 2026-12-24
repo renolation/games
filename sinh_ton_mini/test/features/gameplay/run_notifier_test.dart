@@ -1,7 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sinh_ton_mini/features/gameplay/domain/balance.dart';
 import 'package:sinh_ton_mini/features/gameplay/domain/entities/run_state.dart';
-import 'package:sinh_ton_mini/features/gameplay/domain/entities/upgrade_type.dart';
+import 'package:sinh_ton_mini/features/gameplay/domain/entities/stat_type.dart';
+import 'package:sinh_ton_mini/features/gameplay/domain/entities/tier.dart';
+import 'package:sinh_ton_mini/features/gameplay/domain/entities/upgrade_card.dart';
+import 'package:sinh_ton_mini/features/gameplay/domain/entities/weapon.dart';
+import 'package:sinh_ton_mini/features/gameplay/domain/shop.dart';
 import 'package:sinh_ton_mini/features/gameplay/presentation/providers/run_notifier.dart';
 import 'package:sinh_ton_mini/features/progression/progression_di.dart';
 
@@ -12,11 +17,29 @@ void main() {
   late RunNotifier run;
   RunState state() => container.read(runProvider);
 
-  setUp(() {
-    container = ProviderContainer.test(overrides: testOverrides());
+  void open([Map<String, Object> stored = const {}]) {
+    container = ProviderContainer.test(
+      overrides: testOverrides(stored: stored),
+    );
     // Giữ provider autoDispose sống suốt test.
     container.listen(runProvider, (_, _) {});
     run = container.read(runProvider.notifier);
+  }
+
+  setUp(open);
+
+  test('a run starts at wave 1 with one weapon and full hp', () {
+    expect(state().phase, RunPhase.playing);
+    expect(state().wave, 1);
+    expect(state().secondsLeft, 20);
+    expect(state().loadout.weapons, [const Weapon(WeaponType.pistol)]);
+    expect((state().hp, state().maxHp), (110, 110));
+  });
+
+  test('permanent levels add 10 hp and 4 percent damage each', () {
+    open({'progress.hp_level': 2, 'progress.damage_level': 5});
+    expect(state().hp, 130);
+    expect(state().loadout.stats[StatType.damage], 20);
   });
 
   test('pause and resume keep the run unchanged', () {
@@ -34,116 +57,233 @@ void main() {
       ..abandon()
       ..revive()
       ..declineRevive()
-      ..chooseUpgrade(UpgradeType.damage)
-      ..rerollUpgrades()
-      ..doubleCoins();
+      ..chooseUpgrade(const UpgradeCard(StatType.damage, Tier.one))
+      ..rerollUpgrades();
     expect(state(), before);
 
-    run
-      ..pause()
-      ..gainXp(5)
-      ..die()
-      ..win();
-    expect(state().phase, RunPhase.paused);
-  });
-
-  test('abandoning a paused run shows the result', () {
-    run
-      ..pause()
-      ..abandon();
-    expect(state().phase, RunPhase.finished);
-  });
-
-  test('abandoning still earns player xp', () {
-    run
-      ..updateClock(80)
-      ..pause()
-      ..abandon();
-    final progress = container.read(progressRepositoryProvider).current;
-    expect(progress.totalXp, 500);
-    expect(progress.playerLevel.level, 2);
-    expect(progress.completedRuns, 0);
-  });
-
-  test('reroll works once per run, not once per level', () {
-    run.gainXp(5);
-    final first = state().options;
-    run.rerollUpgrades();
-    final second = state().options;
-    expect(second, isNot(first));
-    run
-      ..rerollUpgrades()
-      ..chooseUpgrade(second.first)
-      ..gainXp(9);
-    final third = state().options;
-    run.rerollUpgrades();
-    expect(state().options, third);
-  });
-
-  test('revive restores half hp once; the next death ends the run', () {
-    run.die();
-    expect(state().phase, RunPhase.reviving);
-    run.revive();
-    expect(state().phase, RunPhase.playing);
-    expect(state().hp, state().maxHp ~/ 2);
-    run.die();
-    expect(state().phase, RunPhase.finished);
-  });
-
-  test('damage lowers hp and reaching zero ends the life', () {
-    run.takeDamage(30);
-    expect(state().hp, 70);
-    run.takeDamage(70);
-    expect(state().hp, 0);
-    expect(state().phase, RunPhase.reviving);
-  });
-
-  test('damage, kills and clock are ignored unless playing', () {
     run.pause();
     final paused = state();
     run
+      ..collectGems(5)
       ..takeDamage(10)
+      ..heal(1)
       ..addKill()
-      ..updateClock(5);
+      ..updateClock(5)
+      ..clearWave()
+      ..die()
+      ..win()
+      ..loseToClock();
     expect(state(), paused);
   });
 
-  test('the clock ends the run exactly at zero', () {
-    run.updateClock(1);
-    expect(state().phase, RunPhase.playing);
-    run.updateClock(0);
+  test('abandoning shows the result and still earns player xp', () {
+    run
+      ..updateClock(0)
+      ..pause()
+      ..abandon();
     expect(state().phase, RunPhase.finished);
-    expect(state().secondsSurvived, 180);
+    final progress = container.read(progressRepositoryProvider).current;
+    expect(progress.totalXp, 20 * Balance.scorePerSecond);
+    expect(progress.completedRuns, 0);
   });
 
-  test('score and coins follow kills and time; coins double only once', () {
+  test('every pick is used before the next wave, which heals fully', () {
+    run
+      ..takeDamage(60)
+      ..collectGems(5 + 9)
+      ..clearWave();
+    expect(state().phase, RunPhase.levelUp);
+    expect(state().wallet.pendingUpgrades, 2);
+    expect(state().cards, hasLength(4));
+    run.chooseUpgrade(state().cards.first);
+    expect(state().phase, RunPhase.levelUp);
+    run.chooseUpgrade(state().cards.last);
+    expect(state().phase, RunPhase.shop);
+    run.leaveShop();
+    expect(state().phase, RunPhase.playing);
+    expect(state().wave, 2);
+    expect(state().secondsLeft, 25);
+    expect(state().hp, state().maxHp);
+    expect(state().loadout.upgrades, hasLength(2));
+  });
+
+  test('a wave without a level up goes straight to the shop', () {
+    run.clearWave();
+    expect((state().phase, state().wave), (RunPhase.shop, 1));
+    expect(state().shop!.offers, hasLength(4));
+    run.leaveShop();
+    expect((state().phase, state().wave), (RunPhase.playing, 2));
+  });
+
+  test('buying moves the offer into the loadout and takes its price', () {
+    run
+      ..collectGems(100)
+      ..clearWave();
+    while (state().phase == RunPhase.levelUp) {
+      run.chooseUpgrade(state().cards.first);
+    }
+    final offer = state().shop!.offers.first!;
+    expect(run.buy(0), isTrue);
+    expect(state().wallet.gems, 100 - offer.price);
+    expect(state().shop!.offers.first, isNull);
+    expect(state().loadout.weapons.length + state().loadout.items.length, 2);
+    expect(run.buy(0), isFalse);
+  });
+
+  test('without gems nothing is bought and rerolling is refused', () {
+    run.clearWave();
+    final before = state();
+    expect(run.buy(0), isFalse);
+    expect(run.rerollShop(), isFalse);
+    expect(state(), before);
+  });
+
+  test('videos reroll and give 20 gems any number of times, without xp', () {
+    run.clearWave();
+    for (var i = 1; i <= 3; i++) {
+      run.collectVideoGems();
+      expect(state().wallet.gems, 20 * i);
+      expect(run.rerollShopFree(), isTrue);
+      expect(state().shop!.rerollPrice, Balance.rerollPriceStart);
+    }
+    expect(state().wallet.xp, 0);
+    expect(state().usedRewardedAd, isTrue);
+  });
+
+  test('a held offer is still there in the next shop', () {
+    run
+      ..clearWave()
+      ..toggleHeld(2);
+    final held = state().shop!.offers[2]!;
+    expect(held.isHeld, isTrue);
+    run
+      ..rerollShopFree()
+      ..leaveShop()
+      ..clearWave();
+    expect(state().shop!.offers[2]!.price, held.price);
+    expect(state().shop!.offers[2]!.isHeld, isTrue);
+  });
+
+  test('weapons merge and sell only in the shop, never the last one', () {
+    expect(run.sellWeaponAt(0), isFalse);
+    run.clearWave();
+    expect(run.mergeWeapon(0), isFalse);
+    expect(run.sellWeaponAt(0), isFalse);
+    // Đổi hàng tới khi mua được khẩu thứ hai.
+    int slot() => state().shop!.offers.indexWhere(
+      (offer) =>
+          offer is WeaponOffer &&
+          offer.weapon == const Weapon(WeaponType.pistol),
+    );
+    while (slot() < 0) {
+      run.rerollShopFree();
+    }
+    run.collectVideoGems();
+    expect(run.buy(slot()), isTrue);
+    expect(run.mergeWeapon(1), isTrue);
+    expect(state().loadout.weapons, [
+      const Weapon(WeaponType.pistol, Tier.two),
+    ]);
+  });
+
+  test('shop actions are ignored during a wave', () {
+    final before = state();
+    run
+      ..buy(0)
+      ..toggleHeld(0)
+      ..rerollShop()
+      ..rerollShopFree()
+      ..collectVideoGems()
+      ..leaveShop();
+    expect(state(), before);
+  });
+
+  test('a card that is not on offer cannot be taken', () {
+    run
+      ..collectGems(5)
+      ..clearWave();
+    final before = state();
+    final missing = [
+      for (final stat in StatType.values) UpgradeCard(stat, Tier.four),
+    ].firstWhere((card) => !before.cards.contains(card));
+    run.chooseUpgrade(missing);
+    expect(state(), before);
+  });
+
+  test('cards can be rerolled any number of times', () {
+    run
+      ..collectGems(5)
+      ..clearWave();
+    for (var i = 0; i < 5; i++) {
+      final before = state().cards;
+      run.rerollUpgrades();
+      expect(state().cards, isNot(before));
+      expect(state().cards, hasLength(4));
+    }
+    expect(state().wallet.pendingUpgrades, 1);
+    expect(state().usedRewardedAd, isTrue);
+  });
+
+  test('revive restores half hp any number of times', () {
+    for (var i = 0; i < 3; i++) {
+      run.takeDamage(1000);
+      expect((state().phase, state().hp), (RunPhase.reviving, 0));
+      run.revive();
+      expect((state().phase, state().hp), (RunPhase.playing, 55));
+    }
+    run
+      ..die()
+      ..declineRevive();
+    expect(state().phase, RunPhase.finished);
+    expect(state().ending, RunEnding.died);
+  });
+
+  test('healing stops at max hp', () {
+    run
+      ..takeDamage(3)
+      ..heal(2);
+    expect(state().hp, 109);
+    run.heal(5);
+    expect(state().hp, 110);
+  });
+
+  test('running out of time against the boss ends without a revive', () {
+    run.loseToClock();
+    expect(state().phase, RunPhase.finished);
+    expect(state().ending, RunEnding.timeUp);
+    run.revive();
+    expect(state().phase, RunPhase.finished);
+  });
+
+  test('score counts kills and the seconds of every wave so far', () {
     for (var i = 0; i < 38; i++) {
       run.addKill();
     }
     run
-      ..updateClock(50)
+      ..clearWave()
+      ..leaveShop()
+      ..updateClock(15)
       ..win();
-    expect(state().score, 38 * 10 + 130 * 5);
-    expect(state().coins, 20);
-    run
-      ..doubleCoins()
-      ..doubleCoins();
-    expect(state().coins, 40);
+    // Đợt 1 đủ 20 giây, đợt 2 mới qua 10 giây.
+    expect(state().score, 38 * 10 + 30 * 5);
+    expect(state().coins, 10);
     final progress = container.read(progressRepositoryProvider).current;
-    expect(progress.coins, 40);
-    // Video x2 không nhân XP người chơi.
-    expect(progress.totalXp, 1030);
+    expect(progress.coins, 10);
+    expect(progress.totalXp, 530);
+    expect(progress.completedRuns, 1);
   });
 
-  test('restart clears once-per-run rewards', () {
+  test('result videos add coins only after the run, without xp', () {
+    run.collectVideoCoins();
+    expect(state().videoCoins, 0);
+    run.win();
+    final progress = container.read(progressRepositoryProvider);
+    final before = progress.current;
     run
-      ..die()
-      ..revive()
-      ..win()
-      ..doubleCoins()
-      ..restart();
-    expect(state().phase, RunPhase.playing);
-    expect(state().reviveUsed, isFalse);
-    expect(state().coinsDoubled, isFalse);
+      ..collectVideoCoins()
+      ..collectVideoCoins();
+    expect(state().videoCoins, 40);
+    expect(progress.current.coins, before.coins + 40);
+    expect(progress.current.totalXp, before.totalXp);
   });
 }
