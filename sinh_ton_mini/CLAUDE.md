@@ -307,6 +307,8 @@ Banner 320x50 ở đáy Trang chủ, giữ chỗ sẵn để không đẩy nút 
 
 ID thật nằm trong hai file git bỏ qua: `android/ad_ids.local.properties` và `ios/ad_ids.local.xcconfig` (mẫu là file `ad_ids.example.*` cạnh đó). Bản release dùng ID thật và dừng build nếu thiếu; iOS Simulator cũng dùng ID thật khi có file, vì AdMob luôn coi simulator là thiết bị thử. Debug và profile trên máy thật dùng ID thử nghiệm. ID được chọn ở `android/app/build.gradle.kts` và `ios/Flutter/AdIds.xcconfig`, Dart đọc lại qua `AdUnitIds.load()`. Hiện iOS dùng tạm ID của app Android; cần bộ ID iOS riêng nếu phát hành iOS.
 
+Bản đưa lên Play ký bằng khóa ghi trong `android/key.properties` (git bỏ qua, gồm `storeFile`, `storePassword`, `keyAlias`, `keyPassword`). Thiếu file này thì APK release không được ký và build AAB dừng lại. R8 chỉ chạy ở bản release, nên phải mở thử bản release trên Android trước khi phát hành.
+
 App ID mẫu trong `AndroidManifest.xml` và `Info.plist`, cùng yêu cầu phiên bản hệ điều hành: lấy theo trang quick-start của AdMob cho Flutter.
 
 ## 7. Lưu dữ liệu

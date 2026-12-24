@@ -19,6 +19,12 @@ val realAdIds = Properties().apply {
     if (file.exists()) file.reader().use { load(it) }
 }
 
+// Khóa ký bản đưa lên Play, chỉ có trên máy phát hành.
+val uploadKeyFile = rootProject.file("key.properties")
+val uploadKey = Properties().apply {
+    if (uploadKeyFile.exists()) uploadKeyFile.reader().use { load(it) }
+}
+
 android {
     namespace = "com.renolation.sinhton"
     compileSdk = flutter.compileSdkVersion
@@ -44,11 +50,22 @@ android {
         for ((name, id) in testAdIds) manifestPlaceholders["ad_$name"] = id
     }
 
+    signingConfigs {
+        if (uploadKeyFile.exists()) {
+            create("upload") {
+                storeFile = file(uploadKey.getProperty("storeFile"))
+                storePassword = uploadKey.getProperty("storePassword")
+                keyAlias = uploadKey.getProperty("keyAlias")
+                keyPassword = uploadKey.getProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            // Chưa có khóa thì để trống, không ký tạm bằng khóa debug.
+            signingConfig = signingConfigs.findByName("upload")
+            proguardFiles("proguard-rules.pro")
             for (name in testAdIds.keys) {
                 manifestPlaceholders["ad_$name"] = realAdIds.getProperty(name, "")
             }
@@ -71,6 +88,18 @@ tasks.matching { it.name == "preReleaseBuild" }.configureEach {
                         "android/ad_ids.example.properties to ad_ids.local.properties and fill it in.",
                 )
             }
+        }
+    }
+}
+
+// Play từ chối AAB chưa ký, nên dừng sớm thay vì tạo ra file không dùng được.
+tasks.matching { it.name == "bundleRelease" }.configureEach {
+    doFirst {
+        if (!uploadKeyFile.exists()) {
+            throw GradleException(
+                "android/key.properties is missing. It must set storeFile, " +
+                    "storePassword, keyAlias and keyPassword of the upload key.",
+            )
         }
     }
 }
