@@ -1,4 +1,4 @@
-package com.example.sinh_ton_mini
+package com.renolation.sinhton
 
 import android.content.pm.PackageManager
 import io.flutter.embedding.android.FlutterActivity

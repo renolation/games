@@ -1,6 +1,6 @@
 # CLAUDE.md — Sinh tồn mini
 
-Game mobile sinh tồn 2D, màn dọc, theo hướng Brotato: mỗi ván 10 đợt quái (gần 7 phút), giữa các đợt chọn nâng cấp và vào cửa hàng. Người chơi chỉ điều khiển di chuyển, vũ khí tự bắn. Nền tảng: Android, iOS. Ngôn ngữ giao diện: tiếng Việt.
+Game mobile sinh tồn 2D, màn dọc, theo hướng Brotato: mỗi ván 10 đợt quái (gần 7 phút), giữa các đợt chọn nâng cấp và vào cửa hàng. Người chơi chỉ điều khiển di chuyển, vũ khí tự bắn. Nền tảng: Android, iOS. Ngôn ngữ giao diện: tiếng Việt. Tên gói trên cả hai nền tảng: `com.renolation.sinhton`.
 
 **Trạng thái:** code đã theo luật bản 2 (đợt quái) mô tả trong file này.
 
