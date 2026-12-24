@@ -1,5 +1,6 @@
 import 'package:flame/extensions.dart';
 import 'package:flame/game.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -466,6 +467,30 @@ void main() {
     expect(paused.x, greaterThan(100));
     await settle(tester);
     expect(fire.projectiles.single.position, paused);
+  });
+
+  testWidgets('settings opens the licences and comes back', (tester) async {
+    LicenseRegistry.addLicense(
+      () => Stream.value(
+        const LicenseEntryWithLineBreaks(['sample_package'], 'Sample licence'),
+      ),
+    );
+    addTearDown(LicenseRegistry.reset);
+    tester.platformDispatcher.textScaleFactorTestValue = 1.5;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await start(tester, size: const Size(320, 568));
+    await tap(tester, AppStrings.settings);
+    await tap(tester, AppStrings.licenses);
+    expect(find.byType(LicensePage), findsOneWidget);
+    expect(find.text(AppStrings.appName), findsOneWidget);
+    await tap(tester, 'sample_package');
+    expect(find.text('Sample licence'), findsOneWidget);
+    await tester.pageBack();
+    await settle(tester);
+    await tester.pageBack();
+    await settle(tester);
+    expect(find.byType(LicensePage), findsNothing);
+    expect(find.text(AppStrings.settingsTitle), findsOneWidget);
   });
 
   // Tràn layout làm test hỏng, nên chỉ cần đi qua mọi màn trên máy nhỏ.

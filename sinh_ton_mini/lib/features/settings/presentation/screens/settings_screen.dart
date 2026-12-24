@@ -45,6 +45,14 @@ class SettingsScreen extends ConsumerWidget {
               onPressed: ref.read(adServiceProvider).showPrivacyOptions,
             ),
           ],
+          const SizedBox(height: 20),
+          MenuButton(
+            label: AppStrings.licenses,
+            onPressed: () => showLicensePage(
+              context: context,
+              applicationName: AppStrings.appName,
+            ),
+          ),
           const SizedBox(height: 40),
           const Spacer(flex: 2),
           MenuButton(

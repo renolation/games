@@ -284,6 +284,7 @@ abstract final class AppStrings {
   // Cài đặt
   static const settingsTitle = 'CÀI ĐẶT';
   static const adPrivacy = 'Quyền riêng tư quảng cáo';
+  static const licenses = 'Giấy phép mã nguồn mở';
   static const back = 'Quay lại';
   static String music(bool on) => 'Nhạc: ${_onOff(on)}';
   static String sound(bool on) => 'Âm thanh: ${_onOff(on)}';

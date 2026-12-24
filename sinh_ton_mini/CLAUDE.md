@@ -6,6 +6,8 @@ Game mobile sinh tồn 2D, màn dọc, theo hướng Brotato: mỗi ván 10 đ�
 
 Bản vẽ bản 2 nằm trên canvas thiết kế, trang "Sinh tồn mini · Đợt quái"; chưa xuất ảnh ra `docs/blueprint/`. Ảnh đang có trong `docs/blueprint/` là bản 1: `01` tổng quan, `02` hệ thống quảng cáo dùng chung, `03`–`09` bảy màn hình, `10` Kho skin, `11` danh sách 10 skin, `12` Trang chủ, `13` Kết quả. Chỉ dùng chúng cho phần bản 2 không đổi: theme, Trang chủ, Tạm dừng, Cài đặt, hình nhân vật. Nếu bản vẽ và file này khác nhau thì theo file này.
 
+Biểu tượng app: Gà Chiến cầm kiếm và súng trên nền tia xanh; ảnh gốc là các SVG trong `tool/icon/`, sửa xong chạy `tool/generate_icons.sh` để tạo lại mọi cỡ cho Android và iOS.
+
 Quy ước kiến trúc và code (Flame, Riverpod, Clean Architecture) nằm ở `../CLAUDE.md`. Đọc file đó trước.
 
 ## 1. Quy tắc làm việc
@@ -56,7 +58,7 @@ Theo Clean Architecture ở `../CLAUDE.md`, với các feature:
 | Tạm dừng | Tiếp tục, Cài đặt, Bỏ ván | Đang chơi, Cài đặt, Kết quả |
 | Hồi sinh | Đợt đang chơi; nút video hồi sinh; "Không, xem kết quả" | Đang chơi, Kết quả |
 | Kết quả | Tiêu đề và một dòng cho biết ván kết thúc vì sao; điểm, đợt đạt được, số quái hạ, xu, XP nhận và Level, vũ khí cuối ván; thẻ "Mở nhân vật mới" nếu có; video thêm 20 xu; Chơi lại; Trang chủ | Chọn nhân vật, Trang chủ |
-| Cài đặt | Nhạc, Âm thanh, Rung, Quyền riêng tư quảng cáo, quay lại | Màn trước đó |
+| Cài đặt | Nhạc, Âm thanh, Rung, Quyền riêng tư quảng cáo, Giấy phép mã nguồn mở (màn có sẵn của Flutter), quay lại | Màn trước đó |
 
 Các màn mở trong ván (từ Lên cấp đến Kết quả) dùng `overlays` của `GameWidget`. Cài đặt mở từ Tạm dừng phải quay về đúng ván đang dở.
 
