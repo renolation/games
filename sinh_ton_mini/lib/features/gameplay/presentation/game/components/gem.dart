@@ -45,17 +45,16 @@ class Gem extends PositionComponent with HasGameReference<SurvivalGame> {
       ..setFrom(game.player.position)
       ..sub(position);
     final distance = _step.length;
-    final homeSpeed = game.gemHomeSpeed(distance);
-    _isAttracted =
-        _isAttracted ||
-        homeSpeed != null ||
-        distance <= game.stats.magnetRadius;
+    _isAttracted = _isAttracted || distance <= game.stats.magnetRadius;
     if (!_isAttracted) return;
-    final travel = max(homeSpeed ?? 0, Balance.gemSpeed) * dt;
+    final travel = Balance.gemSpeed * dt;
     if (distance - travel <= Balance.playerRadius) return game.collectGem(this);
     position.addScaled(_step, min(1, travel / distance));
   }
 
   @override
-  void render(Canvas canvas) => canvas.drawPath(_path, _paint);
+  void render(Canvas canvas) {
+    if (!game.gemBlinkVisible) return;
+    canvas.drawPath(_path, _paint);
+  }
 }

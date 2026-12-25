@@ -96,16 +96,16 @@ void main() {
     expect(bought.reroll(Random(3), rich)!.shop.offers, isNot(contains(null)));
   });
 
-  test('reroll costs 4, then 2 more each time, and resets next shop', () {
+  test('reroll costs 7, then 4 more each time, and resets next shop', () {
     var shop = open();
-    var wallet = const RunWallet(gems: 17);
-    for (final price in [4, 6]) {
+    var wallet = const RunWallet(gems: 20);
+    for (final price in [7, 11]) {
       expect(shop.rerollPrice, price);
       (:shop, :wallet) = shop.reroll(Random(1), wallet)!;
     }
-    expect((shop.rerollPrice, wallet.gems), (8, 7));
+    expect((shop.rerollPrice, wallet.gems), (15, 2));
     expect(shop.reroll(Random(1), wallet), isNull);
-    expect(open(wave: 2, previous: shop).rerollPrice, 4);
+    expect(open(wave: 2, previous: shop).rerollPrice, 7);
   });
 
   test('video rerolls are free and do not raise the gem price', () {
@@ -113,7 +113,7 @@ void main() {
     for (var i = 0; i < 3; i++) {
       shop = shop.rerollFree(Random(i))!;
     }
-    expect(shop.rerollPrice, 6);
+    expect(shop.rerollPrice, 11);
   });
 
   test('nothing to reroll when every offer is held', () {
@@ -131,7 +131,7 @@ void main() {
     expect(sellWeapon(0, wallet: wallet, loadout: loadout), isNull);
     final two = loadout.addWeapon(const Weapon(WeaponType.lightningStaff))!;
     final sold = sellWeapon(1, wallet: wallet, loadout: two)!;
-    expect(sold.wallet.gems, 13);
+    expect(sold.wallet.gems, 21);
     expect(sold.wallet.xp, 0);
     expect(sold.loadout.weapons, loadout.weapons);
   });

@@ -90,8 +90,8 @@ void main() {
   ) async {
     final (:game, :state) = await pumpSurvivalGame(tester);
     game
-      ..dropGem(game.player.position + Vector2(65, 0), 2)
-      ..dropGem(game.player.position + Vector2(55, 0), 2);
+      ..dropGem(game.player.position + Vector2(75, 0), 2)
+      ..dropGem(game.player.position + Vector2(65, 0), 2);
     final [far, near] = game.gems.toList();
     await run(tester, game, 0.5);
     expect(near.isMounted, isFalse);
@@ -155,29 +155,28 @@ void main() {
     expect(game.player.isInvulnerable, isFalse);
   });
 
-  testWidgets('a wave ends on time, then every gem flies home', (tester) async {
+  testWidgets('a wave ends on time and leftover gems vanish', (tester) async {
     final (:game, :state) = await pumpSurvivalGame(tester);
     final seconds = Balance.waveSeconds.first;
     // Lệch nửa frame để sai số cộng dồn không rơi đúng vào mốc giây.
     game.update(frame / 2);
+    // Ngọc ở xa, ngoài tầm hút, nên không bị nhặt khi đang chơi.
     game.dropGem(game.player.position + Vector2(700, 0), 1);
-    for (var second = 0; second < seconds; second++) {
+    for (var second = 0; second < seconds - 1; second++) {
       expect(state().secondsLeft, seconds - second);
       game.player.makeInvulnerable(2);
       await run(tester, game, 1);
     }
-    await run(tester, game, frame * 2);
-    expect(game.isWaveOver, isTrue);
+    // Còn khoảng một giây: ngọc ở xa vẫn nằm trên sân, đợt vẫn đang chơi.
+    expect(game.gems, isNotEmpty);
+    expect(state().phase, RunPhase.playing);
+
+    game.player.makeInvulnerable(2);
+    await run(tester, game, 1 + frame * 2);
+    // Hết đợt: dọn quái, đạn và ngọc; ngọc còn lại biến mất, không bay về.
     expect(game.enemies, isEmpty);
     expect(game.enemyFire.projectiles, isEmpty);
-    expect(state().phase, RunPhase.playing);
-    final onGround = game.gems.length;
-    final before = state().wallet.gems;
-    expect(onGround, greaterThan(0));
-
-    await run(tester, game, Balance.waveEndCollectSeconds + 0.1);
     expect(game.gems, isEmpty);
-    expect(state().wallet.gems, greaterThanOrEqualTo(before + onGround));
     expect(state().phase, isNot(RunPhase.playing));
   });
 

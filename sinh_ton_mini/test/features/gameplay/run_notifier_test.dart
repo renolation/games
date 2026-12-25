@@ -90,7 +90,7 @@ void main() {
   test('every pick is used before the next wave, which heals fully', () {
     run
       ..takeDamage(60)
-      ..collectGems(5 + 9)
+      ..collectGems(8 + 14)
       ..clearWave();
     expect(state().phase, RunPhase.levelUp);
     expect(state().wallet.pendingUpgrades, 2);
@@ -138,11 +138,11 @@ void main() {
     expect(state(), before);
   });
 
-  test('videos reroll and give 20 gems any number of times, without xp', () {
+  test('videos reroll and give gems any number of times, without xp', () {
     run.clearWave();
     for (var i = 1; i <= 3; i++) {
       run.collectVideoGems();
-      expect(state().wallet.gems, 20 * i);
+      expect(state().wallet.gems, Balance.videoGems * i);
       expect(run.rerollShopFree(), isTrue);
       expect(state().shop!.rerollPrice, Balance.rerollPriceStart);
     }
@@ -200,7 +200,7 @@ void main() {
 
   test('a card that is not on offer cannot be taken', () {
     run
-      ..collectGems(5)
+      ..collectGems(8)
       ..clearWave();
     final before = state();
     final missing = [
@@ -212,7 +212,7 @@ void main() {
 
   test('cards can be rerolled any number of times', () {
     run
-      ..collectGems(5)
+      ..collectGems(8)
       ..clearWave();
     for (var i = 0; i < 5; i++) {
       final before = state().cards;

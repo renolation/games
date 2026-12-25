@@ -105,14 +105,14 @@ class SurvivalGame extends FlameGame
   Wave _wave = const Wave(1);
   double _elapsed = 0;
 
-  /// Thời gian còn lại để ngọc bay về, hoặc null khi đợt chưa hết giờ.
-  double? _collectLeft;
-
   /// Giá trị đã đẩy sang provider; null để frame đầu của đợt luôn đẩy lại.
   int? _secondsLeft;
 
-  /// Đợt đã hết giờ, chỉ còn chờ ngọc bay về.
-  bool get isWaveOver => _collectLeft != null;
+  /// 5 giây cuối đợt, ngọc trên sân nhấp nháy để nhắc sắp biến mất.
+  bool get _gemsFading => _secondsLeft != null && _secondsLeft! <= 5;
+
+  /// Ngọc có được vẽ ở frame này không; sắp hết đợt thì nhấp nháy ~3 lần/s.
+  bool get gemBlinkVisible => !_gemsFading || (_elapsed * 3).floor().isEven;
 
   RunNotifier get _run => ref.read(runProvider.notifier);
   late final GameFeedback _feedback = ref.read(gameFeedbackProvider);
@@ -156,11 +156,7 @@ class SurvivalGame extends FlameGame
   @override
   void update(double dt) {
     joystick.readDirection(player.direction);
-    if (isWaveOver) {
-      _gatherGems(dt);
-    } else {
-      _advanceWave(dt);
-    }
+    _advanceWave(dt);
     super.update(dt);
   }
 
@@ -185,7 +181,8 @@ class SurvivalGame extends FlameGame
         if (healed > 0) _run.heal(healed);
       case WaveOutcome.cleared:
         _clearDangers();
-        _collectLeft = Balance.waveEndCollectSeconds;
+        _clearGems();
+        _run.clearWave();
       case WaveOutcome.won:
         _run.win();
       case WaveOutcome.lost:
@@ -193,30 +190,21 @@ class SurvivalGame extends FlameGame
     }
   }
 
-  void _gatherGems(double dt) {
-    final left = _collectLeft! - dt;
-    _collectLeft = left;
-    if (left <= 0) gems.toList().forEach(collectGem);
-    if (gems.isEmpty) _run.clearWave();
-  }
-
-  /// Tốc độ để ngọc về kịp trước khi hết đợt hẳn, hoặc null khi đợt còn chạy.
-  double? gemHomeSpeed(double distance) => switch (_collectLeft) {
-    final left? when left > 0 => distance / left,
-    _ => null,
-  };
-
-  /// Đưa sân đấu về đầu đợt mà ván đang ở.
-  void startWave() {
-    _clearDangers();
+  /// Hết đợt, ngọc còn trên sân biến mất; không tự bay về người chơi nữa.
+  void _clearGems() {
     for (final gem in gems) {
       gem.removeFromParent();
     }
     gems.clear();
+  }
+
+  /// Đưa sân đấu về đầu đợt mà ván đang ở.
+  void startWave() {
+    _clearDangers();
+    _clearGems();
     _wave = Wave(ref.read(runProvider).wave);
     _elapsed = 0;
     _secondsLeft = null;
-    _collectLeft = null;
     _spawner.reset();
     _regeneration.reset();
     player.reset();

@@ -5,14 +5,14 @@ void main() {
   test('collected gems are both money and xp', () {
     final wallet = const RunWallet().collect(4);
     expect((wallet.gems, wallet.xp, wallet.level), (4, 4, 1));
-    final next = wallet.collect(1);
-    expect((next.gems, next.xp, next.level), (5, 0, 2));
+    final next = wallet.collect(4);
+    expect((next.gems, next.xp, next.level), (8, 0, 2));
     expect(next.pendingUpgrades, 1);
   });
 
   test('several levels at once queue one pick each, lowest level first', () {
-    // 5 + 9 + 13 = 27 XP đưa cấp 1 lên cấp 4.
-    var wallet = const RunWallet().collect(28);
+    // 8 + 14 + 20 = 42 XP đưa cấp 1 lên cấp 4.
+    var wallet = const RunWallet().collect(43);
     expect((wallet.level, wallet.xp, wallet.pendingUpgrades), (4, 1, 3));
     final levels = <int>[];
     while (wallet.pendingUpgrades > 0) {
@@ -24,8 +24,8 @@ void main() {
   });
 
   test('spending keeps xp and is refused without enough gems', () {
-    final wallet = const RunWallet().collect(7);
-    final paid = wallet.spend(7)!;
+    final wallet = const RunWallet().collect(10);
+    final paid = wallet.spend(10)!;
     expect((paid.gems, paid.level, paid.xp), (0, 2, 2));
     expect(paid.spend(1), isNull);
   });

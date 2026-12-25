@@ -2,7 +2,7 @@
 
 Game mobile sinh tồn 2D, màn dọc, theo hướng Brotato: mỗi ván 10 đợt quái (gần 7 phút), giữa các đợt chọn nâng cấp và vào cửa hàng. Người chơi chỉ điều khiển di chuyển, vũ khí tự bắn. Nền tảng: Android, iOS. Ngôn ngữ giao diện: tiếng Việt. Tên gói trên cả hai nền tảng: `com.renolation.sinhton`.
 
-**Trạng thái:** code đã theo luật bản 2 (đợt quái) mô tả trong file này.
+**Trạng thái:** code đã theo luật bản 2 (đợt quái) mô tả trong file này. Đang mở rộng sang chế độ Phiêu lưu (mục 11): đã đổi cân bằng ngọc/giá, joystick nổi bên phải, bỏ tự thu ngọc cuối màn; phần bản đồ, màn hình, quái và trùm mới chưa code.
 
 Bản vẽ bản 2 nằm trên canvas thiết kế, trang "Sinh tồn mini · Đợt quái"; chưa xuất ảnh ra `docs/blueprint/`. Ảnh đang có trong `docs/blueprint/` là bản 1: `01` tổng quan, `02` hệ thống quảng cáo dùng chung, `03`–`09` bảy màn hình, `10` Kho skin, `11` danh sách 10 skin, `12` Trang chủ, `13` Kết quả. Chỉ dùng chúng cho phần bản 2 không đổi: theme, Trang chủ, Tạm dừng, Cài đặt, hình nhân vật. Nếu bản vẽ và file này khác nhau thì theo file này.
 
@@ -52,7 +52,7 @@ Theo Clean Architecture ở `../CLAUDE.md`, với các feature:
 | Chọn vũ khí đầu | 6 vũ khí Bậc I: nhóm, mô tả, sát thương, nhịp bắn | Đang chơi (đợt 1) |
 | Đang chơi | Thanh máu, số ngọc, đồng hồ đếm ngược của đợt, "Đợt n / 10", nút tạm dừng 44x44, cần ảo góc trái dưới; đợt 10 thêm thanh máu trùm | Lên cấp, Cửa hàng, Tạm dừng, Hồi sinh, Kết quả |
 | Lên cấp | 4 thẻ nâng cấp, số lượt còn lại, nút video đổi 4 lựa chọn, link "Có thể nhận được gì?" | Cửa hàng, Tỉ lệ nhận |
-| Cửa hàng | Số ngọc, 4 món (mua, giữ), đổi bằng ngọc, đổi bằng video, video nhận 20 ngọc, 6 ô vũ khí để ghép và bán | Đợt kế tiếp, Tỉ lệ nhận, Chỉ số và đồ |
+| Cửa hàng | Số ngọc, 4 món (mua, giữ), đổi bằng ngọc, đổi bằng video, video nhận 35 ngọc, 6 ô vũ khí để ghép và bán | Đợt kế tiếp, Tỉ lệ nhận, Chỉ số và đồ |
 | Tỉ lệ nhận | 2 tab: Nâng cấp (theo cấp) và Cửa hàng (theo đợt), kèm danh sách mọi thứ có thể ra | Màn trước đó |
 | Chỉ số và đồ | 12 chỉ số, thưởng bộ vũ khí, đồ đang mang | Cửa hàng |
 | Tạm dừng | Tiếp tục, Cài đặt, Bỏ ván | Đang chơi, Cài đặt, Kết quả |
@@ -73,9 +73,9 @@ Các màn mở trong ván (từ Lên cấp đến Kết quả) dùng `overlays` 
 Số liệu là giá trị khởi đầu, sẽ chỉnh sau khi chơi thử. Đơn vị: pixel logic.
 
 - Sân đấu 1600x1600, camera bám người chơi, không đi ra ngoài biên.
-- **Người chơi:** máu 100, tốc độ 140/s, bán kính hút ngọc 60. Trúng đòn thì bất tử 0,5 s.
+- **Người chơi:** máu 100, tốc độ 140/s, bán kính hút ngọc 70. Trúng đòn thì bất tử 0,5 s.
 - **Vòng chơi:** đợt quái → Lên cấp (nếu có lượt) → Cửa hàng → đợt kế tiếp. Đầu mỗi đợt hồi đầy máu.
-- **Hết đợt** khi đồng hồ về 0: quái và đạn còn lại biến mất, ngọc còn trên sân bay hết về người chơi. Riêng đợt 10 xem mục Trùm.
+- **Hết đợt** khi đồng hồ về 0: quái và đạn còn lại biến mất, ngọc còn trên sân cũng biến mất (không tự bay về); 5 giây cuối đợt ngọc nhấp nháy để nhắc. Riêng đợt 10 xem mục Trùm.
 - **Rời app giữa đợt** thì khi quay lại gặp màn Tạm dừng, trận đứng yên. Đang ở màn khác trong ván thì giữ nguyên màn đó. Quảng cáo hoặc bảng xin đồng ý che app thì không tính là rời app: đóng xong trở lại đúng trạng thái trước đó.
 - **Thắng:** hạ Vua Slime ở đợt 10. **Thua:** máu về 0 mà không hồi sinh, hoặc hết 60 s của đợt 10 mà chưa hạ được trùm.
 
@@ -97,9 +97,9 @@ Số liệu là giá trị khởi đầu, sẽ chỉnh sau khi chơi thử. Đơ
 
 | Địch | Từ đợt | Máu | Tốc độ | Sát thương | Ngọc |
 |---|---|---|---|---|---|
-| Slime | 1 | 20 | 60 | 10 | 1 |
-| Dơi | 4 | 12 | 110 | 8 | 1 |
-| Khổng lồ | 6 | 80 | 40 | 20 | 5 |
+| Slime | 1 | 20 | 60 | 10 | 2 |
+| Dơi | 4 | 12 | 110 | 8 | 2 |
+| Khổng lồ | 6 | 80 | 40 | 20 | 8 |
 
 - Mỗi đợt sau đợt 1: máu quái +20%, sát thương quái (thân và đạn) +8% so với gốc.
 - Sinh địch ngoài vùng nhìn của camera; khoảng cách giữa hai lần giảm đều từ 1,2 s ở đợt 1 xuống 0,5 s ở đợt 9. Tối đa 80 địch cùng lúc.
@@ -109,7 +109,7 @@ Số liệu là giá trị khởi đầu, sẽ chỉnh sau khi chơi thử. Đơ
 ### Ngọc và cấp trong ván
 
 - Ngọc rơi từ quái, vừa là XP vừa là tiền trong cửa hàng. Tiêu ngọc không làm giảm XP. Ngọc từ video chỉ là tiền, không cộng XP.
-- Từ cấp n lên n+1 cần `5 + (n - 1) * 4` XP. Lên cấp giữa đợt không dừng game: mỗi cấp tích một lượt chọn, dùng ở màn Lên cấp sau khi hết đợt.
+- Từ cấp n lên n+1 cần `8 + (n - 1) * 6` XP. Lên cấp giữa đợt không dừng game: mỗi cấp tích một lượt chọn, dùng ở màn Lên cấp sau khi hết đợt.
 - Ngọc, cấp, chỉ số, vũ khí và đồ mất khi hết ván. **Xu** là tiền giữ lại giữa các ván, không dùng trong cửa hàng.
 
 ### Nâng cấp
@@ -151,12 +151,12 @@ Mang tối đa 6, mỗi món tự bắn địch gần nhất trong tầm của n
 
 | Vũ khí | Nhóm | Sát thương | Nhịp | Tầm | Đặc điểm | Giá |
 |---|---|---|---|---|---|---|
-| Súng lục | Súng | 12 | 1,0 s | 220 | bắn thẳng | 15 |
-| Súng hoa cải | Súng | 6 x 4 viên | 1,5 s | 150 | xòe rộng | 18 |
-| Nỏ tre | Ném | 18 | 1,4 s | 280 | xuyên 2 quái | 19 |
-| Phi tiêu | Ném | 7 | 0,55 s | 200 | bắn nhanh | 13 |
-| Gậy sét | Phép | 10 | 1,2 s | 210 | sét nhảy sang 2 quái | 20 |
-| Kiếm gỗ | Chém | 20 | 1,1 s | 90 | quét ngang, đẩy lùi | 17 |
+| Súng lục | Súng | 12 | 1,0 s | 220 | bắn thẳng | 27 |
+| Súng hoa cải | Súng | 6 x 4 viên | 1,5 s | 150 | xòe rộng | 32 |
+| Nỏ tre | Ném | 18 | 1,4 s | 280 | xuyên 2 quái | 34 |
+| Phi tiêu | Ném | 7 | 0,55 s | 200 | bắn nhanh | 23 |
+| Gậy sét | Phép | 10 | 1,2 s | 210 | sét nhảy sang 2 quái | 36 |
+| Kiếm gỗ | Chém | 20 | 1,1 s | 90 | quét ngang, đẩy lùi | 31 |
 
 - Bậc I đến IV: sát thương x1 / x1,5 / x2 / x2,5; giá x1 / x1,8 / x2,6 / x3,4 (làm tròn).
 - **Ghép:** hai món cùng loại cùng bậc thành một món bậc cao hơn, tối đa Bậc IV. Mua khi đã đủ 6 ô thì chỉ được nếu có món cùng loại cùng bậc để ghép ngay.
@@ -167,7 +167,7 @@ Mang tối đa 6, mỗi món tự bắn địch gần nhất trong tầm của n
 
 - Mỗi lần vào hiện 4 món. Mỗi ô: 50% vũ khí, 50% đồ; trong cùng nhóm tỉ lệ như nhau.
 - **Giữ:** món được giữ không mất khi đổi hàng và còn lại ở cửa hàng lần sau.
-- **Đổi bằng ngọc:** 4 ngọc, mỗi lần đổi tăng thêm 2, về 4 ở cửa hàng lần sau. Đổi bằng video miễn phí và không làm tăng giá này.
+- **Đổi bằng ngọc:** 7 ngọc, mỗi lần đổi tăng thêm 4, về 7 ở cửa hàng lần sau. Đổi bằng video miễn phí và không làm tăng giá này.
 
 | Vừa xong đợt | Bậc I | Bậc II | Bậc III | Bậc IV |
 |---|---|---|---|---|
@@ -180,12 +180,12 @@ Mang tối đa 6, mỗi món tự bắn địch gần nhất trong tầm của n
 
 | Đồ | Cộng | Trừ | Giá |
 |---|---|---|---|
-| Bánh mì | +12 máu tối đa | | 14 |
-| Ớt hiểm | +10% sát thương | −5 máu tối đa | 18 |
-| Dép lào | +8% tốc độ chạy | −1 giáp | 12 |
-| Nón lá | +3 giáp | −4% tốc độ chạy | 16 |
-| Cà phê sữa | +12% tốc độ bắn | −3 giáp | 19 |
-| Nam châm | +30% tầm hút ngọc | | 10 |
+| Bánh mì | +12 máu tối đa | | 25 |
+| Ớt hiểm | +10% sát thương | −5 máu tối đa | 32 |
+| Dép lào | +8% tốc độ chạy | −1 giáp | 22 |
+| Nón lá | +3 giáp | −4% tốc độ chạy | 29 |
+| Cà phê sữa | +12% tốc độ bắn | −3 giáp | 34 |
+| Nam châm | +30% tầm hút ngọc | | 18 |
 
 ### Điểm, xu, nâng cấp vĩnh viễn
 
@@ -266,7 +266,7 @@ Mọi lời gọi plugin đi qua `AdService`; mọi quyết định "có đượ
 |---|---|---|
 | Lên cấp | Đổi 4 lựa chọn | Không giới hạn |
 | Cửa hàng | Đổi các món không giữ | Không giới hạn |
-| Cửa hàng | 20 ngọc | Không giới hạn |
+| Cửa hàng | 35 ngọc | Không giới hạn |
 | Hồi sinh | 50% máu, đẩy địch ra khỏi bán kính 200, xóa đạn quái, bất tử 2 s, đợt chạy tiếp | Không giới hạn |
 | Kết quả | 20 xu | Không giới hạn |
 
@@ -328,7 +328,7 @@ Kỷ lục, xu, cấp nâng cấp vĩnh viễn, tổng XP người chơi, nhân 
 - XP, điểm, xu, giá nâng cấp.
 - Level người chơi: 0, 399, 400, 999, 1000 XP; lên nhiều Level trong một ván; video thêm xu không đổi XP.
 - Nhân vật: khóa ngay trước và mở đúng ở Level yêu cầu; không dùng được nhân vật bị khóa; dữ liệu lưu sai thì về Gà Chiến; chỉ số cộng trừ đúng bảng.
-- Đợt: đúng độ dài và loại quái; hết đợt thì dọn quái, đạn và gom ngọc; đợt 10 chỉ thắng khi hạ trùm, hết giờ thì thua và không mời hồi sinh; hồi sinh không đổi đồng hồ và máu trùm.
+- Đợt: đúng độ dài và loại quái; hết đợt thì dọn quái, đạn và xóa ngọc còn lại (không gom); đợt 10 chỉ thắng khi hạ trùm, hết giờ thì thua và không mời hồi sinh; hồi sinh không đổi đồng hồ và máu trùm.
 - Quái bắn đạn: ngoài tầm không bắn; mỗi loại chỉ bắn từ đúng đợt; lấy đà 0,4 s; không quá 12 viên; bay tối đa 320; bất tử thì đạn xuyên qua; hồi sinh và ván mới xóa đạn; tạm dừng thì đạn đứng yên.
 - Nâng cấp: 4 thẻ không trùng, bỏ loại đã chạm giới hạn; mỗi bảng tỉ lệ cộng đủ 100%; bảo đảm Bậc II ở cấp 5, 10, 15, 20.
 - Cửa hàng: thiếu ngọc không mua được; giữ món qua lần đổi; giá đổi tăng rồi về 4; đủ 6 ô; ghép tới Bậc IV; không bán món cuối.
@@ -359,6 +359,44 @@ Mốc 1–15 đã xong. Chưa kiểm được: hiệu năng trên máy thật (m
 
 **Một mốc xong khi:** chạy được trên máy hoặc giả lập, `flutter analyze` không lỗi, test qua, và đã nói rõ phần nào chưa kiểm được.
 
+## 11. Chế độ Phiêu lưu (đang làm)
+
+Mở rộng từ chế độ đợt quái: gộp các màn thành bản đồ. Thiết kế nằm trên canvas, trang "Sinh tồn mini · Phiêu lưu". Nếu canvas và file này khác nhau thì theo file này.
+
+**Cấu trúc:** 5 bản đồ, mỗi bản đồ 10 màn. Một màn là một đợt quái như hiện nay; màn 10 là trùm của bản đồ. Hạ trùm màn 10 thì mở bản đồ kế. Bản đồ đã mở chơi lại bất cứ lúc nào.
+
+**Giữ và mất:**
+- Vũ khí, đồ, ngọc, cấp trong ván: giữ suốt 10 màn của một bản đồ; sang bản đồ mới bắt đầu lại từ đầu.
+- Xu, Level người chơi, nhân vật, nâng cấp vĩnh viễn: giữ mãi như cũ.
+- Qua mỗi màn game tự lưu; thoát ra vào lại thì chơi tiếp từ màn đang dở (checkpoint theo màn).
+- Hết máu mà không hồi sinh: chơi lại từ màn 1 của bản đồ đó.
+
+**Ngọc (đã đổi trong `balance.dart`):**
+- Hết màn, ngọc còn trên sân biến mất; 5 giây cuối màn ngọc nhấp nháy để nhắc. *(đã code)*
+- Ốc Bươu, Muỗi rơi 2 ngọc; Trâu Điên 8; quái riêng của bản đồ 2–5 rơi 4; trùm không rơi.
+- Thưởng qua màn: +10 ngọc, chỉ dùng mua hàng, không cộng XP. *(chưa code)*
+- Tầm hút ngọc gốc 70; XP lên cấp `8 + (n-1)*6`; đổi hàng bắt đầu 7, mỗi lần +4; video nhận 35 ngọc. *(đã code)*
+
+**Giá món Bậc I (đã đổi trong `balance.dart`, hệ số theo bậc giữ nguyên):** Súng lục 27, Súng hoa cải 32, Nỏ tre 34, Phi tiêu 23, Gậy sét 36, Kiếm gỗ 31; Bánh mì 25, Ớt hiểm 32, Dép lào 22, Nón lá 29, Cà phê sữa 34, Nam châm 18.
+
+**Joystick (đã code):** cần ảo nổi, idle mờ ở góc phải dưới; chạm đâu thì tâm cần hiện ở đó, kéo để chạy, nhấc tay cần về góc phải; thanh máu, đồng hồ và nút tạm dừng không nhận cần; chỉ ngón đầu điều khiển; chạm sát mép thì cần lùi vào vừa đủ.
+
+**Quái chung cả 5 bản đồ:** Ốc Bươu (thay Slime), Muỗi (thay Dơi), Trâu Điên (thay Khổng lồ) — đổi tên và hình, chỉ số giữ như bảng đợt quái ở mục 5. Từ màn 3, mỗi bản đồ 2–5 thêm một quái riêng.
+
+**Bản đồ, quái riêng và trùm** (hệ số nhân vào máu và sát thương mọi quái của bản đồ; máu trùm cố định):
+
+| Bản đồ | Tên | Quái riêng (từ màn 3) | Trùm | Máu quái × | Sát thương × | Máu trùm |
+|---|---|---|---|---|---|---|
+| 1 | Đồng Lúa | (không) | Vua Ốc Bươu — nhảy dậm + 8 viên nhớt | 1,0 | 1,0 | 4.500 |
+| 2 | Vườn Sầu Riêng | Sầu Riêng Nổ — tới gần rồi nổ, để mùi 2 s | Vua Sầu Riêng — thả 5 trái con sắp nổ | 1,1 | 1,08 | 5.200 |
+| 3 | Phố Cổ Tan Tầm | Xe Máy Điên — rồ ga rồi lao thẳng | Xe Buýt Số 0 — lao 3 lần, vệt đỏ báo trước | 1,2 | 1,16 | 6.000 |
+| 4 | Vịnh Đảo Đá | Sứa Độc — bắn nọc, trúng thì chậm 30% trong 1,5 s | Thuồng Luồng — phun cầu nước lớn dần ngang sân | 1,3 | 1,24 | 6.800 |
+| 5 | Rừng Chằn Tinh | Ma Trơi — để vệt lửa xanh cháy 3 s | Chằn Tinh — phun lửa từng phần sân | 1,4 | 1,32 | 7.600 |
+
+**Màn hình mới (chưa code):** Chọn bản đồ, Qua màn, Xong bản đồ; cửa hàng dùng giá mới.
+
+**Đã xong trong chế độ này:** cân bằng ngọc/giá, joystick nổi, bỏ tự thu ngọc kèm nhấp nháy. **Chưa làm:** cấu trúc 5 bản đồ × 10 màn và lưu theo màn, mở khoá bản đồ, +10 ngọc thưởng qua màn, màn Chọn bản đồ / Qua màn / Xong bản đồ, 4 quái riêng và 5 trùm, hình phong cách Việt Nam (vẽ bên canvas). Mô phỏng tỉ lệ thắng 5 bản đồ: 78/73/71/66/51% (chưa tính kỹ năng quái mới, đo lại sau khi code).
+
 ## Ngoài phạm vi
 
-Đăng nhập, backend, bảng xếp hạng online, mua trong app, nhiều bản đồ, chế độ vô tận, độ khó chọn được.
+Đăng nhập, backend, bảng xếp hạng online, mua trong app, chế độ vô tận, độ khó chọn được.

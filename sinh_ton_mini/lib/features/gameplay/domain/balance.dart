@@ -33,11 +33,8 @@ abstract final class Balance {
   static const bulletSpinSpeed = 15.0;
 
   /// Viên ngọc lọt vào bán kính này thì bay về phía người chơi.
-  static const magnetRadius = 60.0;
+  static const magnetRadius = 70.0;
   static const gemSpeed = 360.0;
-
-  /// Hết đợt, ngọc còn trên sân bay hết về người chơi trong từng này giây.
-  static const waveEndCollectSeconds = 0.7;
 
   static const bulletSpeed = 420.0;
   static const bulletRadius = 5.0;
@@ -52,7 +49,7 @@ abstract final class Balance {
       speed: 60,
       damage: 10,
       radius: 16,
-      gems: 1,
+      gems: 2,
       imageWidth: 44,
       attack: EnemyAttack(
         damage: 6,
@@ -67,7 +64,7 @@ abstract final class Balance {
       speed: 110,
       damage: 8,
       radius: 14,
-      gems: 1,
+      gems: 2,
       imageWidth: 52,
       attack: EnemyAttack(
         damage: 5,
@@ -82,7 +79,7 @@ abstract final class Balance {
       speed: 40,
       damage: 20,
       radius: 26,
-      gems: 5,
+      gems: 8,
       imageWidth: 72,
       attack: EnemyAttack(
         damage: 14,
@@ -110,7 +107,7 @@ abstract final class Balance {
   static const maxEnemies = 80;
 
   /// XP cần để từ [level] lên cấp kế tiếp.
-  static int xpToNext(int level) => 5 + (level - 1) * 4;
+  static int xpToNext(int level) => 8 + (level - 1) * 6;
 
   /// XP cần để Level người chơi đi từ [level] lên kế tiếp.
   static int playerXpToNext(int level) => 400 + (level - 1) * 200;
@@ -211,7 +208,7 @@ abstract final class Balance {
     ),
   };
 
-  static const videoGems = 20;
+  static const videoGems = 35;
   static const videoCoins = 20;
 
   static const upgradeCardCount = 4;
@@ -285,14 +282,14 @@ abstract final class Balance {
       damage: 12,
       interval: 1.0,
       range: 220,
-      price: 15,
+      price: 27,
     ),
     WeaponType.shotgun: WeaponSpec(
       group: WeaponGroup.gun,
       damage: 6,
       interval: 1.5,
       range: 150,
-      price: 18,
+      price: 32,
       pellets: 4,
     ),
     WeaponType.crossbow: WeaponSpec(
@@ -300,7 +297,7 @@ abstract final class Balance {
       damage: 18,
       interval: 1.4,
       range: 280,
-      price: 19,
+      price: 34,
       pierce: 2,
     ),
     WeaponType.dart: WeaponSpec(
@@ -308,14 +305,14 @@ abstract final class Balance {
       damage: 7,
       interval: 0.55,
       range: 200,
-      price: 13,
+      price: 23,
     ),
     WeaponType.lightningStaff: WeaponSpec(
       group: WeaponGroup.magic,
       damage: 10,
       interval: 1.2,
       range: 210,
-      price: 20,
+      price: 36,
       chain: 2,
     ),
     WeaponType.woodenSword: WeaponSpec(
@@ -323,7 +320,7 @@ abstract final class Balance {
       damage: 20,
       interval: 1.1,
       range: 90,
-      price: 17,
+      price: 31,
     ),
   };
 
@@ -351,32 +348,32 @@ abstract final class Balance {
   };
 
   static const items = {
-    ItemType.bread: ItemSpec(bonus: {StatType.maxHp: 12}, price: 14),
+    ItemType.bread: ItemSpec(bonus: {StatType.maxHp: 12}, price: 25),
     ItemType.chili: ItemSpec(
       bonus: {StatType.damage: 10},
       penalty: {StatType.maxHp: -5},
-      price: 18,
+      price: 32,
     ),
     ItemType.flipFlops: ItemSpec(
       bonus: {StatType.moveSpeed: 8},
       penalty: {StatType.armor: -1},
-      price: 12,
+      price: 22,
     ),
     ItemType.conicalHat: ItemSpec(
       bonus: {StatType.armor: 3},
       penalty: {StatType.moveSpeed: -4},
-      price: 16,
+      price: 29,
     ),
     ItemType.milkCoffee: ItemSpec(
       bonus: {StatType.fireRate: 12},
       penalty: {StatType.armor: -3},
-      price: 19,
+      price: 34,
     ),
-    ItemType.magnet: ItemSpec(bonus: {StatType.magnet: 30}, price: 10),
+    ItemType.magnet: ItemSpec(bonus: {StatType.magnet: 30}, price: 18),
   };
 
   static const shopSlots = 4;
   static const shopWeaponPercent = 50;
-  static const rerollPriceStart = 4;
-  static const rerollPriceStep = 2;
+  static const rerollPriceStart = 7;
+  static const rerollPriceStep = 4;
 }

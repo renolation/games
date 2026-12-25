@@ -24,8 +24,8 @@ void main() {
     test('tiers scale damage and price', () {
       final tiers = [for (final t in Tier.values) Weapon(pistol.type, t)];
       expect([for (final w in tiers) w.baseDamage], [12, 18, 24, 30]);
-      expect([for (final w in tiers) w.price], [15, 27, 39, 51]);
-      expect([for (final w in tiers) w.sellPrice], [7, 13, 19, 25]);
+      expect([for (final w in tiers) w.price], [27, 49, 70, 92]);
+      expect([for (final w in tiers) w.sellPrice], [13, 24, 35, 46]);
     });
 
     test('merging goes up to tier four and no further', () {
@@ -125,7 +125,7 @@ void main() {
       final stats = withItems(const []);
       expect(stats.maxHp, 100);
       expect(stats.moveSpeed, 140);
-      expect(stats.magnetRadius, 60);
+      expect(stats.magnetRadius, 70);
       expect(stats.weaponInterval(pistol), 1);
       expect(stats.weaponRange(pistol), 220);
       expect(stats.damageTaken(10), 10);
@@ -153,7 +153,7 @@ void main() {
         StatType.damage: 25.0,
         StatType.maxHp: -5.0,
       });
-      expect(const Item(ItemType.bread, Tier.two).price, 25);
+      expect(const Item(ItemType.bread, Tier.two).price, 45);
     });
 
     test('duplicate items stack', () {

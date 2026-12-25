@@ -42,7 +42,6 @@ class WeaponRig extends Component with HasGameReference<SurvivalGame> {
   @override
   void update(double dt) {
     super.update(dt);
-    if (game.isWaveOver) return;
     for (final mounted in _mounted) {
       mounted.cooldown -= dt;
       if (mounted.cooldown > 0) continue;

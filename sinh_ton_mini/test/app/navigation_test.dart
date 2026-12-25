@@ -156,14 +156,14 @@ void main() {
     expect(find.byType(OfferCard), findsNWidgets(4));
     await tester.tap(find.text(price).first);
     await settle(tester);
-    expect(find.text(AppStrings.cannotAfford(20)), findsOneWidget);
+    expect(find.text(AppStrings.cannotAfford(Balance.videoGems)), findsOneWidget);
     await tap(tester, AppStrings.reroll);
     expect(find.text(AppStrings.cannotAffordReroll), findsOneWidget);
 
     // Hai video nhận ngọc liên tiếp rồi mua.
-    await watchAd(tester, AppStrings.gainGems(20));
-    await watchAd(tester, AppStrings.gainGems(20));
-    expect(run().wallet.gems, 40);
+    await watchAd(tester, AppStrings.gainGems(Balance.videoGems));
+    await watchAd(tester, AppStrings.gainGems(Balance.videoGems));
+    expect(run().wallet.gems, Balance.videoGems * 2);
     await tester.tap(find.text(price).first);
     await settle(tester);
     expect(find.text(AppStrings.bought), findsOneWidget);
