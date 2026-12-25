@@ -63,6 +63,10 @@ abstract final class Balance {
   static const recoilTime = 0.1;
   static const muzzleFlashTime = 0.07;
 
+  /// Trùm xuất hiện: cú zoom nhẹ rồi giãn ra (chỉ hình).
+  static const bossIntroZoom = 0.15; // zoom thêm tối đa
+  static const bossIntroTime = 0.7; // giây giãn về bình thường
+
   /// Radian mỗi giây, cho loại đạn tự xoay.
   static const bulletSpinSpeed = 15.0;
 

@@ -8,6 +8,7 @@ import '../features/gameplay/presentation/screens/maps_screen.dart';
 import '../features/progression/presentation/screens/characters_screen.dart';
 import '../features/progression/presentation/screens/home_screen.dart';
 import '../features/settings/presentation/screens/settings_screen.dart';
+import 'fade_route.dart';
 
 /// Nơi duy nhất biết màn hình của mọi feature, để các feature không phải
 /// import presentation của nhau.
@@ -20,5 +21,5 @@ Route<void> onGenerateRoute(RouteSettings settings) {
     AppRoutes.settings => const SettingsScreen(),
     _ => const HomeScreen(bottomBar: BannerAdSlot()),
   };
-  return MaterialPageRoute<void>(settings: settings, builder: (_) => screen);
+  return FadePageRoute<void>(settings: settings, builder: (_) => screen);
 }

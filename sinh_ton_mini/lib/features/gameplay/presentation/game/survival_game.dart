@@ -124,6 +124,10 @@ class SurvivalGame extends FlameGame
   double _shakeAmp = 0;
   double _shakeDuration = Balance.shakeDuration;
 
+  // Cú zoom khi trùm xuất hiện.
+  double _bossZoomFor = 0;
+  double _baseZoom = 1;
+
   /// Giá trị đã đẩy sang provider; null để frame đầu của đợt luôn đẩy lại.
   int? _secondsLeft;
 
@@ -190,6 +194,20 @@ class SurvivalGame extends FlameGame
     _advanceWave(dt);
     super.update(dt);
     _applyShake(dt);
+    _applyBossZoom(dt);
+  }
+
+  /// Zoom vào một chút khi trùm hiện rồi giãn về bình thường. Chỉ zoom vào nên
+  /// không lộ ra ngoài biên sân.
+  void _applyBossZoom(double dt) {
+    if (_bossZoomFor <= 0) return;
+    _bossZoomFor -= dt;
+    if (_bossZoomFor <= 0) {
+      camera.viewfinder.zoom = _baseZoom;
+      return;
+    }
+    final t = _bossZoomFor / Balance.bossIntroTime;
+    camera.viewfinder.zoom = _baseZoom * (1 + Balance.bossIntroZoom * t);
   }
 
   /// Rung màn hình [amplitude] px, tắt dần trong [duration] giây. Chỉ dời
@@ -238,6 +256,7 @@ class SurvivalGame extends FlameGame
         _clearGems();
         _run.clearWave(gemsLeftBehind: gemsLeftBehind);
       case WaveOutcome.won:
+        _feedback.vibrate();
         _run.win();
       case WaveOutcome.lost:
         _run.loseToClock();
@@ -268,14 +287,34 @@ class SurvivalGame extends FlameGame
   }
 
   void _summonBoss() {
+    final mapIndex = ref.read(runProvider).mapIndex;
     final summoned = boss = Boss()
       ..appear(
         player.position - Vector2(0, Balance.bossSpawnDistance),
         hp: _wave.bossHp.toDouble(),
-        mapIndex: ref.read(runProvider).mapIndex,
+        mapIndex: mapIndex,
       );
     enemies.add(summoned);
     world.add(summoned);
+    _announceBoss(summoned, mapIndex);
+  }
+
+  /// Màn chào trùm: zoom nhẹ, rung, và hiện tên trùm bay lên.
+  void _announceBoss(Boss summoned, int mapIndex) {
+    _baseZoom = camera.viewfinder.zoom;
+    _bossZoomFor = Balance.bossIntroTime;
+    shake(Balance.shakeSlam, duration: 0.35);
+    _feedback.vibrate();
+    world.add(
+      FloatingText(
+        AppStrings.bossNameUpper(mapIndex),
+        at: summoned.position - Vector2(0, summoned.size.y / 2 + 16),
+        color: const Color(0xFFFB7185),
+        fontSize: 22,
+        rise: 18,
+        life: 1.6,
+      ),
+    );
   }
 
   /// Dọn quái và mọi loại đạn khỏi sân.
