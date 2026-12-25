@@ -35,6 +35,8 @@ class Player extends PositionComponent
   final Vector2 direction = Vector2.zero();
   double speed = Balance.playerSpeed;
   double _invulnerableFor = 0;
+  double _slowFor = 0;
+  double _slowFactor = 1;
 
   bool get isInvulnerable => _invulnerableFor > 0;
 
@@ -42,10 +44,18 @@ class Player extends PositionComponent
     direction.setZero();
     position.setAll(Balance.arenaSize / 2);
     _invulnerableFor = 0;
+    _slowFor = 0;
+    _slowFactor = 1;
   }
 
   void makeInvulnerable(double seconds) =>
       _invulnerableFor = max(_invulnerableFor, seconds);
+
+  /// Nọc Sứa Độc: chỉ còn [factor] tốc độ trong [seconds] giây.
+  void applySlow(double factor, double seconds) {
+    _slowFactor = factor;
+    _slowFor = max(_slowFor, seconds);
+  }
 
   @override
   Future<void> onLoad() async {
@@ -56,10 +66,11 @@ class Player extends PositionComponent
   void update(double dt) {
     super.update(dt);
     _invulnerableFor = max(0, _invulnerableFor - dt);
+    _slowFor = max(0, _slowFor - dt);
 
     const nearest = Balance.playerRadius;
     const furthest = Balance.arenaSize - Balance.playerRadius;
-    final step = speed * dt;
+    final step = speed * (_slowFor > 0 ? _slowFactor : 1) * dt;
     position.setValues(
       (position.x + direction.x * step).clamp(nearest, furthest),
       (position.y + direction.y * step).clamp(nearest, furthest),
@@ -79,6 +90,9 @@ class Player extends PositionComponent
       case EnemyProjectile(isHarmful: true):
         other.owner.remove(other);
         takeHit(other.damage);
+        if (other.slowsPlayer) {
+          applySlow(Balance.jellySlowFactor, Balance.jellySlowDuration);
+        }
     }
   }
 

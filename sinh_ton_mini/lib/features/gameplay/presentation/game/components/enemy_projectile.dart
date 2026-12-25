@@ -33,6 +33,9 @@ class EnemyProjectile extends PositionComponent
   late EnemyFire owner;
   double damage = 0;
 
+  /// Đạn Sứa Độc làm chậm người chơi khi trúng.
+  bool get slowsPlayer => _type == EnemyType.poisonJelly;
+
   /// [type] chỉ quyết định hình của viên đạn.
   void fire(
     EnemyType type,

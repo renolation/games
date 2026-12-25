@@ -169,6 +169,9 @@ abstract final class Balance {
   static const spawnIntervalEnd = 0.5;
   static const maxEnemies = 80;
 
+  /// Số vùng nguy hiểm (mùi, vệt lửa) cùng lúc trên sân.
+  static const maxHazards = 60;
+
   /// XP cần để từ [level] lên cấp kế tiếp.
   static int xpToNext(int level) => 8 + (level - 1) * 6;
 
@@ -263,6 +266,39 @@ abstract final class Balance {
     'assets/maps/island_bay_scene.png',
     'assets/maps/ogre_forest_scene.png',
   ];
+
+  // ----- Hành vi riêng của quái bản đồ 2–5 -----
+
+  /// Sầu Riêng Nổ: tới sát người chơi thì nổ thay vì chạm đòn thường, gây sát
+  /// thương trong [durianExplodeRadius] rồi để lại mùi hại trong [smellDuration]
+  /// giây. Tầm kích nổ tính từ tâm tới tâm người chơi.
+  static const durianTriggerRange = 48.0;
+  static const durianExplodeRadius = 92.0;
+  static const durianExplodeDamage = 24.0;
+  static const smellDuration = 2.0;
+  static const smellRadius = 70.0;
+  static const smellDamagePerSecond = 7.0;
+
+  /// Xe Máy Điên: khi người chơi vào [bikeTriggerRange] thì rồ ga [bikeWindup]
+  /// giây (đứng yên, hiện vẻ lấy đà) rồi lao thẳng theo hướng đã nhắm trong
+  /// [bikeChargeDuration] giây, sau đó nghỉ [bikeChargeCooldown] giây.
+  static const bikeTriggerRange = 300.0;
+  static const bikeWindup = 0.55;
+  static const bikeChargeSpeed = 320.0;
+  static const bikeChargeDuration = 0.7;
+  static const bikeChargeCooldown = 2.4;
+
+  /// Sứa Độc: đạn trúng thì người chơi chỉ còn [jellySlowFactor] tốc độ trong
+  /// [jellySlowDuration] giây.
+  static const jellySlowFactor = 0.7;
+  static const jellySlowDuration = 1.5;
+
+  /// Ma Trơi: cứ [wispDropInterval] giây để lại một vệt lửa xanh cháy
+  /// [wispFireDuration] giây.
+  static const wispDropInterval = 0.32;
+  static const wispFireRadius = 28.0;
+  static const wispFireDamagePerSecond = 8.0;
+  static const wispFireDuration = 3.0;
   static const enemyFromWave = {
     EnemyType.slime: 1,
     EnemyType.bat: 4,

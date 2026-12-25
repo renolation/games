@@ -30,6 +30,7 @@ import 'components/boss.dart';
 import 'components/bullet.dart';
 import 'components/enemy.dart';
 import 'components/gem.dart';
+import 'components/hazard.dart';
 import 'components/floating_joystick.dart';
 import 'components/player.dart';
 import 'components/weapon_rig.dart';
@@ -80,12 +81,17 @@ class SurvivalGame extends FlameGame
     maxSize: Balance.maxPlayerBullets,
   );
   final _gemPool = ComponentPool<Gem>(factory: Gem.new);
+  final _hazardPool = ComponentPool<Hazard>(
+    factory: Hazard.new,
+    maxSize: Balance.maxHazards,
+  );
 
   // Component chỉ rời cây ở frame sau, nên những gì còn hiệu lực trên sân được
   // giữ trong danh sách riêng.
   final List<Enemy> enemies = [];
   final List<Bullet> bullets = [];
   final Set<Gem> gems = {};
+  final List<Hazard> hazards = [];
   late final EnemyFire enemyFire = EnemyFire(
     world,
     limit: Balance.maxEnemyProjectiles,
@@ -247,6 +253,12 @@ class SurvivalGame extends FlameGame
     for (final bullet in bullets.toList()) {
       bullet.expire();
     }
+    for (final hazard in hazards) {
+      hazard
+        ..isActive = false
+        ..removeFromParent();
+    }
+    hazards.clear();
   }
 
   /// Dọn chỗ quanh người chơi để không chết lại ngay khi vừa hồi sinh.
@@ -368,6 +380,38 @@ class SurvivalGame extends FlameGame
       ..play(SoundEffect.hurt)
       ..vibrate();
     _run.takeDamage(stats.damageTaken(amount));
+  }
+
+  /// Sát thương đều của vùng nguy hiểm: không báo âm thanh, giáp vẫn giảm.
+  void burnPlayer(double amount) {
+    if (player.isInvulnerable) return;
+    _run.takeDamage(stats.damageTaken(amount));
+  }
+
+  /// Quái tự biến mất (Sầu Riêng nổ), không tính hạ và không rơi ngọc.
+  void despawnEnemy(Enemy enemy) {
+    if (!enemy.isAlive) return;
+    enemy
+      ..isAlive = false
+      ..removeFromParent();
+    enemies.remove(enemy);
+  }
+
+  void spawnHazard(
+    Vector2 at, {
+    required HazardKind kind,
+    required double radius,
+    required double dps,
+    required double duration,
+  }) {
+    final hazard = _hazardPool.acquire()
+      ..ignite(at, kind: kind, radius: radius, dps: dps, duration: duration);
+    hazards.add(hazard);
+    world.add(hazard);
+  }
+
+  void despawnHazard(Hazard hazard) {
+    if (hazards.remove(hazard)) hazard.removeFromParent();
   }
 
   /// Trùm dậm xuống [center]: trúng khi người chơi còn chạm vào vòng báo.
