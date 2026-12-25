@@ -67,8 +67,9 @@ void main() {
   }
 
   test('the numbers match the design', () {
+    const baseTypes = [EnemyType.slime, EnemyType.bat, EnemyType.giant];
     final attacks = [
-      for (final type in EnemyType.values) Balance.enemies[type]!.attack,
+      for (final type in baseTypes) Balance.enemies[type]!.attack,
     ];
     expect(
       [

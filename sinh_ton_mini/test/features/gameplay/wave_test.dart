@@ -60,6 +60,38 @@ void main() {
     expect(wave.bossHp, 6000);
   });
 
+  test('a map adds its special enemy from wave 3', () {
+    final map2 = Balance.adventureMaps[1]; // Sầu Riêng Nổ.
+    expect(
+      Wave(2, map: map2).enemyTypes,
+      isNot(contains(EnemyType.durianBomb)),
+    );
+    expect(Wave(3, map: map2).enemyTypes, contains(EnemyType.durianBomb));
+    // Bản đồ 1 không có quái riêng.
+    final map1 = Balance.adventureMaps[0];
+    expect(
+      Wave(3, map: map1).enemyTypes,
+      everyElement(isNot(EnemyType.durianBomb)),
+    );
+  });
+
+  test('only the poison jelly among the specials shoots, from wave 3', () {
+    expect(const Wave(3).canShoot(EnemyType.poisonJelly), isTrue);
+    expect(const Wave(2).canShoot(EnemyType.poisonJelly), isFalse);
+    expect(const Wave(10).canShoot(EnemyType.durianBomb), isFalse);
+    expect(const Wave(10).canShoot(EnemyType.crazyBike), isFalse);
+  });
+
+  test('a special enemy scales with the wave growth and the map factors', () {
+    final map4 = Balance.adventureMaps[3]; // ×1,3 máu.
+    final base = Balance.enemies[EnemyType.poisonJelly]!.hp;
+    // Màn 3: tăng theo đợt ×1,4, rồi hệ số bản đồ ×1,3.
+    expect(
+      Wave(3, map: map4).enemyHp(EnemyType.poisonJelly),
+      closeTo(base * 1.4 * 1.3, 1e-9),
+    );
+  });
+
   test('spawn interval shrinks from 1.2s to 0.5s at wave 9, 2s with boss', () {
     expect(const Wave(1).spawnInterval, 1.2);
     expect(const Wave(5).spawnInterval, closeTo(0.85, 1e-9));

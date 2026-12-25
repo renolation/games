@@ -22,16 +22,24 @@ class Wave {
   double get _hpFactor => map?.hpFactor ?? 1.0;
   double get _damageFactor => map?.damageFactor ?? 1.0;
 
-  /// Đợt trùm chỉ sinh thêm Slime.
+  /// Đợt trùm chỉ sinh thêm quái chung đầu tiên.
   List<EnemyType> get enemyTypes => isBoss
       ? const [EnemyType.slime]
       : [
           for (final MapEntry(key: type, value: from)
               in Balance.enemyFromWave.entries)
             if (number >= from) type,
+          // Quái riêng của bản đồ góp mặt từ màn 3.
+          if (map?.specialEnemy case final special?
+              when number >= Balance.specialEnemyFromWave)
+            special,
         ];
 
-  bool canShoot(EnemyType type) => number >= Balance.enemyShootsFromWave[type]!;
+  bool canShoot(EnemyType type) =>
+      number >= (Balance.enemyShootsFromWave[type] ?? waveCountGuard);
+
+  /// Lớn hơn mọi số đợt: quái không có trong bảng bắn thì không bao giờ bắn.
+  static const waveCountGuard = 1 << 30;
 
   /// Khoảng cách giữa hai lần sinh, giảm đều tới đợt ngay trước trùm.
   double get spawnInterval => isBoss

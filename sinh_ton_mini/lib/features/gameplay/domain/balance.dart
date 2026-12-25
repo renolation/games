@@ -90,6 +90,68 @@ abstract final class Balance {
         radius: 12,
       ),
     ),
+    // Quái riêng bản đồ 2–5. Số liệu khởi đầu, chỉnh sau khi chơi thử. Đòn bắn
+    // chỉ dùng cho con có bắn (Sứa Độc); con cận chiến vẫn khai báo để đủ field.
+    EnemyType.durianBomb: EnemyStats(
+      hp: 42,
+      speed: 58,
+      damage: 18,
+      radius: 18,
+      gems: 4,
+      imageWidth: 56,
+      attack: EnemyAttack(
+        damage: 0,
+        interval: 99,
+        range: 0,
+        speed: 1,
+        radius: 1,
+      ),
+    ),
+    EnemyType.crazyBike: EnemyStats(
+      hp: 38,
+      speed: 72,
+      damage: 16,
+      radius: 18,
+      gems: 4,
+      imageWidth: 56,
+      attack: EnemyAttack(
+        damage: 0,
+        interval: 99,
+        range: 0,
+        speed: 1,
+        radius: 1,
+      ),
+    ),
+    EnemyType.poisonJelly: EnemyStats(
+      hp: 30,
+      speed: 48,
+      damage: 10,
+      radius: 16,
+      gems: 4,
+      imageWidth: 52,
+      attack: EnemyAttack(
+        damage: 8,
+        interval: 3.0,
+        range: 220,
+        speed: 150,
+        radius: 8,
+      ),
+    ),
+    EnemyType.willOWisp: EnemyStats(
+      hp: 26,
+      speed: 96,
+      damage: 12,
+      radius: 14,
+      gems: 4,
+      imageWidth: 44,
+      attack: EnemyAttack(
+        damage: 0,
+        interval: 99,
+        range: 0,
+        speed: 1,
+        radius: 1,
+      ),
+    ),
   };
 
   /// Cao chia rộng của ảnh quái và ảnh đạn quái.
@@ -136,11 +198,38 @@ abstract final class Balance {
   /// 1,0 và máu trùm như hằng số [boss], nên giữ y như chế độ đợt quái.
   static const adventureMaps = <AdventureMap>[
     AdventureMap(index: 0, hpFactor: 1.0, damageFactor: 1.0, bossHp: 4500),
-    AdventureMap(index: 1, hpFactor: 1.1, damageFactor: 1.08, bossHp: 5200),
-    AdventureMap(index: 2, hpFactor: 1.2, damageFactor: 1.16, bossHp: 6000),
-    AdventureMap(index: 3, hpFactor: 1.3, damageFactor: 1.24, bossHp: 6800),
-    AdventureMap(index: 4, hpFactor: 1.4, damageFactor: 1.32, bossHp: 7600),
+    AdventureMap(
+      index: 1,
+      hpFactor: 1.1,
+      damageFactor: 1.08,
+      bossHp: 5200,
+      specialEnemy: EnemyType.durianBomb,
+    ),
+    AdventureMap(
+      index: 2,
+      hpFactor: 1.2,
+      damageFactor: 1.16,
+      bossHp: 6000,
+      specialEnemy: EnemyType.crazyBike,
+    ),
+    AdventureMap(
+      index: 3,
+      hpFactor: 1.3,
+      damageFactor: 1.24,
+      bossHp: 6800,
+      specialEnemy: EnemyType.poisonJelly,
+    ),
+    AdventureMap(
+      index: 4,
+      hpFactor: 1.4,
+      damageFactor: 1.32,
+      bossHp: 7600,
+      specialEnemy: EnemyType.willOWisp,
+    ),
   ];
+
+  /// Quái riêng của bản đồ xuất hiện từ màn này.
+  static const specialEnemyFromWave = 3;
   static const enemyFromWave = {
     EnemyType.slime: 1,
     EnemyType.bat: 4,
@@ -150,6 +239,7 @@ abstract final class Balance {
     EnemyType.slime: 3,
     EnemyType.bat: 5,
     EnemyType.giant: 7,
+    EnemyType.poisonJelly: specialEnemyFromWave,
   };
   static const enemyHpPercentPerWave = 20;
   static const enemyDamagePercentPerWave = 8;
