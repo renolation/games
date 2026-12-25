@@ -2,7 +2,7 @@
 
 Game mobile sinh tồn 2D, màn dọc, theo hướng Brotato: mỗi ván 10 đợt quái (gần 7 phút), giữa các đợt chọn nâng cấp và vào cửa hàng. Người chơi chỉ điều khiển di chuyển, vũ khí tự bắn. Nền tảng: Android, iOS. Ngôn ngữ giao diện: tiếng Việt. Tên gói trên cả hai nền tảng: `com.renolation.sinhton`.
 
-**Trạng thái:** code đã theo luật bản 2 (đợt quái) mô tả trong file này. Chế độ Phiêu lưu (mục 11) đã làm phần lớn: cấu trúc 5 bản đồ × 10 màn, mở khoá bản đồ, +10 ngọc qua màn, màn Chọn bản đồ, thẻ "Mở bản đồ mới", 4 quái riêng (dữ liệu + hành vi), hình phong cách Việt Nam cho quái/nhân vật/trùm/nền. Còn lại: cân chỉnh số liệu sau khi chơi thử. Checkpoint lưu giữa màn đã xong. Mỗi trùm đã có chiêu riêng (Ốc Bươu nhảy dậm; Sầu Riêng thả trái nổ; Xe Buýt lao có vệt đỏ; Thuồng Luồng cầu nước lớn dần; Chằn Tinh quét lửa).
+**Trạng thái:** code đã theo luật bản 2 (đợt quái) mô tả trong file này. Chế độ Phiêu lưu (mục 11) đã làm phần lớn: cấu trúc 5 bản đồ × 10 màn, mở khoá bản đồ, +10 ngọc qua màn, màn Chọn bản đồ, thẻ "Mở bản đồ mới", 4 quái riêng (dữ liệu + hành vi), hình phong cách Việt Nam cho quái/nhân vật/trùm/nền. Còn lại: cân chỉnh số liệu sau khi chơi thử. Checkpoint lưu giữa màn, màn "Qua màn" và "Xong map" đã xong. Mỗi trùm đã có chiêu riêng (Ốc Bươu nhảy dậm; Sầu Riêng thả trái nổ; Xe Buýt lao có vệt đỏ; Thuồng Luồng cầu nước lớn dần; Chằn Tinh quét lửa).
 
 Bản vẽ bản 2 nằm trên canvas thiết kế, trang "Sinh tồn mini · Đợt quái"; chưa xuất ảnh ra `docs/blueprint/`. Ảnh đang có trong `docs/blueprint/` là bản 1: `01` tổng quan, `02` hệ thống quảng cáo dùng chung, `03`–`09` bảy màn hình, `10` Kho skin, `11` danh sách 10 skin, `12` Trang chủ, `13` Kết quả. Chỉ dùng chúng cho phần bản 2 không đổi: theme, Trang chủ, Tạm dừng, Cài đặt, hình nhân vật. Nếu bản vẽ và file này khác nhau thì theo file này.
 
@@ -393,13 +393,15 @@ Mở rộng từ chế độ đợt quái: gộp các màn thành bản đồ. T
 | 4 | Vịnh Đảo Đá | Sứa Độc — bắn nọc, trúng thì chậm 30% trong 1,5 s | Thuồng Luồng — phun cầu nước lớn dần ngang sân | 1,3 | 1,24 | 6.800 |
 | 5 | Rừng Chằn Tinh | Ma Trơi — để vệt lửa xanh cháy 3 s | Chằn Tinh — phun lửa từng phần sân | 1,4 | 1,32 | 7.600 |
 
-**Màn hình mới:** Chọn bản đồ *(đã code)*; thẻ "Mở bản đồ mới" ở Kết quả *(đã code)*. Màn Qua màn / Xong bản đồ riêng chưa tách; hiện qua màn đi thẳng vào Cửa hàng rồi màn kế như đợt quái. Cửa hàng dùng giá mới *(đã code)*.
+**Màn hình mới:** Chọn bản đồ *(đã code)*; thẻ "Mở bản đồ mới" ở Kết quả *(đã code)*. Màn "Qua màn" (sau màn 1–9) và "Xong map" (sau trùm màn 10) *(đã code)*: xong màn thường dừng ở màn Qua màn báo ngọc nhặt/thưởng/bỏ lại/lượt nâng cấp rồi mới sang Lên cấp hoặc Cửa hàng; hạ trùm hiện màn Xong map (bản đồ mới mở, xu, XP, video +20 xu, nút Sang map) thay cho màn Kết quả thắng. Cửa hàng dùng giá mới *(đã code)*.
 
 **Đã xong trong chế độ này:** cân bằng ngọc/giá; joystick nổi; bỏ tự thu ngọc kèm nhấp nháy; cấu trúc 5 bản đồ × 10 màn; mở khoá bản đồ (lưu `progress.unlocked_maps`); +10 ngọc thưởng qua màn; màn Chọn bản đồ; thẻ "Mở bản đồ mới"; tên trùm theo bản đồ; 4 quái riêng (dữ liệu, sinh từ màn 3, và hành vi: Sầu Riêng nổ + để mùi, Xe Máy lao, Sứa làm chậm, Ma Trơi để vệt lửa); hình phong cách Việt Nam cho quái, 10 nhân vật, 5 trùm (vương miện vẽ sẵn trong ảnh, bỏ vẽ tay), nền sân lát theo bản đồ và cảnh ở màn Chọn bản đồ.
 
 **Chiêu trùm riêng (đã code):** Vua Ốc Bươu nhảy dậm + bắn tỏa (giữ nguyên); Vua Sầu Riêng thả vòng trái nổ, nổ ra mùi; Xe Buýt Số 0 lao 3 lần, mỗi lần có vệt đỏ báo trước; Thuồng Luồng phun cầu nước lớn dần bay ngang; Chằn Tinh quét lửa thành dải vùng theo cung. Tất cả có test (`boss_behavior_test.dart`). Số liệu chiêu nằm trong `balance.dart`, chưa cân bằng bằng chơi thử.
 
-**Chưa làm:** màn Qua màn / Xong bản đồ riêng; cân chỉnh số liệu sau khi chơi thử.
+**Màn Qua màn / Xong map (đã code):** phase `levelCleared` chèn giữa dọn màn và Lên cấp/Cửa hàng; `RunState` thêm `gemsThisWave`, `gemsLeftBehind`; checkpoint lưu ngay khi qua màn (màn N+1). `FinishedOverlay` chọn Xong map khi thắng, Kết quả thường khi thua/hết giờ/bỏ ván. Code: `presentation/widgets/level_cleared_overlay.dart`, `map_cleared_overlay.dart`.
+
+**Chưa làm:** cân chỉnh số liệu sau khi chơi thử.
 
 **Checkpoint (đã code):** qua mỗi màn tự lưu bản đồ, màn, vũ khí, đồ, ngọc và cấp trong ván vào `shared_preferences` (một chuỗi JSON, khóa `run.checkpoint`). Màn Chọn bản đồ hiện nút "Tiếp tục màn N" khi có ván dở; vào lại chơi từ đầu màn đó, máu đầy, giữ nguyên trang bị. Chết không hồi sinh, thắng bản đồ hay bỏ ván thì xoá bản lưu (bắt đầu lại từ màn 1). Code: `gameplay/domain/entities/checkpoint.dart`, `domain/repositories/checkpoint_repository.dart`, `data/repositories/stored_checkpoint_repository.dart`, cờ `resume_request_provider.dart`; lưu ở `RunNotifier.leaveShop`, xoá ở `_finish`.
 
