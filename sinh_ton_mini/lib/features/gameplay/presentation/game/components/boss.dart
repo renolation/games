@@ -10,6 +10,7 @@ import 'charge_warning.dart';
 import 'enemy.dart';
 import 'fruit_bomb.dart';
 import 'slam_warning.dart';
+import 'water_orb.dart';
 
 /// Các giai đoạn lao của Xe Buýt Số 0.
 enum _BusPhase { idle, warn, charge, gap }
@@ -73,6 +74,8 @@ class Boss extends Enemy {
         _actFruitKing(dt);
       case 2:
         _actBus(dt);
+      case 3:
+        _actSerpent(dt);
       default:
         _actSnailKing(dt);
     }
@@ -194,6 +197,25 @@ class Boss extends Enemy {
   void _clearChargeWarning() {
     _chargeWarning?.removeFromParent();
     _chargeWarning = null;
+  }
+
+  /// Bản đồ 4 — Thuồng Luồng: phun cầu nước lớn dần về phía người chơi.
+  void _actSerpent(double dt) {
+    _shootAndChase(dt);
+    if (_specialDue(dt)) _spewWater();
+  }
+
+  void _spewWater() {
+    final toPlayer = game.player.position - position;
+    if (toPlayer.isZero()) toPlayer.setValues(0, 1);
+    final base = atan2(toPlayer.y, toPlayer.x);
+    const fan = pi / 9;
+    for (var i = 0; i < Balance.waterOrbCount; i++) {
+      final angle = base + (i - (Balance.waterOrbCount - 1) / 2) * fan;
+      final velocity = Vector2(cos(angle), sin(angle))
+        ..scale(Balance.waterOrbSpeed);
+      game.addBossAttack(WaterOrb(position.clone(), velocity));
+    }
   }
 
   void _shootAround() {

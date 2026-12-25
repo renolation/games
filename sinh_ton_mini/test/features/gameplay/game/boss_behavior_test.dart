@@ -7,6 +7,7 @@ import 'package:sinh_ton_mini/features/gameplay/presentation/game/components/bos
 import 'package:sinh_ton_mini/features/gameplay/presentation/game/components/charge_warning.dart';
 import 'package:sinh_ton_mini/features/gameplay/presentation/game/components/fruit_bomb.dart';
 import 'package:sinh_ton_mini/features/gameplay/presentation/game/components/hazard.dart';
+import 'package:sinh_ton_mini/features/gameplay/presentation/game/components/water_orb.dart';
 import 'package:sinh_ton_mini/features/gameplay/presentation/game/survival_game.dart';
 
 import '../../../support/fakes.dart';
@@ -64,5 +65,16 @@ void main() {
     );
     expect(sawWarning, isTrue);
     expect(maxStep, greaterThan(Balance.busChargeSpeed * frame * 0.8));
+  });
+
+  testWidgets('Thuồng Luồng phun cầu nước lớn dần', (tester) async {
+    final (:game, state: _) = await pumpSurvivalGame(tester);
+    summon(game, 3);
+    await runGame(tester, game, Balance.bossSpecialInterval + 0.1);
+    final orbs = game.bossAttacks.whereType<WaterOrb>().toList();
+    expect(orbs.length, Balance.waterOrbCount);
+    final radiusBefore = orbs.first.radius;
+    await runGame(tester, game, 0.5);
+    expect(orbs.first.radius, greaterThan(radiusBefore));
   });
 }
