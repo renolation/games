@@ -49,6 +49,11 @@ abstract final class Balance {
   static const shakeDuration = 0.22;
   static const flashOnHit = 0.18; // giây chớp đỏ khi trúng đòn
 
+  /// Hiệu ứng nổ khi quái chết và ngọc bật ra (chỉ hình).
+  static const deathPopDuration = 0.3;
+  static const deathPopSparks = 8;
+  static const gemPopDuration = 0.18;
+
   /// Radian mỗi giây, cho loại đạn tự xoay.
   static const bulletSpinSpeed = 15.0;
 

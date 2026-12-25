@@ -27,12 +27,16 @@ class Gem extends PositionComponent with HasGameReference<SurvivalGame> {
   /// Đã lọt vào vùng hút thì bay tới cùng, kể cả khi người chơi chạy xa.
   bool _isAttracted = false;
 
+  /// Thời gian còn lại của cú bật nhẹ khi vừa rơi (chỉ để vẽ).
+  double _pop = 0;
+
   void drop(Vector2 at, int value) {
     this.value = value;
     position.setFrom(at);
     // Viên giá trị cao to hơn để người chơi nhận ra.
     scale.setAll(value > 1 ? 1.5 : 1);
     _isAttracted = false;
+    _pop = Balance.gemPopDuration;
   }
 
   @override
@@ -41,6 +45,7 @@ class Gem extends PositionComponent with HasGameReference<SurvivalGame> {
     // Flame bỏ qua lệnh gỡ một component dùng lại mà chưa kịp gắn vào sân, nên
     // phải gỡ lại ở đây.
     if (!game.gems.contains(this)) return removeFromParent();
+    _pop = max(0, _pop - dt);
     _step
       ..setFrom(game.player.position)
       ..sub(position);
@@ -55,6 +60,15 @@ class Gem extends PositionComponent with HasGameReference<SurvivalGame> {
   @override
   void render(Canvas canvas) {
     if (!game.gemBlinkVisible) return;
-    canvas.drawPath(_path, _paint);
+    if (_pop <= 0) return canvas.drawPath(_path, _paint);
+    // Bật to rồi co về kích cỡ thật, neo tại tâm viên ngọc (6, 7).
+    final overshoot = 1 + 0.6 * (_pop / Balance.gemPopDuration);
+    canvas
+      ..save()
+      ..translate(6, 7)
+      ..scale(overshoot)
+      ..translate(-6, -7)
+      ..drawPath(_path, _paint)
+      ..restore();
   }
 }

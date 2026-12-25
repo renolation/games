@@ -28,6 +28,7 @@ import 'components/arena.dart';
 import 'components/attack_effects.dart';
 import 'components/boss.dart';
 import 'components/bullet.dart';
+import 'components/burst_effects.dart';
 import 'components/enemy.dart';
 import 'components/gem.dart';
 import 'components/hazard.dart';
@@ -495,6 +496,14 @@ class SurvivalGame extends FlameGame
         : damage;
     if (enemy == boss) _run.updateBossHp(enemy.hp);
     if (enemy.hp > 0) return enemy.showHurt();
+    world.add(
+      DeathPop(
+        center: enemy.position,
+        radius: enemy.stats.radius,
+        color: const Color(0xFFFFE8C7),
+        random: _random,
+      ),
+    );
     enemy
       ..isAlive = false
       ..removeFromParent();
