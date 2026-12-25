@@ -101,6 +101,7 @@ Future<void> preloadGameImages() async {
       type.projectileAsset,
     ],
     ...Balance.bossAssets,
+    ...Balance.groundAssets,
   ]);
 }
 

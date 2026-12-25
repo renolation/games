@@ -48,6 +48,16 @@ class _MapsScreenState extends ConsumerState<MapsScreen> {
         children: [
           const BackTitleBar(AppStrings.mapsTitle),
           const SizedBox(height: 12),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(14),
+            child: Image.asset(
+              Balance.sceneAssets[_picked],
+              height: 120,
+              width: double.infinity,
+              fit: BoxFit.cover,
+            ),
+          ),
+          const SizedBox(height: 14),
           for (var index = 0; index < Balance.mapCount; index++) ...[
             if (index > 0) const SizedBox(height: 10),
             MenuButton(

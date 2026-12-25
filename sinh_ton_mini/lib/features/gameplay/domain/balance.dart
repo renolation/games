@@ -242,6 +242,27 @@ abstract final class Balance {
 
   /// Cao chia rộng của ảnh trùm (660x750).
   static const bossImageAspect = 750 / 660;
+
+  /// Ảnh nền sân lát lặp theo thứ tự bản đồ (600x600, vẽ ở cỡ 300x300).
+  static const groundAssets = [
+    'assets/maps/rice_field_ground.png',
+    'assets/maps/durian_garden_ground.png',
+    'assets/maps/old_quarter_ground.png',
+    'assets/maps/island_bay_ground.png',
+    'assets/maps/ogre_forest_ground.png',
+  ];
+
+  /// Cạnh một ô nền khi vẽ.
+  static const groundTile = 300.0;
+
+  /// Ảnh cảnh đầu màn chọn bản đồ theo thứ tự bản đồ (1170x474).
+  static const sceneAssets = [
+    'assets/maps/rice_field_scene.png',
+    'assets/maps/durian_garden_scene.png',
+    'assets/maps/old_quarter_scene.png',
+    'assets/maps/island_bay_scene.png',
+    'assets/maps/ogre_forest_scene.png',
+  ];
   static const enemyFromWave = {
     EnemyType.slime: 1,
     EnemyType.bat: 4,

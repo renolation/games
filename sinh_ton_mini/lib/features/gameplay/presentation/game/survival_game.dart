@@ -134,6 +134,9 @@ class SurvivalGame extends FlameGame
     bossImages = [
       for (final path in Balance.bossAssets) await images.load(path),
     ];
+    final ground = await images.load(
+      Balance.groundAssets[ref.read(runProvider).mapIndex],
+    );
     ref.listenManual(
       runProvider.select((run) => run.loadout),
       (_, next) => _applyLoadout(next),
@@ -142,7 +145,7 @@ class SurvivalGame extends FlameGame
     // Người chơi vẽ trên địch để luôn nhìn thấy mình trong đám đông.
     player.priority = 1;
     _rig.priority = 2;
-    await world.addAll([Arena(), player, _rig]);
+    await world.addAll([Arena(ground), player, _rig]);
     startWave();
     camera.viewfinder.visibleGameSize = Vector2(
       Balance.viewWidth,
