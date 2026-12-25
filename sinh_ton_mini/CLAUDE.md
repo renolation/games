@@ -2,7 +2,7 @@
 
 Game mobile sinh tồn 2D, màn dọc, theo hướng Brotato: mỗi ván 10 đợt quái (gần 7 phút), giữa các đợt chọn nâng cấp và vào cửa hàng. Người chơi chỉ điều khiển di chuyển, vũ khí tự bắn. Nền tảng: Android, iOS. Ngôn ngữ giao diện: tiếng Việt. Tên gói trên cả hai nền tảng: `com.renolation.sinhton`.
 
-**Trạng thái:** code đã theo luật bản 2 (đợt quái) mô tả trong file này. Chế độ Phiêu lưu (mục 11) đã làm phần lớn: cấu trúc 5 bản đồ × 10 màn, mở khoá bản đồ, +10 ngọc qua màn, màn Chọn bản đồ, thẻ "Mở bản đồ mới", 4 quái riêng (dữ liệu + hành vi), hình phong cách Việt Nam cho quái/nhân vật/trùm/nền. Còn lại: 5 chiêu trùm khác nhau (hiện cả 5 trùm dùng chung chiêu nhảy dậm + bắn tỏa của bản đồ 1) và checkpoint lưu giữa màn.
+**Trạng thái:** code đã theo luật bản 2 (đợt quái) mô tả trong file này. Chế độ Phiêu lưu (mục 11) đã làm phần lớn: cấu trúc 5 bản đồ × 10 màn, mở khoá bản đồ, +10 ngọc qua màn, màn Chọn bản đồ, thẻ "Mở bản đồ mới", 4 quái riêng (dữ liệu + hành vi), hình phong cách Việt Nam cho quái/nhân vật/trùm/nền. Còn lại: checkpoint lưu giữa màn; cân chỉnh số liệu sau khi chơi thử. Mỗi trùm đã có chiêu riêng (Ốc Bươu nhảy dậm; Sầu Riêng thả trái nổ; Xe Buýt lao có vệt đỏ; Thuồng Luồng cầu nước lớn dần; Chằn Tinh quét lửa).
 
 Bản vẽ bản 2 nằm trên canvas thiết kế, trang "Sinh tồn mini · Đợt quái"; chưa xuất ảnh ra `docs/blueprint/`. Ảnh đang có trong `docs/blueprint/` là bản 1: `01` tổng quan, `02` hệ thống quảng cáo dùng chung, `03`–`09` bảy màn hình, `10` Kho skin, `11` danh sách 10 skin, `12` Trang chủ, `13` Kết quả. Chỉ dùng chúng cho phần bản 2 không đổi: theme, Trang chủ, Tạm dừng, Cài đặt, hình nhân vật. Nếu bản vẽ và file này khác nhau thì theo file này.
 
@@ -397,7 +397,9 @@ Mở rộng từ chế độ đợt quái: gộp các màn thành bản đồ. T
 
 **Đã xong trong chế độ này:** cân bằng ngọc/giá; joystick nổi; bỏ tự thu ngọc kèm nhấp nháy; cấu trúc 5 bản đồ × 10 màn; mở khoá bản đồ (lưu `progress.unlocked_maps`); +10 ngọc thưởng qua màn; màn Chọn bản đồ; thẻ "Mở bản đồ mới"; tên trùm theo bản đồ; 4 quái riêng (dữ liệu, sinh từ màn 3, và hành vi: Sầu Riêng nổ + để mùi, Xe Máy lao, Sứa làm chậm, Ma Trơi để vệt lửa); hình phong cách Việt Nam cho quái, 10 nhân vật, 5 trùm (vương miện vẽ sẵn trong ảnh, bỏ vẽ tay), nền sân lát theo bản đồ và cảnh ở màn Chọn bản đồ.
 
-**Chưa làm:** 5 chiêu trùm khác nhau (hiện dùng chung chiêu bản đồ 1); checkpoint lưu giữa màn (thoát ra vào lại chơi tiếp từ màn đang dở); màn Qua màn / Xong bản đồ riêng. Mô phỏng tỉ lệ thắng 5 bản đồ: 78/73/71/66/51% (chưa tính kỹ năng quái mới và chiêu trùm riêng, đo lại sau khi chơi thử).
+**Chiêu trùm riêng (đã code):** Vua Ốc Bươu nhảy dậm + bắn tỏa (giữ nguyên); Vua Sầu Riêng thả vòng trái nổ, nổ ra mùi; Xe Buýt Số 0 lao 3 lần, mỗi lần có vệt đỏ báo trước; Thuồng Luồng phun cầu nước lớn dần bay ngang; Chằn Tinh quét lửa thành dải vùng theo cung. Tất cả có test (`boss_behavior_test.dart`). Số liệu chiêu nằm trong `balance.dart`, chưa cân bằng bằng chơi thử.
+
+**Chưa làm:** checkpoint lưu giữa màn (thoát ra vào lại chơi tiếp từ màn đang dở); màn Qua màn / Xong bản đồ riêng. Mô phỏng tỉ lệ thắng 5 bản đồ cũ: 78/73/71/66/51% (chưa tính kỹ năng quái mới và chiêu trùm riêng, đo lại sau khi chơi thử).
 
 ## Ngoài phạm vi
 
