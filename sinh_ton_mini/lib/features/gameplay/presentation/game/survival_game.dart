@@ -117,6 +117,11 @@ class SurvivalGame extends FlameGame
   Wave _wave = const Wave(1);
   double _elapsed = 0;
 
+  // Rung màn hình (chỉ dời camera lúc vẽ).
+  double _shakeFor = 0;
+  double _shakeAmp = 0;
+  double _shakeDuration = Balance.shakeDuration;
+
   /// Giá trị đã đẩy sang provider; null để frame đầu của đợt luôn đẩy lại.
   int? _secondsLeft;
 
@@ -176,6 +181,28 @@ class SurvivalGame extends FlameGame
     joystick.readDirection(player.direction);
     _advanceWave(dt);
     super.update(dt);
+    _applyShake(dt);
+  }
+
+  /// Rung màn hình [amplitude] px, tắt dần trong [duration] giây. Chỉ dời
+  /// camera khi vẽ; không đổi vị trí người chơi hay va chạm.
+  void shake(double amplitude, {double duration = Balance.shakeDuration}) {
+    // Giữ cú rung mạnh hơn đang diễn ra, không để cú nhẹ cắt ngang.
+    if (_shakeFor > 0 && amplitude < _shakeAmp) return;
+    _shakeAmp = amplitude;
+    _shakeDuration = duration;
+    _shakeFor = duration;
+  }
+
+  void _applyShake(double dt) {
+    if (_shakeFor <= 0) return;
+    _shakeFor -= dt;
+    final decay = max(0.0, _shakeFor) / _shakeDuration;
+    final amp = _shakeAmp * decay;
+    camera.viewfinder.position += Vector2(
+      (_random.nextDouble() * 2 - 1) * amp,
+      (_random.nextDouble() * 2 - 1) * amp,
+    );
   }
 
   void _advanceWave(double dt) {
@@ -387,6 +414,8 @@ class SurvivalGame extends FlameGame
     _feedback
       ..play(SoundEffect.hurt)
       ..vibrate();
+    player.flashHit();
+    shake(Balance.shakeHit);
     _run.takeDamage(stats.damageTaken(amount));
   }
 
@@ -436,6 +465,8 @@ class SurvivalGame extends FlameGame
 
   /// Trùm dậm xuống [center]: trúng khi người chơi còn chạm vào vòng báo.
   void slamPlayer(Vector2 center) {
+    // Cú dậm rung đất dù người chơi có trúng hay không.
+    shake(Balance.shakeSlam, duration: 0.3);
     const reach = Balance.bossSlamRadius + Balance.playerRadius;
     if (player.isInvulnerable) return;
     if (player.position.distanceTo(center) >= reach) return;

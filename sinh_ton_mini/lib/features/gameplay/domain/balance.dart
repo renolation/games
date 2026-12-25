@@ -42,6 +42,13 @@ abstract final class Balance {
   static const idleBreath = 0.02; // phồng xẹp khi đứng yên
   static const playerShadowWidth = 34.0; // bề ngang bóng dưới chân
 
+  /// Rung màn hình (chỉ hình): biên độ px và thời gian tắt dần.
+  static const shakeHit = 4.0; // người chơi trúng đòn
+  static const shakeSlam = 10.0; // trùm dậm xuống
+  static const shakeBomb = 7.0; // trái nổ lớn
+  static const shakeDuration = 0.22;
+  static const flashOnHit = 0.18; // giây chớp đỏ khi trúng đòn
+
   /// Radian mỗi giây, cho loại đạn tự xoay.
   static const bulletSpinSpeed = 15.0;
 

@@ -32,6 +32,7 @@ class Player extends PositionComponent
   );
 
   static final _shadowPaint = Paint()..color = const Color(0x4D000000);
+  static final _flashPaint = Paint()..filterQuality = FilterQuality.medium;
 
   /// Pivot (gần bàn chân) để nén/giãn và nghiêng neo tại đó.
   static const _pivot = Offset(Balance.playerRadius, Balance.playerRadius + 24);
@@ -42,6 +43,7 @@ class Player extends PositionComponent
   double _invulnerableFor = 0;
   double _slowFor = 0;
   double _slowFactor = 1;
+  double _flashFor = 0;
 
   // Trạng thái hoạt ảnh (chỉ để vẽ).
   double _stride = 0; // pha bước nhảy, 0..1
@@ -57,6 +59,7 @@ class Player extends PositionComponent
     _invulnerableFor = 0;
     _slowFor = 0;
     _slowFactor = 1;
+    _flashFor = 0;
     _stride = 0;
     _breath = 0;
     _moving = 0;
@@ -65,6 +68,9 @@ class Player extends PositionComponent
 
   void makeInvulnerable(double seconds) =>
       _invulnerableFor = max(_invulnerableFor, seconds);
+
+  /// Chớp đỏ ngắn khi vừa trúng đòn.
+  void flashHit() => _flashFor = Balance.flashOnHit;
 
   /// Nọc Sứa Độc: chỉ còn [factor] tốc độ trong [seconds] giây.
   void applySlow(double factor, double seconds) {
@@ -82,6 +88,7 @@ class Player extends PositionComponent
     super.update(dt);
     _invulnerableFor = max(0, _invulnerableFor - dt);
     _slowFor = max(0, _slowFor - dt);
+    _flashFor = max(0, _flashFor - dt);
 
     const nearest = Balance.playerRadius;
     const furthest = Balance.arenaSize - Balance.playerRadius;
@@ -174,6 +181,19 @@ class Player extends PositionComponent
       ..scale(flip, 1)
       ..translate(-_pivot.dx, -_pivot.dy);
     canvas.drawImageRect(image, image.bounds, _imageRect, _paint);
+    // Phủ đỏ lên đúng phần đục của ảnh khi vừa trúng đòn.
+    if (_flashFor > 0) {
+      _flashPaint.colorFilter = ColorFilter.mode(
+        Color.fromARGB(
+          (200 * _flashFor / Balance.flashOnHit).round(),
+          255,
+          80,
+          80,
+        ),
+        BlendMode.srcATop,
+      );
+      canvas.drawImageRect(image, image.bounds, _imageRect, _flashPaint);
+    }
     canvas.restore();
   }
 }
