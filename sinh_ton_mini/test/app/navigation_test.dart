@@ -399,7 +399,7 @@ void main() {
     (
       RunEnding.won,
       'CHIẾN THẮNG!',
-      'Bạn đã hạ Vua Slime',
+      'Bạn đã hạ Vua Ốc Bươu',
       const Color(0xFFFFD60A),
     ),
     (
@@ -411,7 +411,7 @@ void main() {
     (
       RunEnding.timeUp,
       'HẾT GIỜ',
-      'Vua Slime vẫn còn sống',
+      'Vua Ốc Bươu vẫn còn sống',
       const Color(0xFFFB7185),
     ),
     (
@@ -519,7 +519,7 @@ void main() {
     await tap(tester, AppStrings.resume);
     await tap(tester, '[Tới trùm]');
     await tap(tester, AppStrings.enterWave(10));
-    expect(find.text(AppStrings.bossName), findsOneWidget);
+    expect(find.text(AppStrings.bossNameUpper(0)), findsOneWidget);
     await tap(tester, '[Gục ngã]');
     await tap(tester, AppStrings.declineRevive);
     expect(find.text(AppStrings.diedTitle), findsOneWidget);

@@ -12,18 +12,20 @@ class BossHpBar extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final hp = ref.watch(runProvider.select((run) => run.bossHp));
     final maxHp = ref.watch(runProvider.select((run) => run.map.bossHp));
+    final mapIndex = ref.watch(runProvider.select((run) => run.mapIndex));
+    final name = AppStrings.bossNameUpper(mapIndex);
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 32),
       child: Column(
         children: [
-          const Text(
-            AppStrings.bossName,
-            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+          Text(
+            name,
+            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: 4),
           LinearProgressIndicator(
             value: hp / maxHp,
-            semanticsLabel: AppStrings.bossName,
+            semanticsLabel: name,
             minHeight: 14,
             color: AppColors.videoBorder,
             backgroundColor: AppColors.bossHpTrack,

@@ -106,7 +106,16 @@ abstract final class AppStrings {
   static const pauseTooltip = 'Tạm dừng';
   static String hudHp(int hp, int maxHp) => 'Máu $hp/$maxHp';
   static String waveOf(int wave, int total) => 'Đợt $wave / $total';
-  static const bossName = 'VUA SLIME';
+  static const _bossNames = [
+    'Vua Ốc Bươu',
+    'Vua Sầu Riêng',
+    'Xe Buýt Số 0',
+    'Thuồng Luồng',
+    'Chằn Tinh',
+  ];
+  static String bossName(int mapIndex) => _bossNames[mapIndex];
+  static String bossNameUpper(int mapIndex) =>
+      _bossNames[mapIndex].toUpperCase();
   static String gems(int amount) => '$amount ngọc';
 
   // Chỉ số
@@ -282,12 +291,12 @@ abstract final class AppStrings {
 
   // Kết quả
   static const wonTitle = 'CHIẾN THẮNG!';
-  static const wonDetail = 'Bạn đã hạ Vua Slime';
+  static String wonDetail(String bossName) => 'Bạn đã hạ $bossName';
   static const diedTitle = 'GỤC NGÃ';
   static String diedDetail(int wave, int total) =>
       'Bạn dừng ở đợt $wave / $total';
   static const timeUpTitle = 'HẾT GIỜ';
-  static const timeUpDetail = 'Vua Slime vẫn còn sống';
+  static String timeUpDetail(String bossName) => '$bossName vẫn còn sống';
   static const abandonedTitle = 'KẾT THÚC';
   static String abandonedDetail(int wave, int total) =>
       'Bạn đã bỏ ván ở đợt $wave / $total';

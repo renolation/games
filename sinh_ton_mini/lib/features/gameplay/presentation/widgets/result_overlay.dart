@@ -175,7 +175,7 @@ class _EndingTitle extends StatelessWidget {
     final (title, detail, color) = switch (run.ending) {
       RunEnding.won => (
         AppStrings.wonTitle,
-        AppStrings.wonDetail,
+        AppStrings.wonDetail(AppStrings.bossName(run.mapIndex)),
         AppColors.primary,
       ),
       RunEnding.died => (
@@ -185,7 +185,7 @@ class _EndingTitle extends StatelessWidget {
       ),
       RunEnding.timeUp => (
         AppStrings.timeUpTitle,
-        AppStrings.timeUpDetail,
+        AppStrings.timeUpDetail(AppStrings.bossName(run.mapIndex)),
         AppColors.danger,
       ),
       RunEnding.abandoned || null => (
