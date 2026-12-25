@@ -28,44 +28,52 @@ abstract final class AppStrings {
   static String skinWeakness(String id) => _skins[id]!.minus;
   static const _skins = {
     'chicken': (
-      name: 'Gà Chiến',
+      name: 'Gà Chọi',
       plus: '+10 máu tối đa',
       minus: 'Không có điểm yếu',
     ),
     'ninja_cat': (
-      name: 'Mèo Ninja',
+      name: 'Mèo Cậu Ấm',
       plus: '+15% tốc độ chạy',
       minus: '−15 máu tối đa',
     ),
-    'robot': (name: 'Robot Bíp', plus: '+4 giáp', minus: '−10% tốc độ chạy'),
+    'robot': (
+      name: 'Robot Bíp Giao Hàng',
+      plus: '+4 giáp',
+      minus: '−10% tốc độ chạy',
+    ),
     'witch': (
-      name: 'Phù Thủy Mina',
+      name: 'Mina Áo Dài',
       plus: '+25% sát thương vũ khí Phép',
       minus: '−15% sát thương vũ khí khác',
     ),
     'astronaut': (
-      name: 'Phi Hành Gia Bo',
+      name: 'Bo Trung Thu',
       plus: '+40% tầm hút ngọc',
       minus: '−10% sát thương',
     ),
-    'fire_fox': (name: 'Cáo Lửa', plus: '+15% sát thương', minus: '−3 giáp'),
+    'fire_fox': (
+      name: 'Cáo Chín Đuôi',
+      plus: '+15% sát thương',
+      minus: '−3 giáp',
+    ),
     'penguin': (
-      name: 'Cánh Cụt Pông',
+      name: 'Pông Bán Phở',
       plus: 'Quái chậm hơn 8%',
       minus: '−10% tốc độ bắn',
     ),
     'toxic_frog': (
-      name: 'Ếch Độc Bụp',
+      name: 'Bụp Đầm Sen',
       plus: 'Hồi 1 máu mỗi 3 giây',
       minus: '−20 máu tối đa',
     ),
     'knight': (
-      name: 'Hiệp Sĩ Tí',
+      name: 'Tí Tre Ngà',
       plus: '+30% sát thương vũ khí Chém',
       minus: '−20% tầm bắn',
     ),
     'thunder_bunny': (
-      name: 'Thỏ Sấm',
+      name: 'Thỏ Trống Hội',
       plus: '+12% chí mạng',
       minus: '−15 máu tối đa',
     ),

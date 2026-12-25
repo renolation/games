@@ -591,7 +591,7 @@ void main() {
     final container = ProviderScope.containerOf(
       tester.element(find.byTooltip(AppStrings.pauseTooltip)),
     );
-    // 100 gốc, 10 của Gà Chiến, 10 của một nấc nâng cấp.
+    // 100 gốc, 10 của Gà Chọi, 10 của một nấc nâng cấp.
     expect(container.read(runProvider).maxHp, 120);
   });
 
@@ -615,7 +615,7 @@ void main() {
     await start(tester);
     await tap(tester, AppStrings.play);
     await tap(tester, 'Level 4');
-    expect(find.text('Robot Bíp'), findsOneWidget);
+    expect(find.text('Robot Bíp Giao Hàng'), findsOneWidget);
     expect(find.text('+4 giáp'), findsOneWidget);
     expect(find.text('−10% tốc độ chạy'), findsOneWidget);
     await tap(tester, AppStrings.unlocksAtLevel(4));
@@ -643,7 +643,7 @@ void main() {
 
     await tap(tester, '[Thắng]');
     await tap(tester, AppStrings.playAgain);
-    expect(find.text('Mèo Ninja'), findsOneWidget);
+    expect(find.text('Mèo Cậu Ấm'), findsOneWidget);
     // Quay lại từ Chọn nhân vật thì về Trang chủ, không về ván đã xong.
     await tester.tap(find.byTooltip(AppStrings.back));
     await settle(tester);
@@ -678,7 +678,7 @@ void main() {
       run.win();
       await settle(tester);
       expect(find.text('Lên Level 2'), findsOneWidget);
-      expect(find.text('Mèo Ninja'), findsOneWidget);
+      expect(find.text('Mèo Cậu Ấm'), findsOneWidget);
 
       // Rời màn kết quả bằng thẻ cũng theo luật quảng cáo xen kẽ.
       await tap(tester, AppStrings.newSkin);
@@ -688,7 +688,7 @@ void main() {
       await settle(tester);
       expect(find.text(AppStrings.charactersTitle), findsOneWidget);
       // Không tự đổi nhân vật của người chơi.
-      expect(find.text('Gà Chiến'), findsOneWidget);
+      expect(find.text('Gà Chọi'), findsOneWidget);
       await tester.tap(find.byTooltip(AppStrings.back));
       await settle(tester);
       expect(find.text(AppStrings.play), findsOneWidget);

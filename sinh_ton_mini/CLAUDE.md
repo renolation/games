@@ -6,7 +6,7 @@ Game mobile sinh tồn 2D, màn dọc, theo hướng Brotato: mỗi ván 10 đ�
 
 Bản vẽ bản 2 nằm trên canvas thiết kế, trang "Sinh tồn mini · Đợt quái"; chưa xuất ảnh ra `docs/blueprint/`. Ảnh đang có trong `docs/blueprint/` là bản 1: `01` tổng quan, `02` hệ thống quảng cáo dùng chung, `03`–`09` bảy màn hình, `10` Kho skin, `11` danh sách 10 skin, `12` Trang chủ, `13` Kết quả. Chỉ dùng chúng cho phần bản 2 không đổi: theme, Trang chủ, Tạm dừng, Cài đặt, hình nhân vật. Nếu bản vẽ và file này khác nhau thì theo file này.
 
-Biểu tượng app: Gà Chiến cầm kiếm và súng trên nền tia xanh; ảnh gốc là các SVG trong `tool/icon/`, sửa xong chạy `tool/generate_icons.sh` để tạo lại mọi cỡ cho Android và iOS.
+Biểu tượng app: Gà Chọi cầm kiếm và súng trên nền tia xanh; ảnh gốc là các SVG trong `tool/icon/`, sửa xong chạy `tool/generate_icons.sh` để tạo lại mọi cỡ cho Android và iOS.
 
 Quy ước kiến trúc và code (Flame, Riverpod, Clean Architecture) nằm ở `../CLAUDE.md`. Đọc file đó trước.
 
@@ -225,16 +225,16 @@ Level người chơi giữ lại giữa các ván, khác với **cấp** trong v
 
 | Số | `id` | Nhân vật | Điểm mạnh | Điểm yếu | Mở ở Level |
 |---|---|---|---|---|---|
-| 1 | `chicken` | Gà Chiến (mặc định) | +10 máu tối đa | không có | 1 |
-| 2 | `ninja_cat` | Mèo Ninja | +15% tốc độ chạy | −15 máu tối đa | 2 |
-| 3 | `robot` | Robot Bíp | +4 giáp | −10% tốc độ chạy | 4 |
-| 4 | `witch` | Phù Thủy Mina | +25% sát thương Phép | −15% sát thương nhóm khác | 6 |
-| 5 | `astronaut` | Phi Hành Gia Bo | +40% tầm hút ngọc | −10% sát thương | 8 |
-| 6 | `fire_fox` | Cáo Lửa | +15% sát thương | −3 giáp | 10 |
-| 7 | `penguin` | Cánh Cụt Pông | quái chậm hơn 8% (trừ trùm) | −10% tốc độ bắn | 12 |
-| 8 | `toxic_frog` | Ếch Độc Bụp | hồi 1 máu mỗi 3 s | −20 máu tối đa | 14 |
-| 9 | `knight` | Hiệp Sĩ Tí | +30% sát thương Chém | −20% tầm bắn | 17 |
-| 10 | `thunder_bunny` | Thỏ Sấm | +12% chí mạng | −15 máu tối đa | 20 |
+| 1 | `chicken` | Gà Chọi (mặc định) | +10 máu tối đa | không có | 1 |
+| 2 | `ninja_cat` | Mèo Cậu Ấm | +15% tốc độ chạy | −15 máu tối đa | 2 |
+| 3 | `robot` | Robot Bíp Giao Hàng | +4 giáp | −10% tốc độ chạy | 4 |
+| 4 | `witch` | Mina Áo Dài | +25% sát thương Phép | −15% sát thương nhóm khác | 6 |
+| 5 | `astronaut` | Bo Trung Thu | +40% tầm hút ngọc | −10% sát thương | 8 |
+| 6 | `fire_fox` | Cáo Chín Đuôi | +15% sát thương | −3 giáp | 10 |
+| 7 | `penguin` | Pông Bán Phở | quái chậm hơn 8% (trừ trùm) | −10% tốc độ bắn | 12 |
+| 8 | `toxic_frog` | Bụp Đầm Sen | hồi 1 máu mỗi 3 s | −20 máu tối đa | 14 |
+| 9 | `knight` | Tí Tre Ngà | +30% sát thương Chém | −20% tầm bắn | 17 |
+| 10 | `thunder_bunny` | Thỏ Trống Hội | +12% chí mạng | −15 máu tối đa | 20 |
 
 Giáp âm thì tăng sát thương nhận, cũng 3% mỗi điểm.
 
@@ -313,7 +313,7 @@ App ID mẫu trong `AndroidManifest.xml` và `Info.plist`, cùng yêu cầu phi�
 
 ## 7. Lưu dữ liệu
 
-Kỷ lục, xu, cấp nâng cấp vĩnh viễn, tổng XP người chơi, nhân vật đang dùng (lưu bằng cột Số ở bảng Nhân vật), số ván đã hoàn tất, ván hiện quảng cáo gần nhất, cài đặt. Đọc lỗi hoặc thiếu thì dùng mặc định, không crash. Nhân vật đã lưu mà không tồn tại hoặc chưa đủ Level thì dùng Gà Chiến. Không lưu ván đang dở.
+Kỷ lục, xu, cấp nâng cấp vĩnh viễn, tổng XP người chơi, nhân vật đang dùng (lưu bằng cột Số ở bảng Nhân vật), số ván đã hoàn tất, ván hiện quảng cáo gần nhất, cài đặt. Đọc lỗi hoặc thiếu thì dùng mặc định, không crash. Nhân vật đã lưu mà không tồn tại hoặc chưa đủ Level thì dùng Gà Chọi. Không lưu ván đang dở.
 
 ## 8. Hiệu năng
 
@@ -327,7 +327,7 @@ Kỷ lục, xu, cấp nâng cấp vĩnh viễn, tổng XP người chơi, nhân 
 
 - XP, điểm, xu, giá nâng cấp.
 - Level người chơi: 0, 399, 400, 999, 1000 XP; lên nhiều Level trong một ván; video thêm xu không đổi XP.
-- Nhân vật: khóa ngay trước và mở đúng ở Level yêu cầu; không dùng được nhân vật bị khóa; dữ liệu lưu sai thì về Gà Chiến; chỉ số cộng trừ đúng bảng.
+- Nhân vật: khóa ngay trước và mở đúng ở Level yêu cầu; không dùng được nhân vật bị khóa; dữ liệu lưu sai thì về Gà Chọi; chỉ số cộng trừ đúng bảng.
 - Đợt: đúng độ dài và loại quái; hết đợt thì dọn quái, đạn và xóa ngọc còn lại (không gom); đợt 10 chỉ thắng khi hạ trùm, hết giờ thì thua và không mời hồi sinh; hồi sinh không đổi đồng hồ và máu trùm.
 - Quái bắn đạn: ngoài tầm không bắn; mỗi loại chỉ bắn từ đúng đợt; lấy đà 0,4 s; không quá 12 viên; bay tối đa 320; bất tử thì đạn xuyên qua; hồi sinh và ván mới xóa đạn; tạm dừng thì đạn đứng yên.
 - Nâng cấp: 4 thẻ không trùng, bỏ loại đã chạm giới hạn; mỗi bảng tỉ lệ cộng đủ 100%; bảo đảm Bậc II ở cấp 5, 10, 15, 20.

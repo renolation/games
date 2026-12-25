@@ -31,7 +31,7 @@ enum Skin {
 
   bool isUnlockedAt(int level) => level >= unlockLevel;
 
-  /// Skin có số [number] nếu tồn tại và đã mở ở [level], không thì Gà Chiến.
+  /// Skin có số [number] nếu tồn tại và đã mở ở [level], không thì Gà Chọi.
   static Skin usable(int number, {required int level}) => values.firstWhere(
     (skin) => skin.number == number && skin.isUnlockedAt(level),
     orElse: () => chicken,
