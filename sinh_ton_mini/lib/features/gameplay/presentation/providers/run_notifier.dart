@@ -106,17 +106,30 @@ class RunNotifier extends Notifier<RunState> {
         amount,
         bonusPercent: state.loadout.stats[StatType.gems],
       ),
+      gemsThisWave: state.gemsThisWave + amount,
     );
   }
 
-  /// Đợt đã xong và ngọc đã về hết. Thưởng ngọc qua màn (chỉ là tiền, không
-  /// cộng XP).
-  void clearWave() {
+  /// Đợt đã xong và ngọc đã về hết. Dừng ở màn "Qua màn" để báo kết quả màn,
+  /// thưởng ngọc qua màn (chỉ là tiền, không cộng XP) và lưu ván dở sang màn kế.
+  /// [gemsLeftBehind] là ngọc còn trên sân vừa biến mất, chỉ để hiện cho người
+  /// chơi.
+  void clearWave({int gemsLeftBehind = 0}) {
     if (state.phase != RunPhase.playing) return;
     state = state.copyWith(
+      phase: RunPhase.levelCleared,
       secondsLeft: 0,
       wallet: state.wallet.addMoney(Balance.levelClearGems),
+      gemsLeftBehind: gemsLeftBehind,
     );
+    // Lưu ngay để "Thoát ra vẫn chơi tiếp được từ màn N+1" là đúng. Mua bán ở
+    // cửa hàng sau đó sẽ ghi đè bằng trang bị mới ở [leaveShop].
+    _saveCheckpoint(atWave: state.wave + 1);
+  }
+
+  /// Rời màn "Qua màn": sang Lên cấp nếu còn lượt, không thì vào Cửa hàng.
+  void continueAfterClear() {
+    if (state.phase != RunPhase.levelCleared) return;
     _offerUpgradeOrMoveOn();
   }
 
@@ -264,16 +277,19 @@ class RunNotifier extends Notifier<RunState> {
       wave: wave,
       secondsLeft: Balance.waveSeconds[wave - 1],
       hp: state.maxHp,
+      gemsThisWave: 0,
+      gemsLeftBehind: 0,
     );
     _saveCheckpoint();
   }
 
-  /// Lưu ván dở ở đầu mỗi màn, để thoát ra vào lại chơi tiếp từ đây.
-  void _saveCheckpoint() {
+  /// Lưu ván dở, để thoát ra vào lại chơi tiếp từ đầu màn [atWave] (mặc định là
+  /// màn hiện tại).
+  void _saveCheckpoint({int? atWave}) {
     _checkpoint.save(
       Checkpoint(
         mapIndex: state.mapIndex,
-        wave: state.wave,
+        wave: atWave ?? state.wave,
         skinNumber: _progress.current.skin.number,
         loadout: state.loadout,
         wallet: state.wallet,

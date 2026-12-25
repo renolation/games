@@ -19,6 +19,7 @@ void main() {
     final run = await pumpSurvivalGame(tester, stored: stored);
     run.game.ref.read(runProvider.notifier)
       ..debugClearWave(9)
+      ..continueAfterClear()
       ..leaveShop();
     run.game.startWave();
     expect(run.state().wave, 10);

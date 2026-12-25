@@ -8,7 +8,15 @@ import 'upgrade_card.dart';
 import 'weapon.dart';
 
 /// Ván đang ở đâu. Mỗi giá trị ứng với đúng một overlay trên màn chơi.
-enum RunPhase { playing, levelUp, shop, paused, reviving, finished }
+enum RunPhase {
+  playing,
+  levelCleared,
+  levelUp,
+  shop,
+  paused,
+  reviving,
+  finished,
+}
 
 enum RunEnding { won, died, timeUp, abandoned }
 
@@ -31,6 +39,8 @@ class RunState {
     required this.bossHp,
     required this.mapIndex,
     required this.unlockedNewMap,
+    this.gemsThisWave = 0,
+    this.gemsLeftBehind = 0,
   });
 
   factory RunState.start({
@@ -130,6 +140,13 @@ class RunState {
   /// Ván thắng này vừa mở một bản đồ mới. Chỉ đúng ở màn kết quả.
   final bool unlockedNewMap;
 
+  /// Ngọc (tính theo giá trị) đã nhặt trong màn đang chơi; về 0 ở mỗi màn mới.
+  /// Chỉ dùng để hiện ở màn "Qua màn".
+  final int gemsThisWave;
+
+  /// Ngọc còn trên sân lúc hết màn, biến mất không bay về. Đặt ở [clearWave].
+  final int gemsLeftBehind;
+
   int get maxHp => loadout.stats.maxHp;
 
   /// Chỉ tính thời gian trong đợt, không tính lúc nâng cấp hay mua hàng.
@@ -157,6 +174,8 @@ class RunState {
     int? bossHp,
     int? mapIndex,
     bool? unlockedNewMap,
+    int? gemsThisWave,
+    int? gemsLeftBehind,
   }) => RunState._(
     phase: phase ?? this.phase,
     wave: wave ?? this.wave,
@@ -173,6 +192,8 @@ class RunState {
     bossHp: bossHp ?? this.bossHp,
     mapIndex: mapIndex ?? this.mapIndex,
     unlockedNewMap: unlockedNewMap ?? this.unlockedNewMap,
+    gemsThisWave: gemsThisWave ?? this.gemsThisWave,
+    gemsLeftBehind: gemsLeftBehind ?? this.gemsLeftBehind,
   );
 
   /// Loadout, cửa hàng và danh sách thẻ bất biến nên so theo tham chiếu là đủ.
@@ -192,6 +213,8 @@ class RunState {
     bossHp,
     mapIndex,
     unlockedNewMap,
+    gemsThisWave,
+    gemsLeftBehind,
   );
 
   @override

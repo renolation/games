@@ -10,9 +10,10 @@ import '../../domain/entities/run_state.dart';
 import '../game/survival_game.dart';
 import '../providers/run_notifier.dart';
 import '../widgets/hud_overlay.dart';
+import '../widgets/level_cleared_overlay.dart';
 import '../widgets/level_up_overlay.dart';
+import '../widgets/map_cleared_overlay.dart';
 import '../widgets/pause_overlay.dart';
-import '../widgets/result_overlay.dart';
 import '../widgets/revive_overlay.dart';
 import '../widgets/shop/shop_overlay.dart';
 
@@ -90,11 +91,12 @@ class _GameScreenState extends ConsumerState<GameScreen> {
           initialActiveOverlays: [RunPhase.playing.name],
           overlayBuilderMap: {
             RunPhase.playing.name: (_, _) => const HudOverlay(),
+            RunPhase.levelCleared.name: (_, _) => const LevelClearedOverlay(),
             RunPhase.levelUp.name: (_, _) => const LevelUpOverlay(),
             RunPhase.shop.name: (_, _) => const ShopOverlay(),
             RunPhase.paused.name: (_, _) => const PauseOverlay(),
             RunPhase.reviving.name: (_, _) => const ReviveOverlay(),
-            RunPhase.finished.name: (_, _) => const ResultOverlay(),
+            RunPhase.finished.name: (_, _) => const FinishedOverlay(),
           },
         ),
       ),
@@ -105,6 +107,8 @@ class _GameScreenState extends ConsumerState<GameScreen> {
     final feedback = ref.read(gameFeedbackProvider);
     final run = ref.read(runProvider);
     switch (phase) {
+      case RunPhase.levelCleared:
+        feedback.play(SoundEffect.levelUp);
       case RunPhase.levelUp:
         feedback.play(SoundEffect.levelUp);
       case RunPhase.reviving:
@@ -132,6 +136,7 @@ class _GameScreenState extends ConsumerState<GameScreen> {
         notifier.resume();
       case RunPhase.finished:
         Navigator.of(context).pop();
+      case RunPhase.levelCleared:
       case RunPhase.levelUp:
       case RunPhase.shop:
       case RunPhase.reviving:

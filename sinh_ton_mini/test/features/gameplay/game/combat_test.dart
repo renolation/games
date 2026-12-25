@@ -182,7 +182,9 @@ void main() {
 
   testWidgets('a busy late wave keeps every cap', (tester) async {
     final (:game, :state) = await pumpSurvivalGame(tester);
-    game.ref.read(runProvider.notifier).debugClearWave(8);
+    game.ref.read(runProvider.notifier)
+      ..debugClearWave(8)
+      ..continueAfterClear();
     while (state().phase == RunPhase.levelUp) {
       final card = state().cards.first;
       game.ref.read(runProvider.notifier).chooseUpgrade(card);

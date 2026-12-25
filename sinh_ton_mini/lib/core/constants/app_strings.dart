@@ -316,6 +316,21 @@ abstract final class AppStrings {
   static const playAgain = 'Chơi lại';
   static const home = 'Trang chủ';
 
+  // Qua màn / Xong map (Phiêu lưu)
+  static String levelClearedTitle(int wave) => 'QUA MÀN $wave!';
+  static const gemsCollected = 'Ngọc nhặt được';
+  static const clearBonus = 'Thưởng qua màn';
+  static const gemsLeftBehind = 'Ngọc bỏ lại trên sân';
+  static const upgradePicks = 'Lượt chọn nâng cấp';
+  static String savedResumeHint(int nextWave) =>
+      'Đã lưu. Thoát ra vẫn chơi tiếp được từ màn $nextWave.';
+  static const chooseUpgradeCta = 'Chọn nâng cấp';
+  static const enterShopCta = 'Vào cửa hàng';
+  static String mapClearedTitle(int mapNumber) => 'XONG MAP $mapNumber!';
+  static const xpLabel = 'XP';
+  static String goToMap(String name) => 'Sang $name';
+  static const backToMaps = 'Về Chọn bản đồ';
+
   // Cài đặt
   static const settingsTitle = 'CÀI ĐẶT';
   static const adPrivacy = 'Quyền riêng tư quảng cáo';

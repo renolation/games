@@ -199,8 +199,9 @@ class SurvivalGame extends FlameGame
         if (healed > 0) _run.heal(healed);
       case WaveOutcome.cleared:
         _clearDangers();
+        final gemsLeftBehind = gems.fold<int>(0, (sum, gem) => sum + gem.value);
         _clearGems();
-        _run.clearWave();
+        _run.clearWave(gemsLeftBehind: gemsLeftBehind);
       case WaveOutcome.won:
         _run.win();
       case WaveOutcome.lost:

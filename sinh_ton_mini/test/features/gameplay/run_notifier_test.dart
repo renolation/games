@@ -15,6 +15,15 @@ import 'package:sinh_ton_mini/features/progression/progression_di.dart';
 
 import '../../support/fakes.dart';
 
+/// Qua màn rồi đi tiếp tới Lên cấp hoặc Cửa hàng, bỏ qua màn "Qua màn" trung
+/// gian mà hầu hết test không quan tâm.
+extension on RunNotifier {
+  void clearWaveAndContinue() {
+    clearWave();
+    continueAfterClear();
+  }
+}
+
 void main() {
   late ProviderContainer container;
   late RunNotifier run;
@@ -94,7 +103,7 @@ void main() {
     run
       ..takeDamage(60)
       ..collectGems(8 + 14)
-      ..clearWave();
+      ..clearWaveAndContinue();
     expect(state().phase, RunPhase.levelUp);
     expect(state().wallet.pendingUpgrades, 2);
     expect(state().cards, hasLength(4));
@@ -111,17 +120,37 @@ void main() {
   });
 
   test('a wave without a level up goes straight to the shop', () {
-    run.clearWave();
+    run.clearWaveAndContinue();
     expect((state().phase, state().wave), (RunPhase.shop, 1));
     expect(state().shop!.offers, hasLength(4));
     run.leaveShop();
     expect((state().phase, state().wave), (RunPhase.playing, 2));
   });
 
+  test('clearing a wave stops on the level-cleared screen with its tally', () {
+    run
+      ..collectGems(8 + 14)
+      ..clearWave(gemsLeftBehind: 6);
+    expect(state().phase, RunPhase.levelCleared);
+    expect(state().gemsThisWave, 8 + 14);
+    expect(state().gemsLeftBehind, 6);
+    // Thưởng qua màn đã cộng vào ngọc.
+    expect(state().wallet.gems, 8 + 14 + Balance.levelClearGems);
+    // Chỉ sau khi bấm tiếp mới rời màn "Qua màn".
+    run.continueAfterClear();
+    expect(state().phase, RunPhase.levelUp);
+    // Màn mới dọn sạch số đếm ngọc của màn trước.
+    run
+      ..chooseUpgrade(state().cards.first)
+      ..chooseUpgrade(state().cards.last)
+      ..leaveShop();
+    expect((state().gemsThisWave, state().gemsLeftBehind), (0, 0));
+  });
+
   test('buying moves the offer into the loadout and takes its price', () {
     run
       ..collectGems(100)
-      ..clearWave();
+      ..clearWaveAndContinue();
     while (state().phase == RunPhase.levelUp) {
       run.chooseUpgrade(state().cards.first);
     }
@@ -134,7 +163,7 @@ void main() {
   });
 
   test('an item pricier than the bonus, and a second reroll, are refused', () {
-    run.clearWave(); // Qua màn thưởng Balance.levelClearGems ngọc.
+    run.clearWaveAndContinue(); // Qua màn thưởng Balance.levelClearGems ngọc.
     expect(state().wallet.gems, Balance.levelClearGems);
     expect(run.buy(0), isFalse); // Mọi món Bậc I đắt hơn 10 ngọc.
     expect(run.rerollShop(), isTrue); // Đổi lần đầu 7 ngọc, còn 3.
@@ -142,7 +171,7 @@ void main() {
   });
 
   test('videos reroll and give gems any number of times, without xp', () {
-    run.clearWave();
+    run.clearWaveAndContinue();
     for (var i = 1; i <= 3; i++) {
       run.collectVideoGems();
       expect(
@@ -158,21 +187,21 @@ void main() {
 
   test('a held offer is still there in the next shop', () {
     run
-      ..clearWave()
+      ..clearWaveAndContinue()
       ..toggleHeld(2);
     final held = state().shop!.offers[2]!;
     expect(held.isHeld, isTrue);
     run
       ..rerollShopFree()
       ..leaveShop()
-      ..clearWave();
+      ..clearWaveAndContinue();
     expect(state().shop!.offers[2]!.price, held.price);
     expect(state().shop!.offers[2]!.isHeld, isTrue);
   });
 
   test('weapons merge and sell only in the shop, never the last one', () {
     expect(run.sellWeaponAt(0), isFalse);
-    run.clearWave();
+    run.clearWaveAndContinue();
     expect(run.mergeWeapon(0), isFalse);
     expect(run.sellWeaponAt(0), isFalse);
     // Đổi hàng tới khi mua được khẩu thứ hai.
@@ -207,7 +236,7 @@ void main() {
   test('a card that is not on offer cannot be taken', () {
     run
       ..collectGems(8)
-      ..clearWave();
+      ..clearWaveAndContinue();
     final before = state();
     final missing = [
       for (final stat in StatType.values) UpgradeCard(stat, Tier.four),
@@ -219,7 +248,7 @@ void main() {
   test('cards can be rerolled any number of times', () {
     run
       ..collectGems(8)
-      ..clearWave();
+      ..clearWaveAndContinue();
     for (var i = 0; i < 5; i++) {
       final before = state().cards;
       run.rerollUpgrades();
@@ -266,7 +295,7 @@ void main() {
       run.addKill();
     }
     run
-      ..clearWave()
+      ..clearWaveAndContinue()
       ..leaveShop()
       ..updateClock(15)
       ..win();
@@ -317,6 +346,7 @@ void main() {
     // Xong màn 1 rồi rời cửa hàng để sang màn 2.
     void advanceOneLevel() {
       r.clearWave();
+      r.continueAfterClear();
       r.leaveShop();
     }
 
@@ -327,6 +357,14 @@ void main() {
       expect(saved, isNotNull);
       expect(saved!.wave, 2);
       expect(saved.mapIndex, st().mapIndex);
+    });
+
+    test('the save happens as soon as the level is cleared', () {
+      // "Đã lưu" ở màn Qua màn phải đúng ngay cả khi chưa vào cửa hàng.
+      r.clearWave();
+      final saved = c.read(checkpointRepositoryProvider).current;
+      expect(saved, isNotNull);
+      expect(saved!.wave, 2);
     });
 
     test('dying without reviving clears the saved run', () {

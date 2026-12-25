@@ -72,6 +72,18 @@ void main() {
     await settle(tester);
   }
 
+  /// Rời màn "Qua màn": bấm Chọn nâng cấp nếu còn lượt, không thì Vào cửa hàng.
+  Future<void> passClear(WidgetTester tester) async {
+    final hasUpgrade = find
+        .text(AppStrings.chooseUpgradeCta)
+        .evaluate()
+        .isNotEmpty;
+    await tap(
+      tester,
+      hasUpgrade ? AppStrings.chooseUpgradeCta : AppStrings.enterShopCta,
+    );
+  }
+
   /// Xem hết quảng cáo có thưởng đang mở rồi đóng lại.
   Future<void> watchAd(WidgetTester tester, String button) async {
     await tap(tester, button);
@@ -126,6 +138,7 @@ void main() {
     await tap(tester, '[Lên cấp]');
     await tap(tester, '[Xong đợt]');
     expect(game(tester).paused, isTrue);
+    await passClear(tester);
     for (var count = 1; count <= 2; count++) {
       await watchAd(tester, AppStrings.watchToReroll);
       // Đóng quảng cáo xong vẫn đang chọn nâng cấp, nên game vẫn dừng.
@@ -149,6 +162,7 @@ void main() {
     await start(tester);
     await play(tester);
     await tap(tester, '[Xong đợt]');
+    await passClear(tester);
     RunState run() =>
         ProviderScope.containerOf(tester.element(find.byType(ShopOverlay)))
             .read(runProvider);
@@ -352,6 +366,8 @@ void main() {
     await play(tester);
     await tap(tester, '[Lên cấp]');
     await tap(tester, '[Xong đợt]');
+    await expectKept(AppStrings.chooseUpgradeCta);
+    await passClear(tester);
     await expectKept(AppStrings.upgradeOddsLink);
     await tap(tester, cardTitles(tester).first);
     await expectKept(AppStrings.shopTitle);
@@ -398,7 +414,7 @@ void main() {
   for (final (ending, title, detail, color) in [
     (
       RunEnding.won,
-      'CHIẾN THẮNG!',
+      'XONG MAP 1!',
       'Bạn đã hạ Vua Ốc Bươu',
       const Color(0xFFFFD60A),
     ),
@@ -508,6 +524,7 @@ void main() {
     await play(tester);
     await tap(tester, '[Lên cấp]');
     await tap(tester, '[Xong đợt]');
+    await passClear(tester);
     await tap(tester, AppStrings.upgradeOddsLink);
     await tap(tester, AppStrings.shopTab);
     await tap(tester, AppStrings.understood);
@@ -518,6 +535,7 @@ void main() {
     await pause(tester);
     await tap(tester, AppStrings.resume);
     await tap(tester, '[Tới trùm]');
+    await passClear(tester);
     await tap(tester, AppStrings.enterWave(10));
     expect(find.text(AppStrings.bossNameUpper(0)), findsOneWidget);
     await tap(tester, '[Gục ngã]');
@@ -560,26 +578,25 @@ void main() {
     expect(game(tester).paused, isTrue);
   });
 
-  testWidgets('leaving the third result waits for the interstitial', (
+  testWidgets('leaving the third cleared map waits for the interstitial', (
     tester,
   ) async {
     await start(tester, stored: {'progress.completed_runs': 1});
     await play(tester);
     await tap(tester, '[Thắng]');
-    await tap(tester, AppStrings.playAgain);
+    await tap(tester, AppStrings.home);
     expect(ads.interstitialsShown, 0);
-    await tap(tester, AppStrings.nextPickWeapon);
-    await tap(tester, AppStrings.enterWave(1));
+    await play(tester);
 
     await tap(tester, '[Thắng]');
-    await tap(tester, AppStrings.playAgain);
+    await tap(tester, AppStrings.home);
     expect(ads.interstitialsShown, 1);
-    expect(find.text(AppStrings.wonTitle), findsOneWidget);
+    expect(find.text(AppStrings.mapClearedTitle(1)), findsOneWidget);
     expect(game(tester).paused, isTrue);
     ads.close();
     await settle(tester);
-    expect(find.text(AppStrings.wonTitle), findsNothing);
-    expect(find.text(AppStrings.charactersTitle), findsOneWidget);
+    expect(find.text(AppStrings.mapClearedTitle(1)), findsNothing);
+    expect(find.text(AppStrings.play), findsOneWidget);
   });
 
   testWidgets('home shows the banner and sells upgrades', (tester) async {
@@ -682,7 +699,9 @@ void main() {
     expect(run.maxHp, 85);
     expect(run.loadout.weapons.single.type, WeaponType.dart);
 
-    await tap(tester, '[Thắng]');
+    // Thua để về màn Kết quả (màn có nút Chơi lại), rồi chơi lại.
+    await tap(tester, '[Gục ngã]');
+    await tap(tester, AppStrings.declineRevive);
     await tap(tester, AppStrings.playAgain);
     expect(find.text('Mèo Cậu Ấm'), findsOneWidget);
     // Quay lại từ Chọn nhân vật thì về Trang chủ, không về ván đã xong.
@@ -696,7 +715,7 @@ void main() {
     await play(tester);
     await tap(tester, '[Thắng]');
     final progress = ProviderScope.containerOf(
-      tester.element(find.text(AppStrings.wonTitle)),
+      tester.element(find.text(AppStrings.mapClearedTitle(1))),
     ).read(progressRepositoryProvider);
     final before = progress.current;
     await watchAd(tester, AppStrings.watchForCoins(20));
@@ -718,7 +737,7 @@ void main() {
       }
       run.win();
       await settle(tester);
-      expect(find.text('Lên Level 2'), findsOneWidget);
+      expect(find.text(AppStrings.mapClearedTitle(1)), findsOneWidget);
       expect(find.text('Mèo Cậu Ấm'), findsOneWidget);
 
       // Rời màn kết quả bằng thẻ cũng theo luật quảng cáo xen kẽ.
@@ -740,7 +759,7 @@ void main() {
     await start(tester);
     await play(tester);
     await tap(tester, '[Thắng]');
-    expect(find.text('Level 1'), findsOneWidget);
+    expect(find.text(AppStrings.mapClearedTitle(1)), findsOneWidget);
     expect(find.text(AppStrings.newSkin), findsNothing);
   });
 }
