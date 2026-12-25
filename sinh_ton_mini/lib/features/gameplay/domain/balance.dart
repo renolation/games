@@ -1,4 +1,5 @@
 import '../../progression/domain/entities/skin.dart';
+import 'entities/adventure_map.dart';
 import 'entities/character_bonus.dart';
 import 'entities/enemy_type.dart';
 import 'entities/item.dart';
@@ -127,6 +128,19 @@ abstract final class Balance {
 
   static const waveSeconds = [20, 25, 30, 35, 40, 45, 45, 50, 50, 60];
   static const waveCount = 10;
+
+  /// Chế độ Phiêu lưu: số bản đồ, mỗi bản đồ có [waveCount] màn.
+  static const mapCount = 5;
+
+  /// Hệ số máu, sát thương và máu trùm của từng bản đồ. Bản đồ 1 dùng hệ số
+  /// 1,0 và máu trùm như hằng số [boss], nên giữ y như chế độ đợt quái.
+  static const adventureMaps = <AdventureMap>[
+    AdventureMap(index: 0, hpFactor: 1.0, damageFactor: 1.0, bossHp: 4500),
+    AdventureMap(index: 1, hpFactor: 1.1, damageFactor: 1.08, bossHp: 5200),
+    AdventureMap(index: 2, hpFactor: 1.2, damageFactor: 1.16, bossHp: 6000),
+    AdventureMap(index: 3, hpFactor: 1.3, damageFactor: 1.24, bossHp: 6800),
+    AdventureMap(index: 4, hpFactor: 1.4, damageFactor: 1.32, bossHp: 7600),
+  ];
   static const enemyFromWave = {
     EnemyType.slime: 1,
     EnemyType.bat: 4,

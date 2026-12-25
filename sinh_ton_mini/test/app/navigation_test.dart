@@ -156,7 +156,10 @@ void main() {
     expect(find.byType(OfferCard), findsNWidgets(4));
     await tester.tap(find.text(price).first);
     await settle(tester);
-    expect(find.text(AppStrings.cannotAfford(Balance.videoGems)), findsOneWidget);
+    expect(
+      find.text(AppStrings.cannotAfford(Balance.videoGems)),
+      findsOneWidget,
+    );
     await tap(tester, AppStrings.reroll);
     expect(find.text(AppStrings.cannotAffordReroll), findsOneWidget);
 
