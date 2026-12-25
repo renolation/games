@@ -2,7 +2,7 @@
 
 Game mobile sinh tồn 2D, màn dọc, theo hướng Brotato: mỗi ván 10 đợt quái (gần 7 phút), giữa các đợt chọn nâng cấp và vào cửa hàng. Người chơi chỉ điều khiển di chuyển, vũ khí tự bắn. Nền tảng: Android, iOS. Ngôn ngữ giao diện: tiếng Việt. Tên gói trên cả hai nền tảng: `com.renolation.sinhton`.
 
-**Trạng thái:** code đã theo luật bản 2 (đợt quái) mô tả trong file này. Chế độ Phiêu lưu (mục 11) đã làm phần lớn: cấu trúc 5 bản đồ × 10 màn, mở khoá bản đồ, +10 ngọc qua màn, màn Chọn bản đồ, thẻ "Mở bản đồ mới", 4 quái riêng (dữ liệu + hành vi), hình phong cách Việt Nam cho quái/nhân vật/trùm/nền. Còn lại: checkpoint lưu giữa màn; cân chỉnh số liệu sau khi chơi thử. Mỗi trùm đã có chiêu riêng (Ốc Bươu nhảy dậm; Sầu Riêng thả trái nổ; Xe Buýt lao có vệt đỏ; Thuồng Luồng cầu nước lớn dần; Chằn Tinh quét lửa).
+**Trạng thái:** code đã theo luật bản 2 (đợt quái) mô tả trong file này. Chế độ Phiêu lưu (mục 11) đã làm phần lớn: cấu trúc 5 bản đồ × 10 màn, mở khoá bản đồ, +10 ngọc qua màn, màn Chọn bản đồ, thẻ "Mở bản đồ mới", 4 quái riêng (dữ liệu + hành vi), hình phong cách Việt Nam cho quái/nhân vật/trùm/nền. Còn lại: cân chỉnh số liệu sau khi chơi thử. Checkpoint lưu giữa màn đã xong. Mỗi trùm đã có chiêu riêng (Ốc Bươu nhảy dậm; Sầu Riêng thả trái nổ; Xe Buýt lao có vệt đỏ; Thuồng Luồng cầu nước lớn dần; Chằn Tinh quét lửa).
 
 Bản vẽ bản 2 nằm trên canvas thiết kế, trang "Sinh tồn mini · Đợt quái"; chưa xuất ảnh ra `docs/blueprint/`. Ảnh đang có trong `docs/blueprint/` là bản 1: `01` tổng quan, `02` hệ thống quảng cáo dùng chung, `03`–`09` bảy màn hình, `10` Kho skin, `11` danh sách 10 skin, `12` Trang chủ, `13` Kết quả. Chỉ dùng chúng cho phần bản 2 không đổi: theme, Trang chủ, Tạm dừng, Cài đặt, hình nhân vật. Nếu bản vẽ và file này khác nhau thì theo file này.
 
@@ -368,8 +368,8 @@ Mở rộng từ chế độ đợt quái: gộp các màn thành bản đồ. T
 **Giữ và mất:**
 - Vũ khí, đồ, ngọc, cấp trong ván: giữ suốt 10 màn của một bản đồ; sang bản đồ mới bắt đầu lại từ đầu.
 - Xu, Level người chơi, nhân vật, nâng cấp vĩnh viễn: giữ mãi như cũ.
-- Qua mỗi màn game tự lưu; thoát ra vào lại thì chơi tiếp từ màn đang dở (checkpoint theo màn).
-- Hết máu mà không hồi sinh: chơi lại từ màn 1 của bản đồ đó.
+- Qua mỗi màn game tự lưu; thoát ra vào lại thì chơi tiếp từ màn đang dở (checkpoint theo màn). *(đã code)*
+- Hết máu mà không hồi sinh: chơi lại từ màn 1 của bản đồ đó. *(đã code)*
 
 **Ngọc (đã đổi trong `balance.dart`):**
 - Hết màn, ngọc còn trên sân biến mất; 5 giây cuối màn ngọc nhấp nháy để nhắc. *(đã code)*
@@ -399,7 +399,21 @@ Mở rộng từ chế độ đợt quái: gộp các màn thành bản đồ. T
 
 **Chiêu trùm riêng (đã code):** Vua Ốc Bươu nhảy dậm + bắn tỏa (giữ nguyên); Vua Sầu Riêng thả vòng trái nổ, nổ ra mùi; Xe Buýt Số 0 lao 3 lần, mỗi lần có vệt đỏ báo trước; Thuồng Luồng phun cầu nước lớn dần bay ngang; Chằn Tinh quét lửa thành dải vùng theo cung. Tất cả có test (`boss_behavior_test.dart`). Số liệu chiêu nằm trong `balance.dart`, chưa cân bằng bằng chơi thử.
 
-**Chưa làm:** checkpoint lưu giữa màn (thoát ra vào lại chơi tiếp từ màn đang dở); màn Qua màn / Xong bản đồ riêng. Mô phỏng tỉ lệ thắng 5 bản đồ cũ: 78/73/71/66/51% (chưa tính kỹ năng quái mới và chiêu trùm riêng, đo lại sau khi chơi thử).
+**Chưa làm:** màn Qua màn / Xong bản đồ riêng; cân chỉnh số liệu sau khi chơi thử.
+
+**Checkpoint (đã code):** qua mỗi màn tự lưu bản đồ, màn, vũ khí, đồ, ngọc và cấp trong ván vào `shared_preferences` (một chuỗi JSON, khóa `run.checkpoint`). Màn Chọn bản đồ hiện nút "Tiếp tục màn N" khi có ván dở; vào lại chơi từ đầu màn đó, máu đầy, giữ nguyên trang bị. Chết không hồi sinh, thắng bản đồ hay bỏ ván thì xoá bản lưu (bắt đầu lại từ màn 1). Code: `gameplay/domain/entities/checkpoint.dart`, `domain/repositories/checkpoint_repository.dart`, `data/repositories/stored_checkpoint_repository.dart`, cờ `resume_request_provider.dart`; lưu ở `RunNotifier.leaveShop`, xoá ở `_finish`.
+
+**Độ khó (mô hình giải tích, `dart run tool/measure_difficulty.dart`):** tính từ số liệu `balance.dart`, loadout tham chiếu 6 vũ khí Bậc II +40% sát thương (DPS ≈ 168/s). Chỉ số khó lấy bản đồ 1 = 1,00:
+
+| Bản đồ | Máu quái× | STh× | Máu trùm | Giết trùm (s) | Lề 60s | Chỉ số khó |
+|---|---|---|---|---|---|---|
+| 1 Đồng Lúa | 1,0 | 1,0 | 4.500 | 26,8 | 2,24x | 1,00 |
+| 2 Vườn Sầu Riêng | 1,1 | 1,08 | 5.200 | 30,9 | 1,94x | 1,21 |
+| 3 Phố Cổ Tan Tầm | 1,2 | 1,16 | 6.000 | 35,7 | 1,68x | 1,47 |
+| 4 Vịnh Đảo Đá | 1,3 | 1,24 | 6.800 | 40,4 | 1,48x | 1,74 |
+| 5 Rừng Chằn Tinh | 1,4 | 1,32 | 7.600 | 45,2 | 1,33x | 2,03 |
+
+Mô hình chưa tính chiêu riêng của trùm, kỹ năng 4 quái riêng, né/giáp/hồi máu và kỹ năng người chơi, nên các bản đồ sau thực tế khó hơn. Chưa chỉnh số liệu, chờ chơi thử.
 
 ## Ngoài phạm vi
 
