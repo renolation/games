@@ -3,37 +3,22 @@ import 'dart:ui';
 
 import 'package:flame/components.dart';
 
-import '../../../../../core/drawing/svg_path.dart';
 import '../../../domain/balance.dart';
 import '../../../domain/boss_pattern.dart';
 import '../../../domain/entities/enemy_type.dart';
 import 'enemy.dart';
 import 'slam_warning.dart';
 
-/// Vua Slime. Vũ khí của người chơi coi trùm như một con quái, nhưng trùm
-/// không bị đẩy lùi hay làm chậm, và ra đòn theo [BossPattern].
+/// Trùm của bản đồ. Vũ khí của người chơi coi trùm như một con quái, nhưng trùm
+/// không bị đẩy lùi hay làm chậm, và ra đòn theo [BossPattern]. Mỗi bản đồ có
+/// ảnh trùm riêng (đã vẽ sẵn vương miện).
 class Boss extends Enemy {
-  /// Ảnh Slime có chỏm ở trên, nên tâm thân nằm thấp hơn tâm ảnh.
-  static const _bodyOffset = 18.0;
   static const _hopHeight = 90.0;
 
   /// Trùm chỉ rời đất ở phần cuối của thời gian báo trước.
   static const _leapFrom = 0.55;
 
-  static final _crown = parseSvgPath(
-    'M-34 -84L-40 -122L-18 -104L0 -130L18 -104L40 -122L34 -84Z',
-  );
-  static const _gemCenter = Offset(0, -98);
-  static final _crownPaint = Paint()..color = const Color(0xFFFFD60A);
-  static final _gemPaint = Paint()..color = const Color(0xFFEF4444);
-  static final _linePaint = Paint()
-    ..color = const Color(0xFF0B0D1A)
-    ..style = PaintingStyle.stroke
-    ..strokeJoin = StrokeJoin.round
-    ..strokeWidth = 4;
-
-  /// Ảnh Slime rộng 200 đơn vị trong bản vẽ có vương miện.
-  static const _drawingWidth = 200.0;
+  static final _paint = Paint()..filterQuality = FilterQuality.medium;
 
   final _pattern = BossPattern();
   final _shotTarget = Vector2.zero();
@@ -41,8 +26,10 @@ class Boss extends Enemy {
   final _leapEnd = Vector2.zero();
   SlamWarning? _warning;
   double _lift = 0;
+  int _mapIndex = 0;
 
-  void appear(Vector2 at, {required double hp}) {
+  void appear(Vector2 at, {required double hp, required int mapIndex}) {
+    _mapIndex = mapIndex;
     prepare(
       EnemyType.slime,
       at.toOffset(),
@@ -136,14 +123,18 @@ class Boss extends Enemy {
 
   @override
   void render(Canvas canvas) {
-    canvas.translate(0, -_bodyOffset - _lift);
-    super.render(canvas);
-    // Enemy.render đã dời gốc tọa độ về tâm ảnh.
+    final image = game.bossImages[_mapIndex];
+    final w = stats.imageWidth;
+    final h = w * Balance.bossImageAspect;
+    final src = Rect.fromLTWH(
+      0,
+      0,
+      image.width.toDouble(),
+      image.height.toDouble(),
+    );
+    final dst = Rect.fromCenter(center: Offset(0, -_lift), width: w, height: h);
     canvas
-      ..scale(stats.imageWidth / _drawingWidth)
-      ..drawPath(_crown, _crownPaint)
-      ..drawPath(_crown, _linePaint)
-      ..drawCircle(_gemCenter, 6, _gemPaint)
-      ..drawCircle(_gemCenter, 6, _linePaint);
+      ..translate(width / 2, height / 2)
+      ..drawImageRect(image, src, dst, _paint);
   }
 }

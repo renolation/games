@@ -61,6 +61,9 @@ class SurvivalGame extends FlameGame
   late final Image characterImage;
   late final Image bulletImage;
   late final Map<EnemyType, EnemyImages> enemyImages;
+
+  /// Ảnh trùm theo thứ tự bản đồ.
+  late final List<Image> bossImages;
   final WaveSpawner _spawner;
   final _regeneration = Regeneration();
 
@@ -128,6 +131,9 @@ class SurvivalGame extends FlameGame
     characterImage = await images.load(skin.characterAsset);
     bulletImage = await images.load(skin.bulletAsset);
     enemyImages = await EnemyImages.loadAll(images);
+    bossImages = [
+      for (final path in Balance.bossAssets) await images.load(path),
+    ];
     ref.listenManual(
       runProvider.select((run) => run.loadout),
       (_, next) => _applyLoadout(next),
@@ -218,6 +224,7 @@ class SurvivalGame extends FlameGame
       ..appear(
         player.position - Vector2(0, Balance.bossSpawnDistance),
         hp: _wave.bossHp.toDouble(),
+        mapIndex: ref.read(runProvider).mapIndex,
       );
     enemies.add(summoned);
     world.add(summoned);

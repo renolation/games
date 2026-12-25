@@ -11,6 +11,7 @@ import 'package:sinh_ton_mini/core/storage/key_value_store.dart';
 import 'package:sinh_ton_mini/features/ads/ads_di.dart';
 import 'package:sinh_ton_mini/features/ads/domain/entities/ad_status.dart';
 import 'package:sinh_ton_mini/features/ads/domain/services/ad_service.dart';
+import 'package:sinh_ton_mini/features/gameplay/domain/balance.dart';
 import 'package:sinh_ton_mini/features/gameplay/domain/entities/enemy_type.dart';
 import 'package:sinh_ton_mini/features/progression/domain/entities/skin.dart';
 import 'package:sinh_ton_mini/features/settings/settings_di.dart';
@@ -99,6 +100,7 @@ Future<void> preloadGameImages() async {
       type.hurtAsset,
       type.projectileAsset,
     ],
+    ...Balance.bossAssets,
   ]);
 }
 

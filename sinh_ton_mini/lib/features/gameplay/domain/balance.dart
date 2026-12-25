@@ -230,6 +230,18 @@ abstract final class Balance {
 
   /// Quái riêng của bản đồ xuất hiện từ màn này.
   static const specialEnemyFromWave = 3;
+
+  /// Ảnh trùm theo thứ tự bản đồ. Vương miện vẽ sẵn trong ảnh.
+  static const bossAssets = [
+    'assets/bosses/snail_king.png',
+    'assets/bosses/durian_king.png',
+    'assets/bosses/bus.png',
+    'assets/bosses/serpent.png',
+    'assets/bosses/ogre.png',
+  ];
+
+  /// Cao chia rộng của ảnh trùm (660x750).
+  static const bossImageAspect = 750 / 660;
   static const enemyFromWave = {
     EnemyType.slime: 1,
     EnemyType.bat: 4,
