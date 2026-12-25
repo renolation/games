@@ -93,10 +93,14 @@ class RunNotifier extends Notifier<RunState> {
     );
   }
 
-  /// Đợt đã xong và ngọc đã về hết.
+  /// Đợt đã xong và ngọc đã về hết. Thưởng ngọc qua màn (chỉ là tiền, không
+  /// cộng XP).
   void clearWave() {
     if (state.phase != RunPhase.playing) return;
-    state = state.copyWith(secondsLeft: 0);
+    state = state.copyWith(
+      secondsLeft: 0,
+      wallet: state.wallet.addMoney(Balance.levelClearGems),
+    );
     _offerUpgradeOrMoveOn();
   }
 

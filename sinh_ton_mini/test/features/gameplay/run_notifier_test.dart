@@ -124,25 +124,28 @@ void main() {
     }
     final offer = state().shop!.offers.first!;
     expect(run.buy(0), isTrue);
-    expect(state().wallet.gems, 100 - offer.price);
+    expect(state().wallet.gems, 100 + Balance.levelClearGems - offer.price);
     expect(state().shop!.offers.first, isNull);
     expect(state().loadout.weapons.length + state().loadout.items.length, 2);
     expect(run.buy(0), isFalse);
   });
 
-  test('without gems nothing is bought and rerolling is refused', () {
-    run.clearWave();
-    final before = state();
-    expect(run.buy(0), isFalse);
-    expect(run.rerollShop(), isFalse);
-    expect(state(), before);
+  test('an item pricier than the bonus, and a second reroll, are refused', () {
+    run.clearWave(); // Qua màn thưởng Balance.levelClearGems ngọc.
+    expect(state().wallet.gems, Balance.levelClearGems);
+    expect(run.buy(0), isFalse); // Mọi món Bậc I đắt hơn 10 ngọc.
+    expect(run.rerollShop(), isTrue); // Đổi lần đầu 7 ngọc, còn 3.
+    expect(run.rerollShop(), isFalse); // Lần sau 11 ngọc, không đủ.
   });
 
   test('videos reroll and give gems any number of times, without xp', () {
     run.clearWave();
     for (var i = 1; i <= 3; i++) {
       run.collectVideoGems();
-      expect(state().wallet.gems, Balance.videoGems * i);
+      expect(
+        state().wallet.gems,
+        Balance.levelClearGems + Balance.videoGems * i,
+      );
       expect(run.rerollShopFree(), isTrue);
       expect(state().shop!.rerollPrice, Balance.rerollPriceStart);
     }

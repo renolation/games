@@ -225,6 +225,10 @@ abstract final class Balance {
   static const videoGems = 35;
   static const videoCoins = 20;
 
+  /// Thưởng ngọc khi qua một màn (đợt 1–9 được dọn). Chỉ là tiền mua hàng,
+  /// không cộng XP.
+  static const levelClearGems = 10;
+
   static const upgradeCardCount = 4;
 
   /// Mức cộng ở Bậc I đến IV.
