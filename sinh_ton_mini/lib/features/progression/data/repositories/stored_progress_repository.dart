@@ -23,6 +23,7 @@ class StoredProgressRepository implements ProgressRepository {
         store.readInt(_skin),
         level: PlayerLevel.fromTotalXp(totalXp).level,
       ),
+      unlockedMaps: store.readInt(_unlockedMaps).clamp(1, Balance.mapCount),
     );
   }
 
@@ -33,6 +34,7 @@ class StoredProgressRepository implements ProgressRepository {
   static const _completedRuns = 'progress.completed_runs';
   static const _totalXp = 'progress.total_xp';
   static const _skin = 'progress.skin';
+  static const _unlockedMaps = 'progress.unlocked_maps';
 
   final KeyValueStore _store;
   final _changes = StreamController<PlayerProgress>.broadcast(sync: true);
@@ -55,7 +57,8 @@ class StoredProgressRepository implements ProgressRepository {
       ..write(_damageLevel, progress.damageLevel)
       ..write(_completedRuns, progress.completedRuns)
       ..write(_totalXp, progress.totalXp)
-      ..write(_skin, progress.skin.number);
+      ..write(_skin, progress.skin.number)
+      ..write(_unlockedMaps, progress.unlockedMaps);
     _changes.add(progress);
   }
 

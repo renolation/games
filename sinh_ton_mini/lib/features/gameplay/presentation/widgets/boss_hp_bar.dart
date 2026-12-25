@@ -3,7 +3,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_strings.dart';
-import '../../domain/balance.dart';
 import '../providers/run_notifier.dart';
 
 class BossHpBar extends ConsumerWidget {
@@ -12,6 +11,7 @@ class BossHpBar extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final hp = ref.watch(runProvider.select((run) => run.bossHp));
+    final maxHp = ref.watch(runProvider.select((run) => run.map.bossHp));
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 32),
       child: Column(
@@ -22,7 +22,7 @@ class BossHpBar extends ConsumerWidget {
           ),
           const SizedBox(height: 4),
           LinearProgressIndicator(
-            value: hp / Balance.boss.hp,
+            value: hp / maxHp,
             semanticsLabel: AppStrings.bossName,
             minHeight: 14,
             color: AppColors.videoBorder,

@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'adventure_progress.dart';
 import 'permanent_upgrade.dart';
 import 'player_level.dart';
 import 'skin.dart';
@@ -14,6 +15,7 @@ class PlayerProgress {
     this.completedRuns = 0,
     this.totalXp = 0,
     this.skin = Skin.chicken,
+    this.unlockedMaps = 1,
   });
 
   final int bestScore;
@@ -30,7 +32,19 @@ class PlayerProgress {
   /// Skin đang dùng.
   final Skin skin;
 
+  /// Số bản đồ Phiêu lưu đã mở, luôn ít nhất 1.
+  final int unlockedMaps;
+
   PlayerLevel get playerLevel => PlayerLevel.fromTotalXp(totalXp);
+
+  /// Tiến trình mở khoá bản đồ Phiêu lưu.
+  AdventureProgress get adventure =>
+      AdventureProgress(unlockedMaps: unlockedMaps);
+
+  /// Mở bản đồ kế sau khi hạ trùm bản đồ [index]. Trả về chính nó khi bản đồ
+  /// kế đã mở từ trước.
+  PlayerProgress clearedMap(int index) =>
+      _copyWith(unlockedMaps: adventure.clearedMap(index).unlockedMaps);
 
   int levelOf(PermanentUpgradeType type) => switch (type) {
     PermanentUpgradeType.hp => hpLevel,
@@ -79,6 +93,7 @@ class PlayerProgress {
     int? completedRuns,
     int? totalXp,
     Skin? skin,
+    int? unlockedMaps,
   }) => PlayerProgress(
     bestScore: bestScore ?? this.bestScore,
     coins: coins ?? this.coins,
@@ -87,10 +102,19 @@ class PlayerProgress {
     completedRuns: completedRuns ?? this.completedRuns,
     totalXp: totalXp ?? this.totalXp,
     skin: skin ?? this.skin,
+    unlockedMaps: unlockedMaps ?? this.unlockedMaps,
   );
 
-  Object get _values =>
-      (bestScore, coins, hpLevel, damageLevel, completedRuns, totalXp, skin);
+  Object get _values => (
+    bestScore,
+    coins,
+    hpLevel,
+    damageLevel,
+    completedRuns,
+    totalXp,
+    skin,
+    unlockedMaps,
+  );
 
   @override
   bool operator ==(Object other) =>

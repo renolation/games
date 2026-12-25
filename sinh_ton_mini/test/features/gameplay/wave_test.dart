@@ -44,6 +44,22 @@ void main() {
     expect(const Wave(6).enemyShotDamage(bat), closeTo(7, 1e-9));
   });
 
+  test('no map means map 1 factors and boss health', () {
+    expect(const Wave(1).bossHp, Balance.boss.hp.round());
+    expect(const Wave(10).bossHp, Balance.boss.hp.round());
+    expect(const Wave(1).enemyHp(slime), 20);
+  });
+
+  test('a map scales enemy health, damage and boss health', () {
+    final map3 = Balance.adventureMaps[2]; // ×1,2 máu, ×1,16 sát thương.
+    final wave = Wave(1, map: map3);
+    expect(wave.enemyHp(slime), closeTo(20 * 1.2, 1e-9));
+    expect(wave.enemyTouchDamage(slime), closeTo(10 * 1.16, 1e-9));
+    // Hệ số bản đồ chồng lên mức tăng theo đợt.
+    expect(Wave(2, map: map3).enemyHp(slime), closeTo(20 * 1.2 * 1.2, 1e-9));
+    expect(wave.bossHp, 6000);
+  });
+
   test('spawn interval shrinks from 1.2s to 0.5s at wave 9, 2s with boss', () {
     expect(const Wave(1).spawnInterval, 1.2);
     expect(const Wave(5).spawnInterval, closeTo(0.85, 1e-9));

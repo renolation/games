@@ -202,19 +202,23 @@ class SurvivalGame extends FlameGame
   void startWave() {
     _clearDangers();
     _clearGems();
-    _wave = Wave(ref.read(runProvider).wave);
+    final run = ref.read(runProvider);
+    _wave = Wave(run.wave, map: run.map);
     _elapsed = 0;
     _secondsLeft = null;
     _spawner.reset();
     _regeneration.reset();
     player.reset();
-    _rig.equip(ref.read(runProvider).loadout.weapons);
+    _rig.equip(run.loadout.weapons);
     if (_wave.isBoss) _summonBoss();
   }
 
   void _summonBoss() {
     final summoned = boss = Boss()
-      ..appear(player.position - Vector2(0, Balance.bossSpawnDistance));
+      ..appear(
+        player.position - Vector2(0, Balance.bossSpawnDistance),
+        hp: _wave.bossHp.toDouble(),
+      );
     enemies.add(summoned);
     world.add(summoned);
   }

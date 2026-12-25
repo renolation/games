@@ -42,12 +42,12 @@ class Boss extends Enemy {
   SlamWarning? _warning;
   double _lift = 0;
 
-  void appear(Vector2 at) {
+  void appear(Vector2 at, {required double hp}) {
     prepare(
       EnemyType.slime,
       at.toOffset(),
       stats: Balance.boss,
-      hp: Balance.boss.hp,
+      hp: hp,
       touchDamage: Balance.boss.damage.toDouble(),
     );
     _pattern.reset();

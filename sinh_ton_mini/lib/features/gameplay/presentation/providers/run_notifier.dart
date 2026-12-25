@@ -13,6 +13,7 @@ import '../../domain/entities/upgrade_card.dart';
 import '../../domain/shop.dart';
 import '../../domain/upgrade_cards_roller.dart';
 import 'first_weapon_provider.dart';
+import 'selected_map_provider.dart';
 
 final runProvider = NotifierProvider.autoDispose<RunNotifier, RunState>(
   RunNotifier.new,
@@ -36,6 +37,7 @@ class RunNotifier extends Notifier<RunState> {
     firstWeapon: ref.read(firstWeaponProvider),
     permanentHpLevel: _progress.current.hpLevel,
     permanentDamageLevel: _progress.current.damageLevel,
+    mapIndex: ref.read(selectedMapProvider),
   );
 
   void pause() => _move(from: RunPhase.playing, to: RunPhase.paused);
@@ -246,15 +248,16 @@ class RunNotifier extends Notifier<RunState> {
   }
 
   /// Ghi thưởng ngay khi ván kết thúc, để tắt app ở màn kết quả không mất xu.
+  /// Hạ trùm bản đồ thì mở bản đồ kế.
   void _finish(RunEnding ending) {
     state = state.copyWith(phase: RunPhase.finished, ending: ending);
-    _progress.save(
-      _progress.current.withFinishedRun(
-        score: state.score,
-        coins: state.coins,
-        completed: ending != RunEnding.abandoned,
-      ),
+    var progress = _progress.current.withFinishedRun(
+      score: state.score,
+      coins: state.coins,
+      completed: ending != RunEnding.abandoned,
     );
+    if (ending == RunEnding.won) progress = progress.clearedMap(state.mapIndex);
+    _progress.save(progress);
   }
 
   void _move({required RunPhase from, required RunPhase to}) {

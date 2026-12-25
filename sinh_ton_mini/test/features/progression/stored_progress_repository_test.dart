@@ -23,6 +23,20 @@ void main() {
     expect(StoredProgressRepository(store).current, progress);
   });
 
+  test(
+    'unlocked maps survive reopening and clearing a map unlocks the next',
+    () {
+      final store = MemoryStore();
+      const start = PlayerProgress(unlockedMaps: 1);
+      final afterMap1 = start.clearedMap(0);
+      expect(afterMap1.unlockedMaps, 2);
+      StoredProgressRepository(store).save(afterMap1);
+      expect(StoredProgressRepository(store).current.unlockedMaps, 2);
+      // Chơi lại bản đồ đã mở không hạ số bản đồ đã mở.
+      expect(afterMap1.clearedMap(0).unlockedMaps, 2);
+    },
+  );
+
   test('progress saved before levels existed is kept, starting at level 1', () {
     final store = MemoryStore({
       'progress.best_score': 1800,

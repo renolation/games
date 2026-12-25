@@ -1,5 +1,6 @@
 import '../balance.dart';
 import '../shop.dart';
+import 'adventure_map.dart';
 import 'character_bonus.dart';
 import 'loadout.dart';
 import 'run_wallet.dart';
@@ -28,6 +29,7 @@ class RunState {
     required this.usedRewardedAd,
     required this.videoCoins,
     required this.bossHp,
+    required this.mapIndex,
   });
 
   factory RunState.start({
@@ -35,6 +37,7 @@ class RunState {
     WeaponType firstWeapon = WeaponType.pistol,
     int permanentHpLevel = 0,
     int permanentDamageLevel = 0,
+    int mapIndex = 0,
   }) {
     final loadout = Loadout(
       character: character,
@@ -55,7 +58,8 @@ class RunState {
       ending: null,
       usedRewardedAd: false,
       videoCoins: 0,
-      bossHp: Balance.boss.hp.round(),
+      bossHp: Balance.adventureMaps[mapIndex].bossHp.round(),
+      mapIndex: mapIndex,
     );
   }
 
@@ -90,6 +94,12 @@ class RunState {
   /// Máu còn lại của trùm, chỉ có nghĩa ở đợt trùm.
   final int bossHp;
 
+  /// Bản đồ Phiêu lưu của ván, đếm từ 0. Không đổi trong một ván.
+  final int mapIndex;
+
+  /// Bản đồ của ván, kèm hệ số máu, sát thương và máu trùm.
+  AdventureMap get map => Balance.adventureMaps[mapIndex];
+
   int get maxHp => loadout.stats.maxHp;
 
   /// Chỉ tính thời gian trong đợt, không tính lúc nâng cấp hay mua hàng.
@@ -115,6 +125,7 @@ class RunState {
     bool? usedRewardedAd,
     int? videoCoins,
     int? bossHp,
+    int? mapIndex,
   }) => RunState._(
     phase: phase ?? this.phase,
     wave: wave ?? this.wave,
@@ -129,6 +140,7 @@ class RunState {
     usedRewardedAd: usedRewardedAd ?? this.usedRewardedAd,
     videoCoins: videoCoins ?? this.videoCoins,
     bossHp: bossHp ?? this.bossHp,
+    mapIndex: mapIndex ?? this.mapIndex,
   );
 
   /// Loadout, cửa hàng và danh sách thẻ bất biến nên so theo tham chiếu là đủ.
@@ -146,6 +158,7 @@ class RunState {
     usedRewardedAd,
     videoCoins,
     bossHp,
+    mapIndex,
   );
 
   @override
