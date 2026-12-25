@@ -646,6 +646,26 @@ void main() {
     expect(run.mapIndex, 1);
   });
 
+  testWidgets('winning a map announces the newly unlocked map', (tester) async {
+    await start(tester);
+    await play(tester);
+    await tap(tester, '[Thắng]');
+    expect(find.text(AppStrings.mapUnlockedTitle), findsOneWidget);
+    expect(
+      find.text(AppStrings.mapUnlocked(AppStrings.mapName(1))),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('replaying an already-cleared map announces nothing new', (
+    tester,
+  ) async {
+    await start(tester, stored: {'progress.unlocked_maps': 5});
+    await play(tester);
+    await tap(tester, '[Thắng]');
+    expect(find.text(AppStrings.mapUnlockedTitle), findsNothing);
+  });
+
   testWidgets('the chosen character and weapon enter the run and are '
       'remembered', (tester) async {
     await start(tester, stored: {'progress.total_xp': 400});

@@ -254,14 +254,20 @@ class RunNotifier extends Notifier<RunState> {
   /// Ghi thưởng ngay khi ván kết thúc, để tắt app ở màn kết quả không mất xu.
   /// Hạ trùm bản đồ thì mở bản đồ kế.
   void _finish(RunEnding ending) {
-    state = state.copyWith(phase: RunPhase.finished, ending: ending);
-    var progress = _progress.current.withFinishedRun(
+    final before = _progress.current;
+    final won = ending == RunEnding.won;
+    var progress = before.withFinishedRun(
       score: state.score,
       coins: state.coins,
       completed: ending != RunEnding.abandoned,
     );
-    if (ending == RunEnding.won) progress = progress.clearedMap(state.mapIndex);
+    if (won) progress = progress.clearedMap(state.mapIndex);
     _progress.save(progress);
+    state = state.copyWith(
+      phase: RunPhase.finished,
+      ending: ending,
+      unlockedNewMap: won && progress.unlockedMaps > before.unlockedMaps,
+    );
   }
 
   void _move({required RunPhase from, required RunPhase to}) {

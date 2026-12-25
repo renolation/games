@@ -131,6 +131,10 @@ class _ResultOverlayState extends ConsumerState<ResultOverlay> {
               ],
             ),
           ),
+          if (run.unlockedNewMap) ...[
+            const SizedBox(height: 14),
+            _NewMapBanner(AppStrings.mapName(run.mapIndex + 1)),
+          ],
           if (newSkin != null) ...[
             const SizedBox(height: 14),
             NewSkinCard(skin: newSkin, onTap: () => _leave(_goToCharacters)),
@@ -199,6 +203,44 @@ class _EndingTitle extends StatelessWidget {
           style: const TextStyle(color: AppColors.textMuted, fontSize: 16),
         ),
       ],
+    );
+  }
+}
+
+/// Báo đã mở một bản đồ mới sau khi hạ trùm bản đồ.
+class _NewMapBanner extends StatelessWidget {
+  const _NewMapBanner(this.mapName);
+
+  final String mapName;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      decoration: BoxDecoration(
+        color: AppColors.card,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppColors.primary),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            AppStrings.mapUnlockedTitle,
+            style: TextStyle(
+              color: AppColors.primary,
+              fontSize: 13,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            AppStrings.mapUnlocked(mapName),
+            style: const TextStyle(color: AppColors.text, fontSize: 16),
+          ),
+        ],
+      ),
     );
   }
 }

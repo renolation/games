@@ -30,6 +30,7 @@ class RunState {
     required this.videoCoins,
     required this.bossHp,
     required this.mapIndex,
+    required this.unlockedNewMap,
   });
 
   factory RunState.start({
@@ -60,6 +61,7 @@ class RunState {
       videoCoins: 0,
       bossHp: Balance.adventureMaps[mapIndex].bossHp.round(),
       mapIndex: mapIndex,
+      unlockedNewMap: false,
     );
   }
 
@@ -100,6 +102,9 @@ class RunState {
   /// Bản đồ của ván, kèm hệ số máu, sát thương và máu trùm.
   AdventureMap get map => Balance.adventureMaps[mapIndex];
 
+  /// Ván thắng này vừa mở một bản đồ mới. Chỉ đúng ở màn kết quả.
+  final bool unlockedNewMap;
+
   int get maxHp => loadout.stats.maxHp;
 
   /// Chỉ tính thời gian trong đợt, không tính lúc nâng cấp hay mua hàng.
@@ -126,6 +131,7 @@ class RunState {
     int? videoCoins,
     int? bossHp,
     int? mapIndex,
+    bool? unlockedNewMap,
   }) => RunState._(
     phase: phase ?? this.phase,
     wave: wave ?? this.wave,
@@ -141,6 +147,7 @@ class RunState {
     videoCoins: videoCoins ?? this.videoCoins,
     bossHp: bossHp ?? this.bossHp,
     mapIndex: mapIndex ?? this.mapIndex,
+    unlockedNewMap: unlockedNewMap ?? this.unlockedNewMap,
   );
 
   /// Loadout, cửa hàng và danh sách thẻ bất biến nên so theo tham chiếu là đủ.
@@ -159,6 +166,7 @@ class RunState {
     videoCoins,
     bossHp,
     mapIndex,
+    unlockedNewMap,
   );
 
   @override
