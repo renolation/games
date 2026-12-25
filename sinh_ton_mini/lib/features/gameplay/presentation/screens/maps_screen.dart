@@ -10,6 +10,8 @@ import '../../../../core/widgets/menu_button.dart';
 import '../../../../core/widgets/menu_layout.dart';
 import '../../../progression/presentation/providers/progress_notifier.dart';
 import '../../domain/balance.dart';
+import '../../gameplay_di.dart';
+import '../providers/resume_request_provider.dart';
 import '../providers/selected_map_provider.dart';
 
 /// Chọn bản đồ Phiêu lưu trước khi chọn nhân vật. Bản đồ mở dần khi hạ trùm
@@ -33,8 +35,23 @@ class _MapsScreenState extends ConsumerState<MapsScreen> {
   }
 
   void _goOn() {
+    // Bắt đầu ván mới: bỏ mọi ý định chơi tiếp ván cũ.
+    ref.read(resumeRequestProvider.notifier).clear();
     ref.read(selectedMapProvider.notifier).pick(_picked);
     unawaited(Navigator.pushNamed(context, AppRoutes.characters));
+  }
+
+  void _resume() {
+    ref.read(resumeRequestProvider.notifier).request();
+    // Vào thẳng ván như khi bắt đầu mới: xoá các màn chọn, chỉ còn Trang chủ
+    // dưới màn chơi, để "Trang chủ" ở màn kết quả về đúng chỗ.
+    unawaited(
+      Navigator.pushNamedAndRemoveUntil(
+        context,
+        AppRoutes.game,
+        ModalRoute.withName(AppRoutes.home),
+      ),
+    );
   }
 
   @override
@@ -42,12 +59,25 @@ class _MapsScreenState extends ConsumerState<MapsScreen> {
     final adventure = ref.watch(
       progressProvider.select((progress) => progress.adventure),
     );
+    final saved = ref.watch(checkpointRepositoryProvider).current;
     return Scaffold(
       body: MenuLayout(
         padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
         children: [
           const BackTitleBar(AppStrings.mapsTitle),
           const SizedBox(height: 12),
+          if (saved != null) ...[
+            MenuButton(
+              label: AppStrings.resumeRun(saved.wave),
+              subtitle: AppStrings.resumeRunSubtitle(
+                AppStrings.mapName(saved.mapIndex),
+              ),
+              isPrimary: true,
+              height: 64,
+              onPressed: _resume,
+            ),
+            const SizedBox(height: 14),
+          ],
           ClipRRect(
             borderRadius: BorderRadius.circular(14),
             child: Image.asset(

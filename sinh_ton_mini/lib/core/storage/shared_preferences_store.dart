@@ -29,6 +29,9 @@ class SharedPreferencesStore implements KeyValueStore {
   @override
   void write(String key, Object value) => unawaited(_write(key, value));
 
+  @override
+  void remove(String key) => unawaited(_remove(key));
+
   Future<void> _write(String key, Object value) async {
     try {
       switch (value) {
@@ -36,11 +39,21 @@ class SharedPreferencesStore implements KeyValueStore {
           await _preferences.setInt(key, number);
         case final bool flag:
           await _preferences.setBool(key, flag);
+        case final String text:
+          await _preferences.setString(key, text);
         default:
           throw ArgumentError.value(value, key, 'Unsupported type');
       }
     } on Object catch (error) {
       debugPrint('Could not save "$key": $error');
+    }
+  }
+
+  Future<void> _remove(String key) async {
+    try {
+      await _preferences.remove(key);
+    } on Object catch (error) {
+      debugPrint('Could not remove "$key": $error');
     }
   }
 }

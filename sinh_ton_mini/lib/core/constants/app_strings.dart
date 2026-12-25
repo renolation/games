@@ -27,6 +27,8 @@ abstract final class AppStrings {
   static String mapName(int index) => _mapNames[index];
   static String mapCaption(int number) => 'Bản đồ $number · 10 màn';
   static String mapLockedHint(int number) => 'Hạ trùm bản đồ $number để mở';
+  static String resumeRun(int level) => 'Tiếp tục màn $level';
+  static String resumeRunSubtitle(String mapName) => 'Chơi tiếp · $mapName';
   static const mapUnlockedTitle = 'MỞ BẢN ĐỒ MỚI';
   static String mapUnlocked(String name) => 'Đã mở: $name';
 

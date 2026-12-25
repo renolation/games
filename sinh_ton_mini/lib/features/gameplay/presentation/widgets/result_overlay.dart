@@ -16,6 +16,7 @@ import '../../../progression/domain/entities/skin.dart';
 import '../../../progression/progression_di.dart';
 import '../../domain/balance.dart';
 import '../../domain/entities/run_state.dart';
+import '../providers/resume_request_provider.dart';
 import '../providers/run_notifier.dart';
 import 'loadout_text.dart';
 import 'new_skin_card.dart';
@@ -53,12 +54,14 @@ class _ResultOverlayState extends ConsumerState<ResultOverlay> {
 
   void _goHome() {
     _retryAds();
+    ref.read(resumeRequestProvider.notifier).clear();
     Navigator.pop(context);
   }
 
   /// Thay màn chơi, để quay lại từ Chọn nhân vật thì về Trang chủ.
   void _goToCharacters() {
     _retryAds();
+    ref.read(resumeRequestProvider.notifier).clear();
     unawaited(Navigator.pushReplacementNamed(context, AppRoutes.characters));
   }
 

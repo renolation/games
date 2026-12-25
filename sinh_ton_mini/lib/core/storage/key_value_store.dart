@@ -1,8 +1,11 @@
-/// Kho lưu trữ đơn giản cho số nguyên và bool. Đọc đồng bộ để màn đầu tiên có
-/// dữ liệu ngay; ghi chạy nền và không bao giờ ném lỗi ra ngoài.
+/// Kho lưu trữ đơn giản cho số nguyên, bool và chuỗi. Đọc đồng bộ để màn đầu
+/// tiên có dữ liệu ngay; ghi chạy nền và không bao giờ ném lỗi ra ngoài.
 abstract interface class KeyValueStore {
   Object? read(String key);
   void write(String key, Object value);
+
+  /// Xóa một khóa. Dùng cho dữ liệu tạm như ván đang dở.
+  void remove(String key);
 }
 
 extension TypedRead on KeyValueStore {
@@ -19,6 +22,12 @@ extension TypedRead on KeyValueStore {
     final value = read(key);
     return value is bool ? value : fallback;
   }
+
+  /// Thiếu hoặc sai kiểu thì trả về null.
+  String? readString(String key) {
+    final value = read(key);
+    return value is String ? value : null;
+  }
 }
 
 /// Dùng cho test, và khi không mở được kho thật để game vẫn chơi được.
@@ -32,4 +41,7 @@ class MemoryStore implements KeyValueStore {
 
   @override
   void write(String key, Object value) => _values[key] = value;
+
+  @override
+  void remove(String key) => _values.remove(key);
 }

@@ -7,12 +7,16 @@ import '../../../../core/core_di.dart';
 import '../../../progression/domain/repositories/progress_repository.dart';
 import '../../../progression/progression_di.dart';
 import '../../domain/balance.dart';
+import '../../domain/entities/checkpoint.dart';
 import '../../domain/entities/run_state.dart';
 import '../../domain/entities/stat_type.dart';
 import '../../domain/entities/upgrade_card.dart';
+import '../../domain/repositories/checkpoint_repository.dart';
 import '../../domain/shop.dart';
 import '../../domain/upgrade_cards_roller.dart';
+import '../../gameplay_di.dart';
 import 'first_weapon_provider.dart';
+import 'resume_request_provider.dart';
 import 'selected_map_provider.dart';
 
 final runProvider = NotifierProvider.autoDispose<RunNotifier, RunState>(
@@ -24,11 +28,23 @@ final runProvider = NotifierProvider.autoDispose<RunNotifier, RunState>(
 class RunNotifier extends Notifier<RunState> {
   late Random _random;
   late ProgressRepository _progress;
+  late CheckpointRepository _checkpoint;
 
   @override
   RunState build() {
     _random = ref.watch(randomProvider);
     _progress = ref.watch(progressRepositoryProvider);
+    _checkpoint = ref.watch(checkpointRepositoryProvider);
+    // Người chơi bấm "Tiếp tục màn N" và vẫn còn ván dở: dựng lại từ đó.
+    final saved = _checkpoint.current;
+    if (ref.read(resumeRequestProvider) && saved != null) {
+      return RunState.resume(
+        mapIndex: saved.mapIndex,
+        wave: saved.wave,
+        loadout: saved.loadout,
+        wallet: saved.wallet,
+      );
+    }
     return _newRun();
   }
 
@@ -249,6 +265,20 @@ class RunNotifier extends Notifier<RunState> {
       secondsLeft: Balance.waveSeconds[wave - 1],
       hp: state.maxHp,
     );
+    _saveCheckpoint();
+  }
+
+  /// Lưu ván dở ở đầu mỗi màn, để thoát ra vào lại chơi tiếp từ đây.
+  void _saveCheckpoint() {
+    _checkpoint.save(
+      Checkpoint(
+        mapIndex: state.mapIndex,
+        wave: state.wave,
+        skinNumber: _progress.current.skin.number,
+        loadout: state.loadout,
+        wallet: state.wallet,
+      ),
+    );
   }
 
   /// Ghi thưởng ngay khi ván kết thúc, để tắt app ở màn kết quả không mất xu.
@@ -263,6 +293,9 @@ class RunNotifier extends Notifier<RunState> {
     );
     if (won) progress = progress.clearedMap(state.mapIndex);
     _progress.save(progress);
+    // Ván đã kết thúc (thắng, thua, hết giờ hay bỏ ván): xoá ván dở. Chết không
+    // hồi sinh thì lần sau chơi lại từ màn 1 của bản đồ.
+    _checkpoint.clear();
     state = state.copyWith(
       phase: RunPhase.finished,
       ending: ending,

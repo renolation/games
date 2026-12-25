@@ -7,6 +7,9 @@ import 'package:sinh_ton_mini/features/gameplay/domain/entities/tier.dart';
 import 'package:sinh_ton_mini/features/gameplay/domain/entities/upgrade_card.dart';
 import 'package:sinh_ton_mini/features/gameplay/domain/entities/weapon.dart';
 import 'package:sinh_ton_mini/features/gameplay/domain/shop.dart';
+import 'package:sinh_ton_mini/core/storage/key_value_store.dart';
+import 'package:sinh_ton_mini/features/gameplay/gameplay_di.dart';
+import 'package:sinh_ton_mini/features/gameplay/presentation/providers/resume_request_provider.dart';
 import 'package:sinh_ton_mini/features/gameplay/presentation/providers/run_notifier.dart';
 import 'package:sinh_ton_mini/features/progression/progression_di.dart';
 
@@ -288,5 +291,77 @@ void main() {
     expect(state().videoCoins, 40);
     expect(progress.current.coins, before.coins + 40);
     expect(progress.current.totalXp, before.totalXp);
+  });
+
+  group('checkpoint of an adventure run', () {
+    late MemoryStore store;
+    late ProviderContainer c;
+    late RunNotifier r;
+    RunState st() => c.read(runProvider);
+
+    ProviderContainer build({bool resume = false}) {
+      final container = ProviderContainer.test(
+        overrides: testOverrides(store: store),
+      );
+      if (resume) container.read(resumeRequestProvider.notifier).request();
+      container.listen(runProvider, (_, _) {});
+      return container;
+    }
+
+    setUp(() {
+      store = MemoryStore();
+      c = build();
+      r = c.read(runProvider.notifier);
+    });
+
+    // Xong màn 1 rồi rời cửa hàng để sang màn 2.
+    void advanceOneLevel() {
+      r.clearWave();
+      r.leaveShop();
+    }
+
+    test('passing a level saves the run at the start of the next', () {
+      expect(c.read(checkpointRepositoryProvider).current, isNull);
+      advanceOneLevel();
+      final saved = c.read(checkpointRepositoryProvider).current;
+      expect(saved, isNotNull);
+      expect(saved!.wave, 2);
+      expect(saved.mapIndex, st().mapIndex);
+    });
+
+    test('dying without reviving clears the saved run', () {
+      advanceOneLevel();
+      r
+        ..takeDamage(st().maxHp)
+        ..declineRevive();
+      expect(st().ending, RunEnding.died);
+      expect(c.read(checkpointRepositoryProvider).current, isNull);
+    });
+
+    test('winning the map clears the saved run', () {
+      advanceOneLevel();
+      r.win();
+      expect(c.read(checkpointRepositoryProvider).current, isNull);
+    });
+
+    test('a resume request rebuilds the run from the saved level', () {
+      advanceOneLevel();
+      final savedLoadout = st().loadout;
+      c.dispose();
+
+      // Mở lại như một phiên mới, dùng chung kho lưu.
+      c = build(resume: true);
+      expect(st().phase, RunPhase.playing);
+      expect(st().wave, 2);
+      expect(st().hp, st().maxHp);
+      expect(st().loadout.weapons, savedLoadout.weapons);
+    });
+
+    test('without a resume request a new session starts a fresh run', () {
+      advanceOneLevel();
+      c.dispose();
+      c = build();
+      expect(st().wave, 1);
+    });
   });
 }

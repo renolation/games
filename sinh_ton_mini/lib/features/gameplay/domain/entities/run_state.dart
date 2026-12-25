@@ -65,6 +65,31 @@ class RunState {
     );
   }
 
+  /// Chơi tiếp một ván Phiêu lưu đang dở từ đầu màn [wave]. Máu đầy lại, cửa
+  /// hàng và thẻ nâng cấp bắt đầu sạch như mọi màn mới.
+  factory RunState.resume({
+    required int mapIndex,
+    required int wave,
+    required Loadout loadout,
+    required RunWallet wallet,
+  }) => RunState._(
+    phase: RunPhase.playing,
+    wave: wave,
+    secondsLeft: Balance.waveSeconds[wave - 1],
+    loadout: loadout,
+    wallet: wallet,
+    hp: loadout.stats.maxHp,
+    kills: 0,
+    cards: const [],
+    shop: null,
+    ending: null,
+    usedRewardedAd: false,
+    videoCoins: 0,
+    bossHp: Balance.adventureMaps[mapIndex].bossHp.round(),
+    mapIndex: mapIndex,
+    unlockedNewMap: false,
+  );
+
   final RunPhase phase;
 
   /// Đợt đang chơi hoặc vừa chơi xong, đếm từ 1.
