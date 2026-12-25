@@ -1,7 +1,10 @@
+import 'dart:math';
+
 import 'package:flame/extensions.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sinh_ton_mini/features/gameplay/domain/balance.dart';
 import 'package:sinh_ton_mini/features/gameplay/presentation/game/components/boss.dart';
+import 'package:sinh_ton_mini/features/gameplay/presentation/game/components/charge_warning.dart';
 import 'package:sinh_ton_mini/features/gameplay/presentation/game/components/fruit_bomb.dart';
 import 'package:sinh_ton_mini/features/gameplay/presentation/game/components/hazard.dart';
 import 'package:sinh_ton_mini/features/gameplay/presentation/game/survival_game.dart';
@@ -34,5 +37,32 @@ void main() {
 
     await runGame(tester, game, Balance.fruitBombWarn + 0.1);
     expect(game.hazards.any((h) => h.kind == HazardKind.smell), isTrue);
+  });
+
+  testWidgets('Xe Buýt Số 0 hiện vệt đỏ rồi lao nhanh', (tester) async {
+    final (:game, state: _) = await pumpSurvivalGame(tester);
+    final bus = summon(game, 2);
+    var sawWarning = false;
+    var maxStep = 0.0;
+    var prev = bus.position.clone();
+    final total =
+        Balance.bossSpecialInterval +
+        Balance.busWarn +
+        Balance.busChargeDuration +
+        0.2;
+    await runGame(
+      tester,
+      game,
+      total,
+      eachFrame: () {
+        if (game.world.children.whereType<ChargeWarning>().isNotEmpty) {
+          sawWarning = true;
+        }
+        maxStep = max(maxStep, bus.position.distanceTo(prev));
+        prev = bus.position.clone();
+      },
+    );
+    expect(sawWarning, isTrue);
+    expect(maxStep, greaterThan(Balance.busChargeSpeed * frame * 0.8));
   });
 }

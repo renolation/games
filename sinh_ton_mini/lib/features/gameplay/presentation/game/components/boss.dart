@@ -6,9 +6,13 @@ import 'package:flame/components.dart';
 import '../../../domain/balance.dart';
 import '../../../domain/boss_pattern.dart';
 import '../../../domain/entities/enemy_type.dart';
+import 'charge_warning.dart';
 import 'enemy.dart';
 import 'fruit_bomb.dart';
 import 'slam_warning.dart';
+
+/// Các giai đoạn lao của Xe Buýt Số 0.
+enum _BusPhase { idle, warn, charge, gap }
 
 /// Trùm của bản đồ. Vũ khí của người chơi coi trùm như một con quái, nhưng trùm
 /// không bị đẩy lùi hay làm chậm, và ra đòn theo [BossPattern]. Mỗi bản đồ có
@@ -30,6 +34,13 @@ class Boss extends Enemy {
   int _mapIndex = 0;
   double _specialTimer = 0;
 
+  // Trạng thái lao của Xe Buýt Số 0.
+  final Vector2 _busDir = Vector2.zero();
+  _BusPhase _busPhase = _BusPhase.idle;
+  double _busTimer = 0;
+  int _busChargesLeft = 0;
+  ChargeWarning? _chargeWarning;
+
   void appear(Vector2 at, {required double hp, required int mapIndex}) {
     _mapIndex = mapIndex;
     prepare(
@@ -42,6 +53,10 @@ class Boss extends Enemy {
     _pattern.reset();
     _lift = 0;
     _specialTimer = Balance.bossSpecialInterval;
+    _busPhase = _BusPhase.idle;
+    _busTimer = 0;
+    _busChargesLeft = 0;
+    _busDir.setZero();
   }
 
   /// Đang bay thì không chạm vào ai.
@@ -56,6 +71,8 @@ class Boss extends Enemy {
     switch (_mapIndex) {
       case 1:
         _actFruitKing(dt);
+      case 2:
+        _actBus(dt);
       default:
         _actSnailKing(dt);
     }
@@ -117,6 +134,68 @@ class Boss extends Enemy {
     );
   }
 
+  /// Bản đồ 3 — Xe Buýt Số 0: lao thẳng nhiều lần, mỗi lần có vệt đỏ báo trước.
+  void _actBus(double dt) {
+    switch (_busPhase) {
+      case _BusPhase.idle:
+        _shootAndChase(dt);
+        if (_specialDue(dt)) {
+          _busChargesLeft = Balance.busChargeCount;
+          _startBusWarn();
+        }
+      case _BusPhase.warn:
+        _busTimer -= dt;
+        if (_busTimer <= 0) _startBusCharge();
+      case _BusPhase.charge:
+        _busTimer -= dt;
+        position.addScaled(_busDir, Balance.busChargeSpeed * dt);
+        final clamped = position.clone();
+        _clampToArena(clamped);
+        position.setFrom(clamped);
+        if (_busTimer <= 0) {
+          _busChargesLeft--;
+          if (_busChargesLeft > 0) {
+            _busPhase = _BusPhase.gap;
+            _busTimer = Balance.busChargeGap;
+          } else {
+            _busPhase = _BusPhase.idle;
+          }
+        }
+      case _BusPhase.gap:
+        _busTimer -= dt;
+        if (_busTimer <= 0) _startBusWarn();
+    }
+  }
+
+  void _startBusWarn() {
+    _busDir
+      ..setFrom(game.player.position)
+      ..sub(position);
+    if (_busDir.isZero()) _busDir.setValues(0, -1);
+    _busDir.normalize();
+    _clearChargeWarning();
+    final warning = _chargeWarning = ChargeWarning(
+      start: position,
+      direction: _busDir,
+      length: Balance.busChargeReach,
+      width: Balance.busChargeWidth,
+    );
+    game.world.add(warning);
+    _busPhase = _BusPhase.warn;
+    _busTimer = Balance.busWarn;
+  }
+
+  void _startBusCharge() {
+    _clearChargeWarning();
+    _busPhase = _BusPhase.charge;
+    _busTimer = Balance.busChargeDuration;
+  }
+
+  void _clearChargeWarning() {
+    _chargeWarning?.removeFromParent();
+    _chargeWarning = null;
+  }
+
   void _shootAround() {
     const count = Balance.bossShotCount;
     for (var i = 0; i < count; i++) {
@@ -163,6 +242,8 @@ class Boss extends Enemy {
     _pattern.cancelJump();
     _lift = 0;
     clearWarning();
+    _clearChargeWarning();
+    _busPhase = _BusPhase.idle;
   }
 
   void clearWarning() {
@@ -173,6 +254,7 @@ class Boss extends Enemy {
   @override
   void onRemove() {
     clearWarning();
+    _clearChargeWarning();
     super.onRemove();
   }
 

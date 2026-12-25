@@ -364,6 +364,8 @@ abstract final class Balance {
   static const busChargeSpeed = 360.0;
   static const busChargeDuration = 0.65;
   static const busChargeGap = 0.4;
+  static const busChargeReach = 240.0;
+  static const busChargeWidth = 96.0;
 
   /// Thuồng Luồng (bản đồ 4): phun [waterOrbCount] cầu nước lớn dần bay ngang
   /// sân, gây hại khi người chơi đứng trong.
