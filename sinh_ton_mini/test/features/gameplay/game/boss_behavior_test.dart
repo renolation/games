@@ -77,4 +77,18 @@ void main() {
     await runGame(tester, game, 0.5);
     expect(orbs.first.radius, greaterThan(radiusBefore));
   });
+
+  testWidgets('Chằn Tinh quét ra nhiều vùng lửa', (tester) async {
+    final (:game, state: _) = await pumpSurvivalGame(tester);
+    summon(game, 4);
+    await runGame(
+      tester,
+      game,
+      Balance.bossSpecialInterval +
+          Balance.fireSweepStep * Balance.fireSweepZones +
+          0.1,
+    );
+    final fires = game.hazards.where((h) => h.kind == HazardKind.fire).length;
+    expect(fires, greaterThan(1));
+  });
 }

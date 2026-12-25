@@ -8,6 +8,7 @@ import '../../../domain/boss_pattern.dart';
 import '../../../domain/entities/enemy_type.dart';
 import 'charge_warning.dart';
 import 'enemy.dart';
+import 'fire_sweep.dart';
 import 'fruit_bomb.dart';
 import 'slam_warning.dart';
 import 'water_orb.dart';
@@ -76,6 +77,8 @@ class Boss extends Enemy {
         _actBus(dt);
       case 3:
         _actSerpent(dt);
+      case 4:
+        _actOgre(dt);
       default:
         _actSnailKing(dt);
     }
@@ -215,6 +218,19 @@ class Boss extends Enemy {
       final velocity = Vector2(cos(angle), sin(angle))
         ..scale(Balance.waterOrbSpeed);
       game.addBossAttack(WaterOrb(position.clone(), velocity));
+    }
+  }
+
+  /// Bản đồ 5 — Chằn Tinh: quét lửa thành một dải vùng theo cung về phía người
+  /// chơi.
+  void _actOgre(double dt) {
+    _shootAndChase(dt);
+    if (_specialDue(dt)) {
+      final toPlayer = game.player.position - position;
+      if (toPlayer.isZero()) toPlayer.setValues(0, 1);
+      game.addBossAttack(
+        FireSweep(position.clone(), atan2(toPlayer.y, toPlayer.x)),
+      );
     }
   }
 
