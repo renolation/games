@@ -92,6 +92,9 @@ class SurvivalGame extends FlameGame
   final List<Bullet> bullets = [];
   final Set<Gem> gems = {};
   final List<Hazard> hazards = [];
+
+  /// Component chiêu riêng của trùm (trái nổ, cầu nước, quét lửa), dọn mỗi đợt.
+  final List<Component> bossAttacks = [];
   late final EnemyFire enemyFire = EnemyFire(
     world,
     limit: Balance.maxEnemyProjectiles,
@@ -259,6 +262,10 @@ class SurvivalGame extends FlameGame
         ..removeFromParent();
     }
     hazards.clear();
+    for (final attack in bossAttacks.toList()) {
+      attack.removeFromParent();
+    }
+    bossAttacks.clear();
   }
 
   /// Dọn chỗ quanh người chơi để không chết lại ngay khi vừa hồi sinh.
@@ -412,6 +419,18 @@ class SurvivalGame extends FlameGame
 
   void despawnHazard(Hazard hazard) {
     if (hazards.remove(hazard)) hazard.removeFromParent();
+  }
+
+  /// Nguồn ngẫu nhiên dùng chung (trùm rải chiêu).
+  Random get random => _random;
+
+  void addBossAttack(Component attack) {
+    bossAttacks.add(attack);
+    world.add(attack);
+  }
+
+  void endBossAttack(Component attack) {
+    if (bossAttacks.remove(attack)) attack.removeFromParent();
   }
 
   /// Trùm dậm xuống [center]: trúng khi người chơi còn chạm vào vòng báo.

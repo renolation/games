@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import '../../progression/domain/entities/skin.dart';
 import 'entities/adventure_map.dart';
 import 'entities/character_bonus.dart';
@@ -341,6 +343,47 @@ abstract final class Balance {
   static const bossJumpWarning = 1.0;
   static const bossSlamRadius = 62.0;
   static const bossSlamDamage = 30.0;
+
+  // ----- Chiêu riêng của trùm bản đồ 2–5 -----
+  // Các trùm này vẫn bắn nhớt tỏa tròn như trùm bản đồ 1, nhưng thay cú nhảy
+  // dậm bằng chiêu riêng, lặp mỗi [bossSpecialInterval] giây.
+  static const bossSpecialInterval = 5.0;
+
+  /// Vua Sầu Riêng (bản đồ 2): thả [fruitBombCount] trái quanh người chơi; mỗi
+  /// trái báo trước [fruitBombWarn] giây rồi nổ, để lại mùi.
+  static const fruitBombCount = 5;
+  static const fruitBombSpread = 190.0;
+  static const fruitBombWarn = 1.0;
+  static const fruitBombRadius = 72.0;
+  static const fruitBombDamage = 26.0;
+
+  /// Xe Buýt Số 0 (bản đồ 3): lao [busChargeCount] lần, mỗi lần báo trước bằng
+  /// vệt đỏ [busWarn] giây rồi lao [busChargeDuration] giây.
+  static const busChargeCount = 3;
+  static const busWarn = 0.7;
+  static const busChargeSpeed = 360.0;
+  static const busChargeDuration = 0.65;
+  static const busChargeGap = 0.4;
+
+  /// Thuồng Luồng (bản đồ 4): phun [waterOrbCount] cầu nước lớn dần bay ngang
+  /// sân, gây hại khi người chơi đứng trong.
+  static const waterOrbCount = 3;
+  static const waterOrbSpeed = 95.0;
+  static const waterOrbStartRadius = 22.0;
+  static const waterOrbGrowth = 34.0;
+  static const waterOrbMaxRadius = 150.0;
+  static const waterOrbLife = 3.0;
+  static const waterOrbDamagePerSecond = 14.0;
+
+  /// Chằn Tinh (bản đồ 5): quét lửa thành [fireSweepZones] vùng theo một cung,
+  /// thả lần lượt cách nhau [fireSweepStep] giây.
+  static const fireSweepZones = 7;
+  static const fireSweepArc = math.pi;
+  static const fireSweepStep = 0.16;
+  static const fireSweepReach = 210.0;
+  static const fireSweepRadius = 62.0;
+  static const fireSweepDamagePerSecond = 12.0;
+  static const fireSweepDuration = 1.6;
 
   static const characters = <Skin, CharacterBonus>{
     Skin.chicken: CharacterBonus(stats: {StatType.maxHp: 10}),

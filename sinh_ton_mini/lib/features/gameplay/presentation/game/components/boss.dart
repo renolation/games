@@ -7,6 +7,7 @@ import '../../../domain/balance.dart';
 import '../../../domain/boss_pattern.dart';
 import '../../../domain/entities/enemy_type.dart';
 import 'enemy.dart';
+import 'fruit_bomb.dart';
 import 'slam_warning.dart';
 
 /// Trùm của bản đồ. Vũ khí của người chơi coi trùm như một con quái, nhưng trùm
@@ -27,6 +28,7 @@ class Boss extends Enemy {
   SlamWarning? _warning;
   double _lift = 0;
   int _mapIndex = 0;
+  double _specialTimer = 0;
 
   void appear(Vector2 at, {required double hp, required int mapIndex}) {
     _mapIndex = mapIndex;
@@ -39,6 +41,7 @@ class Boss extends Enemy {
     );
     _pattern.reset();
     _lift = 0;
+    _specialTimer = Balance.bossSpecialInterval;
   }
 
   /// Đang bay thì không chạm vào ai.
@@ -50,6 +53,16 @@ class Boss extends Enemy {
 
   @override
   void act(double dt) {
+    switch (_mapIndex) {
+      case 1:
+        _actFruitKing(dt);
+      default:
+        _actSnailKing(dt);
+    }
+  }
+
+  /// Bản đồ 1 — Vua Ốc Bươu: bắn nhớt tỏa tròn và nhảy dậm.
+  void _actSnailKing(double dt) {
     final actions = _pattern.update(dt);
     if (actions.shoots) _shootAround();
     if (actions.slams) _slam();
@@ -60,6 +73,48 @@ class Boss extends Enemy {
     } else {
       _leap(max(0, (progress - _leapFrom) / (1 - _leapFrom)));
     }
+  }
+
+  /// Bắn nhớt tỏa tròn theo nhịp rồi đi tới người chơi. Dùng chung cho các trùm
+  /// không nhảy dậm.
+  void _shootAndChase(double dt) {
+    if (_pattern.update(dt).shoots) _shootAround();
+    walkToPlayer(stats.speed * dt);
+  }
+
+  /// Khi tới nhịp chiêu riêng thì gọi [move] rồi đặt lại đồng hồ.
+  bool _specialDue(double dt) {
+    _specialTimer -= dt;
+    if (_specialTimer > 0) return false;
+    _specialTimer = Balance.bossSpecialInterval;
+    return true;
+  }
+
+  /// Bản đồ 2 — Vua Sầu Riêng: thả vòng trái nổ quanh người chơi.
+  void _actFruitKing(double dt) {
+    _shootAndChase(dt);
+    if (_specialDue(dt)) _dropFruit();
+  }
+
+  void _dropFruit() {
+    final player = game.player.position;
+    for (var i = 0; i < Balance.fruitBombCount; i++) {
+      final angle = game.random.nextDouble() * 2 * pi;
+      final distance = game.random.nextDouble() * Balance.fruitBombSpread;
+      final at = Vector2(cos(angle), sin(angle))
+        ..scale(distance)
+        ..add(player);
+      _clampToArena(at);
+      game.addBossAttack(FruitBomb(at));
+    }
+  }
+
+  void _clampToArena(Vector2 point) {
+    const margin = 40.0;
+    point.setValues(
+      point.x.clamp(margin, Balance.arenaSize - margin),
+      point.y.clamp(margin, Balance.arenaSize - margin),
+    );
   }
 
   void _shootAround() {
