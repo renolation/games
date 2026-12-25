@@ -1,0 +1,8 @@
+Bản 1.1.0 — Chế độ Phiêu lưu
+
+• 5 bản đồ phong cách Việt Nam, mỗi bản đồ 10 màn; hạ trùm để mở bản đồ kế.
+• Mỗi trùm có chiêu riêng, thêm quái riêng từ màn 3.
+• Lưu tiến trình giữa màn: vào lại chơi tiếp từ màn đang dở.
+• Màn "Qua màn" và "Xong map" mới.
+• Biểu tượng mới: Gà Chọi đội nón lá.
+• Chỉnh lại độ khó và nhiều cải thiện nhỏ.
