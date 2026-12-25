@@ -30,7 +30,7 @@ import 'components/boss.dart';
 import 'components/bullet.dart';
 import 'components/enemy.dart';
 import 'components/gem.dart';
-import 'components/movement_joystick.dart';
+import 'components/floating_joystick.dart';
 import 'components/player.dart';
 import 'components/weapon_rig.dart';
 import 'enemy_images.dart';
@@ -46,7 +46,7 @@ class SurvivalGame extends FlameGame
   }) : this._(safeArea, random ?? Random(), skin);
 
   SurvivalGame._(this.safeArea, this._random, this.skin)
-    : joystick = MovementJoystick(bottomInset: safeArea.bottom),
+    : joystick = FloatingJoystick(bottomInset: safeArea.bottom),
       _spawner = WaveSpawner(_random);
 
   /// Chiều cao HUD tính từ mép dưới của tai thỏ, theo pixel màn hình.
@@ -65,7 +65,7 @@ class SurvivalGame extends FlameGame
   final _regeneration = Regeneration();
 
   final Player player = Player();
-  final MovementJoystick joystick;
+  final FloatingJoystick joystick;
   final WeaponRig _rig = WeaponRig();
 
   final _enemyPool = ComponentPool<Enemy>(
