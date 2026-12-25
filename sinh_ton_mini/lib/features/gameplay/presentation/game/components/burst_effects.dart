@@ -1,7 +1,8 @@
 import 'dart:math';
-import 'dart:ui';
 
 import 'package:flame/components.dart';
+import 'package:flame/text.dart';
+import 'package:flutter/painting.dart';
 
 import '../../../domain/balance.dart';
 
@@ -56,5 +57,55 @@ class DeathPop extends Component {
     for (final velocity in _sparks) {
       canvas.drawCircle(_center + velocity * _age, size, _paint);
     }
+  }
+}
+
+/// Chữ nổi lên và mờ dần: "+ngọc" khi nhặt, số sát thương khi trúng quái. Chỉ
+/// để nhìn.
+class FloatingText extends PositionComponent {
+  FloatingText(
+    this._text, {
+    required Vector2 at,
+    required Color color,
+    double fontSize = 13,
+    double rise = Balance.floatTextRise,
+    double life = Balance.floatTextLife,
+  }) : _painter = TextPaint(
+         style: TextStyle(
+           color: color,
+           fontSize: fontSize,
+           fontWeight: FontWeight.w700,
+         ),
+       ) {
+    _rise = rise;
+    _life = life;
+    position = at.clone();
+  }
+
+  final String _text;
+  final TextPaint _painter;
+  late final double _rise;
+  late final double _life;
+
+  double _age = 0;
+
+  @override
+  void update(double dt) {
+    super.update(dt);
+    _age += dt;
+    position.y -= _rise * dt / _life;
+    if (_age >= _life) removeFromParent();
+  }
+
+  @override
+  void render(Canvas canvas) {
+    final fade = (1 - _age / _life).clamp(0.0, 1.0);
+    // Dùng một lớp để mờ cả chữ mà không phải dựng lại TextPaint mỗi frame.
+    canvas.saveLayer(
+      null,
+      Paint()..color = Color.fromARGB((255 * fade).round(), 255, 255, 255),
+    );
+    _painter.render(canvas, _text, Vector2.zero(), anchor: Anchor.center);
+    canvas.restore();
   }
 }

@@ -54,6 +54,10 @@ abstract final class Balance {
   static const deathPopSparks = 8;
   static const gemPopDuration = 0.18;
 
+  /// Chữ nổi (số sát thương, "+ngọc"): quãng bay lên và thời gian sống.
+  static const floatTextRise = 26.0;
+  static const floatTextLife = 0.6;
+
   /// Radian mỗi giây, cho loại đạn tự xoay.
   static const bulletSpinSpeed = 15.0;
 

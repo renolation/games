@@ -476,6 +476,9 @@ class SurvivalGame extends FlameGame
 
   void collectGem(Gem gem) {
     if (!gems.remove(gem)) return;
+    world.add(
+      FloatingText('+${gem.value}', at: gem.position, color: AppColors.xp),
+    );
     gem.removeFromParent();
     _feedback.play(SoundEffect.pickup);
     _run.collectGems(gem.value);
@@ -491,9 +494,19 @@ class SurvivalGame extends FlameGame
   void hitEnemy(Enemy enemy, double damage) {
     if (!enemy.isAlive) return;
     if (stats.stealsLife(_random)) _run.heal(1);
-    enemy.hp -= stats.isCritical(_random)
-        ? damage * Balance.critMultiplier
-        : damage;
+    final crit = stats.isCritical(_random);
+    final dealt = crit ? damage * Balance.critMultiplier : damage;
+    enemy.hp -= dealt;
+    if (_feedback.showDamageNumbers) {
+      world.add(
+        FloatingText(
+          dealt.round().toString(),
+          at: enemy.position - Vector2(0, enemy.stats.radius),
+          color: crit ? const Color(0xFFFFD60A) : const Color(0xFFF4F5FF),
+          fontSize: crit ? 17 : 13,
+        ),
+      );
+    }
     if (enemy == boss) _run.updateBossHp(enemy.hp);
     if (enemy.hp > 0) return enemy.showHurt();
     world.add(

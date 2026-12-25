@@ -339,5 +339,6 @@ abstract final class AppStrings {
   static String music(bool on) => 'Nhạc: ${_onOff(on)}';
   static String sound(bool on) => 'Âm thanh: ${_onOff(on)}';
   static String vibration(bool on) => 'Rung: ${_onOff(on)}';
+  static String damageNumbers(bool on) => 'Số sát thương: ${_onOff(on)}';
   static String _onOff(bool on) => on ? 'Bật' : 'Tắt';
 }

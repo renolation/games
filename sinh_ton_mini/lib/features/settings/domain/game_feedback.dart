@@ -20,4 +20,7 @@ class GameFeedback {
   void vibrate() {
     if (_settings.current.vibration) _vibrate();
   }
+
+  /// Có vẽ số sát thương bay lên khi trúng quái không.
+  bool get showDamageNumbers => _settings.current.damageNumbers;
 }

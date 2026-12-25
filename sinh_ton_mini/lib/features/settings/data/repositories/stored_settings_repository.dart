@@ -8,12 +8,17 @@ class StoredSettingsRepository implements SettingsRepository {
         music: _store.readBool(_music, fallback: _defaults.music),
         sound: _store.readBool(_sound, fallback: _defaults.sound),
         vibration: _store.readBool(_vibration, fallback: _defaults.vibration),
+        damageNumbers: _store.readBool(
+          _damageNumbers,
+          fallback: _defaults.damageNumbers,
+        ),
       );
 
   static const _defaults = GameSettings();
   static const _music = 'settings.music';
   static const _sound = 'settings.sound';
   static const _vibration = 'settings.vibration';
+  static const _damageNumbers = 'settings.damage_numbers';
 
   final KeyValueStore _store;
   GameSettings _current;
@@ -27,6 +32,7 @@ class StoredSettingsRepository implements SettingsRepository {
     _store
       ..write(_music, settings.music)
       ..write(_sound, settings.sound)
-      ..write(_vibration, settings.vibration);
+      ..write(_vibration, settings.vibration)
+      ..write(_damageNumbers, settings.damageNumbers);
   }
 }
