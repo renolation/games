@@ -47,3 +47,7 @@ key.properties
 .env
 .env.*
 !.env.example
+
+# fastlane
+fastlane/report.xml
+*service-account*.json

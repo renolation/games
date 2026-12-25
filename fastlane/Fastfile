@@ -1,0 +1,167 @@
+# Dùng chung cho mọi app trong repo. Cách dùng: fastlane/README.md
+require "open3"
+require_relative "play_app"
+
+opt_out_usage
+skip_docs
+default_platform(:android)
+
+# Mô tả tiếng Việt sẽ đọc lỗi nếu terminal không đặt UTF-8.
+Encoding.default_external = Encoding::UTF_8
+
+DEFAULT_JSON_KEY = "~/.config/google-play/service-account.json"
+TRACKS = %w[internal alpha beta production].freeze
+
+platform :android do
+  desc "Xem app nào đã đủ điều kiện đưa lên Play (chỉ đọc, không cần khóa Google Play)"
+  lane :status do
+    PlayApp.all.each do |app|
+      UI.header(app.name)
+      UI.message("#{app.package_name} #{app.version_name} (#{app.version_code})") if app.android?
+      report("Build", app.build_problems)
+      report("Trang cửa hàng", app.listing_problems) if app.android?
+    end
+    UI.header("Khóa Google Play")
+    File.exist?(json_key_path) ? UI.success("Đã có #{json_key_path}") : UI.important("Chưa có #{json_key_path}")
+  end
+
+  desc "Thử khóa Google Play và xem các phiên bản đang có. app:<thư mục>"
+  lane :check do |options|
+    app = find_app(options)
+    validate_play_store_json_key(json_key: json_key)
+    play_version_codes(app).each { |track, codes| UI.message("#{track}: #{codes.empty? ? 'trống' : codes.join(', ')}") }
+  end
+
+  desc "Build AAB và kiểm tra chữ ký, không tải lên. app:<thư mục>"
+  lane :build do |options|
+    app = find_app(options)
+    stop_on(app.build_problems)
+    Dir.chdir(app.dir) { sh(app.flutter, "build", "appbundle", "--release") }
+    verify_signature(app.aab_path)
+    UI.success("#{app.package_name} #{app.version_name} (#{app.version_code}): #{app.aab_path}")
+  end
+
+  desc "Build rồi tải lên kênh thử nghiệm nội bộ. app:<thư mục> [status:draft] [dry_run:true]"
+  lane :internal do |options|
+    app = find_app(options)
+    stop_on(app.build_problems)
+    key = json_key
+    # Hỏi Play trước khi build để không mất vài phút rồi mới biết trùng số.
+    highest = play_version_codes(app).values.flatten.max || 0
+    if app.version_code <= highest
+      UI.user_error!("Play đã có bản #{highest}. Sửa version trong #{app.name}/pubspec.yaml thành #{app.version_name}+#{highest + 1} hoặc cao hơn.")
+    end
+    UI.important("Chưa có changelogs/#{app.version_code}.txt, bản này sẽ không có ghi chú phát hành.") unless app.changelog?
+
+    build(app: app.name)
+    upload_to_play_store(
+      package_name: app.package_name,
+      json_key: key,
+      track: "internal",
+      release_status: options[:status] || "completed",
+      aab: app.aab_path,
+      metadata_path: app.metadata_path,
+      skip_upload_apk: true,
+      skip_upload_metadata: true,
+      skip_upload_images: true,
+      skip_upload_screenshots: true,
+      skip_upload_changelogs: !app.changelog?,
+      validate_only: options[:dry_run] == true
+    )
+  end
+
+  desc "Chuyển bản mới nhất sang kênh khác, có hỏi lại. app:<thư mục> to:<alpha|beta|production> [from:internal]"
+  lane :promote do |options|
+    app = find_app(options)
+    from = options[:from] || "internal"
+    to = options[:to]
+    [from, to].each { |track| UI.user_error!("Kênh phải là một trong: #{TRACKS.join(', ')}") unless TRACKS.include?(track) }
+    key = json_key
+    code = google_play_track_version_codes(package_name: app.package_name, json_key: key, track: from).max
+    UI.user_error!("Kênh #{from} chưa có bản nào") unless code
+
+    require_yes("Đưa #{app.package_name} bản #{code} từ #{from} sang #{to}?")
+    upload_to_play_store(
+      package_name: app.package_name,
+      json_key: key,
+      track: from,
+      track_promote_to: to,
+      version_code: code,
+      skip_upload_apk: true,
+      skip_upload_aab: true,
+      skip_upload_metadata: true,
+      skip_upload_images: true,
+      skip_upload_screenshots: true,
+      skip_upload_changelogs: true
+    )
+  end
+
+  desc "Ghi đè tên, mô tả và ảnh trên trang cửa hàng, có hỏi lại. app:<thư mục> [dry_run:true]"
+  lane :listing do |options|
+    app = find_app(options)
+    stop_on(app.listing_problems)
+    dry_run = options[:dry_run] == true
+    key = json_key
+    # supply cần một bản phát hành có sẵn để bám vào, kể cả khi chỉ sửa nội dung.
+    track, codes = play_version_codes(app).find { |_, found| found.any? }
+    UI.user_error!("Play chưa có bản nào của #{app.package_name}. Tải bản đầu bằng tay trên Play Console") unless track
+
+    require_yes("Ghi đè trang cửa hàng của #{app.package_name} (#{app.languages.join(', ')})?") unless dry_run
+    upload_to_play_store(
+      package_name: app.package_name,
+      json_key: key,
+      track: track,
+      version_code: codes.max,
+      metadata_path: app.metadata_path,
+      skip_upload_apk: true,
+      skip_upload_aab: true,
+      skip_upload_changelogs: true,
+      sync_image_upload: true,
+      validate_only: dry_run
+    )
+  end
+end
+
+def find_app(options)
+  names = PlayApp.all.select(&:android?).map(&:name)
+  UI.user_error!("Thêm app:<thư mục>. Đang có: #{names.join(', ')}") unless names.include?(options[:app])
+  PlayApp.new(options[:app])
+end
+
+def json_key_path
+  File.expand_path(ENV["SUPPLY_JSON_KEY"] || DEFAULT_JSON_KEY)
+end
+
+def json_key
+  UI.user_error!("Chưa có khóa Google Play ở #{json_key_path}. Xem fastlane/README.md") unless File.exist?(json_key_path)
+  # Repo công khai, nên khóa không được nằm trong đó dù git đang bỏ qua.
+  if File.realpath(json_key_path).start_with?("#{File.realpath(PlayApp::ROOT)}/")
+    UI.user_error!("Khóa Google Play đang nằm trong repo. Chuyển ra #{DEFAULT_JSON_KEY}")
+  end
+  json_key_path
+end
+
+def play_version_codes(app)
+  TRACKS.to_h { |track| [track, google_play_track_version_codes(package_name: app.package_name, json_key: json_key, track: track)] }
+end
+
+# Gradle vẫn tạo ra AAB khi ký nhầm khóa debug, Play chỉ báo lỗi sau khi tải lên.
+def verify_signature(aab)
+  output, = Open3.capture2e("keytool", "-J-Duser.language=en", "-printcert", "-jarfile", aab)
+  owner = output[/^Owner: (.+)$/, 1]
+  UI.user_error!("AAB chưa được ký: #{aab}") unless owner
+  UI.user_error!("AAB đang ký bằng khóa debug") if owner.include?("CN=Android Debug")
+  UI.message("Dấu vân tay SHA-1 của khóa ký: #{output[/SHA1: (\S+)/, 1]}")
+end
+
+def require_yes(question)
+  UI.user_error!("Đã dừng, chưa thay đổi gì trên Play") unless UI.confirm(question)
+end
+
+def stop_on(problems)
+  UI.user_error!("Chưa làm được: #{problems.join('; ')}") unless problems.empty?
+end
+
+def report(label, problems)
+  problems.empty? ? UI.success("#{label}: đủ") : UI.important("#{label}: #{problems.join('; ')}")
+end
