@@ -1,27 +1,23 @@
 enum EnemyType {
   // Quái chung cả 5 bản đồ (tên hiển thị: Ốc Bươu, Muỗi, Trâu Điên).
-  slime,
-  bat,
-  giant,
-  // Quái riêng của bản đồ 2–5. Chưa có hình riêng nên tạm mượn hình quái chung
-  // qua [spriteType]; hình thật thay ở mốc hình ảnh.
-  durianBomb(giant),
-  crazyBike(giant),
-  poisonJelly(bat),
-  willOWisp(slime);
+  slime('slime'),
+  bat('bat'),
+  giant('giant'),
+  // Quái riêng của bản đồ 2–5. [assetName] khớp tên file hình.
+  durianBomb('durian'),
+  crazyBike('motorbike'),
+  poisonJelly('jellyfish'),
+  willOWisp('wisp');
 
-  const EnemyType([this._spriteType]);
+  const EnemyType(this.assetName);
 
-  final EnemyType? _spriteType;
+  /// Tên dùng cho đường dẫn hình, có thể khác tên enum.
+  final String assetName;
 
-  /// Loại quái cấp hình để dùng. Quái chung dùng hình của chính nó.
-  EnemyType get spriteType => _spriteType ?? this;
-
-  String get idleAsset => 'assets/enemies/${spriteType.name}_idle.png';
-  String get shootAsset => 'assets/enemies/${spriteType.name}_shoot.png';
-  String get hurtAsset => 'assets/enemies/${spriteType.name}_hurt.png';
-  String get projectileAsset =>
-      'assets/enemies/${spriteType.name}_projectile.png';
+  String get idleAsset => 'assets/enemies/${assetName}_idle.png';
+  String get shootAsset => 'assets/enemies/${assetName}_shoot.png';
+  String get hurtAsset => 'assets/enemies/${assetName}_hurt.png';
+  String get projectileAsset => 'assets/enemies/${assetName}_projectile.png';
 }
 
 /// Đòn bắn xa của một loại quái.
