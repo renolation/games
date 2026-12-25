@@ -2,7 +2,7 @@
 
 Game mobile sinh tồn 2D, màn dọc, theo hướng Brotato: mỗi ván 10 đợt quái (gần 7 phút), giữa các đợt chọn nâng cấp và vào cửa hàng. Người chơi chỉ điều khiển di chuyển, vũ khí tự bắn. Nền tảng: Android, iOS. Ngôn ngữ giao diện: tiếng Việt. Tên gói trên cả hai nền tảng: `com.renolation.sinhton`.
 
-**Trạng thái:** code đã theo luật bản 2 (đợt quái) mô tả trong file này. Đang mở rộng sang chế độ Phiêu lưu (mục 11): đã đổi cân bằng ngọc/giá, joystick nổi bên phải, bỏ tự thu ngọc cuối màn; phần bản đồ, màn hình, quái và trùm mới chưa code.
+**Trạng thái:** code đã theo luật bản 2 (đợt quái) mô tả trong file này. Chế độ Phiêu lưu (mục 11) đã làm phần lớn: cấu trúc 5 bản đồ × 10 màn, mở khoá bản đồ, +10 ngọc qua màn, màn Chọn bản đồ, thẻ "Mở bản đồ mới", 4 quái riêng (dữ liệu + hành vi), hình phong cách Việt Nam cho quái/nhân vật/trùm/nền. Còn lại: 5 chiêu trùm khác nhau (hiện cả 5 trùm dùng chung chiêu nhảy dậm + bắn tỏa của bản đồ 1) và checkpoint lưu giữa màn.
 
 Bản vẽ bản 2 nằm trên canvas thiết kế, trang "Sinh tồn mini · Đợt quái"; chưa xuất ảnh ra `docs/blueprint/`. Ảnh đang có trong `docs/blueprint/` là bản 1: `01` tổng quan, `02` hệ thống quảng cáo dùng chung, `03`–`09` bảy màn hình, `10` Kho skin, `11` danh sách 10 skin, `12` Trang chủ, `13` Kết quả. Chỉ dùng chúng cho phần bản 2 không đổi: theme, Trang chủ, Tạm dừng, Cài đặt, hình nhân vật. Nếu bản vẽ và file này khác nhau thì theo file này.
 
@@ -374,7 +374,7 @@ Mở rộng từ chế độ đợt quái: gộp các màn thành bản đồ. T
 **Ngọc (đã đổi trong `balance.dart`):**
 - Hết màn, ngọc còn trên sân biến mất; 5 giây cuối màn ngọc nhấp nháy để nhắc. *(đã code)*
 - Ốc Bươu, Muỗi rơi 2 ngọc; Trâu Điên 8; quái riêng của bản đồ 2–5 rơi 4; trùm không rơi.
-- Thưởng qua màn: +10 ngọc, chỉ dùng mua hàng, không cộng XP. *(chưa code)*
+- Thưởng qua màn: +10 ngọc, chỉ dùng mua hàng, không cộng XP. *(đã code)*
 - Tầm hút ngọc gốc 70; XP lên cấp `8 + (n-1)*6`; đổi hàng bắt đầu 7, mỗi lần +4; video nhận 35 ngọc. *(đã code)*
 
 **Giá món Bậc I (đã đổi trong `balance.dart`, hệ số theo bậc giữ nguyên):** Súng lục 27, Súng hoa cải 32, Nỏ tre 34, Phi tiêu 23, Gậy sét 36, Kiếm gỗ 31; Bánh mì 25, Ớt hiểm 32, Dép lào 22, Nón lá 29, Cà phê sữa 34, Nam châm 18.
@@ -393,9 +393,11 @@ Mở rộng từ chế độ đợt quái: gộp các màn thành bản đồ. T
 | 4 | Vịnh Đảo Đá | Sứa Độc — bắn nọc, trúng thì chậm 30% trong 1,5 s | Thuồng Luồng — phun cầu nước lớn dần ngang sân | 1,3 | 1,24 | 6.800 |
 | 5 | Rừng Chằn Tinh | Ma Trơi — để vệt lửa xanh cháy 3 s | Chằn Tinh — phun lửa từng phần sân | 1,4 | 1,32 | 7.600 |
 
-**Màn hình mới (chưa code):** Chọn bản đồ, Qua màn, Xong bản đồ; cửa hàng dùng giá mới.
+**Màn hình mới:** Chọn bản đồ *(đã code)*; thẻ "Mở bản đồ mới" ở Kết quả *(đã code)*. Màn Qua màn / Xong bản đồ riêng chưa tách; hiện qua màn đi thẳng vào Cửa hàng rồi màn kế như đợt quái. Cửa hàng dùng giá mới *(đã code)*.
 
-**Đã xong trong chế độ này:** cân bằng ngọc/giá, joystick nổi, bỏ tự thu ngọc kèm nhấp nháy. **Chưa làm:** cấu trúc 5 bản đồ × 10 màn và lưu theo màn, mở khoá bản đồ, +10 ngọc thưởng qua màn, màn Chọn bản đồ / Qua màn / Xong bản đồ, 4 quái riêng và 5 trùm, hình phong cách Việt Nam (vẽ bên canvas). Mô phỏng tỉ lệ thắng 5 bản đồ: 78/73/71/66/51% (chưa tính kỹ năng quái mới, đo lại sau khi code).
+**Đã xong trong chế độ này:** cân bằng ngọc/giá; joystick nổi; bỏ tự thu ngọc kèm nhấp nháy; cấu trúc 5 bản đồ × 10 màn; mở khoá bản đồ (lưu `progress.unlocked_maps`); +10 ngọc thưởng qua màn; màn Chọn bản đồ; thẻ "Mở bản đồ mới"; tên trùm theo bản đồ; 4 quái riêng (dữ liệu, sinh từ màn 3, và hành vi: Sầu Riêng nổ + để mùi, Xe Máy lao, Sứa làm chậm, Ma Trơi để vệt lửa); hình phong cách Việt Nam cho quái, 10 nhân vật, 5 trùm (vương miện vẽ sẵn trong ảnh, bỏ vẽ tay), nền sân lát theo bản đồ và cảnh ở màn Chọn bản đồ.
+
+**Chưa làm:** 5 chiêu trùm khác nhau (hiện dùng chung chiêu bản đồ 1); checkpoint lưu giữa màn (thoát ra vào lại chơi tiếp từ màn đang dở); màn Qua màn / Xong bản đồ riêng. Mô phỏng tỉ lệ thắng 5 bản đồ: 78/73/71/66/51% (chưa tính kỹ năng quái mới và chiêu trùm riêng, đo lại sau khi chơi thử).
 
 ## Ngoài phạm vi
 
