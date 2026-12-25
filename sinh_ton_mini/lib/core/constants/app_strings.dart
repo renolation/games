@@ -14,6 +14,20 @@ abstract final class AppStrings {
   static String permanentLevel(int level, int max, int? cost) =>
       cost == null ? 'Cấp $level/$max · Tối đa' : 'Cấp $level/$max · $cost xu';
 
+  // Chọn bản đồ
+  static const mapsTitle = 'CHỌN BẢN ĐỒ';
+  static const nextPickCharacter = 'Tiếp: chọn nhân vật';
+  static const _mapNames = [
+    'Đồng Lúa',
+    'Vườn Sầu Riêng',
+    'Phố Cổ Tan Tầm',
+    'Vịnh Đảo Đá',
+    'Rừng Chằn Tinh',
+  ];
+  static String mapName(int index) => _mapNames[index];
+  static String mapCaption(int number) => 'Bản đồ $number · 10 màn';
+  static String mapLockedHint(int number) => 'Hạ trùm bản đồ $number để mở';
+
   // Chọn nhân vật
   static const charactersTitle = 'CHỌN NHÂN VẬT';
   static const nextPickWeapon = 'Tiếp: chọn vũ khí';

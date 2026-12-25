@@ -4,6 +4,7 @@ import '../core/constants/app_routes.dart';
 import '../features/ads/presentation/widgets/banner_ad_slot.dart';
 import '../features/gameplay/presentation/screens/first_weapon_screen.dart';
 import '../features/gameplay/presentation/screens/game_screen.dart';
+import '../features/gameplay/presentation/screens/maps_screen.dart';
 import '../features/progression/presentation/screens/characters_screen.dart';
 import '../features/progression/presentation/screens/home_screen.dart';
 import '../features/settings/presentation/screens/settings_screen.dart';
@@ -13,6 +14,7 @@ import '../features/settings/presentation/screens/settings_screen.dart';
 Route<void> onGenerateRoute(RouteSettings settings) {
   final Widget screen = switch (settings.name) {
     AppRoutes.game => const GameScreen(),
+    AppRoutes.maps => const MapsScreen(),
     AppRoutes.characters => const CharactersScreen(),
     AppRoutes.weapons => const FirstWeaponScreen(),
     AppRoutes.settings => const SettingsScreen(),

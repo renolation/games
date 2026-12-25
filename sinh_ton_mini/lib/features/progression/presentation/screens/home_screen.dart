@@ -51,7 +51,7 @@ class HomeScreen extends ConsumerWidget {
             label: AppStrings.play,
             isPrimary: true,
             height: 72,
-            onPressed: () => Navigator.pushNamed(context, AppRoutes.characters),
+            onPressed: () => Navigator.pushNamed(context, AppRoutes.maps),
           ),
           const SizedBox(height: 32),
           const Text(

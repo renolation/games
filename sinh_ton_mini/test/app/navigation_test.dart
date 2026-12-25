@@ -62,6 +62,7 @@ void main() {
   /// Từ Trang chủ qua hai màn chọn vào thẳng đợt 1.
   Future<void> play(WidgetTester tester) async {
     await tap(tester, AppStrings.play);
+    await tap(tester, AppStrings.nextPickCharacter);
     await tap(tester, AppStrings.nextPickWeapon);
     await tap(tester, AppStrings.enterWave(1));
   }
@@ -524,6 +525,7 @@ void main() {
     expect(find.text(AppStrings.diedTitle), findsOneWidget);
     await tap(tester, AppStrings.home);
     await tap(tester, AppStrings.play);
+    await tap(tester, AppStrings.nextPickCharacter);
     await tap(tester, AppStrings.playerLevel(20));
   });
 
@@ -613,6 +615,7 @@ void main() {
   ) async {
     await start(tester);
     await tap(tester, AppStrings.play);
+    await tap(tester, AppStrings.nextPickCharacter);
     await tap(tester, 'Level 4');
     expect(find.text('Robot Bíp Giao Hàng'), findsOneWidget);
     expect(find.text('+4 giáp'), findsOneWidget);
@@ -625,10 +628,29 @@ void main() {
     expect(game(tester).skin, Skin.chicken);
   });
 
+  testWidgets('the map screen locks later maps and carries the choice', (
+    tester,
+  ) async {
+    await start(tester, stored: {'progress.unlocked_maps': 2});
+    await tap(tester, AppStrings.play);
+    expect(find.text(AppStrings.mapName(0)), findsOneWidget);
+    // Bản đồ 3 còn khoá cho tới khi hạ trùm bản đồ 2.
+    expect(find.text(AppStrings.mapLockedHint(2)), findsOneWidget);
+    await tap(tester, AppStrings.mapName(1)); // Chọn bản đồ 2 đã mở.
+    await tap(tester, AppStrings.nextPickCharacter);
+    await tap(tester, AppStrings.nextPickWeapon);
+    await tap(tester, AppStrings.enterWave(1));
+    final run = ProviderScope.containerOf(
+      tester.element(find.byTooltip(AppStrings.pauseTooltip)),
+    ).read(runProvider);
+    expect(run.mapIndex, 1);
+  });
+
   testWidgets('the chosen character and weapon enter the run and are '
       'remembered', (tester) async {
     await start(tester, stored: {'progress.total_xp': 400});
     await tap(tester, AppStrings.play);
+    await tap(tester, AppStrings.nextPickCharacter);
     await tap(tester, 'Level 2');
     await tap(tester, AppStrings.nextPickWeapon);
     await tap(tester, 'Phi tiêu');
