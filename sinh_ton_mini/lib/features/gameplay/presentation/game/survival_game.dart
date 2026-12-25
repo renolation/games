@@ -9,6 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/widgets.dart' show EdgeInsets;
 
 import '../../../../core/constants/app_colors.dart';
+import '../../../../core/constants/app_strings.dart';
 import '../../domain/balance.dart';
 import '../../../../core/audio/game_audio.dart';
 import '../../../progression/domain/entities/skin.dart';
@@ -157,6 +158,12 @@ class SurvivalGame extends FlameGame
       (_, next) => _applyLoadout(next),
       fireImmediately: true,
     );
+    ref.listenManual(runProvider.select((run) => run.wallet.level), (
+      previous,
+      next,
+    ) {
+      if (previous != null && next > previous) _playLevelUp();
+    });
     // Người chơi vẽ trên địch để luôn nhìn thấy mình trong đám đông.
     player.priority = 1;
     _rig.priority = 2;
@@ -551,6 +558,30 @@ class SurvivalGame extends FlameGame
     } else {
       pauseEngine();
     }
+  }
+
+  /// Lên cấp giữa đợt: vòng sáng vàng, chữ "LÊN CẤP" và một nhịp rung.
+  void _playLevelUp() {
+    world.add(
+      DeathPop(
+        center: player.position,
+        radius: Balance.playerRadius * 2,
+        color: const Color(0xFFFFD60A),
+        random: _random,
+        sparks: 12,
+      ),
+    );
+    world.add(
+      FloatingText(
+        AppStrings.levelUpBurst,
+        at: player.position - Vector2(0, Balance.playerRadius + 12),
+        color: const Color(0xFFFFD60A),
+        fontSize: 15,
+        rise: 34,
+        life: 0.8,
+      ),
+    );
+    _feedback.vibrate();
   }
 
   void _applyLoadout(Loadout next) {

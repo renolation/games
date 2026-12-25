@@ -148,6 +148,7 @@ abstract final class AppStrings {
   static const rerollNote = 'Mỗi video đổi cả 4 thẻ một lần';
   static String rerollsWatched(int count) => 'Đã xem $count video ở lượt này';
   static String levelUp(int level) => 'LÊN CẤP $level';
+  static const levelUpBurst = 'LÊN CẤP!';
   static String picksLeft(int wave, int picks) =>
       'Hết đợt $wave · Còn $picks lượt chọn';
 

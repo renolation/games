@@ -24,6 +24,8 @@ class WeaponRig extends Component with HasGameReference<SurvivalGame> {
     Offset(-42, 16),
   ];
 
+  static final _flashPaint = Paint();
+
   final List<_MountedWeapon> _mounted = [];
 
   void equip(List<Weapon> weapons) {
@@ -44,6 +46,7 @@ class WeaponRig extends Component with HasGameReference<SurvivalGame> {
     super.update(dt);
     for (final mounted in _mounted) {
       mounted.cooldown -= dt;
+      mounted.sinceFire += dt;
       if (mounted.cooldown > 0) continue;
       final target = game.nearestEnemy(
         game.player.position,
@@ -63,6 +66,7 @@ class WeaponRig extends Component with HasGameReference<SurvivalGame> {
     final from = game.player.position + mounted.offset;
     final aim = target.position - from;
     if (!aim.isZero()) mounted.angle = atan2(aim.y, aim.x);
+    mounted.sinceFire = 0;
     game.attack(mounted.weapon, from: from, target: target);
   }
 
@@ -71,15 +75,38 @@ class WeaponRig extends Component with HasGameReference<SurvivalGame> {
     final center = game.player.position;
     for (final mounted in _mounted) {
       final pointsLeft = cos(mounted.angle) < 0;
+      final dx = cos(mounted.angle);
+      final dy = sin(mounted.angle);
+      // Giật lùi theo hướng bắn, tắt dần sau khi khai hỏa.
+      final recoil =
+          (1 - mounted.sinceFire / Balance.recoilTime).clamp(0.0, 1.0) *
+          Balance.weaponRecoil;
       canvas
         ..save()
-        ..translate(center.x + mounted.offset.x, center.y + mounted.offset.y)
+        ..translate(
+          center.x + mounted.offset.x - dx * recoil,
+          center.y + mounted.offset.y - dy * recoil,
+        )
         ..rotate(mounted.angle)
         // Lật theo trục dọc để báng súng không ngửa lên trời khi bắn sang trái.
         ..scale(1, pointsLeft ? -1 : 1)
         ..rotate(mounted.artAngle);
       mounted.art.paint(canvas, _iconSize);
       canvas.restore();
+
+      // Chớp nòng cho súng và đồ ném, ngay sau phát bắn.
+      if (mounted.hasMuzzle && mounted.sinceFire < Balance.muzzleFlashTime) {
+        final f = 1 - mounted.sinceFire / Balance.muzzleFlashTime;
+        _flashPaint.color = const Color(0xFFFFE08A).withValues(alpha: f);
+        canvas.drawCircle(
+          Offset(
+            center.x + mounted.offset.x + dx * _iconSize * 0.9,
+            center.y + mounted.offset.y + dy * _iconSize * 0.9,
+          ),
+          2 + 5 * f,
+          _flashPaint,
+        );
+      }
     }
   }
 }
@@ -94,8 +121,17 @@ class _MountedWeapon {
   final GameArt art;
   double cooldown;
 
+  /// Giây kể từ phát bắn gần nhất, cho giật lùi và chớp nòng. Bắt đầu lớn để
+  /// không chớp lúc vừa trang bị.
+  double sinceFire = 999;
+
   /// Hướng ngắm của phát gần nhất.
   double angle = 0;
+
+  /// Chỉ súng và đồ ném có chớp nòng; phép và chém đã có hiệu ứng riêng.
+  bool get hasMuzzle =>
+      weapon.spec.group == WeaponGroup.gun ||
+      weapon.spec.group == WeaponGroup.thrown;
 
   /// Hình gậy và kiếm trên bản vẽ chĩa chéo lên, các hình khác chĩa sang phải.
   double get artAngle => switch (weapon.type) {

@@ -58,6 +58,11 @@ abstract final class Balance {
   static const floatTextRise = 26.0;
   static const floatTextLife = 0.6;
 
+  /// Khai hỏa: vũ khí giật lùi và chớp nòng (chỉ hình).
+  static const weaponRecoil = 4.0; // px giật lùi theo hướng bắn
+  static const recoilTime = 0.1;
+  static const muzzleFlashTime = 0.07;
+
   /// Radian mỗi giây, cho loại đạn tự xoay.
   static const bulletSpinSpeed = 15.0;
 
