@@ -31,12 +31,23 @@ class Player extends PositionComponent
     height: Balance.characterHeight,
   );
 
+  static final _shadowPaint = Paint()..color = const Color(0x4D000000);
+
+  /// Pivot (gần bàn chân) để nén/giãn và nghiêng neo tại đó.
+  static const _pivot = Offset(Balance.playerRadius, Balance.playerRadius + 24);
+
   /// Hướng đi, độ dài từ 0 (đứng yên) đến 1 (hết tốc độ).
   final Vector2 direction = Vector2.zero();
   double speed = Balance.playerSpeed;
   double _invulnerableFor = 0;
   double _slowFor = 0;
   double _slowFactor = 1;
+
+  // Trạng thái hoạt ảnh (chỉ để vẽ).
+  double _stride = 0; // pha bước nhảy, 0..1
+  double _breath = 0; // pha thở khi đứng yên
+  double _moving = 0; // mức di chuyển đã làm mượt, 0..1
+  bool _facingLeft = false;
 
   bool get isInvulnerable => _invulnerableFor > 0;
 
@@ -46,6 +57,10 @@ class Player extends PositionComponent
     _invulnerableFor = 0;
     _slowFor = 0;
     _slowFactor = 1;
+    _stride = 0;
+    _breath = 0;
+    _moving = 0;
+    _facingLeft = false;
   }
 
   void makeInvulnerable(double seconds) =>
@@ -75,6 +90,17 @@ class Player extends PositionComponent
       (position.x + direction.x * step).clamp(nearest, furthest),
       (position.y + direction.y * step).clamp(nearest, furthest),
     );
+    _advanceAnimation(dt);
+  }
+
+  /// Cập nhật pha hoạt ảnh từ hướng đi. Không ảnh hưởng va chạm hay vị trí.
+  void _advanceAnimation(double dt) {
+    final target = min(1, direction.length);
+    // Làm mượt để không giật khi vừa bấm hay vừa thả cần.
+    _moving += (target - _moving) * min(1, dt * 12);
+    if (direction.x.abs() > 0.05) _facingLeft = direction.x < 0;
+    _stride = (_stride + dt / Balance.walkCycle * target) % 1;
+    _breath = (_breath + dt / Balance.idleCycle) % 1;
   }
 
   /// Flame gọi hàm này ở mọi frame còn chạm, nên đứng yên trong đám địch vẫn
@@ -107,6 +133,47 @@ class Player extends PositionComponent
     // Nhấp nháy khi bất tử.
     if ((_invulnerableFor * _blinksPerSecond).floor().isOdd) return;
     final image = game.characterImage;
+
+    // Bước nhảy: lên ở đỉnh (bounce=1), nén ở chạm đất (bounce=0).
+    final bounce = sin(_stride * pi);
+    final hop = Balance.walkHopHeight * bounce * _moving;
+    final ground = (1 - bounce) * _moving;
+    final idle = Balance.idleBreath * sin(_breath * 2 * pi) * (1 - _moving);
+    final sy = 1 - Balance.walkSquash * ground + idle;
+    final sx = 1 + Balance.walkSquash * 0.6 * ground - idle;
+    final lean =
+        Balance.walkLeanRadians * direction.x.clamp(-1.0, 1.0) * _moving;
+    final flip = _facingLeft ? -1.0 : 1.0;
+
+    // Bóng nằm trên mặt đất; hẹp và nhạt hơn khi nhảy cao.
+    final shadowWidth =
+        Balance.playerShadowWidth * (1 - 0.4 * bounce * _moving);
+    _shadowPaint.color = Color.fromARGB(
+      (0x4D * (1 - 0.5 * bounce * _moving)).round(),
+      0,
+      0,
+      0,
+    );
+    canvas.drawOval(
+      Rect.fromCenter(
+        center: Offset(_pivot.dx, _pivot.dy + 2),
+        width: shadowWidth,
+        height: shadowWidth * 0.34,
+      ),
+      _shadowPaint,
+    );
+
+    canvas
+      ..save()
+      ..translate(0, -hop)
+      ..translate(_pivot.dx, _pivot.dy)
+      ..rotate(lean)
+      ..scale(sx, sy)
+      // Lật ngang để quay mặt theo hướng chạy; nằm trong phép nghiêng nên không
+      // làm đảo chiều nghiêng.
+      ..scale(flip, 1)
+      ..translate(-_pivot.dx, -_pivot.dy);
     canvas.drawImageRect(image, image.bounds, _imageRect, _paint);
+    canvas.restore();
   }
 }
