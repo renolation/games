@@ -12,7 +12,9 @@ import android.provider.MediaStore
 import android.util.Size
 import java.io.ByteArrayOutputStream
 import java.io.File
+import java.io.FileInputStream
 import java.io.IOException
+import java.nio.ByteBuffer
 
 /** Đọc danh sách nhạc từ MediaStore. Chỉ đọc. */
 class DeviceMusicLibrary(private val context: Context) {
@@ -155,9 +157,7 @@ class DeviceMusicLibrary(private val context: Context) {
      * file ảnh, danh sách trả về rỗng.
      */
     private fun folderPicture(uri: Uri, pixels: Int): Bitmap? {
-        val path = context.contentResolver.query(uri, arrayOf("_data"), null, null, null)
-            ?.use { if (it.moveToFirst()) it.text("_data") else null } ?: return null
-        val folder = File(path).parentFile ?: return null
+        val folder = fileOf(uri)?.parentFile ?: return null
         // Thư mục tải về chứa đủ thứ, ảnh ở đó thường không phải bìa.
         if (folder.name.equals("Download", ignoreCase = true)) return null
         val folders = listOf(folder) + folder.listFiles().orEmpty()
@@ -165,6 +165,38 @@ class DeviceMusicLibrary(private val context: Context) {
         return folders.asSequence()
             .flatMap { it.listFiles().orEmpty().filter { file -> coverRank(file.name) != null }.sortedBy { file -> coverRank(file.name) } }
             .firstNotNullOfOrNull { file -> decode(pixels) { BitmapFactory.decodeFile(file.path, it) } }
+    }
+
+    private fun fileOf(uri: Uri): File? =
+        context.contentResolver.query(uri, arrayOf("_data"), null, null, null)
+            ?.use { if (it.moveToFirst()) it.text("_data") else null }
+            ?.let(::File)
+
+    /** Ngắn hơn [length] khi hết file. */
+    fun read(id: Long, offset: Long, length: Int): ByteArray {
+        val uri = ContentUris.withAppendedId(songsUri, id)
+        val descriptor = context.contentResolver.openFileDescriptor(uri, "r")
+            ?: throw IOException("The song cannot be opened")
+        return descriptor.use {
+            FileInputStream(it.fileDescriptor).use { input ->
+                // Độ dài có thể lấy từ một file hỏng: không cấp bộ nhớ quá phần còn lại.
+                val rest = (input.channel.size() - offset).coerceIn(0, length.toLong()).toInt()
+                val buffer = ByteBuffer.allocate(rest)
+                while (buffer.hasRemaining()) {
+                    if (input.channel.read(buffer, offset + buffer.position()) < 0) break
+                }
+                buffer.array().copyOf(buffer.position())
+            }
+        }
+    }
+
+    /** File .lrc cùng tên với bài hát, hoặc null khi không có hay không được đọc. */
+    fun sidecarLyrics(id: Long): ByteArray? {
+        val song = fileOf(ContentUris.withAppendedId(songsUri, id)) ?: return null
+        return listOf("lrc", "LRC")
+            .map { File(song.parentFile, "${song.nameWithoutExtension}.$it") }
+            .firstOrNull { it.canRead() && it.length() in 1..MAX_LYRICS_BYTES }
+            ?.readBytes()
     }
 
     /** Số nhỏ là giống ảnh bìa hơn, null là không phải. */
@@ -191,6 +223,7 @@ class DeviceMusicLibrary(private val context: Context) {
     }
 
     private companion object {
+        const val MAX_LYRICS_BYTES = 1024 * 1024L
         val artworkFolders = setOf("artwork", "cover", "covers", "scans", "images")
         val imageTypes = setOf("jpg", "jpeg", "png", "webp")
     }

@@ -66,8 +66,10 @@ void main() {
     late DateTime now;
     late DriftLyricsRepository repository;
     final song = track('1');
+    final local = <String, Lyrics>{};
 
     setUp(() {
+      local.clear();
       db = AppDatabase(NativeDatabase.memory());
       server = FakeServer();
       now = DateTime(2026);
@@ -75,6 +77,7 @@ void main() {
         db: db,
         sourceOf: (_) => server,
         now: () => now,
+        localLyrics: (id) async => local[id],
       );
     });
     tearDown(() => db.close());
@@ -159,6 +162,7 @@ void main() {
       db: db,
       sourceOf: (_) => server,
       now: () => DateTime(2026),
+      localLyrics: (_) async => null,
     );
     expect(await repository.of(track('1')), isNotNull);
     await db.close();

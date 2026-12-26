@@ -38,5 +38,17 @@ abstract interface class LocalMusicDevice {
 
   Future<Uint8List?> cover(String songId, {required int pixels});
 
+  /// Tối đa [length] byte của file nhạc, từ [offset]. Hết file hoặc không đọc
+  /// được thì trả về ngắn hơn, có thể là rỗng.
+  Future<Uint8List> read(
+    String songId, {
+    required int offset,
+    required int length,
+  });
+
+  /// Nội dung file `.lrc` cùng tên, nằm cạnh file nhạc. Null khi không có hoặc
+  /// hệ điều hành không cho đọc.
+  Future<Uint8List?> sidecarLyrics(String songId);
+
   Uri uriOf(String songId);
 }

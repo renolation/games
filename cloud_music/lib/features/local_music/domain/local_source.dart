@@ -2,6 +2,7 @@ import '../../library/domain/entities/album.dart';
 import '../../library/domain/entities/media_key.dart';
 import '../../library/domain/entities/track.dart';
 import '../../sources/domain/music_source.dart';
+import 'dsd_tags.dart';
 import 'local_music_device.dart';
 import 'local_song.dart';
 
@@ -42,7 +43,8 @@ class LocalSource implements MusicSource {
       after = songs.last.id;
       final touched = <String>{};
       final tracks = <Track>[];
-      for (final song in songs) {
+      for (final listed in songs) {
+        final song = await withDsdTags(listed, _device);
         final albumId = song.albumId;
         _AlbumDraft? draft;
         if (albumId != null) {
@@ -77,11 +79,8 @@ class LocalSource implements MusicSource {
     addedAt: song.addedAt,
     // Một ảnh cho cả album. File không có tag bị Android gom theo thư mục, các
     // bài không liên quan gì nhau nên mỗi bài một ảnh.
-    coverId: album == null || _isUntagged(song) ? coverIdOf(song) : album.cover,
+    coverId: album == null || song.isUntagged ? coverIdOf(song) : album.cover,
   );
-
-  static bool _isUntagged(LocalSong song) =>
-      song.artist == null && song.album == song.folder;
 
   /// Có giờ sửa file, để đổi ảnh bìa thì ảnh cũ trong cache tự hết hiệu lực.
   static String coverIdOf(LocalSong song) =>

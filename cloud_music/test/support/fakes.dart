@@ -330,6 +330,7 @@ LocalSong localSong(
   int? no,
   int seconds = 200,
   DateTime? added,
+  String suffix = 'mp3',
 }) => LocalSong(
   id: id,
   title: title ?? 'Song $id',
@@ -340,7 +341,7 @@ LocalSong localSong(
   albumId: albumId,
   folder: folder,
   trackNo: no,
-  suffix: 'mp3',
+  suffix: suffix,
   addedAt: added,
   modifiedAt: DateTime.fromMillisecondsSinceEpoch(1000),
 );
@@ -404,6 +405,27 @@ class FakeDevice implements LocalMusicDevice {
 
   @override
   Future<Uint8List?> cover(String songId, {required int pixels}) async => null;
+
+  /// Nội dung file theo id bài.
+  Map<String, Uint8List> contents = {};
+  Map<String, Uint8List> sidecars = {};
+
+  @override
+  Future<Uint8List> read(
+    String songId, {
+    required int offset,
+    required int length,
+  }) async {
+    final content = contents[songId] ?? Uint8List(0);
+    return Uint8List.sublistView(
+      content,
+      offset.clamp(0, content.length),
+      (offset + length).clamp(0, content.length),
+    );
+  }
+
+  @override
+  Future<Uint8List?> sidecarLyrics(String songId) async => sidecars[songId];
 
   @override
   Uri uriOf(String songId) => Uri.parse('content://media/$songId');

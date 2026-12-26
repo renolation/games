@@ -15,6 +15,7 @@ class DriftLyricsRepository implements LyricsRepository {
     required this._db,
     required this._sourceOf,
     required this._now,
+    required this._localLyrics,
   });
 
   /// Người dùng có thể thêm lời trên server sau, nên "không có lời" chỉ tin
@@ -24,12 +25,13 @@ class DriftLyricsRepository implements LyricsRepository {
   final AppDatabase _db;
   final ServerSource? Function(String accountId) _sourceOf;
   final DateTime Function() _now;
+  final Future<Lyrics?> Function(String songId) _localLyrics;
 
   @override
   Future<Lyrics?> of(Track track) async {
     final key = track.key;
-    // Lời chỉ lấy từ server.
-    if (key.isLocal) return null;
+    // File ở ngay trong máy, đọc lại mỗi lần thì sửa lời trong file thấy ngay.
+    if (key.isLocal) return _localLyrics(key.id);
     final row =
         await (_db.select(_db.trackLyrics)..where(
               (l) =>

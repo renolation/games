@@ -12,6 +12,8 @@ Bản vẽ: `docs/blueprint/light/` và `docs/blueprint/dark/`, cùng tên file.
 
 Dấu **[đề xuất]** nghĩa là chủ dự án chưa xác nhận. Hỏi lại trước khi code phần đó.
 
+**Đang làm bản 7 (26/12/2026):** đã có nút yêu thích và trộn ở thông báo, ba widget, lời cho nhạc trong máy, đọc thông tin file DSD thiếu tag, và phần xử lý của bộ chỉnh âm riêng (chưa có giao diện nên chưa bật). Duyệt theo thư mục, màn nguồn lời và màn chỉnh âm mới chờ duyệt bản vẽ.
+
 **Trạng thái 26/12/2026:** bản 1.0.0 (6) thêm tiếng ra 24-bit, phát DSD và dòng File, Output trong chi tiết bài; đang ở kênh thử nghiệm nội bộ trên Play. Đã thử trên máy ảo Android: DSD64, 128, 256, DFF, tua, sang bài, bật tắt 24-bit giữa bài, tự về tiếng thường khi máy từ chối. Đã đo trên HiBy R4, xem bảng ở mục 8.
 
 Bản 1.0.0 (4) thêm bộ chỉnh âm, yêu thích, menu bài hát và danh sách tự động. Trên máy ảo Android đã thử: xin quyền, quét nhạc, phát, bộ chỉnh âm, nâng cấp từ bản (3) giữ đủ dữ liệu.
@@ -50,9 +52,9 @@ Lý do: review 1 đến 3 sao của CloudBeats và CloudPlayer chê nhiều nh�
 | 2 | Jellyfin, Emby, Plex | Nguồn đã chốt, thứ tự [đề xuất] |
 | 3 | Dropbox, pCloud, Box, Google Drive | Nguồn đã chốt, thứ tự [đề xuất] |
 
-**Có trong đợt 1:** nghe nhạc trong máy không cần server, kết nối nhiều server, đồng bộ thư viện, duyệt, tìm kiếm, phát nền, hàng đợi, playlist, tải offline, hẹn giờ tắt, tốc độ phát, theme sáng và tối, lời bài hát (thêm 24/12/2026), bộ chỉnh âm, yêu thích, menu bài hát, danh sách tự động (thêm 26/12/2026).
+**Có trong đợt 1:** nghe nhạc trong máy không cần server, kết nối nhiều server, đồng bộ thư viện, duyệt, tìm kiếm, phát nền, hàng đợi, playlist, tải offline, hẹn giờ tắt, tốc độ phát, theme sáng và tối, lời bài hát (thêm 24/12/2026), bộ chỉnh âm, yêu thích, menu bài hát, danh sách tự động, widget màn hình chính (thêm 26/12/2026).
 
-**Không làm trong đợt 1:** chọn thư mục để quét (app lấy mọi bài hệ thống biết), OAuth, nhập và xuất M3U [đề xuất dời, vì playlist đã nằm trên server], Android Auto, Chromecast, cài âm thanh riêng cho từng thiết bị, chuyển bài chồng tiếng, widget, sửa tag, sửa hoặc tìm lời trên mạng, podcast, video, phát bit-perfect ra DAC.
+**Không làm trong đợt 1:** chọn thư mục để quét (app lấy mọi bài hệ thống biết), OAuth, nhập và xuất M3U [đề xuất dời, vì playlist đã nằm trên server], Android Auto, Chromecast, cài âm thanh riêng cho từng thiết bị, chuyển bài chồng tiếng, sửa tag, sửa hoặc tìm lời trên mạng, podcast, video, phát bit-perfect ra DAC.
 
 Không hiện nguồn chưa làm trong giao diện, kể cả dạng "sắp có".
 
@@ -66,7 +68,7 @@ Không hiện nguồn chưa làm trong giao diện, kể cả dạng "sắp có"
 | Widget Material | `material_ui`, cùng phiên bản với `sinh_ton_mini` | Đang dùng ở `sinh_ton_mini` |
 | Cài đặt đơn giản | `shared_preferences` | Quy ước chung |
 | Phát nhạc | `just_audio 0.10.6`, bản riêng ở `packages/just_audio` (Media3 1.6.1) | Đã dùng. Những chỗ đã sửa ghi ở `RENOLATION.md` trong đó |
-| Phát nền, màn hình khóa | `audio_service ^0.18.19` | Đã dùng |
+| Phát nền, màn hình khóa | `audio_service 0.18.19`, bản riêng ở `packages/audio_service` | Đã dùng. Những chỗ đã sửa ghi ở `RENOLATION.md` trong đó |
 | Phiên âm thanh, cuộc gọi, rút tai nghe | `audio_session ^0.2.4` | Đã dùng |
 | Cơ sở dữ liệu | `drift ^2.36.0` và gói đi kèm theo tài liệu của drift | Đã dùng |
 | Lưu mật khẩu, API key | `flutter_secure_storage ^11.2.0` | Đã dùng |
@@ -89,6 +91,7 @@ Drift sinh code bằng `build_runner`. Đây là ngoại lệ duy nhất; provid
 | `lyrics` | `Lyrics`, dòng đang hát | Lấy lời từ server, lưu trong máy. Màn Lời nằm ở `playback` |
 | `playlists` | `Playlist`, `AutoPlaylist`, luật chọn nhiều bài | Đồng bộ playlist với server, đếm lượt nghe, các màn playlist và danh sách tự động |
 | `favourites` | `FavouriteRepository` | Bài của server gửi `star`/`unstar`, lỗi thì trả lại như cũ. Nút tim ở `lib/shared/` |
+| `home_widget` | `HomeWidgetState`, nút trên widget | Kênh gọi sang `HomeWidgetPlugin.kt`; `HomeWidgets.kt` vẽ ba widget Player, Cover, Play again |
 | `sound` | `EqualizerCurve`, `SoundSettings`, `SoundOutput` | Hỏi khả năng của máy, lưu cài đặt, màn Sound. Gắn vào bộ phát ở `playback/data/just_audio_effects.dart` |
 | `downloads` | Trạng thái tải, luật Wi-Fi, luật kiểm tra file | Bộ tải, màn Downloads |
 | `settings` | Theme, tùy chọn phát và tải | Lưu trữ, màn Cài đặt |
@@ -159,7 +162,9 @@ Không cho bỏ qua lỗi chứng chỉ ở đợt 1.
 - Quét trọn vẹn mà không có bài nào thì xóa hết bài cũ khỏi thư viện. Thiếu quyền hay lỗi thì **không xóa gì**: phần hệ điều hành phải ném lỗi, không trả danh sách rỗng.
 - Tắt công tắc: bỏ bài khỏi thư viện, dừng bài trong máy đang phát, giữ playlist.
 - Playlist nhạc trong máy lưu trên máy (`LocalPlaylistStore`), dùng chung bảng `playlists` và `playlist_tracks`. Không trộn bài trong máy với bài của server, và phải nói rõ khi người dùng thử.
-- Không có nút tải, ghi nhận đã nghe, chờ mạng hay lời bài hát cho nhạc trong máy.
+- Không có nút tải, ghi nhận đã nghe hay chờ mạng cho nhạc trong máy.
+- Lời: file `.lrc` cùng tên cạnh bài hát trước, rồi lời nằm trong file (ID3, FLAC, M4A). Không tìm trên mạng. Đã đọc được `.lrc` trên Android 17; Android 12 chưa thử.
+- Bài `dsf`, `dff` mà hệ thống không biết ca sĩ và album thì đọc ID3 trong file. Hệ thống đã biết thì giữ nguyên, kể cả khi tag ghi sai; không đoán theo tên thư mục.
 - Giới hạn đã biết: id là id của MediaStore. Máy dựng lại MediaStore (xóa dữ liệu của nó, đổi máy) thì id đổi, playlist trong máy mất bài.
 
 ## 7. Dữ liệu trong máy
@@ -233,6 +238,16 @@ Không cho bỏ qua lỗi chứng chỉ ở đợt 1.
 - Trên HiBy R4, bản release: DSD64 tốn khoảng 30 đến 40% một nhân, DSD128 khoảng 50 đến 65%, DSD256 khoảng 100%, giải mã nhanh hơn tiếng phát 1,6 lần nên chưa khựng. Bản debug và profile chậm hơn nhiều; muốn đo thì dùng bản release.
 - Test bằng âm tự tạo: `./gradlew :just_audio:testDebugUnitTest` trong `android/`.
 - Danh sách bài lấy từ MediaStore. Android gốc không coi `dsf`, `dff` là nhạc nên có thể không liệt kê; HiBy R4 thì có.
+
+**Thông báo, màn hình khóa và widget**
+
+- Thông báo có năm nút: yêu thích, bài trước, phát, bài sau, trộn. Từ Android 13 hệ thống tự xếp chỗ và tô màu, nên khác bản vẽ `LockScreen`: tim và trộn nằm bên phải thanh tua. Bản thu gọn có ba nút giữa.
+- Nút trên widget chạy được khi app đã tắt: `WidgetButtonReceiver` mở phần Dart không có màn hình. Vì vậy `main()` không được chờ lệnh nào cần màn hình.
+- Widget vẽ lại khi đổi bài hay đổi trạng thái; thanh tiến trình nhích mỗi 10 giây.
+- Album ở widget Play again là 4 album đầu của kệ gáy đĩa.
+- Màu widget nằm ở `res/values/widget_colors.xml` và `values-night`, theo theme của máy chứ không theo cài đặt trong app.
+
+**Bộ chỉnh âm riêng** (chưa có giao diện): `ParametricEqualizer` trong `packages/just_audio` chỉnh trực tiếp mẫu tiếng nên chạy được cả khi bật `High-resolution output` và với DSD. Mặc định tắt.
 
 **Chi tiết bài:** `File` đọc từ phần đầu file. `Output` lấy từ luồng tiếng đang mở, chỉ cho bài đang phát; tiếng đi qua bộ trộn của máy thì chỉ ghi tần số, vì không biết số bit cuối.
 

@@ -40,6 +40,18 @@ class LocalMusicPlugin: NSObject, FlutterPlugin {
       let id = arguments["id"] as? String ?? ""
       let pixels = arguments["pixels"] as? Int ?? 300
       run(on: covers, result) { self.cover(id: id, pixels: pixels) }
+    case "read":
+      let id = arguments["id"] as? String ?? ""
+      let offset = arguments["offset"] as? Int ?? 0
+      let length = arguments["length"] as? Int ?? 0
+      run(on: scanning, result) { try self.read(id: id, offset: offset, length: length) }
+    case "sidecarLyrics":
+      let id = arguments["id"] as? String ?? ""
+      run(on: scanning, result) {
+        let file = self.root.appendingPathComponent(id).deletingPathExtension()
+          .appendingPathExtension("lrc")
+        return (try? Data(contentsOf: file)).map { FlutterStandardTypedData(bytes: $0) }
+      }
     default:
       result(FlutterMethodNotImplemented)
     }
@@ -136,6 +148,13 @@ class LocalMusicPlugin: NSObject, FlutterPlugin {
     let artist = song["albumArtist"] as? String ?? ""
     song["albumId"] = "\(song["album"] ?? "")/\(artist)"
     return song.compactMapValues { $0 }
+  }
+
+  private func read(id: String, offset: Int, length: Int) throws -> Any? {
+    let file = try FileHandle(forReadingFrom: root.appendingPathComponent(id))
+    defer { try? file.close() }
+    try file.seek(toOffset: UInt64(max(0, offset)))
+    return FlutterStandardTypedData(bytes: try file.read(upToCount: length) ?? Data())
   }
 
   private func cover(id: String, pixels: Int) -> Any? {

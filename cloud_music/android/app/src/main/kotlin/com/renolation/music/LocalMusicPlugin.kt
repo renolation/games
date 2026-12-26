@@ -18,6 +18,7 @@ class LocalMusicPlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodCallH
     private lateinit var library: DeviceMusicLibrary
     private lateinit var scanning: ExecutorService
     private lateinit var covers: ExecutorService
+    private lateinit var files: ExecutorService
     private val main = Handler(Looper.getMainLooper())
     private var activity: ActivityPluginBinding? = null
 
@@ -28,6 +29,7 @@ class LocalMusicPlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodCallH
         scanning = Executors.newSingleThreadExecutor()
         // Tách riêng để ảnh bìa vẫn hiện trong lúc đang quét.
         covers = Executors.newFixedThreadPool(3)
+        files = Executors.newSingleThreadExecutor()
         channel = MethodChannel(binding.binaryMessenger, "com.renolation.music/local_music")
         channel.setMethodCallHandler(this)
     }
@@ -36,6 +38,7 @@ class LocalMusicPlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodCallH
         channel.setMethodCallHandler(null)
         scanning.shutdown()
         covers.shutdown()
+        files.shutdown()
     }
 
     override fun onMethodCall(call: MethodCall, result: MethodChannel.Result) {
@@ -58,6 +61,16 @@ class LocalMusicPlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodCallH
             }
             "cover" -> run(covers, result) {
                 library.cover(call.argument<String>("id")!!.toLong(), call.argument<Int>("pixels")!!)
+            }
+            "read" -> run(files, result) {
+                library.read(
+                    call.argument<String>("id")!!.toLong(),
+                    call.argument<Number>("offset")!!.toLong(),
+                    call.argument<Int>("length")!!,
+                )
+            }
+            "sidecarLyrics" -> run(files, result) {
+                library.sidecarLyrics(call.argument<String>("id")!!.toLong())
             }
             else -> result.notImplemented()
         }

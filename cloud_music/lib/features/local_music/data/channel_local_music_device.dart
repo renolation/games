@@ -112,6 +112,39 @@ class ChannelLocalMusicDevice implements LocalMusicDevice {
     }
   }
 
+  @override
+  Future<Uint8List> read(
+    String songId, {
+    required int offset,
+    required int length,
+  }) async {
+    try {
+      return await channel.invokeMethod<Uint8List>('read', {
+            'id': songId,
+            'offset': offset,
+            'length': length,
+          }) ??
+          Uint8List(0);
+    } on PlatformException {
+      return Uint8List(0);
+    } on MissingPluginException {
+      return Uint8List(0);
+    }
+  }
+
+  @override
+  Future<Uint8List?> sidecarLyrics(String songId) async {
+    try {
+      return await channel.invokeMethod<Uint8List>('sidecarLyrics', {
+        'id': songId,
+      });
+    } on PlatformException {
+      return null;
+    } on MissingPluginException {
+      return null;
+    }
+  }
+
   static LocalSong songOf(Map<Object?, Object?> row) {
     int? number(String key) => switch (row[key]) {
       final int value when value > 0 => value,

@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/core_di.dart';
 import '../../core/network/network_monitor.dart';
 import '../library/domain/entities/track.dart';
+import '../local_music/domain/local_lyrics.dart';
+import '../local_music/local_music_di.dart';
 import '../sources/sources_di.dart';
 import 'data/drift_lyrics_repository.dart';
 import 'domain/entities/lyrics.dart';
@@ -13,6 +15,7 @@ final lyricsRepositoryProvider = Provider<LyricsRepository>(
     db: ref.watch(databaseProvider),
     sourceOf: ref.watch(accountRepositoryProvider).sourceOf,
     now: ref.watch(clockProvider),
+    localLyrics: LocalLyrics(ref.watch(localMusicDeviceProvider)).of,
   ),
 );
 

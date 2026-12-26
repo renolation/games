@@ -45,4 +45,7 @@ class LocalSong {
   final int? bitDepth;
   final DateTime? addedAt;
   final DateTime? modifiedAt;
+
+  /// File không có ca sĩ và album: Android lấy tên thư mục làm tên album.
+  bool get isUntagged => artist == null && (album == null || album == folder);
 }
