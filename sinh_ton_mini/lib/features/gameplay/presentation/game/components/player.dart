@@ -5,7 +5,10 @@ import 'package:flame/collisions.dart';
 import 'package:flame/components.dart';
 
 import '../../../domain/balance.dart';
-import '../image_bounds.dart';
+import '../../../domain/rig/affine2d.dart';
+import '../../../domain/rig/anim_spec.dart';
+import '../../../domain/rig/character_pose.dart';
+import '../../../domain/rig/rig_def.dart';
 import '../survival_game.dart';
 import 'enemy.dart';
 import 'enemy_projectile.dart';
@@ -22,20 +25,13 @@ class Player extends PositionComponent
 
   static const _blinksPerSecond = 10;
 
-  static final _paint = Paint()..filterQuality = FilterQuality.medium;
+  /// Tâm ô vẽ nhân vật, trùng tâm hitbox.
+  static const _cellCenter = Balance.playerRadius;
 
-  /// Ảnh lớn hơn hitbox nhưng chung tâm.
-  static final _imageRect = Rect.fromCenter(
-    center: const Offset(Balance.playerRadius, Balance.playerRadius),
-    width: Balance.characterWidth,
-    height: Balance.characterHeight,
-  );
-
-  static final _shadowPaint = Paint()..color = const Color(0x4D000000);
+  static final _layerPaint = Paint()..filterQuality = FilterQuality.medium;
   static final _flashPaint = Paint()..filterQuality = FilterQuality.medium;
-
-  /// Pivot (gần bàn chân) để nén/giãn và nghiêng neo tại đó.
-  static const _pivot = Offset(Balance.playerRadius, Balance.playerRadius + 24);
+  static final _shadowPaint = Paint();
+  static final _dustPaint = Paint();
 
   /// Hướng đi, độ dài từ 0 (đứng yên) đến 1 (hết tốc độ).
   final Vector2 direction = Vector2.zero();
@@ -46,10 +42,14 @@ class Player extends PositionComponent
   double _flashFor = 0;
 
   // Trạng thái hoạt ảnh (chỉ để vẽ).
-  double _stride = 0; // pha bước nhảy, 0..1
-  double _breath = 0; // pha thở khi đứng yên
+  double _movePhase = 0; // 0..1 trên một chu kỳ bước
+  double _idleSeconds = 0; // thời gian cho nhịp đứng yên
   double _moving = 0; // mức di chuyển đã làm mượt, 0..1
   bool _facingLeft = false;
+
+  // Biến đổi nền (hệ viewBox ↔ ô vẽ), tính một lần khi có rig.
+  Affine2D? _vbToCell;
+  Affine2D? _imgToVb;
 
   bool get isInvulnerable => _invulnerableFor > 0;
 
@@ -60,8 +60,8 @@ class Player extends PositionComponent
     _slowFor = 0;
     _slowFactor = 1;
     _flashFor = 0;
-    _stride = 0;
-    _breath = 0;
+    _movePhase = 0;
+    _idleSeconds = 0;
     _moving = 0;
     _facingLeft = false;
   }
@@ -69,7 +69,7 @@ class Player extends PositionComponent
   void makeInvulnerable(double seconds) =>
       _invulnerableFor = max(_invulnerableFor, seconds);
 
-  /// Chớp đỏ ngắn khi vừa trúng đòn.
+  /// Chớp ngắn khi vừa trúng đòn.
   void flashHit() => _flashFor = Balance.flashOnHit;
 
   /// Nọc Sứa Độc: chỉ còn [factor] tốc độ trong [seconds] giây.
@@ -105,9 +105,10 @@ class Player extends PositionComponent
     final target = min(1, direction.length);
     // Làm mượt để không giật khi vừa bấm hay vừa thả cần.
     _moving += (target - _moving) * min(1, dt * 12);
+    // Chạy thẳng lên/xuống thì giữ hướng mặt cũ; chỉ đổi khi có thành phần ngang.
     if (direction.x.abs() > 0.05) _facingLeft = direction.x < 0;
-    _stride = (_stride + dt / Balance.walkCycle * target) % 1;
-    _breath = (_breath + dt / Balance.idleCycle) % 1;
+    _movePhase = (_movePhase + dt / strideDuration(_moving)) % 1;
+    _idleSeconds += dt;
   }
 
   /// Flame gọi hàm này ở mọi frame còn chạm, nên đứng yên trong đám địch vẫn
@@ -135,53 +136,66 @@ class Player extends PositionComponent
     game.damagePlayer(damage);
   }
 
+  void _ensureTransforms() {
+    if (_vbToCell != null) return;
+    final rig = game.playerRig;
+    final first = game.playerLayers.first;
+    _imgToVb = rig.imageToViewBox(
+      first.width.toDouble(),
+      first.height.toDouble(),
+    );
+    _vbToCell = rig.viewBoxToCell(
+      cellW: Balance.characterWidth,
+      cellH: Balance.characterHeight,
+      cellCenterX: _cellCenter,
+      cellCenterY: _cellCenter,
+    );
+  }
+
   @override
   void render(Canvas canvas) {
     // Nhấp nháy khi bất tử.
     if ((_invulnerableFor * _blinksPerSecond).floor().isOdd) return;
-    final image = game.characterImage;
+    _ensureTransforms();
+    final vbToCell = _vbToCell!;
+    final imgToVb = _imgToVb!;
+    final layers = game.playerRig.layers;
+    final images = game.playerLayers;
 
-    // Bước nhảy: lên ở đỉnh (bounce=1), nén ở chạm đất (bounce=0).
-    final bounce = sin(_stride * pi);
-    final hop = Balance.walkHopHeight * bounce * _moving;
-    final ground = (1 - bounce) * _moving;
-    final idle = Balance.idleBreath * sin(_breath * 2 * pi) * (1 - _moving);
-    final sy = 1 - Balance.walkSquash * ground + idle;
-    final sx = 1 + Balance.walkSquash * 0.6 * ground - idle;
-    final lean =
-        Balance.walkLeanRadians * direction.x.clamp(-1.0, 1.0) * _moving;
-    final flip = _facingLeft ? -1.0 : 1.0;
-
-    // Bóng nằm trên mặt đất; hẹp và nhạt hơn khi nhảy cao.
-    final shadowWidth =
-        Balance.playerShadowWidth * (1 - 0.4 * bounce * _moving);
-    _shadowPaint.color = Color.fromARGB(
-      (0x4D * (1 - 0.5 * bounce * _moving)).round(),
-      0,
-      0,
-      0,
-    );
-    canvas.drawOval(
-      Rect.fromCenter(
-        center: Offset(_pivot.dx, _pivot.dy + 2),
-        width: shadowWidth,
-        height: shadowWidth * 0.34,
-      ),
-      _shadowPaint,
+    final joints = characterJointTransforms(
+      movePhase: _movePhase,
+      periodD: strideDuration(_moving),
+      idleSeconds: _idleSeconds,
+      moving: _moving,
     );
 
-    canvas
-      ..save()
-      ..translate(0, -hop)
-      ..translate(_pivot.dx, _pivot.dy)
-      ..rotate(lean)
-      ..scale(sx, sy)
-      // Lật ngang để quay mặt theo hướng chạy; nằm trong phép nghiêng nên không
-      // làm đảo chiều nghiêng.
-      ..scale(flip, 1)
-      ..translate(-_pivot.dx, -_pivot.dy);
-    canvas.drawImageRect(image, image.bounds, _imageRect, _paint);
-    // Phủ đỏ lên đúng phần đục của ảnh khi vừa trúng đòn.
+    canvas.save();
+    // Lật ngang quanh tâm ô để quay mặt theo hướng chạy. Vũ khí vẽ ở component
+    // riêng nên không lật theo.
+    if (_facingLeft) {
+      canvas
+        ..translate(_cellCenter * 2, 0)
+        ..scale(-1, 1);
+    }
+
+    _drawShadow(canvas, vbToCell);
+    if (_moving > 0.02) _drawDust(canvas, vbToCell);
+
+    for (var i = 0; i < layers.length; i++) {
+      final m = layerDrawMatrix(
+        layers[i],
+        joints,
+        viewBoxToCell: vbToCell,
+        imageToViewBox: imgToVb,
+      );
+      canvas
+        ..save()
+        ..transform(m.toMatrix4Storage());
+      canvas.drawImage(images[i], Offset.zero, _layerPaint);
+      canvas.restore();
+    }
+
+    // Phủ đỏ lên đúng phần đục của từng lớp khi vừa trúng đòn.
     if (_flashFor > 0) {
       _flashPaint.colorFilter = ColorFilter.mode(
         Color.fromARGB(
@@ -192,8 +206,68 @@ class Player extends PositionComponent
         ),
         BlendMode.srcATop,
       );
-      canvas.drawImageRect(image, image.bounds, _imageRect, _flashPaint);
+      for (var i = 0; i < layers.length; i++) {
+        final m = layerDrawMatrix(
+          layers[i],
+          joints,
+          viewBoxToCell: vbToCell,
+          imageToViewBox: imgToVb,
+        );
+        canvas
+          ..save()
+          ..transform(m.toMatrix4Storage());
+        canvas.drawImage(images[i], Offset.zero, _flashPaint);
+        canvas.restore();
+      }
     }
     canvas.restore();
   }
+
+  /// Bóng elip dưới chân, co giãn nhẹ theo nhịp bước.
+  void _drawShadow(Canvas canvas, Affine2D vbToCell) {
+    final squash = 1 - (1 - AnimSpec.shadowSquash) * _bounce() * _moving;
+    final (cx, cy) = vbToCell.apply(0, AnimSpec.dustOriginY + 16);
+    _shadowPaint.color = Color.fromARGB(
+      (0xFF * AnimSpec.shadowAlpha).round(),
+      0,
+      0,
+      0,
+    );
+    canvas.drawOval(
+      Rect.fromCenter(
+        center: Offset(cx, cy),
+        width: AnimSpec.shadowWidth * vbToCell.a * squash,
+        height: AnimSpec.shadowHeight * vbToCell.d,
+      ),
+      _shadowPaint,
+    );
+  }
+
+  /// Bụi tung lên khi đi và chạy: vài hạt lệch pha nhau, phóng to rồi mờ dần.
+  void _drawDust(Canvas canvas, Affine2D vbToCell) {
+    for (var i = 0; i < AnimSpec.dustCount; i++) {
+      final p = (_movePhase + i / AnimSpec.dustCount) % 1;
+      final vx = AnimSpec.dustOriginX + AnimSpec.dustToX * p;
+      final vy = AnimSpec.dustOriginY + AnimSpec.dustToY * p;
+      final (cx, cy) = vbToCell.apply(vx, vy);
+      final scale =
+          AnimSpec.dustScaleStart +
+          (AnimSpec.dustScaleEnd - AnimSpec.dustScaleStart) * p;
+      final alpha = AnimSpec.dustAlphaStart * (1 - p) * _moving;
+      _dustPaint.color = Color.fromARGB(
+        (0xFF * alpha).clamp(0, 255).round(),
+        0xC9,
+        0xB8,
+        0x8A,
+      );
+      canvas.drawCircle(
+        Offset(cx, cy),
+        AnimSpec.dustRadius * vbToCell.a * scale,
+        _dustPaint,
+      );
+    }
+  }
+
+  /// Độ nảy của bước chân, 0 khi chạm đất, 1 ở đỉnh — chỉ để nhún bóng.
+  double _bounce() => sin((_movePhase * 2 % 1) * pi).abs();
 }

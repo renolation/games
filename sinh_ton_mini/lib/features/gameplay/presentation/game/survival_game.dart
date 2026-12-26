@@ -22,6 +22,7 @@ import '../../domain/entities/loadout.dart';
 import '../../domain/entities/run_state.dart';
 import '../../domain/entities/weapon.dart';
 import '../../domain/regeneration.dart';
+import '../../domain/rig/rig_def.dart';
 import '../../domain/wave.dart';
 import '../../domain/wave_spawner.dart';
 import '../providers/run_notifier.dart';
@@ -64,6 +65,10 @@ class SurvivalGame extends FlameGame
   late final Image characterImage;
   late final Image bulletImage;
   late final Map<EnemyType, EnemyImages> enemyImages;
+
+  /// Rig nhiều lớp của nhân vật đang dùng và ảnh của từng lớp, cùng thứ tự.
+  late final RigDef playerRig;
+  late final List<Image> playerLayers;
 
   /// Ảnh trùm theo thứ tự bản đồ.
   late final List<Image> bossImages;
@@ -146,10 +151,16 @@ class SurvivalGame extends FlameGame
   @override
   Future<void> onLoad() async {
     await super.onLoad();
-    // Dùng thẳng đường dẫn asset của ảnh thay cho `assets/images/` mặc định.
+    // Dùng thẳng đường dẫn asset thay cho tiền tố mặc định.
     images.prefix = '';
+    assets.prefix = '';
     characterImage = await images.load(skin.characterAsset);
     bulletImage = await images.load(skin.bulletAsset);
+    playerRig = RigDef.fromJson(await assets.readJson(skin.rigJson));
+    playerLayers = [
+      for (final layer in playerRig.layers)
+        await images.load('${skin.rigDir}${layer.image}'),
+    ];
     enemyImages = await EnemyImages.loadAll(images);
     bossImages = [
       for (final path in Balance.bossAssets) await images.load(path),

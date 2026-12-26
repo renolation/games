@@ -13,6 +13,7 @@ import 'package:sinh_ton_mini/features/ads/domain/entities/ad_status.dart';
 import 'package:sinh_ton_mini/features/ads/domain/services/ad_service.dart';
 import 'package:sinh_ton_mini/features/gameplay/domain/balance.dart';
 import 'package:sinh_ton_mini/features/gameplay/domain/entities/enemy_type.dart';
+import 'package:sinh_ton_mini/features/gameplay/domain/rig/rig_def.dart';
 import 'package:sinh_ton_mini/features/progression/domain/entities/skin.dart';
 import 'package:sinh_ton_mini/features/settings/settings_di.dart';
 
@@ -103,6 +104,14 @@ Future<void> preloadGameImages() async {
     ...Balance.bossAssets,
     ...Balance.groundAssets,
   ]);
+  // Nạp sẵn rig và các lớp của từng nhân vật để onLoad không phải đọc đĩa.
+  Flame.assets.prefix = '';
+  for (final skin in Skin.values) {
+    final rig = RigDef.fromJson(await Flame.assets.readJson(skin.rigJson));
+    await Flame.images.loadAll([
+      for (final layer in rig.layers) '${skin.rigDir}${layer.image}',
+    ]);
+  }
 }
 
 List<Override> testOverrides({

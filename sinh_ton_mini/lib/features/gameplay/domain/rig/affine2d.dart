@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:typed_data';
 
 /// Biến đổi affine 2D: `x' = a·x + c·y + e`, `y' = b·x + d·y + f`.
 ///
@@ -47,6 +48,14 @@ class Affine2D {
 
   (double, double) apply(double x, double y) =>
       (a * x + c * y + e, b * x + d * y + f);
+
+  /// Bộ nhớ cột-trước cho `Matrix4`/`Canvas.transform` (affine 2D nhúng vào 4×4).
+  Float64List toMatrix4Storage() => Float64List.fromList([
+    a, b, 0, 0, //
+    c, d, 0, 0, //
+    0, 0, 1, 0, //
+    e, f, 0, 1, //
+  ]);
 
   @override
   String toString() => 'Affine2D($a, $b, $c, $d, $e, $f)';

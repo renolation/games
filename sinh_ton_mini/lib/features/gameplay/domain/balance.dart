@@ -32,15 +32,8 @@ abstract final class Balance {
   static const bulletWidth = 45.0;
   static const bulletHeight = 24.0;
 
-  /// Hoạt ảnh di chuyển của nhân vật — chỉ biến đổi lúc vẽ, không đổi va chạm
-  /// hay vị trí. Dùng chung cho mọi nhân vật, không cần ảnh mới.
-  static const walkCycle = 0.42; // giây cho một bước nhảy
-  static const walkHopHeight = 8.0; // px nhún lên ở đỉnh bước
-  static const walkSquash = 0.10; // nén/giãn tối đa khi chạm đất
-  static const walkLeanRadians = 0.10; // nghiêng theo hướng chạy (~5,7°)
-  static const idleCycle = 1.6; // giây cho một nhịp thở khi đứng yên
-  static const idleBreath = 0.02; // phồng xẹp khi đứng yên
-  static const playerShadowWidth = 34.0; // bề ngang bóng dưới chân
+  /// Số liệu hoạt ảnh nhân vật (dáng chạy, bụi, bóng) nằm ở
+  /// `domain/rig/anim_spec.dart`; các hiệu ứng khác dưới đây.
 
   /// Rung màn hình (chỉ hình): biên độ px và thời gian tắt dần.
   static const shakeHit = 4.0; // người chơi trúng đòn
