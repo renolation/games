@@ -6,12 +6,15 @@ import 'package:flame/components.dart';
 import 'package:flutter/foundation.dart';
 
 import '../../../domain/balance.dart';
+import '../../../domain/rig/affine2d.dart';
 import '../../../domain/rig/anim_spec.dart';
+import '../../../domain/rig/rig_def.dart';
 import '../../../domain/enemy_attack_clock.dart';
 import '../../../domain/entities/enemy_type.dart';
 import '../../../domain/wave.dart';
 import '../image_bounds.dart';
 import '../survival_game.dart';
+import 'burst_effects.dart';
 import 'hazard.dart';
 
 /// Các giai đoạn lao của Xe Máy Điên.
@@ -25,6 +28,7 @@ class Enemy extends PositionComponent with HasGameReference<SurvivalGame> {
   static const _contactRatio = 0.7;
 
   static final _paint = Paint()..filterQuality = FilterQuality.medium;
+  static final _tintPaint = Paint()..filterQuality = FilterQuality.medium;
 
   final Vector2 _step = Vector2.zero();
 
@@ -36,6 +40,12 @@ class Enemy extends PositionComponent with HasGameReference<SurvivalGame> {
 
   /// Thời gian còn lại của cú nén/giãn khi chết (chỉ để vẽ, không tương tác).
   double _dying = 0;
+
+  /// Đồng hồ riêng cho hoạt ảnh nền (ốc trườn, muỗi vỗ cánh, sầu riêng phồng).
+  double _animTime = 0;
+
+  /// Số cụm khói đã xả trong lần rồ ga này của Xe Máy Điên.
+  int _smokePuffs = 0;
   EnemyType type = EnemyType.slime;
   late EnemyStats stats;
   double hp = 0;
@@ -104,6 +114,8 @@ class Enemy extends PositionComponent with HasGameReference<SurvivalGame> {
     isAlive = true;
     _hurtLeft = 0;
     _dying = 0;
+    _animTime = 0;
+    _smokePuffs = 0;
     _knock.setZero();
     _imageRect = Rect.fromCenter(
       center: Offset.zero,
@@ -155,6 +167,7 @@ class Enemy extends PositionComponent with HasGameReference<SurvivalGame> {
       return removeFromParent();
     }
     _hurtLeft -= dt;
+    _animTime += dt;
     act(dt);
   }
 
@@ -219,11 +232,13 @@ class Enemy extends PositionComponent with HasGameReference<SurvivalGame> {
           _bikePhase = _BikePhase.windup;
           _behaviorTimer = Balance.bikeWindup;
           _telegraph = true;
+          _smokePuffs = 0;
         } else {
           walkToPlayer(stats.speed * game.enemySpeedFactor * dt);
         }
       case _BikePhase.windup:
         _behaviorTimer -= dt;
+        _emitBikeSmoke();
         if (_behaviorTimer > 0) return;
         _aim
           ..setFrom(game.player.position)
@@ -241,6 +256,25 @@ class Enemy extends PositionComponent with HasGameReference<SurvivalGame> {
           _bikePhase = _BikePhase.roam;
           _behaviorTimer = Balance.bikeChargeCooldown;
         }
+    }
+  }
+
+  /// Xả dần 3 cụm khói trong lúc Xe Máy Điên rồ ga.
+  void _emitBikeSmoke() {
+    final progress = (1 - _behaviorTimer / Balance.bikeWindup).clamp(0.0, 1.0);
+    final want = (progress * AnimSpec.bikeSmokePuffs).floor();
+    while (_smokePuffs < want && _smokePuffs < AnimSpec.bikeSmokePuffs) {
+      game.world.add(
+        DeathPop(
+          center: position.clone(),
+          radius: stats.radius * 0.6,
+          color: const Color(0xFFBFC4D0),
+          random: game.random,
+          sparks: 4,
+          duration: 0.4,
+        ),
+      );
+      _smokePuffs++;
     }
   }
 
@@ -308,6 +342,9 @@ class Enemy extends PositionComponent with HasGameReference<SurvivalGame> {
 
   @override
   void render(Canvas canvas) {
+    // Muỗi vẽ bằng rig (hai cánh) khi còn sống; lúc chết dùng ảnh đơn để nén/giãn.
+    if (type == EnemyType.bat && _dying <= 0) return _renderMosquito(canvas);
+
     final images = game.enemyImages[type]!;
     // Lấy đà là tín hiệu để né nên ưu tiên hơn vẻ trúng đòn.
     final image = (_attackClock.isWindingUp || _telegraph)
@@ -331,18 +368,159 @@ class Enemy extends PositionComponent with HasGameReference<SurvivalGame> {
         255,
         255,
       );
-    } else {
-      if (_hurtLeft > 0) {
-        // Giật nhẹ (phóng to rồi về) khi vừa trúng đòn.
-        final j =
-            1 +
-            AnimSpec.enemyJolt *
-                (_hurtLeft / AnimSpec.enemyJoltTime).clamp(0.0, 1.0);
-        canvas.scale(j, j);
-      }
-      _paint.color = const Color(0xFFFFFFFF);
+      canvas.drawImageRect(image, image.bounds, _imageRect, _paint);
+      return;
     }
+
+    // Hoạt ảnh nền theo loại quái (ốc trườn, sầu riêng phồng, xe rồ ga).
+    var tint = 0.0;
+    switch (type) {
+      case EnemyType.slime:
+        _applySnail(canvas);
+      case EnemyType.durianBomb:
+        tint = _applyDurian(canvas);
+      case EnemyType.crazyBike:
+        _applyBike(canvas);
+      default:
+        break;
+    }
+    if (_hurtLeft > 0) {
+      final j =
+          1 +
+          AnimSpec.enemyJolt *
+              (_hurtLeft / AnimSpec.enemyJoltTime).clamp(0.0, 1.0);
+      canvas.scale(j, j);
+    }
+    _paint.color = const Color(0xFFFFFFFF);
     canvas.drawImageRect(image, image.bounds, _imageRect, _paint);
+    if (tint > 0) {
+      _tintPaint.colorFilter = ColorFilter.mode(
+        Color.fromARGB((tint * 150).round(), 255, 255, 255),
+        BlendMode.srcATop,
+      );
+      canvas.drawImageRect(image, image.bounds, _imageRect, _tintPaint);
+    }
+  }
+
+  /// Ốc trườn: co giãn quanh chân theo nhịp chậm.
+  void _applySnail(Canvas canvas) {
+    final e = _pingPong(0, 1, _animTime, AnimSpec.snailPeriod / 2);
+    final footY = _imageRect.height / 2;
+    canvas
+      ..translate(0, footY)
+      ..scale(
+        lerpDouble(1, AnimSpec.snailStretchX, e)!,
+        lerpDouble(1, AnimSpec.snailStretchY, e)!,
+      )
+      ..translate(0, -footY);
+  }
+
+  /// Sầu riêng phồng to và rung nhanh dần khi tới gần người chơi, chớp sáng ngay
+  /// trước khi nổ. Trả về độ chớp trắng 0..1.
+  double _applyDurian(Canvas canvas) {
+    final d = position.distanceTo(game.player.position);
+    final near =
+        ((AnimSpec.durianPulseRange - d) /
+                (AnimSpec.durianPulseRange - Balance.durianTriggerRange))
+            .clamp(0.0, 1.0);
+    if (near <= 0) return 0;
+    final wobble = 0.5 + 0.5 * sin(_animTime * (6 + near * 30));
+    final bulge =
+        lerpDouble(AnimSpec.durianBulgeBase, AnimSpec.durianBulge, near)! *
+        (1 + 0.02 * wobble);
+    final footY = _imageRect.height / 2;
+    canvas
+      ..translate(0, footY)
+      ..scale(bulge)
+      ..translate(0, -footY);
+    return near > 0.82 ? wobble : 0;
+  }
+
+  /// Xe Máy Điên rồ ga: rung ngang và bốc đầu dần trong lúc báo trước.
+  void _applyBike(Canvas canvas) {
+    if (!_telegraph || _bikePhase != _BikePhase.windup) return;
+    final progress = (1 - _behaviorTimer / Balance.bikeWindup).clamp(0.0, 1.0);
+    final footY = _imageRect.height / 2;
+    canvas
+      ..translate(AnimSpec.bikeShake * sin(_animTime * 60), 0)
+      ..translate(0, footY)
+      ..rotate(AnimSpec.bikeWheelieDeg * progress * pi / 180)
+      ..translate(0, -footY);
+  }
+
+  /// Muỗi: vẽ các lớp rig với hai cánh vỗ và thân chao ngang.
+  void _renderMosquito(Canvas canvas) {
+    final rig = game.batRig;
+    final state = (_attackClock.isWindingUp || _telegraph)
+        ? 'shoot'
+        : _hurtLeft > 0
+        ? 'hurt'
+        : 'idle';
+    final layers = game.batLayers[state]!;
+    final first = layers.first;
+    final swayPx =
+        AnimSpec.mosqSway *
+        sin(2 * pi * _animTime / AnimSpec.mosqSwayPeriod) *
+        _imageRect.width /
+        rig.viewBoxW;
+    canvas.translate(width / 2 + swayPx, height / 2);
+    if (_hurtLeft > 0) {
+      final j =
+          1 +
+          AnimSpec.enemyJolt *
+              (_hurtLeft / AnimSpec.enemyJoltTime).clamp(0.0, 1.0);
+      canvas.scale(j, j);
+    }
+    final jointA = {
+      'wingL': Affine2D.rotationDeg(
+        _pingPong(
+          AnimSpec.mosqWingLMin,
+          AnimSpec.mosqWingLMax,
+          _animTime,
+          AnimSpec.mosqWingHalf,
+        ),
+      ),
+      'wingR': Affine2D.rotationDeg(
+        _pingPong(
+          AnimSpec.mosqWingRMin,
+          AnimSpec.mosqWingRMax,
+          _animTime,
+          AnimSpec.mosqWingHalf,
+        ),
+      ),
+    };
+    final vbToCell = rig.viewBoxToCell(
+      cellW: _imageRect.width,
+      cellH: _imageRect.height,
+      cellCenterX: 0,
+      cellCenterY: 0,
+    );
+    final imgToVb = rig.imageToViewBox(
+      first.width.toDouble(),
+      first.height.toDouble(),
+    );
+    _paint.color = const Color(0xFFFFFFFF);
+    for (var i = 0; i < rig.layers.length; i++) {
+      final m = layerDrawMatrix(
+        rig.layers[i],
+        jointA,
+        viewBoxToCell: vbToCell,
+        imageToViewBox: imgToVb,
+      );
+      canvas
+        ..save()
+        ..transform(m.toMatrix4Storage())
+        ..drawImage(layers[i], Offset.zero, _paint)
+        ..restore();
+    }
+  }
+
+  /// Đi rồi về giữa [a] và [b], mỗi chiều dài [half] giây, làm mềm hai đầu.
+  static double _pingPong(double a, double b, double t, double half) {
+    final p = (t / (2 * half)) % 1.0;
+    final tri = p < 0.5 ? p * 2 : 2 - p * 2;
+    final e = tri * tri * (3 - 2 * tri);
+    return a + (b - a) * e;
   }
 
   static (double, double) _deathScale(double t) {

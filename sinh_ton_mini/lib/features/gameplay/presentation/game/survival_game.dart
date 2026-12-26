@@ -68,6 +68,10 @@ class SurvivalGame extends FlameGame
   late final Image bulletImage;
   late final Map<EnemyType, EnemyImages> enemyImages;
 
+  /// Rig của muỗi (hai cánh tách lớp) và ảnh lớp theo trạng thái idle/shoot/hurt.
+  late final RigDef batRig;
+  late final Map<String, List<Image>> batLayers;
+
   /// Rig nhiều lớp của nhân vật đang dùng và ảnh của từng lớp, cùng thứ tự.
   late final RigDef playerRig;
   late final List<Image> playerLayers;
@@ -174,6 +178,16 @@ class SurvivalGame extends FlameGame
         await images.load('${skin.rigDir}${layer.image}'),
     ];
     enemyImages = await EnemyImages.loadAll(images);
+    batRig = RigDef.fromJson(
+      await assets.readJson('assets/enemies/rig/bat_idle/rig.json'),
+    );
+    batLayers = {
+      for (final state in const ['idle', 'shoot', 'hurt'])
+        state: [
+          for (final layer in batRig.layers)
+            await images.load('assets/enemies/rig/bat_$state/${layer.image}'),
+        ],
+    };
     bossImages = [
       for (final path in Balance.bossAssets) await images.load(path),
     ];

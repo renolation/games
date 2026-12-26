@@ -127,4 +127,25 @@ abstract final class AnimSpec {
   static const levelUpJumpTime = 0.5; // nhịp hop ngắn trong cả hiệu ứng
   static const levelUpPetals = 6; // cánh sen hồng
   static const levelUpLeaves = 6; // lá xanh/vàng
+
+  // ----- Anim 8: ốc trườn -----
+  static const snailPeriod = 1.1; // co giãn mỗi 1,1 giây
+  static const snailStretchX = 1.16, snailStretchY = 0.88;
+
+  // ----- Anim 9: muỗi vỗ cánh -----
+  static const mosqWingLMin = 14.0, mosqWingLMax = -22.0; // wingL
+  static const mosqWingRMin = -14.0, mosqWingRMax = 22.0; // wingR, ngược pha
+  static const mosqWingHalf = 0.09; // mỗi chiều vỗ
+  static const mosqSway = 8.0; // thân chao ngang (đơn vị viewBox)
+  static const mosqSwayPeriod = 1.2;
+
+  // ----- Anim 10: xe máy rồ ga (trong lúc báo trước cú lao) -----
+  static const bikeShake = 2.0; // rung ngang
+  static const bikeWheelieDeg = -14.0; // bốc đầu
+  static const bikeSmokePuffs = 3;
+
+  // ----- Anim 11: sầu riêng sắp nổ -----
+  static const durianPulseRange = 140.0; // bắt đầu phồng khi vào tầm này
+  static const durianBulgeBase = 1.07; // phồng nhỏ nhất
+  static const durianBulge = 1.32; // phồng lớn nhất ngay trước khi nổ
 }

@@ -112,6 +112,16 @@ Future<void> preloadGameImages() async {
       for (final layer in rig.layers) '${skin.rigDir}${layer.image}',
     ]);
   }
+  // Rig của muỗi (các lớp cánh) cho ba trạng thái.
+  final batRig = RigDef.fromJson(
+    await Flame.assets.readJson('assets/enemies/rig/bat_idle/rig.json'),
+  );
+  for (final state in const ['idle', 'shoot', 'hurt']) {
+    await Flame.images.loadAll([
+      for (final layer in batRig.layers)
+        'assets/enemies/rig/bat_$state/${layer.image}',
+    ]);
+  }
 }
 
 List<Override> testOverrides({

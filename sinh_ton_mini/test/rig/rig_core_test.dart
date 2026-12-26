@@ -175,4 +175,20 @@ void main() {
       expect(images, contains('1_footR.png'), reason: skin.path);
     }
   });
+
+  test('rig muỗi parse được, ba trạng thái có đủ lớp cánh', () {
+    for (final state in const ['idle', 'shoot', 'hurt']) {
+      final raw = File('assets/enemies/rig/bat_$state/rig.json')
+          .readAsStringSync();
+      final rig = RigDef.fromJson(jsonDecode(raw) as Map<String, dynamic>);
+      final joints = [
+        for (final layer in rig.layers)
+          for (final j in layer.joints) j.joint,
+      ];
+      expect(joints, containsAll(['wingL', 'wingR']), reason: state);
+      final images = rig.layers.map((l) => l.image).toList();
+      expect(images, contains('0_wingL.png'), reason: state);
+      expect(images, contains('2_wingR.png'), reason: state);
+    }
+  });
 }
