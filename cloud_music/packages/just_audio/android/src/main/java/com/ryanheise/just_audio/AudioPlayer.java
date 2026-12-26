@@ -3,7 +3,6 @@ package com.ryanheise.just_audio;
 import android.content.Context;
 import android.media.audiofx.AudioEffect;
 import android.media.audiofx.Equalizer;
-import android.media.audiofx.LoudnessEnhancer;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Handler;
@@ -106,6 +105,9 @@ public class AudioPlayer implements MethodCallHandler, Player.Listener, Metadata
     private List<Object> rawAudioEffects;
     private List<AudioEffect> audioEffects = new ArrayList<AudioEffect>();
     private Map<String, AudioEffect> audioEffectsMap = new HashMap<String, AudioEffect>();
+    // Renolation Music: this effect must never stop the song, see VolumeBoost.
+    private static final String LOUDNESS_ENHANCER = "AndroidLoudnessEnhancer";
+    private final VolumeBoost volumeBoost;
     private int lastPlaylistLength = 0;
     private Map<String, Object> pendingPlaybackEvent;
 
@@ -156,6 +158,8 @@ public class AudioPlayer implements MethodCallHandler, Player.Listener, Metadata
     ) {
         this.context = applicationContext;
         this.rawAudioEffects = rawAudioEffects;
+        volumeBoost = new VolumeBoost(
+            VolumeBoost::loudnessEnhancer, (milliseconds, task) -> handler.postDelayed(task, milliseconds));
         this.offloadSchedulingEnabled = offloadSchedulingEnabled != null ? offloadSchedulingEnabled : false;
         this.useLazyPreparation = useLazyPreparation;
 
@@ -225,9 +229,12 @@ public class AudioPlayer implements MethodCallHandler, Player.Listener, Metadata
             this.audioSessionId = audioSessionId;
         }
         clearAudioEffects();
+        volumeBoost.setSession(this.audioSessionId);
         if (this.audioSessionId != null) {
             for (Object rawAudioEffect : rawAudioEffects) {
                 Map<?, ?> json = (Map<?, ?>)rawAudioEffect;
+                // Renolation Music: volumeBoost looks after this one.
+                if (LOUDNESS_ENHANCER.equals(json.get("type"))) continue;
                 AudioEffect audioEffect = decodeAudioEffect(rawAudioEffect, this.audioSessionId);
                 if ((Boolean)json.get("enabled")) {
                     audioEffect.setEnabled(true);
@@ -722,13 +729,6 @@ public class AudioPlayer implements MethodCallHandler, Player.Listener, Metadata
         Map<?, ?> map = (Map<?, ?>)json;
         String type = (String)map.get("type");
         switch (type) {
-        case "AndroidLoudnessEnhancer":
-            if (Build.VERSION.SDK_INT < 19)
-                throw new RuntimeException("AndroidLoudnessEnhancer requires minSdkVersion >= 19");
-            int targetGain = (int)Math.round((((Double)map.get("targetGain")) * 100.0)); // target gain needs to be provided in milliBel, the user provides the value in deciBel
-            LoudnessEnhancer loudnessEnhancer = new LoudnessEnhancer(audioSessionId);
-            loudnessEnhancer.setTargetGain(targetGain);
-            return loudnessEnhancer;
         case "AndroidEqualizer":
             Equalizer equalizer = new Equalizer(0, audioSessionId);
             return equalizer;
@@ -838,12 +838,16 @@ public class AudioPlayer implements MethodCallHandler, Player.Listener, Metadata
     }
 
     private void audioEffectSetEnabled(String type, boolean enabled) {
+        if (LOUDNESS_ENHANCER.equals(type)) {
+            volumeBoost.setEnabled(enabled);
+            return;
+        }
         audioEffectsMap.get(type).setEnabled(enabled);
     }
 
     private void loudnessEnhancerSetTargetGain(double targetGain) {
         int targetGainMillibels = (int)Math.round(targetGain * 100.0); // target gain needs to be provided in milliBel, the user provides the value in deciBel
-        ((LoudnessEnhancer)audioEffectsMap.get("AndroidLoudnessEnhancer")).setTargetGain(targetGainMillibels);
+        volumeBoost.setTargetGain(targetGainMillibels);
     }
 
     private Map<String, Object> equalizerAudioEffectGetParameters() {
@@ -1074,6 +1078,7 @@ public class AudioPlayer implements MethodCallHandler, Player.Listener, Metadata
         }
         mediaSources.clear();
         clearAudioEffects();
+        volumeBoost.release();
         if (player != null) {
             player.release();
             player = null;

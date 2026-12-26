@@ -178,29 +178,53 @@ class PlayQueue {
   /// Bỏ các bài tự thêm; album hoặc playlist đang nghe giữ nguyên.
   PlayQueue clearAdded() => _copy(added: const []);
 
-  /// Bỏ mọi bài của một nguồn. Bài đang phát phải thuộc nguồn khác.
+  /// Bỏ mọi bài của một nguồn, phần còn lại giữ thứ tự. Bài đang phát cũng bị
+  /// bỏ thì [current] là bài kế còn lại; sau nó không còn bài nào thì quay về
+  /// bài đầu.
   PlayQueue withoutAccount(String accountId) {
     bool isKept(Track track) => track.key.accountId != accountId;
-    if (tracks.every(isKept) && added.every(isKept)) return this;
+    final playing = current;
+    if (tracks.every(isKept) &&
+        added.every(isKept) &&
+        (playing == null || isKept(playing))) {
+      return this;
+    }
     final newIndex = <int, int>{};
-    final kept = <Track>[];
+    var kept = <Track>[];
     for (final (index, track) in tracks.indexed) {
       if (!isKept(track)) continue;
       newIndex[index] = kept.length;
       kept.add(track);
     }
+    var newOrder = [for (final index in order) ?newIndex[index]];
+    var rest = added.where(isKept).toList();
+    // Số bài còn lại trong danh sách gốc, tính tới bài ở `position`.
+    final heard = order.take(position + 1).where(newIndex.containsKey).length;
+    var newPosition = max(0, heard - 1);
+    var extra = playingAdded;
+    if (playing != null && !isKept(playing)) {
+      extra = rest.firstOrNull;
+      if (extra != null) {
+        rest = rest.sublist(1);
+      } else {
+        newPosition = heard < newOrder.length ? heard : 0;
+      }
+    }
+    if (extra == null && newOrder.isEmpty) return const PlayQueue.empty();
+    if (extra != null && heard == 0 && newOrder.isNotEmpty) {
+      // Danh sách gốc chỉ còn bài chưa nghe, mà bài ở `position` luôn được coi
+      // là đã nghe. Đưa bài đang phát vào đầu danh sách để không bài nào bị sót.
+      newOrder = [0, for (final index in newOrder) index + 1];
+      kept = [extra, ...kept];
+      extra = null;
+    }
     return PlayQueue._(
       label: label,
       tracks: List.unmodifiable(kept),
-      order: [for (final index in order) ?newIndex[index]],
-      // Đang phát bài tự thêm thì bài ở `position` là bài đã nghe trước đó, có
-      // thể cũng bị bỏ. Lùi về bài còn lại gần nhất đứng trước nó.
-      position: max(
-        0,
-        order.take(position + 1).where(newIndex.containsKey).length - 1,
-      ),
-      added: List.unmodifiable(added.where(isKept)),
-      playingAdded: playingAdded,
+      order: newOrder,
+      position: newPosition,
+      added: List.unmodifiable(rest),
+      playingAdded: extra,
       isShuffled: isShuffled,
       repeat: repeat,
     );

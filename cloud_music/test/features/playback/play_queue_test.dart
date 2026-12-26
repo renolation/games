@@ -66,6 +66,54 @@ void main() {
     expect(identical(q.withoutAccount('b'), q), isTrue);
   });
 
+  group('bỏ nguồn của bài đang phát', () {
+    PlayQueue without(List<Track> tracks, int startAt, [List<Track>? added]) =>
+        PlayQueue.of(
+          tracks,
+          startAt: startAt,
+          random: Random(1),
+        ).addLast(added ?? const []).withoutAccount('b');
+    Track b(String id) => track(id, account: 'b');
+
+    test('sang bài kế còn lại', () {
+      final q = without([track('0'), b('b1'), b('b2'), track('1')], 1);
+      expect(q.current!.key.id, '1');
+      expect(ids(q.tracks), ['0', '1']);
+      expect(q.next(), isNull);
+      expect(q.previous()!.current!.key.id, '0');
+    });
+
+    test('bài tự thêm còn lại được phát trước, không sót bài nào', () {
+      final q = without(
+        [b('b0'), track('0'), track('1')],
+        0,
+        [b('b1'), track('x'), track('y')],
+      );
+      expect(q.current!.key.id, 'x');
+      expect(ids(q.added), ['y']);
+      expect(ids(q.upcoming), ['0', '1']);
+    });
+
+    test('bài tự thêm bị bỏ thì về phần còn lại của danh sách gốc', () {
+      final q = PlayQueue.of([
+        track('0'),
+        track('1'),
+      ], random: Random(1)).addLast([b('b0')]).next()!.withoutAccount('b');
+      expect(q.current!.key.id, '1');
+      expect(q.playingAdded, isNull);
+    });
+
+    test('sau nó không còn bài nào thì về bài đầu', () {
+      final q = without([track('0'), track('1'), b('b0')], 2);
+      expect(q.current!.key.id, '0');
+      expect(ids(q.upcoming), ['1']);
+    });
+
+    test('không còn bài nào thì rỗng', () {
+      expect(without([b('b0'), b('b1')], 0, [b('b2')]).isEmpty, isTrue);
+    });
+  });
+
   test('lùi lại từ bài tự thêm thì về bài của danh sách gốc', () {
     final q = queue(startAt: 2).playNext([track('y')]).next()!;
     expect(q.previous()!.current!.key.id, '2');

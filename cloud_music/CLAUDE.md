@@ -12,7 +12,9 @@ Bản vẽ: `docs/blueprint/light/` và `docs/blueprint/dark/`, cùng tên file.
 
 Dấu **[đề xuất]** nghĩa là chủ dự án chưa xác nhận. Hỏi lại trước khi code phần đó.
 
-**Bản 7 (26/12/2026), đang ở kênh thử nghiệm nội bộ trên Play:** duyệt theo thư mục, nút yêu thích và trộn ở thông báo, ba widget, lời cho nhạc trong máy và LRCLIB (tắt sẵn), bộ chỉnh âm riêng 10 dải chạy cả với 24-bit, cấu hình tai nghe AutoEq, đọc thông tin file DSD thiếu tag. Bản vẽ của các màn mới ở canvas (bản 29 đến 34). Đã thử trên máy ảo Android 17: nâng cấp từ bản 6 giữ quyền, yêu thích và hàng đợi; duyệt thư mục; nhập cấu hình tai nghe; phát 24-bit khi bật bộ chỉnh âm; lời từ file `.lrc`. Chưa thử: R4 (Android 12), thẻ nhớ thật, nghe bằng tai.
+**Bản 1.1.0 (8) (26/12/2026):** sửa lỗi app tự đóng khi tắt `High-resolution output` lúc đang phát (gặp 2 lần trên HiBy R4 với bản 7), và tắt một nguồn không còn xóa cả hàng đợi. Đã bật tắt 136 lần với FLAC và DSD trên máy ảo; chưa thử lại trên R4.
+
+**Bản 7 (26/12/2026):** duyệt theo thư mục, nút yêu thích và trộn ở thông báo, ba widget, lời cho nhạc trong máy và LRCLIB (tắt sẵn), bộ chỉnh âm riêng 10 dải chạy cả với 24-bit, cấu hình tai nghe AutoEq, đọc thông tin file DSD thiếu tag. Bản vẽ của các màn mới ở canvas (bản 29 đến 34). Đã thử trên máy ảo Android 17: nâng cấp từ bản 6 giữ quyền, yêu thích và hàng đợi; duyệt thư mục; nhập cấu hình tai nghe; phát 24-bit khi bật bộ chỉnh âm; lời từ file `.lrc`. Trên R4 (Android 12) đã thử: thư mục trên thẻ nhớ thật, tim và trộn ở thông báo, bộ chỉnh âm tốn thêm khoảng 1 đến 6% một nhân, không hụt tiếng. Chưa thử: nghe bằng tai, đọc `.lrc` trên Android 12.
 
 **Trạng thái 26/12/2026:** bản 1.0.0 (6) thêm tiếng ra 24-bit, phát DSD và dòng File, Output trong chi tiết bài. Đã thử trên máy ảo Android: DSD64, 128, 256, DFF, tua, sang bài, bật tắt 24-bit giữa bài, tự về tiếng thường khi máy từ chối. Đã đo trên HiBy R4, xem bảng ở mục 8.
 
@@ -160,7 +162,7 @@ Không cho bỏ qua lỗi chứng chỉ ở đợt 1.
 - Công tắc `This phone` ở màn Nguồn: chưa có server thì bật sẵn và hỏi quyền **một lần** lúc mở app đầu tiên. Người đã có server khi cập nhật thì tắt sẵn, không hỏi.
 - Quét lại khi mở app và khi quay lại app, chỉ khi dấu của MediaStore đổi; hoặc khi người dùng bấm `Scan again`.
 - Quét trọn vẹn mà không có bài nào thì xóa hết bài cũ khỏi thư viện. Thiếu quyền hay lỗi thì **không xóa gì**: phần hệ điều hành phải ném lỗi, không trả danh sách rỗng.
-- Tắt công tắc: bỏ bài khỏi thư viện, dừng bài trong máy đang phát, giữ playlist.
+- Tắt công tắc: bỏ bài khỏi thư viện và hàng đợi, giữ playlist. Đang phát bài trong máy thì dừng ở bài kế còn lại; chỉ khi không còn bài nào hàng đợi mới rỗng. Gỡ server cũng vậy.
 - Playlist nhạc trong máy lưu trên máy (`LocalPlaylistStore`), dùng chung bảng `playlists` và `playlist_tracks`. Không trộn bài trong máy với bài của server, và phải nói rõ khi người dùng thử.
 - Không có nút tải, ghi nhận đã nghe hay chờ mạng cho nhạc trong máy.
 - Lời: lời trong file (ID3, FLAC, M4A) trước, rồi file `.lrc` cùng tên cạnh bài; chỗ nào có lời theo giờ thì chỗ đó thắng. Quyền đọc nhạc đã gồm file `.lrc` (mã nguồn Android 11 trở lên coi nó là phụ đề), nên không hỏi thêm thư mục; riêng Android 10 không cho đọc nên công tắc bị khóa. **Không thêm `requestLegacyExternalStorage`**: bản cập nhật mới có cờ này thì Android thu hồi quyền đọc nhạc đã cho (gặp thật khi thử nâng cấp 26/12/2026). Đã đọc được trên Android 17; Android 12 chưa thử.
@@ -224,6 +226,7 @@ Không cho bỏ qua lỗi chứng chỉ ở đợt 1.
 - `Prevent clipping` (bật sẵn) hạ cả bài đúng bằng chỗ được nâng nhiều nhất khi các dải cộng lại. Vì vậy số dB hạ có thể lớn hơn dải cao nhất.
 - Cấu hình tai nghe: đọc `ParametricEQ.txt` của AutoEq (PK, LS, HS). Có dòng không hiểu thì từ chối cả file. Chạy trước đường tự chỉnh. Giữ lâu một dòng để xóa.
 - `AndroidLoudnessEnhancer` chỉ dùng để tăng âm lượng. just_audio chỉ nhận hiệu ứng lúc tạo bộ phát, và máy không tạo được thì không bài nào phát được. Vì vậy `SoundPlugin.kt` thử trước trên một phiên riêng; lúc mở bài mà vẫn lỗi thì bỏ hiệu ứng rồi mở lại.
+- Lúc Android đóng hoặc đổi đường ra tiếng, mọi lệnh gọi hiệu ứng đều có thể ném lỗi và làm app đóng. Vì vậy `VolumeBoost.java` bắt hết, thử lại vài lần, và chỉ tạo hiệu ứng khi mức tăng lớn hơn 0.
 - Tăng âm lượng tối đa 10 dB.
 - Làm đều âm lượng dùng `replayGain` của server và chỉ hạ xuống, để không vỡ tiếng. Bài không có số liệu giữ nguyên. Không bài nào có số liệu thì ẩn công tắc. Nhạc trong máy không có số liệu này.
 - Không có cài đặt riêng cho từng thiết bị nghe: `audio_session` chỉ liệt kê thiết bị đang nối, không cho biết tiếng đang ra thiết bị nào.

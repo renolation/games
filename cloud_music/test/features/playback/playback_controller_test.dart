@@ -130,6 +130,24 @@ void main() {
     });
   });
 
+  test('gỡ nguồn của bài đang phát thì dừng ở bài kế còn lại', () {
+    run((async, player) {
+      player.playTracks([track('x', account: 'b'), songs[1], songs[2]]);
+      async.flushMicrotasks();
+      engine.emit(EnginePhase.ready, position: const Duration(seconds: 50));
+      player.removeAccount('b');
+      async.flushMicrotasks();
+      expect(current(player), '1');
+      expect(player.state.phase, PlayPhase.paused);
+      expect(player.position.position, Duration.zero);
+      expect(engine.loads, hasLength(1));
+      player.play();
+      async.flushMicrotasks();
+      expect(engine.loads, hasLength(2));
+      expect(current(player), '1');
+    });
+  });
+
   test('đang mở bài mới thì bỏ qua tín hiệu còn sót của bài cũ', () {
     run((async, player) {
       player.playTracks(songs);

@@ -272,9 +272,18 @@ class PlaybackController {
   /// Bỏ mọi bài của một nguồn vừa bị gỡ. Đang phát bài của nguồn khác thì
   /// không được ngắt.
   Future<void> removeAccount(String accountId) async {
-    if (_state.track?.key.accountId == accountId) return clear();
     final next = _state.queue.withoutAccount(accountId);
-    if (!identical(next, _state.queue)) await editQueue((_) => next);
+    if (identical(next, _state.queue)) return;
+    if (_state.track?.key.accountId != accountId) {
+      return editQueue((_) => next);
+    }
+    if (next.isEmpty) return clear();
+    // Bài đang mở không còn nữa: dừng ở bài kế còn lại, không tự phát.
+    _stopWaiting();
+    _stallTimer?.cancel();
+    _isOpening = false;
+    _settle();
+    await _open(next, play: false);
   }
 
   Future<void> clear() async {
