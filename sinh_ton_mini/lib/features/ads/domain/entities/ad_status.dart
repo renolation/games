@@ -3,6 +3,7 @@ class AdStatus {
     this.canRequestAds = false,
     this.rewardedReady = false,
     this.rewardedLoading = false,
+    this.appOpenReady = false,
     this.isShowing = false,
     this.privacyOptionsRequired = false,
   });
@@ -10,6 +11,9 @@ class AdStatus {
   /// Đã xong bước xin đồng ý và SDK cho phép tải quảng cáo.
   final bool canRequestAds;
   final bool rewardedReady;
+
+  /// Quảng cáo mở app đã tải xong, sẵn sàng hiện.
+  final bool appOpenReady;
 
   /// Đang tải video kế tiếp và chưa gặp lỗi. Sau một lần lỗi thì service tự
   /// thử lại ngầm, không tính là đang tải.
@@ -25,12 +29,14 @@ class AdStatus {
     bool? canRequestAds,
     bool? rewardedReady,
     bool? rewardedLoading,
+    bool? appOpenReady,
     bool? isShowing,
     bool? privacyOptionsRequired,
   }) => AdStatus(
     canRequestAds: canRequestAds ?? this.canRequestAds,
     rewardedReady: rewardedReady ?? this.rewardedReady,
     rewardedLoading: rewardedLoading ?? this.rewardedLoading,
+    appOpenReady: appOpenReady ?? this.appOpenReady,
     isShowing: isShowing ?? this.isShowing,
     privacyOptionsRequired:
         privacyOptionsRequired ?? this.privacyOptionsRequired,
@@ -40,6 +46,7 @@ class AdStatus {
     canRequestAds,
     rewardedReady,
     rewardedLoading,
+    appOpenReady,
     isShowing,
     privacyOptionsRequired,
   );

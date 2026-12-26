@@ -46,4 +46,24 @@ class AdCoordinator {
     _lastFullscreenAt = _now();
     _history.saveInterstitialRun(completedRuns);
   }
+
+  /// Hiện quảng cáo mở app khi người chơi quay lại, nếu được phép.
+  ///
+  /// [onMenu] false nghĩa là đang trong trận. [awayFor] là thời gian vừa ở ngoài
+  /// app. Nơi gọi chỉ gọi khi thật sự có một lần rời app trước đó (bỏ qua lần mở
+  /// đầu tiên và lần quay lại ngay sau một quảng cáo).
+  Future<void> maybeShowAppOpen({
+    required bool onMenu,
+    required Duration awayFor,
+  }) async {
+    final allowed = AdPolicy.canShowAppOpen(
+      onMenu: onMenu,
+      awayFor: awayFor,
+      now: _now(),
+      lastFullscreenAt: _lastFullscreenAt,
+    );
+    if (!allowed || _service.status.isShowing) return;
+    if (!await _service.showAppOpen()) return;
+    _lastFullscreenAt = _now();
+  }
 }

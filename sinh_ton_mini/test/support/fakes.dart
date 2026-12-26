@@ -20,7 +20,11 @@ import 'package:sinh_ton_mini/features/settings/settings_di.dart';
 /// Quảng cáo giả: đang hiện cho tới khi test gọi [earn] hoặc [close].
 class FakeAdService implements AdService {
   FakeAdService({bool ready = true})
-    : _status = AdStatus(canRequestAds: ready, rewardedReady: ready);
+    : _status = AdStatus(
+        canRequestAds: ready,
+        rewardedReady: ready,
+        appOpenReady: ready,
+      );
 
   final _changes = StreamController<AdStatus>.broadcast(sync: true);
   AdStatus _status;
@@ -28,6 +32,7 @@ class FakeAdService implements AdService {
   void Function()? _onEarned;
   int rewardedShown = 0;
   int interstitialsShown = 0;
+  int appOpensShown = 0;
 
   @override
   AdStatus get status => _status;
@@ -54,6 +59,13 @@ class FakeAdService implements AdService {
   Future<bool> showInterstitial() {
     if (!status.canRequestAds) return Future.value(false);
     interstitialsShown++;
+    return _show();
+  }
+
+  @override
+  Future<bool> showAppOpen() {
+    if (!status.appOpenReady) return Future.value(false);
+    appOpensShown++;
     return _show();
   }
 

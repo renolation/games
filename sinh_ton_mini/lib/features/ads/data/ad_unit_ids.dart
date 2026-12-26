@@ -8,6 +8,7 @@ class AdUnitIds {
     required this.banner,
     required this.interstitial,
     required this.rewarded,
+    required this.appOpen,
   });
 
   /// Báo lỗi khi thiếu hoặc sai dạng, để không tải quảng cáo bằng ID hỏng.
@@ -22,6 +23,7 @@ class AdUnitIds {
       banner: read('banner'),
       interstitial: read('interstitial'),
       rewarded: read('rewarded'),
+      appOpen: read('appOpen'),
     );
   }
 
@@ -34,4 +36,5 @@ class AdUnitIds {
   final String banner;
   final String interstitial;
   final String rewarded;
+  final String appOpen;
 }
