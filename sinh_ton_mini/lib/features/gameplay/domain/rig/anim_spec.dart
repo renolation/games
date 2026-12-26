@@ -79,4 +79,36 @@ abstract final class AnimSpec {
   static const hitKnockback = 14.0; // px giật lùi hình
   static const hitVignette = 0.45; // giây viền đỏ mép màn
   static const hitVignetteColor = 0xFFFF3B5C;
+
+  // ----- Anim 3: số sát thương -----
+  static const dmgNormalSize = 24.0;
+  static const dmgCritSize = 36.0;
+  static const dmgNormalColor = 0xFFF4F5FF; // trắng
+  static const dmgCritColor = 0xFFFFD60A; // vàng
+  static const floatRise = 28.0; // px bay lên
+  static const floatLife = 1.2; // giây
+  static const floatGemSize = 18.0; // chữ "+ngọc" khi nhặt
+  static const floatCap = 24; // trần số chữ nổi cùng lúc
+  // Phóng 0,4 → 1,3 → 1 ở hai mốc đầu đời chữ.
+  static const floatScaleStart = 0.4, floatScalePeak = 1.3;
+  static const floatPopIn = 0.18, floatPopSettle = 0.36;
+  static const enemyJolt = 0.14; // quái giật nhẹ (phóng) khi trúng
+  static const enemyJoltTime = 0.12;
+
+  // ----- Anim 4: quái chết + ngọc nảy -----
+  static const deathDuration = 0.55;
+  static const deathDust = 5;
+  static const deathStretchX = 0.86, deathStretchY = 1.16; // vươn
+  static const deathSquashX = 1.45, deathSquashY = 0.22; // bẹp
+  static const deathSquashAt = 0.45; // mốc chuyển vươn→bẹp rồi mờ
+  static const gemBounce = 22.0; // px ngọc nảy lên khi rơi
+  static const gemBounceTime = 0.35;
+
+  // ----- Anim 5: ngọc hút vào người -----
+  static const gemRecoilFraction = 0.18; // bật ngược 18% quãng đường
+  static const gemRecoilTime = 0.12;
+  static const gemShrink = 0.5; // nhỏ còn 0,5 khi tới nơi
+  static const gemAccel = 1100.0; // hút nhanh dần (px/s²)
+  static const playerBulge = 1.1; // phình khi nhặt ngọc
+  static const playerBulgeTime = 0.18;
 }

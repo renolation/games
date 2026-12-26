@@ -41,14 +41,7 @@ abstract final class Balance {
   static const shakeBomb = 7.0; // trái nổ lớn
   static const shakeDuration = 0.22;
 
-  /// Hiệu ứng nổ khi quái chết và ngọc bật ra (chỉ hình).
-  static const deathPopDuration = 0.3;
-  static const deathPopSparks = 8;
-  static const gemPopDuration = 0.18;
-
-  /// Chữ nổi (số sát thương, "+ngọc"): quãng bay lên và thời gian sống.
-  static const floatTextRise = 26.0;
-  static const floatTextLife = 0.6;
+  // Hiệu ứng quái chết, ngọc nảy/hút và chữ số sát thương nằm ở anim_spec.dart.
 
   /// Trùm xuất hiện: cú zoom nhẹ rồi giãn ra (chỉ hình).
   static const bossIntroZoom = 0.15; // zoom thêm tối đa

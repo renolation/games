@@ -45,6 +45,9 @@ class Player extends PositionComponent
   final Vector2 _hitDir = Vector2.zero();
   Vector2? _lastHitFrom;
 
+  /// Phình nhẹ một nhịp khi vừa nhặt ngọc (chỉ hình).
+  double _bulgeFor = 0;
+
   // Trạng thái hoạt ảnh (chỉ để vẽ).
   double _movePhase = 0; // 0..1 trên một chu kỳ bước
   double _idleSeconds = 0; // thời gian cho nhịp đứng yên
@@ -66,6 +69,7 @@ class Player extends PositionComponent
     _hitFor = 0;
     _hitDir.setZero();
     _lastHitFrom = null;
+    _bulgeFor = 0;
     _movePhase = 0;
     _idleSeconds = 0;
     _moving = 0;
@@ -106,6 +110,7 @@ class Player extends PositionComponent
     _invulnerableFor = max(0, _invulnerableFor - dt);
     _slowFor = max(0, _slowFor - dt);
     _hitFor = max(0, _hitFor - dt);
+    _bulgeFor = max(0, _bulgeFor - dt);
 
     const nearest = Balance.playerRadius;
     const furthest = Balance.arenaSize - Balance.playerRadius;
@@ -147,6 +152,9 @@ class Player extends PositionComponent
         }
     }
   }
+
+  /// Phình nhẹ một nhịp khi vừa nhặt ngọc.
+  void bulge() => _bulgeFor = AnimSpec.playerBulgeTime;
 
   /// Né được đòn vẫn bất tử, để không phải né lại ngay ở frame sau. [from] là vị
   /// trí nguồn gây hại, dùng cho hướng giật lùi khi vẽ.
@@ -194,6 +202,16 @@ class Player extends PositionComponent
     if (_hitFor > 0) {
       final k = AnimSpec.hitKnockback * _hitFor / AnimSpec.hitFlash;
       canvas.translate(_hitDir.x * k, _hitDir.y * k);
+    }
+    // Phình nhẹ quanh tâm ô khi vừa nhặt ngọc.
+    if (_bulgeFor > 0) {
+      final s =
+          1 +
+          (AnimSpec.playerBulge - 1) * (_bulgeFor / AnimSpec.playerBulgeTime);
+      canvas
+        ..translate(_cellCenter, _cellCenter)
+        ..scale(s)
+        ..translate(-_cellCenter, -_cellCenter);
     }
     // Lật ngang quanh tâm ô để quay mặt theo hướng chạy. Vũ khí vẽ ở component
     // riêng nên không lật theo.

@@ -96,6 +96,13 @@ class SurvivalGame extends FlameGame
     factory: Hazard.new,
     maxSize: Balance.maxHazards,
   );
+  final _floatPool = ComponentPool<FloatingText>(
+    factory: FloatingText.new,
+    maxSize: AnimSpec.floatCap,
+  );
+
+  /// Chữ nổi đang sống; giữ để giới hạn số lượng và gỡ đúng lúc.
+  final floatTexts = <FloatingText>[];
 
   // Component chỉ rời cây ở frame sau, nên những gì còn hiệu lực trên sân được
   // giữ trong danh sách riêng.
@@ -289,10 +296,19 @@ class SurvivalGame extends FlameGame
     gems.clear();
   }
 
+  /// Xoá chữ nổi còn trên sân khi đổi đợt.
+  void _clearFloatTexts() {
+    for (final t in floatTexts) {
+      t.removeFromParent();
+    }
+    floatTexts.clear();
+  }
+
   /// Đưa sân đấu về đầu đợt mà ván đang ở.
   void startWave() {
     _clearDangers();
     _clearGems();
+    _clearFloatTexts();
     final run = ref.read(runProvider);
     _wave = Wave(run.wave, map: run.map);
     _elapsed = 0;
@@ -323,15 +339,13 @@ class SurvivalGame extends FlameGame
     _bossZoomFor = Balance.bossIntroTime;
     shake(Balance.shakeSlam, duration: 0.35);
     _feedback.vibrate();
-    world.add(
-      FloatingText(
-        AppStrings.bossNameUpper(mapIndex),
-        at: summoned.position - Vector2(0, summoned.size.y / 2 + 16),
-        color: const Color(0xFFFB7185),
-        fontSize: 22,
-        rise: 18,
-        life: 1.6,
-      ),
+    floatText(
+      AppStrings.bossNameUpper(mapIndex),
+      summoned.position - Vector2(0, summoned.size.y / 2 + 16),
+      const Color(0xFFFB7185),
+      22,
+      rise: 18,
+      life: 1.6,
     );
   }
 
@@ -541,12 +555,39 @@ class SurvivalGame extends FlameGame
 
   void collectGem(Gem gem) {
     if (!gems.remove(gem)) return;
-    world.add(
-      FloatingText('+${gem.value}', at: gem.position, color: AppColors.xp),
+    floatText(
+      '+${gem.value}',
+      gem.position,
+      AppColors.xp,
+      AnimSpec.floatGemSize,
     );
     gem.removeFromParent();
+    player.bulge();
     _feedback.play(SoundEffect.pickup);
     _run.collectGems(gem.value);
+  }
+
+  /// Chữ nổi lấy từ pool; bỏ qua khi đã chạm trần để không ngập màn.
+  void floatText(
+    String text,
+    Vector2 at,
+    Color color,
+    double fontSize, {
+    double rise = AnimSpec.floatRise,
+    double life = AnimSpec.floatLife,
+  }) {
+    if (floatTexts.length >= AnimSpec.floatCap) return;
+    final t = _floatPool.acquire()
+      ..show(
+        text,
+        at: at,
+        color: color,
+        fontSize: fontSize,
+        rise: rise,
+        life: life,
+      );
+    floatTexts.add(t);
+    world.add(t);
   }
 
   void dropGem(Vector2 at, int value) {
@@ -563,13 +604,11 @@ class SurvivalGame extends FlameGame
     final dealt = crit ? damage * Balance.critMultiplier : damage;
     enemy.hp -= dealt;
     if (_feedback.showDamageNumbers) {
-      world.add(
-        FloatingText(
-          dealt.round().toString(),
-          at: enemy.position - Vector2(0, enemy.stats.radius),
-          color: crit ? const Color(0xFFFFD60A) : const Color(0xFFF4F5FF),
-          fontSize: crit ? 17 : 13,
-        ),
+      floatText(
+        crit ? '${dealt.round()}!' : dealt.round().toString(),
+        enemy.position - Vector2(0, enemy.stats.radius),
+        Color(crit ? AnimSpec.dmgCritColor : AnimSpec.dmgNormalColor),
+        crit ? AnimSpec.dmgCritSize : AnimSpec.dmgNormalSize,
       );
     }
     if (enemy == boss) _run.updateBossHp(enemy.hp);
@@ -582,9 +621,8 @@ class SurvivalGame extends FlameGame
         random: _random,
       ),
     );
-    enemy
-      ..isAlive = false
-      ..removeFromParent();
+    // Quái hết máu thì ngừng gây hại và bị nhắm ngay; hình chơi nốt cú nén/giãn.
+    enemy.die();
     enemies.remove(enemy);
     if (enemy.stats.gems > 0) dropGem(enemy.position, enemy.stats.gems);
     _feedback.play(SoundEffect.kill);
@@ -629,15 +667,13 @@ class SurvivalGame extends FlameGame
         sparks: 12,
       ),
     );
-    world.add(
-      FloatingText(
-        AppStrings.levelUpBurst,
-        at: player.position - Vector2(0, Balance.playerRadius + 12),
-        color: const Color(0xFFFFD60A),
-        fontSize: 15,
-        rise: 34,
-        life: 0.8,
-      ),
+    floatText(
+      AppStrings.levelUpBurst,
+      player.position - Vector2(0, Balance.playerRadius + 12),
+      const Color(0xFFFFD60A),
+      15,
+      rise: 34,
+      life: 0.8,
     );
     _feedback.vibrate();
   }

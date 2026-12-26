@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sinh_ton_mini/features/gameplay/domain/balance.dart';
 import 'package:sinh_ton_mini/features/gameplay/domain/entities/enemy_type.dart';
 import 'package:sinh_ton_mini/features/gameplay/domain/entities/run_state.dart';
+import 'package:sinh_ton_mini/features/gameplay/domain/rig/anim_spec.dart';
 import 'package:sinh_ton_mini/features/gameplay/domain/wave.dart';
 import 'package:sinh_ton_mini/features/gameplay/presentation/game/components/bullet.dart';
 import 'package:sinh_ton_mini/features/gameplay/presentation/game/components/enemy.dart';
@@ -79,10 +80,12 @@ void main() {
     final slime = place(game, EnemyType.slime, const Offset(180, 0));
     await run(tester, game, 1.5);
     expect(slime.isAlive, isFalse);
-    expect(slime.isMounted, isFalse);
     expect(game.enemies, isNot(contains(slime)));
     expect(state().kills, 1);
     expect(game.gems.single.value, slime.stats.gems);
+    // Quái chết chơi nốt cú nén/giãn (chỉ hình) rồi mới rời sân.
+    await run(tester, game, AnimSpec.deathDuration + 0.1);
+    expect(slime.isMounted, isFalse);
   });
 
   testWidgets('gems wait until the player is near, then fly to them', (

@@ -6,6 +6,7 @@ import 'package:flame/components.dart';
 import 'package:flutter/foundation.dart';
 
 import '../../../domain/balance.dart';
+import '../../../domain/rig/anim_spec.dart';
 import '../../../domain/enemy_attack_clock.dart';
 import '../../../domain/entities/enemy_type.dart';
 import '../../../domain/wave.dart';
@@ -32,6 +33,9 @@ class Enemy extends PositionComponent with HasGameReference<SurvivalGame> {
   final _attackClock = EnemyAttackClock();
   Rect _imageRect = Rect.zero;
   double _hurtLeft = 0;
+
+  /// Thời gian còn lại của cú nén/giãn khi chết (chỉ để vẽ, không tương tác).
+  double _dying = 0;
   EnemyType type = EnemyType.slime;
   late EnemyStats stats;
   double hp = 0;
@@ -96,6 +100,7 @@ class Enemy extends PositionComponent with HasGameReference<SurvivalGame> {
     this.touchDamage = touchDamage;
     isAlive = true;
     _hurtLeft = 0;
+    _dying = 0;
     _knock.setZero();
     _imageRect = Rect.fromCenter(
       center: Offset.zero,
@@ -118,6 +123,12 @@ class Enemy extends PositionComponent with HasGameReference<SurvivalGame> {
   /// Nhăn mặt một lát sau khi trúng đạn.
   void showHurt() => _hurtLeft = Balance.enemyHurtTime;
 
+  /// Hết máu: ngừng tương tác ngay nhưng chơi nốt cú nén/giãn trước khi rời sân.
+  void die() {
+    isAlive = false;
+    _dying = AnimSpec.deathDuration;
+  }
+
   /// Đẩy ra xa [from].
   void knockBack(Vector2 from) {
     _knock
@@ -132,7 +143,14 @@ class Enemy extends PositionComponent with HasGameReference<SurvivalGame> {
     super.update(dt);
     // Flame bỏ qua lệnh gỡ một component dùng lại mà chưa kịp gắn vào sân, nên
     // phải gỡ lại ở đây.
-    if (!isAlive) return removeFromParent();
+    if (!isAlive) {
+      if (_dying > 0) {
+        _dying -= dt;
+        if (_dying <= 0) removeFromParent();
+        return;
+      }
+      return removeFromParent();
+    }
     _hurtLeft -= dt;
     act(dt);
   }
@@ -294,8 +312,53 @@ class Enemy extends PositionComponent with HasGameReference<SurvivalGame> {
         : _hurtLeft > 0
         ? images.hurt
         : images.idle;
-    canvas
-      ..translate(width / 2, height / 2)
-      ..drawImageRect(image, image.bounds, _imageRect, _paint);
+    canvas.translate(width / 2, height / 2);
+    if (_dying > 0) {
+      // Vươn → bẹp xuống chân → mờ dần.
+      final t = 1 - _dying / AnimSpec.deathDuration;
+      final (sx, sy) = _deathScale(t);
+      final footY = _imageRect.height / 2;
+      canvas
+        ..translate(0, footY)
+        ..scale(sx, sy)
+        ..translate(0, -footY);
+      _paint.color = Color.fromARGB(
+        (255 * _deathAlpha(t)).round(),
+        255,
+        255,
+        255,
+      );
+    } else {
+      if (_hurtLeft > 0) {
+        // Giật nhẹ (phóng to rồi về) khi vừa trúng đòn.
+        final j =
+            1 +
+            AnimSpec.enemyJolt *
+                (_hurtLeft / AnimSpec.enemyJoltTime).clamp(0.0, 1.0);
+        canvas.scale(j, j);
+      }
+      _paint.color = const Color(0xFFFFFFFF);
+    }
+    canvas.drawImageRect(image, image.bounds, _imageRect, _paint);
+  }
+
+  static (double, double) _deathScale(double t) {
+    if (t < AnimSpec.deathSquashAt) {
+      final k = t / AnimSpec.deathSquashAt;
+      return (
+        lerpDouble(AnimSpec.deathStretchX, AnimSpec.deathSquashX, k)!,
+        lerpDouble(AnimSpec.deathStretchY, AnimSpec.deathSquashY, k)!,
+      );
+    }
+    return (AnimSpec.deathSquashX, AnimSpec.deathSquashY);
+  }
+
+  static double _deathAlpha(double t) {
+    if (t < AnimSpec.deathSquashAt) return 1;
+    return lerpDouble(
+      1,
+      0,
+      (t - AnimSpec.deathSquashAt) / (1 - AnimSpec.deathSquashAt),
+    )!;
   }
 }
