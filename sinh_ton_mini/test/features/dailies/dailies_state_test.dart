@@ -73,6 +73,21 @@ void main() {
       expect(state.quests[0].progress, Balance.questBossTarget);
       expect(state.quests[0].completed, isTrue);
     });
+
+    test('nhặt ngọc cộng dồn ngọc nhặt được qua các ván, chặn ở mục tiêu', () {
+      var state = const DailiesState(
+        day: 1,
+        quests: [DailyQuest(DailyQuestType.gemHunter)], // gems, sum
+      );
+      state = state
+          .recordRun(const RunReport(gems: 30))
+          .recordRun(const RunReport(gems: 25));
+      expect(state.quests[0].progress, 55); // 30 + 25
+      expect(state.quests[0].completed, isFalse);
+      state = state.recordRun(const RunReport(gems: 40));
+      expect(state.quests[0].progress, Balance.questGemsTarget); // chặn ở 80
+      expect(state.quests[0].completed, isTrue);
+    });
   });
 
   group('claim việc', () {

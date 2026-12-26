@@ -12,8 +12,32 @@ import 'package:sinh_ton_mini/features/gameplay/gameplay_di.dart';
 import 'package:sinh_ton_mini/features/gameplay/presentation/providers/resume_request_provider.dart';
 import 'package:sinh_ton_mini/features/gameplay/presentation/providers/run_notifier.dart';
 import 'package:sinh_ton_mini/features/progression/progression_di.dart';
+import 'package:sinh_ton_mini/features/dailies/dailies_di.dart';
+import 'package:sinh_ton_mini/features/dailies/domain/entities/dailies_state.dart';
+import 'package:sinh_ton_mini/features/dailies/domain/repositories/dailies_repository.dart';
+import 'package:sinh_ton_mini/features/dailies/domain/run_report.dart';
 
 import '../../support/fakes.dart';
+
+/// Chỉ giữ lại [RunReport] cuối cùng để kiểm nhiệm vụ ngày đếm đúng.
+class _CapturingDailies implements DailiesRepository {
+  RunReport? last;
+
+  @override
+  DailiesState get current => const DailiesState(day: 0, quests: []);
+
+  @override
+  Stream<DailiesState> get changes => const Stream.empty();
+
+  @override
+  void recordRun(RunReport report) => last = report;
+
+  @override
+  int claimQuest(int index) => 0;
+
+  @override
+  int claimChest({required bool withVideo}) => 0;
+}
 
 /// Qua màn rồi đi tiếp tới Lên cấp hoặc Cửa hàng, bỏ qua màn "Qua màn" trung
 /// gian mà hầu hết test không quan tâm.
@@ -231,6 +255,39 @@ void main() {
       ..collectVideoGems()
       ..leaveShop();
     expect(state(), before);
+  });
+
+  test('nhiệm vụ nhặt ngọc chỉ đếm ngọc nhặt trên sân, bỏ ngọc video', () {
+    final dailies = _CapturingDailies();
+    final c = ProviderContainer.test(
+      overrides: [
+        ...testOverrides(),
+        dailiesRepositoryProvider.overrideWithValue(dailies),
+      ],
+    );
+    addTearDown(c.dispose);
+    c.listen(runProvider, (_, _) {});
+    final r = c.read(runProvider.notifier);
+    RunState s() => c.read(runProvider);
+
+    // 30 ngọc nhặt trên sân, qua màn vào Cửa hàng rồi xem video nhận ngọc.
+    r
+      ..collectGems(30)
+      ..clearWave();
+    r.continueAfterClear();
+    while (s().phase == RunPhase.levelUp) {
+      r.chooseUpgrade(s().cards.first);
+    }
+    expect(s().phase, RunPhase.shop);
+    r.collectVideoGems(); // 35 ngọc video: chỉ là tiền, KHÔNG tính vào nhiệm vụ
+    r.leaveShop();
+    r.collectGems(50); // thêm 50 ngọc nhặt trên sân
+    r
+      ..pause()
+      ..abandon();
+
+    expect(s().phase, RunPhase.finished);
+    expect(dailies.last!.gems, 80); // 30 + 50, bỏ qua ngọc video
   });
 
   test('a card that is not on offer cannot be taken', () {
