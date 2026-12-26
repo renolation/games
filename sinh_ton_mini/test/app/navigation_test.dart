@@ -602,15 +602,33 @@ void main() {
   testWidgets('home shows the banner and sells upgrades', (tester) async {
     await start(tester, stored: {'progress.coins': 60});
     expect(find.text('banner'), findsOneWidget);
-    await tap(tester, AppStrings.permanentHp);
-    await tap(tester, AppStrings.permanentHp);
+    // Nâng cấp vĩnh viễn nay ở màn riêng.
+    await tap(tester, AppStrings.homeUpgradesCard);
+    expect(find.text(AppStrings.upgradesTitle), findsOneWidget);
+    // Mua một nấc Máu (50 xu); nấc kế (100 xu) không đủ tiền.
+    await tester.tap(find.text(AppStrings.upgradeCostLabel(50)).first);
+    await settle(tester);
+    await tester.tap(find.byTooltip(AppStrings.back));
+    await settle(tester);
+    expect(find.text('banner'), findsOneWidget);
     await play(tester);
     expect(find.text('banner'), findsNothing);
     final container = ProviderScope.containerOf(
       tester.element(find.byTooltip(AppStrings.pauseTooltip)),
     );
-    // 100 gốc, 10 của Gà Chọi, 10 của một nấc nâng cấp.
+    // 100 gốc, 10 của Gà Chọi, 10 của một nấc Máu.
     expect(container.read(runProvider).maxHp, 120);
+  });
+
+  testWidgets('home opens the daily quests and shows pending rewards', (
+    tester,
+  ) async {
+    await start(tester);
+    await tap(tester, AppStrings.homeDailyCard);
+    expect(find.text(AppStrings.dailyQuestsTitle), findsOneWidget);
+    await tester.tap(find.byTooltip(AppStrings.back));
+    await settle(tester);
+    expect(find.text(AppStrings.play), findsOneWidget);
   });
 
   testWidgets('home shows the level, the best score and the coins', (

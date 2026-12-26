@@ -10,6 +10,7 @@ import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/menu_button.dart';
 import '../../../../core/widgets/menu_layout.dart';
 import '../../../../core/widgets/screen_title.dart';
+import '../../../../core/widgets/star_row.dart';
 import '../../../ads/ads_di.dart';
 import '../../../progression/domain/entities/player_level.dart';
 import '../../../progression/domain/entities/skin.dart';
@@ -88,8 +89,10 @@ class _MapClearedOverlayState extends ConsumerState<MapClearedOverlay> {
   Widget build(BuildContext context) {
     final run = ref.watch(runProvider);
     final notifier = ref.read(runProvider.notifier);
-    final skin = ref.read(progressRepositoryProvider).current.skin;
-    final totalXp = ref.read(progressRepositoryProvider).current.totalXp;
+    final currentProgress = ref.read(progressRepositoryProvider).current;
+    final skin = currentProgress.skin;
+    final totalXp = currentProgress.totalXp;
+    final mapMask = currentProgress.starsMaskOf(run.mapIndex);
     final before = PlayerLevel.fromTotalXp(totalXp - run.score).level;
     final after = PlayerLevel.fromTotalXp(totalXp).level;
     final newSkin = Skin.newlyUnlocked(before: before, after: after);
@@ -107,8 +110,10 @@ class _MapClearedOverlayState extends ConsumerState<MapClearedOverlay> {
             textAlign: TextAlign.center,
             style: const TextStyle(color: AppColors.textMuted, fontSize: 16),
           ),
+          const SizedBox(height: 10),
+          Image.asset(skin.characterAsset, height: 140),
           const SizedBox(height: 12),
-          Image.asset(skin.characterAsset, height: 176),
+          _StarPanel(fullMask: mapMask, newMask: run.newStarMask),
           if (run.unlockedNewMap) ...[
             const SizedBox(height: 12),
             _NewMapBanner(AppStrings.mapName(run.mapIndex + 1)),
@@ -171,6 +176,101 @@ class _MapClearedOverlayState extends ConsumerState<MapClearedOverlay> {
           const Spacer(flex: 2),
         ],
       ),
+    );
+  }
+}
+
+/// Ba sao của bản đồ vừa thắng: hàng sao ở trên, ba dòng trạng thái ở dưới.
+class _StarPanel extends StatelessWidget {
+  const _StarPanel({required this.fullMask, required this.newMask});
+
+  final int fullMask;
+  final int newMask;
+
+  @override
+  Widget build(BuildContext context) {
+    final hadBefore = fullMask & ~newMask;
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+      decoration: BoxDecoration(
+        color: AppColors.card,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Column(
+        children: [
+          Center(
+            child: StarRow(mask: fullMask, newMask: newMask, size: 30),
+          ),
+          const SizedBox(height: 12),
+          for (var i = 0; i < Balance.mapStarCount; i++) ...[
+            if (i > 0) const SizedBox(height: 8),
+            _StarStatusRow(
+              name: AppStrings.starName(i),
+              isNew: newMask & (1 << i) != 0,
+              hadBefore: hadBefore & (1 << i) != 0,
+              reward: Balance.starRewards[i],
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _StarStatusRow extends StatelessWidget {
+  const _StarStatusRow({
+    required this.name,
+    required this.isNew,
+    required this.hadBefore,
+    required this.reward,
+  });
+
+  final String name;
+  final bool isNew;
+  final bool hadBefore;
+  final int reward;
+
+  @override
+  Widget build(BuildContext context) {
+    final (status, color) = isNew
+        ? (AppStrings.starNew(reward), AppColors.plus)
+        : hadBefore
+        ? (AppStrings.starHadBefore, AppColors.textMuted)
+        : (AppStrings.starMissed, AppColors.textDim);
+    return Row(
+      children: [
+        Icon(
+          (isNew || hadBefore) ? Icons.star_rounded : Icons.star_border_rounded,
+          size: 18,
+          color: isNew
+              ? AppColors.plus
+              : hadBefore
+              ? AppColors.primary
+              : AppColors.border,
+        ),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Text(
+            name,
+            maxLines: 2,
+            style: const TextStyle(color: AppColors.text, fontSize: 14),
+          ),
+        ),
+        const SizedBox(width: 8),
+        Flexible(
+          child: Text(
+            status,
+            textAlign: TextAlign.right,
+            maxLines: 2,
+            style: TextStyle(
+              color: color,
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

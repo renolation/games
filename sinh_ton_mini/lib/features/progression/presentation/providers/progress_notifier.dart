@@ -24,4 +24,10 @@ class ProgressNotifier extends Notifier<PlayerProgress> {
 
   void useSkin(Skin skin) =>
       ref.read(progressRepositoryProvider).save(state.useSkin(skin));
+
+  /// Cộng xu (thưởng hằng ngày, rương quảng cáo, điểm danh).
+  void addCoins(int amount) {
+    if (amount <= 0) return;
+    ref.read(progressRepositoryProvider).save(state.addCoins(amount));
+  }
 }

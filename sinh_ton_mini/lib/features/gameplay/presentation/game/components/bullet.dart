@@ -100,7 +100,7 @@ class Bullet extends PositionComponent
     if (_struck.contains(other)) return;
     _struck.add(other);
     if (_pierceLeft-- == 0) expire();
-    game.hitEnemy(other, _damage);
+    game.hitEnemy(other, _damage, group: Balance.weapons[_type]!.group);
   }
 
   void expire() {

@@ -13,6 +13,7 @@ class Checkpoint {
     required this.skinNumber,
     required this.loadout,
     required this.wallet,
+    this.usedRevive = false,
   });
 
   /// Bản đồ của ván, đếm từ 0.
@@ -26,4 +27,8 @@ class Checkpoint {
 
   final Loadout loadout;
   final RunWallet wallet;
+
+  /// Ván đã hồi sinh ít nhất một lần, để sao 2 (không hồi sinh) tính đúng khi
+  /// chơi tiếp một ván dở.
+  final bool usedRevive;
 }

@@ -12,8 +12,32 @@ import 'package:sinh_ton_mini/features/gameplay/gameplay_di.dart';
 import 'package:sinh_ton_mini/features/gameplay/presentation/providers/resume_request_provider.dart';
 import 'package:sinh_ton_mini/features/gameplay/presentation/providers/run_notifier.dart';
 import 'package:sinh_ton_mini/features/progression/progression_di.dart';
+import 'package:sinh_ton_mini/features/dailies/dailies_di.dart';
+import 'package:sinh_ton_mini/features/dailies/domain/entities/dailies_state.dart';
+import 'package:sinh_ton_mini/features/dailies/domain/repositories/dailies_repository.dart';
+import 'package:sinh_ton_mini/features/dailies/domain/run_report.dart';
 
 import '../../support/fakes.dart';
+
+/// Chỉ giữ lại [RunReport] cuối cùng để kiểm nhiệm vụ ngày đếm đúng.
+class _CapturingDailies implements DailiesRepository {
+  RunReport? last;
+
+  @override
+  DailiesState get current => const DailiesState(day: 0, quests: []);
+
+  @override
+  Stream<DailiesState> get changes => const Stream.empty();
+
+  @override
+  void recordRun(RunReport report) => last = report;
+
+  @override
+  int claimQuest(int index) => 0;
+
+  @override
+  int claimChest({required bool withVideo}) => 0;
+}
 
 /// Qua màn rồi đi tiếp tới Lên cấp hoặc Cửa hàng, bỏ qua màn "Qua màn" trung
 /// gian mà hầu hết test không quan tâm.
@@ -233,6 +257,39 @@ void main() {
     expect(state(), before);
   });
 
+  test('nhiệm vụ nhặt ngọc chỉ đếm ngọc nhặt trên sân, bỏ ngọc video', () {
+    final dailies = _CapturingDailies();
+    final c = ProviderContainer.test(
+      overrides: [
+        ...testOverrides(),
+        dailiesRepositoryProvider.overrideWithValue(dailies),
+      ],
+    );
+    addTearDown(c.dispose);
+    c.listen(runProvider, (_, _) {});
+    final r = c.read(runProvider.notifier);
+    RunState s() => c.read(runProvider);
+
+    // 30 ngọc nhặt trên sân, qua màn vào Cửa hàng rồi xem video nhận ngọc.
+    r
+      ..collectGems(30)
+      ..clearWave();
+    r.continueAfterClear();
+    while (s().phase == RunPhase.levelUp) {
+      r.chooseUpgrade(s().cards.first);
+    }
+    expect(s().phase, RunPhase.shop);
+    r.collectVideoGems(); // 35 ngọc video: chỉ là tiền, KHÔNG tính vào nhiệm vụ
+    r.leaveShop();
+    r.collectGems(50); // thêm 50 ngọc nhặt trên sân
+    r
+      ..pause()
+      ..abandon();
+
+    expect(s().phase, RunPhase.finished);
+    expect(dailies.last!.gems, 80); // 30 + 50, bỏ qua ngọc video
+  });
+
   test('a card that is not on offer cannot be taken', () {
     run
       ..collectGems(8)
@@ -273,6 +330,24 @@ void main() {
     expect(state().ending, RunEnding.died);
   });
 
+  test('thắng còn đầy máu, không hồi sinh: đủ ba sao', () {
+    run.win();
+    expect(state().runStarMask, 7);
+  });
+
+  test('hồi sinh mất sao 2, dưới nửa máu mất sao 3', () {
+    run
+      ..takeDamage(1000) // gục
+      ..revive() // hồi sinh: usedRevive = true, máu về 55 (nửa)
+      ..takeDamage(1) // xuống dưới nửa máu
+      ..win();
+    final mask = state().runStarMask;
+    expect(mask & 1, 1); // vẫn có sao hạ trùm
+    expect(mask & 2, 0); // đã hồi sinh: không sao "không hồi sinh"
+    expect(mask & 4, 0); // dưới nửa máu: không sao "còn nửa máu"
+    expect(state().newStarMask, 1);
+  });
+
   test('healing stops at max hp', () {
     run
       ..takeDamage(3)
@@ -303,8 +378,11 @@ void main() {
     expect(state().score, 38 * 10 + 30 * 5);
     expect(state().coins, 10);
     final progress = container.read(progressRepositoryProvider).current;
-    expect(progress.coins, 10);
-    expect(progress.totalXp, 530);
+    // Thắng bản đồ 1 còn đầy máu, không hồi sinh: đủ 3 sao, +20+30+50 xu.
+    expect(progress.coins, 10 + 20 + 30 + 50);
+    expect(progress.totalStars, 3);
+    expect(state().newStarMask, 7);
+    expect(progress.totalXp, 530); // sao không cộng XP
     expect(progress.completedRuns, 1);
   });
 

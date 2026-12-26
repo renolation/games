@@ -342,4 +342,74 @@ abstract final class AppStrings {
   static String vibration(bool on) => 'Rung: ${_onOff(on)}';
   static String damageNumbers(bool on) => 'Số sát thương: ${_onOff(on)}';
   static String _onOff(bool on) => on ? 'Bật' : 'Tắt';
+
+  // Bộ đếm xu dùng chung các màn menu
+  static String coinCount(String coins) => '$coins xu';
+
+  // Trang chủ: các thẻ điều hướng
+  static const homeDailyCard = 'Nhiệm vụ hôm nay';
+  static String homeDailyCardSub(int pending) =>
+      pending > 0 ? '$pending phần thưởng đang chờ' : 'Làm nhiệm vụ nhận xu';
+  static const homeUpgradesCard = 'Nâng cấp';
+  static const homeUpgradesCardSub = 'Mua được 6 loại';
+  static String homeStarsCard(int total, int max) => 'Sao bản đồ $total/$max';
+  static const homeStarsCardSub = 'Mỗi bản đồ 3 sao';
+
+  // Màn Nhiệm vụ hằng ngày
+  static const dailyQuestsTitle = 'NHIỆM VỤ HÔM NAY';
+  static String questGroupName(int groupIndex) =>
+      const ['Dễ', 'Vừa', 'Khó'][groupIndex];
+  static String questReward(int coins) => '+$coins xu';
+  static String questProgress(int current, int target) => '$current/$target';
+  static const questClaim = 'Nhận';
+  static const questClaimed = 'Đã nhận';
+  static String questTitle(String id) => _quests[id]!.title;
+  static String questGoal(String id, int target) =>
+      _quests[id]!.goal.replaceAll('#', '$target');
+  static const _quests = {
+    'slayer': (title: 'Tàn sát', goal: 'Hạ # quái'),
+    'gemHunter': (title: 'Nhặt ngọc', goal: 'Nhặt # ngọc'),
+    'wanderer': (title: 'Lữ hành', goal: 'Qua # màn'),
+    'shopper': (title: 'Mua sắm', goal: 'Mua # món đồ ở cửa hàng'),
+    'smith': (title: 'Thợ rèn', goal: 'Ghép vũ khí # lần'),
+    'specialist': (title: 'Chuyên gia', goal: 'Hạ # quái bằng một nhóm vũ khí'),
+    'bossHunter': (title: 'Săn trùm', goal: 'Hạ # trùm bản đồ'),
+    'survivor': (title: 'Sống sót', goal: 'Qua # màn liền không hồi sinh'),
+    'veteran': (title: 'Kỳ cựu', goal: 'Đạt cấp # trong một ván'),
+  };
+
+  // Rương ngày
+  static const dailyChestTitle = 'Rương ngày';
+  static String dailyChestClaim(int coins) => 'Mở rương: $coins xu';
+  static String dailyChestVideo(int coins) => 'Xem video: $coins xu';
+  static const dailyChestLocked = 'Xong cả ba việc để mở rương';
+  static const dailyChestClaimed = 'Đã mở rương hôm nay';
+  static String newQuestsIn(String time) => 'Việc mới sau $time';
+
+  // Màn Nâng cấp vĩnh viễn
+  static const upgradesTitle = 'NÂNG CẤP VĨNH VIỄN';
+  static String upgradeName(String id) => _upgrades[id]!.name;
+  static String upgradeEffect(String id) => _upgrades[id]!.effect;
+  static const _upgrades = {
+    'hp': (name: 'Máu tối đa', effect: '+10 máu mỗi cấp'),
+    'damage': (name: 'Sát thương', effect: '+4% mỗi cấp'),
+    'speed': (name: 'Tốc độ chạy', effect: '+2% mỗi cấp'),
+    'magnet': (name: 'Tầm hút ngọc', effect: '+8% mỗi cấp'),
+    'startingGems': (name: 'Ngọc khởi đầu', effect: '+5 ngọc mỗi cấp'),
+    'armor': (name: 'Giáp', effect: '+1 giáp mỗi cấp'),
+  };
+  static String upgradeCostLabel(int cost) => 'Mua · $cost xu';
+  static const upgradeMaxed = 'Đã tối đa';
+
+  // Sao bản đồ
+  static String starsTotal(int total, int max) => 'Sao $total/$max';
+  static String starName(int starIndex) => const [
+    'Hạ trùm',
+    'Không hồi sinh cả ván',
+    'Hạ trùm còn ≥ nửa máu',
+  ][starIndex];
+  static String starNew(int coins) => 'Sao mới +$coins xu';
+  static const starHadBefore = 'Đã có từ trước';
+  static const starMissed = 'Chưa đạt';
+  static String starCoinsRow(int coins) => '+$coins xu từ sao mới';
 }

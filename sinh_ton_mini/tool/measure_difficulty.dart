@@ -12,10 +12,20 @@ import 'package:sinh_ton_mini/features/gameplay/domain/entities/enemy_type.dart'
 import 'package:sinh_ton_mini/features/gameplay/domain/entities/weapon.dart';
 
 /// Loadout tham chiếu ở màn trùm (màn 10): giả định người chơi có đủ 6 vũ khí,
-/// trung bình Bậc II, và +40% sát thương từ nâng cấp/đồ. Cố định cho mọi bản
-/// đồ, nên khác biệt độ khó đến từ hệ số của bản đồ, không phải từ build.
+/// trung bình Bậc II, +40% sát thương từ nâng cấp/đồ trong ván, VÀ đã mua đủ 6
+/// nâng cấp vĩnh viễn. Cố định cho mọi bản đồ, nên khác biệt độ khó đến từ hệ số
+/// của bản đồ, không phải từ build.
 const _refTierMult = 1.5; // Bậc II
-const _refDamageBonus = 0.40;
+const _refDamageBonus = 0.40; // nâng cấp + đồ trong ván
+
+/// Nâng cấp vĩnh viễn mua đủ: Sát thương +4%×5 = +20%; Giáp +1×5 = +5 điểm, mỗi
+/// điểm giảm 3% sát thương nhận.
+double get _permanentDamageBonus =>
+    Balance.permanentDamagePercentPerLevel * Balance.permanentMaxLevel / 100;
+double get _permanentArmorReduction =>
+    (Balance.permanentArmorPerLevel * Balance.permanentMaxLevel) *
+    Balance.armorPercent /
+    100;
 
 double _weaponDps(WeaponType type) {
   final s = Balance.weapons[type]!;
@@ -23,8 +33,12 @@ double _weaponDps(WeaponType type) {
       s.pellets /
       s.interval *
       _refTierMult *
-      (1 + _refDamageBonus);
+      (1 + _refDamageBonus + _permanentDamageBonus);
 }
+
+/// Sức ép sát thương tới người chơi ở màn 10, sau khi trừ giáp vĩnh viễn.
+double _incoming(double damageFactor) =>
+    damageFactor * _wave10Damage * (1 - _permanentArmorReduction);
 
 double get _referenceDps =>
     WeaponType.values.map(_weaponDps).reduce((a, b) => a + b);
@@ -45,9 +59,13 @@ void main() {
   // Dùng bản đồ 1 làm mốc cho chỉ số độ khó.
   final base = Balance.adventureMaps.first;
   final baseBossTtk = base.bossHp / dps;
-  final baseIndex = baseBossTtk * (1 + base.damageFactor * _wave10Damage);
+  final baseIndex = baseBossTtk * (1 + _incoming(base.damageFactor));
 
-  print('Loadout tham chiếu: 6 vũ khí Bậc II trung bình, +40% sát thương');
+  print(
+    'Loadout tham chiếu: 6 vũ khí Bậc II trung bình, +40% sát thương trong '
+    'ván, mua đủ 6 nâng cấp vĩnh viễn (+20% sát thương, +5 giáp → giảm '
+    '${_f(_permanentArmorReduction * 100, 0)}% sát thương nhận)',
+  );
   print('  → DPS tham chiếu ≈ ${_f(dps)} / giây');
   print(
     'Thời gian màn trùm: ${bossTimer}s. Tăng theo màn tới màn 10: '
@@ -64,7 +82,7 @@ void main() {
     final bossTtk = map.bossHp / dps;
     final bossMargin = bossTimer / bossTtk; // >1 là kịp hạ trùm.
     final giantTtk = giantBase.hp * map.hpFactor * _wave10Hp / dps;
-    final incoming = map.damageFactor * _wave10Damage;
+    final incoming = _incoming(map.damageFactor);
     final index = bossTtk * (1 + incoming) / baseIndex; // 1.0 = bản đồ 1.
 
     final name = _mapName(map.index);

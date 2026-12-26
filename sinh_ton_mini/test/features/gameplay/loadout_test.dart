@@ -134,8 +134,8 @@ void main() {
     test('percentages add up before they multiply', () {
       final stats = Loadout(
         weapons: const [pistol],
-        permanentHpLevel: 2,
-        permanentDamageLevel: 5,
+        // Nâng cấp vĩnh viễn: Máu +20 (2 cấp), Sát thương +20% (5 cấp).
+        permanentBonus: const {StatType.maxHp: 20.0, StatType.damage: 20.0},
         upgrades: const [
           UpgradeCard(StatType.damage, Tier.three),
           UpgradeCard(StatType.damage, Tier.four),
