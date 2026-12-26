@@ -13,6 +13,8 @@ import 'package:cloud_music/features/local_music/domain/local_song.dart';
 import 'package:cloud_music/features/lyrics/domain/entities/lyrics.dart';
 import 'package:cloud_music/features/playback/domain/audio_engine.dart';
 import 'package:cloud_music/features/playlists/domain/entities/remote_playlist.dart';
+import 'package:cloud_music/features/sound/domain/sound_format.dart';
+import 'package:cloud_music/features/sound/domain/sound_output.dart';
 import 'package:cloud_music/features/sources/domain/entities/server_info.dart';
 import 'package:cloud_music/features/sources/domain/entities/source_exception.dart';
 import 'package:cloud_music/features/sources/domain/music_source.dart';
@@ -106,6 +108,9 @@ class FakeEngine implements AudioEngine {
   EngineFailure failure = EngineFailure.other;
 
   @override
+  bool canPlayDsd = true;
+
+  @override
   EngineStatus status = const EngineStatus();
 
   @override
@@ -172,6 +177,29 @@ class FakeEngine implements AudioEngine {
   Future<void> setSpeed(double speed) async => this.speed = speed;
   @override
   Future<void> stop() async => status = const EngineStatus();
+}
+
+class FakeSoundOutput implements SoundOutput {
+  final _refusals = StreamController<void>.broadcast();
+  final profiles = <SoundProfile>[];
+  SoundProfile get last => profiles.last;
+
+  void refuse() => _refusals.add(null);
+
+  @override
+  Stream<void> get highResolutionRefusals => _refusals.stream;
+  @override
+  Future<void> applySound(SoundProfile profile) async => profiles.add(profile);
+}
+
+class FakeSoundFormat implements SoundFormatReader {
+  SoundFormat? fileFormat;
+  SoundFormat? outputFormat;
+
+  @override
+  Future<SoundFormat?> file(Uri source) async => fileFormat;
+  @override
+  Future<SoundFormat?> output() async => outputFormat;
 }
 
 class FakeServer implements ServerSource {

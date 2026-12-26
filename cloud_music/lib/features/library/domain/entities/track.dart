@@ -61,7 +61,7 @@ class Track {
 
   static const _lossless = {'flac', 'alac', 'wav', 'aiff', 'aif', 'ape', 'wv'};
 
-  /// Bộ phát của Android không đọc được DSD, phải nhờ server đổi sang dạng khác.
+  /// Chỉ phát thẳng được khi nằm trong máy Android; ở server thì nhờ đổi dạng.
   bool get isDsd => const {'dsf', 'dff'}.contains(suffix?.toLowerCase());
 
   /// "FLAC 24-bit / 96 kHz" hoặc "MP3 320 kbps". Trường nào server không trả

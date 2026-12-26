@@ -1,7 +1,9 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:just_audio/just_audio.dart';
 
+import '../../sound/data/channel_sound_format.dart';
 import '../../sound/domain/sound_output.dart';
 import '../../sound/domain/sound_settings.dart';
 import '../domain/audio_engine.dart';
@@ -54,18 +56,26 @@ const _networkErrorCodes = {
   -1020, // không được dùng dữ liệu di động
 };
 
-EngineFailure failureOf(int? code) => _networkErrorCodes.contains(code)
-    ? EngineFailure.network
-    : EngineFailure.other;
+/// Hai mã của bản just_audio riêng, xem `AudioPlayer.java`.
+const _dsdUnsupportedCode = 20000001;
+const _outputRefusedCode = 20000002;
+
+EngineFailure failureOf(int? code) => switch (code) {
+  _dsdUnsupportedCode => EngineFailure.unsupportedDsd,
+  _ when _networkErrorCodes.contains(code) => EngineFailure.network,
+  _ => EngineFailure.other,
+};
 
 class JustAudioEngine implements AudioEngine, SoundOutput {
-  JustAudioEngine([SoundCapabilities sound = SoundCapabilities.none])
-    : _canSkipSilence = sound.canSkipSilence {
-    _attach(JustAudioEffects.of(sound));
+  JustAudioEngine([this._capabilities = SoundCapabilities.none]) {
+    _attach();
   }
 
-  void _attach(JustAudioEffects? effects) {
-    _effects = effects;
+  /// Bộ chỉnh âm và kiểu tiếng ra chỉ đặt được lúc tạo bộ phát.
+  void _attach() {
+    final effects = _effects = _isHighResolution || _areEffectsBroken
+        ? null
+        : JustAudioEffects.of(_capabilities);
     // Mặc định của just_audio: tự tạm dừng khi có cuộc gọi và khi rút tai nghe;
     // chỉ tự phát lại sau cuộc gọi, không phát lại khi cắm tai nghe.
     _player = AudioPlayer(audioPipeline: effects?.pipeline);
@@ -94,9 +104,20 @@ class JustAudioEngine implements AudioEngine, SoundOutput {
 
   late AudioPlayer _player;
 
-  /// Null khi máy không có bộ chỉnh âm nào.
+  /// Null khi máy không có bộ chỉnh âm nào, hoặc đang phát 24-bit.
   JustAudioEffects? _effects;
-  final bool _canSkipSilence;
+  final SoundCapabilities _capabilities;
+  static const _format = ChannelSoundFormat();
+  bool _areEffectsBroken = false;
+  bool _isHighResolution = false;
+
+  /// Đổi bộ phát xong thì mở lại những bài này ở đúng chỗ cũ.
+  Uri? _current;
+  Uri? _next;
+  Duration _lastPosition = Duration.zero;
+  bool _isReplacing = false;
+  bool _mustReopen = false;
+  final _refusals = StreamController<void>.broadcast();
   SoundProfile _sound = const SoundProfile();
   final _subscriptions = <StreamSubscription<Object?>>[];
   final _statuses = StreamController<EngineStatus>.broadcast();
@@ -118,6 +139,12 @@ class JustAudioEngine implements AudioEngine, SoundOutput {
   Stream<void> get advanced => _advanced.stream;
   @override
   Stream<EngineFailure> get failures => _failures.stream;
+
+  @override
+  Stream<void> get highResolutionRefusals => _refusals.stream;
+
+  @override
+  bool get canPlayDsd => defaultTargetPlatform == TargetPlatform.android;
 
   @override
   EngineStatus get status => EngineStatus(
@@ -144,8 +171,19 @@ class JustAudioEngine implements AudioEngine, SoundOutput {
     Uri source, {
     required Duration position,
     required bool play,
+  }) {
+    _next = null;
+    return _load(source, position: position, play: play);
+  }
+
+  Future<void> _load(
+    Uri source, {
+    required Duration position,
+    required bool play,
   }) async {
     final id = ++_loadId;
+    _current = source;
+    _lastPosition = position;
     _shouldPlay = play;
     _isLoading = true;
     _isOpen = false;
@@ -171,34 +209,84 @@ class JustAudioEngine implements AudioEngine, SoundOutput {
       if (_effects == null) return _fail();
       // Lỗi không phải của bài hát: có thể máy không gắn được bộ chỉnh âm.
       // Nhạc quan trọng hơn, nên bỏ chỉnh âm và mở lại.
-      await _dropEffects();
-      if (id == _loadId) return load(source, position: position, play: play);
+      _areEffectsBroken = true;
+      await _replacePlayer();
     } finally {
       if (id == _loadId) _isLoading = false;
     }
   }
 
-  Future<void> _dropEffects() async {
-    final (old, speed) = (_player, _player.speed);
-    for (final subscription in _subscriptions) {
-      await subscription.cancel();
+  /// Tạo bộ phát mới theo cài đặt hiện tại rồi phát tiếp đúng chỗ đang nghe.
+  Future<void> _replacePlayer() async {
+    // Gạt công tắc nhanh thì lần trước chưa kịp mở lại bài, lần này phải mở.
+    if (!_isReplacing) {
+      _mustReopen = _isOpen || _isLoading;
+      // Cuộc gọi làm bộ phát tự dừng mà không đi qua [pause].
+      if (_isOpen && !_isLoading) {
+        _shouldPlay = _player.playing;
+        _lastPosition = status.position;
+      }
     }
+    _isReplacing = true;
+    final (old, speed) = (_player, _player.speed);
+    final subscriptions = [..._subscriptions];
     _subscriptions.clear();
-    _attach(null);
+    // Bài đang mở dở ở bộ phát cũ không còn giá trị.
+    final id = ++_loadId;
+    _isLoading = false;
+    _isOpen = false;
+    for (final subscription in subscriptions) {
+      unawaited(subscription.cancel());
+    }
+    _attach();
+    final player = _player;
     unawaited(old.dispose().catchError((Object _) {}));
-    await _player.setSpeed(speed);
-    await applySound(_sound);
+    await player.setSpeed(_isHighResolution ? 1 : speed);
+    await _applyToPlayer(_sound);
+    if (!identical(player, _player)) return;
+    // Số khác nghĩa là đã có lệnh mở bài mới hoặc lệnh dừng hẳn.
+    if (_current case final source? when _mustReopen && id == _loadId) {
+      await _load(source, position: _lastPosition, play: _shouldPlay);
+      if (!identical(player, _player)) return;
+      if (_next case final next? when _isOpen) await setNext(next);
+    }
+    if (!identical(player, _player)) return;
+    _isReplacing = false;
+    _emitStatus();
+  }
+
+  /// Máy không nhận tiếng 24-bit: về kiểu thường, nhạc phải phát tiếp. Bộ phát
+  /// đã dừng, nên dùng chỗ nghe được lần cuối chứ không hỏi nó.
+  Future<void> _leaveHighResolution() async {
+    _isReplacing = true;
+    _mustReopen = true;
+    _isHighResolution = false;
+    await _format.setHighResolution(enabled: false);
+    await _replacePlayer();
+    if (!_refusals.isClosed) _refusals.add(null);
   }
 
   @override
   Future<void> applySound(SoundProfile profile) async {
+    final wanted = profile.highResolution;
     _sound = profile;
+    if (wanted != _isHighResolution) {
+      _isHighResolution = wanted;
+      await _format.setHighResolution(enabled: wanted);
+      // Người dùng gạt qua gạt lại nhanh: lần gạt cuối tự lo.
+      if (_isHighResolution != wanted) return;
+      return _replacePlayer();
+    }
+    await _applyToPlayer(profile);
+  }
+
+  Future<void> _applyToPlayer(SoundProfile profile) async {
     final player = _player;
     try {
       if (player.volume != profile.volume) {
         await player.setVolume(profile.volume);
       }
-      if (_canSkipSilence) {
+      if (_capabilities.canSkipSilence) {
         await player.setSkipSilenceEnabled(profile.skipSilence);
       }
     } on Object {
@@ -209,6 +297,7 @@ class JustAudioEngine implements AudioEngine, SoundOutput {
 
   @override
   Future<void> setNext(Uri? source) async {
+    _next = source;
     if (!_isOpen) return;
     final id = _loadId;
     try {
@@ -227,6 +316,8 @@ class JustAudioEngine implements AudioEngine, SoundOutput {
   void _onIndex(int? index) {
     if (index == null || _isLoading || index <= _index) return;
     _index = index;
+    _current = _next;
+    _next = null;
     _advanced.add(null);
   }
 
@@ -240,6 +331,10 @@ class JustAudioEngine implements AudioEngine, SoundOutput {
   void _fail([int? code]) {
     if (_hasFailed || (!_isOpen && !_isLoading)) return;
     _hasFailed = true;
+    if (code == _outputRefusedCode && _isHighResolution) {
+      unawaited(_leaveHighResolution());
+      return;
+    }
     _isOpen = false;
     _failures.add(failureOf(code));
   }
@@ -260,7 +355,10 @@ class JustAudioEngine implements AudioEngine, SoundOutput {
   }
 
   @override
-  Future<void> seek(Duration position) => _player.seek(position);
+  Future<void> seek(Duration position) {
+    _lastPosition = position;
+    return _player.seek(position);
+  }
 
   @override
   Future<void> setSpeed(double speed) => _player.setSpeed(speed);
@@ -271,11 +369,16 @@ class JustAudioEngine implements AudioEngine, SoundOutput {
     _shouldPlay = false;
     _isOpen = false;
     _isLoading = false;
+    _current = null;
+    _next = null;
     return _player.stop();
   }
 
   void _emitStatus() {
-    if (!_statuses.isClosed) _statuses.add(status);
+    if (_isReplacing || _statuses.isClosed) return;
+    final status = this.status;
+    if (status.phase == EnginePhase.ready) _lastPosition = status.position;
+    _statuses.add(status);
   }
 
   Future<void> dispose() async {
@@ -286,5 +389,6 @@ class JustAudioEngine implements AudioEngine, SoundOutput {
     await _statuses.close();
     await _advanced.close();
     await _failures.close();
+    await _refusals.close();
   }
 }

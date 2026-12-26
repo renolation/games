@@ -374,7 +374,15 @@ void main() {
       String kinds,
       void Function(FakeAsync async, PlaybackController player) body, {
       int startAt = 0,
+      bool canPlayDsd = false,
+      bool Function(Uri source)? cannotRead,
     }) => run((async, player) {
+      engine.canPlayDsd = canPlayDsd;
+      if (cannotRead != null) {
+        engine
+          ..failure = EngineFailure.unsupportedDsd
+          ..failsOn = cannotRead;
+      }
       resolver.downloaded.addAll([for (var i = 0; i < kinds.length; i++) '$i']);
       player.playTracks(queue(kinds), startAt: startAt);
       async.flushMicrotasks();
@@ -421,12 +429,48 @@ void main() {
       });
     });
 
+    test('máy phát được DSD thì phát, và chuẩn bị sẵn bài DSD kế', () {
+      runLocal('dd', canPlayDsd: true, (async, player) {
+        expect(engine.loads.single.source, Uri.parse('file:///0'));
+        expect(engine.next, Uri.parse('file:///1'));
+        expect(notices, isEmpty);
+      });
+    });
+
+    test('loại DSD không đọc được thì qua bài, báo một lần cho cả đoạn', () {
+      bool cannotRead(Uri uri) => uri.path != '/4';
+      runLocal('ddddf', canPlayDsd: true, cannotRead: cannotRead, (
+        async,
+        player,
+      ) {
+        expect(current(player), '4');
+        expect(player.state.phase, PlayPhase.playing);
+        expect(notices.single, isA<DsdSkipped>());
+      });
+    });
+
+    test('bài DSD chuẩn bị sẵn bị lỗi thì bài đang nghe vẫn phát tiếp', () {
+      runLocal('fdf', canPlayDsd: true, (async, player) {
+        const at = Duration(seconds: 90);
+        engine
+          ..emit(EnginePhase.ready, position: at)
+          ..failure = EngineFailure.unsupportedDsd
+          ..fail();
+        async.flushMicrotasks();
+        expect(current(player), '0');
+        expect(engine.loads.last.source, Uri.parse('file:///0'));
+        expect(engine.loads.last.position, at);
+        expect(player.state.phase, PlayPhase.playing);
+        expect(engine.next, isNull);
+        expect(notices, isEmpty);
+      });
+    });
+
     test('DSD trên server thì vẫn nhờ server đổi dạng', () {
       run((async, player) {
-        engine.failsOn = (uri) => uri.path == '/0';
         player.playTracks(queue('df'));
         async.flushMicrotasks();
-        expect(engine.loads.last.source, Uri.parse('https://x/0.mp3'));
+        expect(engine.loads.single.source, Uri.parse('https://x/0.mp3'));
         expect(notices, isEmpty);
       });
     });

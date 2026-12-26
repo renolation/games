@@ -5,6 +5,7 @@ import 'package:cloud_music/core/constants/app_strings.dart';
 import 'package:cloud_music/features/lyrics/domain/entities/lyrics.dart';
 import 'package:cloud_music/features/playback/domain/audio_engine.dart';
 import 'package:cloud_music/features/playback/playback_di.dart';
+import 'package:cloud_music/features/sound/presentation/widgets/equalizer_card.dart';
 import 'package:cloud_music/features/playback/presentation/widgets/seek_bar.dart';
 import 'package:cloud_music/features/playlists/domain/entities/auto_playlist.dart';
 import 'package:cloud_music/features/playlists/playlists_di.dart';
@@ -129,13 +130,26 @@ void testTour(
     await shoot('05-sound-off');
     await app.tap(find.text(AppStrings.presetBass));
     await shoot('05-sound');
-    await tester.scrollUntilVisible(
-      find.text(AppStrings.skipSilence),
-      120,
-      scrollable: find.byType(Scrollable).hitTestable().first,
-    );
+    // Kéo bằng tay thì trúng thanh trượt của các dải.
+    final sound = tester
+        .stateList<ScrollableState>(find.byType(Scrollable).hitTestable())
+        .firstWhere((list) => list.position.axis == Axis.vertical);
+    sound.position.jumpTo(sound.position.maxScrollExtent);
     await app.settleAll();
     await shoot('05-sound-end');
+    await tester.ensureVisible(find.text(AppStrings.highResolution));
+    await app.settleAll();
+    await app.tap(find.text(AppStrings.highResolution));
+    expect(app.soundOutput.last.highResolution, isTrue);
+    expect(find.byType(EqualizerCard), findsNothing);
+    await shoot('05-sound-high-resolution');
+    // Máy từ chối thì công tắc tự tắt và app nói một câu.
+    app.soundOutput.refuse();
+    await app.settleAll();
+    expect(app.soundOutput.last.highResolution, isFalse);
+    expect(find.text(AppStrings.highResolutionRefused), findsOneWidget);
+    await tester.pump(const Duration(seconds: 5));
+    await app.settleAll();
     await app.tap(find.byTooltip(AppStrings.back).last);
     await tester.ensureVisible(find.byTooltip(AppStrings.queue));
     await app.tap(find.byTooltip(AppStrings.queue));

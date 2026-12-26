@@ -11,6 +11,7 @@ import '../features/playback/domain/entities/playback_state.dart';
 import '../features/playback/playback_di.dart';
 import '../features/settings/domain/app_settings.dart';
 import '../features/settings/settings_di.dart';
+import '../features/sound/sound_di.dart';
 import 'app_router.dart';
 import 'app_theme.dart';
 
@@ -68,6 +69,13 @@ class _MusicAppState extends ConsumerState<MusicApp> {
   @override
   Widget build(BuildContext context) {
     final theme = ref.watch(settingsProvider.select((s) => s.theme));
+    ref.listen(highResolutionRefusedProvider, (_, refusal) {
+      if (!refusal.hasValue) return;
+      ref.read(soundProvider.notifier).setHighResolution(enabled: false);
+      _messenger.currentState?.showSnackBar(
+        const SnackBar(content: Text(AppStrings.highResolutionRefused)),
+      );
+    });
     return MaterialApp(
       title: AppStrings.appName,
       debugShowCheckedModeBanner: false,

@@ -20,6 +20,9 @@ enum EngineFailure {
   /// Bộ phát nói rõ là không có mạng hoặc rớt kết nối: bài không hỏng.
   network,
 
+  /// Loại DSD mà bộ phát không đọc, như file nén DST. File không hỏng.
+  unsupportedDsd,
+
   /// Không giải mã được, server từ chối, hoặc không rõ lý do.
   other,
 }
@@ -28,6 +31,9 @@ enum EngineFailure {
 /// mọi luật nằm ở `PlaybackController`.
 abstract interface class AudioEngine {
   EngineStatus get status;
+
+  /// Có đọc được file DSD trong máy không.
+  bool get canPlayDsd;
 
   /// Phát lại mỗi khi trạng thái đổi, và đều đặn khi đang phát.
   Stream<EngineStatus> get statuses;

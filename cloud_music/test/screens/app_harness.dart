@@ -95,6 +95,7 @@ class AppHarness {
     ),
     canBoost: true,
     canSkipSilence: true,
+    canUseHighResolution: true,
   );
   final SoundCapabilities sound;
 
@@ -103,6 +104,8 @@ class AppHarness {
 
   final server = FakeServer();
   final engine = FakeEngine();
+  final soundOutput = FakeSoundOutput();
+  final soundFormat = FakeSoundFormat();
   final network = FakeNetwork();
   late final AppDatabase db;
   late final ProviderContainer container;
@@ -160,10 +163,13 @@ class AppHarness {
         localMusicDeviceProvider.overrideWithValue(device),
         audioEngineProvider.overrideWithValue(engine),
         soundCapabilitiesProvider.overrideWithValue(sound),
+        soundOutputProvider.overrideWithValue(soundOutput),
+        soundFormatProvider.overrideWithValue(soundFormat),
         clockProvider.overrideWithValue(() => DateTime(2026, 1, 1, 9)),
         randomProvider.overrideWithValue(Random(1)),
       ],
     );
+    container.listen(soundSyncProvider, (_, _) {});
     await tester.runAsync(() => container.read(fileDownloadsProvider).start());
     await tester.pumpWidget(
       UncontrolledProviderScope(container: container, child: const MusicApp()),

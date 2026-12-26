@@ -20,10 +20,14 @@ Future<SoundCapabilities> probeSound() async {
       equalizer: layoutOf(answer?['equalizer']),
       canBoost: answer?['canBoost'] == true,
       canSkipSilence: true,
+      canUseHighResolution: true,
     );
   } on Object catch (error) {
     debugPrint('Sound effects unavailable: $error');
-    return const SoundCapabilities(canSkipSilence: true);
+    return const SoundCapabilities(
+      canSkipSilence: true,
+      canUseHighResolution: true,
+    );
   }
 }
 

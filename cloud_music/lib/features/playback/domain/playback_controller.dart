@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math';
 
 import '../../../core/network/network_monitor.dart';
+import '../../library/domain/entities/media_key.dart';
 import '../../library/domain/entities/track.dart';
 import 'audio_engine.dart';
 import 'entities/play_queue.dart';
@@ -78,6 +79,12 @@ class PlaybackController {
   int _retries = 0;
   int _brokenInARow = 0;
   Duration _failedAt = Duration.zero;
+
+  /// Bài DSD trong máy đã thử mở mà bộ phát không đọc được.
+  final _unsupported = <MediaKey>{};
+
+  /// Đang lướt qua một đoạn bài DSD, đã báo rồi thì không báo nữa.
+  bool _isSkippingDsd = false;
 
   /// Chỗ giữa bài vừa nhảy tới mà chưa phát qua được.
   Duration? _unprovenSeek;
@@ -325,7 +332,7 @@ class PlaybackController {
     _setPosition(position);
     _watchForStall();
 
-    final source = await _resolver.resolve(track, transcode: transcode);
+    final source = await _resolve(track, transcode: transcode);
     if (generation != _generation) return;
     if (source == null) {
       _isOpening = false;
@@ -355,7 +362,7 @@ class PlaybackController {
     final next = isLastSong || !_shouldPrepareNext()
         ? null
         : _state.queue.afterCurrent()?.current;
-    var source = next == null ? null : await _resolver.resolve(next);
+    var source = next == null ? null : await _resolve(next);
     if (next != null && _isUnplayable(next, source)) source = null;
     if (request != _nextRequest || generation != _generation) return;
     _isNextLocal = source?.isLocal ?? false;
@@ -373,7 +380,10 @@ class PlaybackController {
       buffered: status.buffered,
       duration: status.duration,
     );
-    if (status.phase == EnginePhase.ready) _wasReady = true;
+    if (status.phase == EnginePhase.ready) {
+      _wasReady = true;
+      _isSkippingDsd = false;
+    }
 
     if (status.phase == EnginePhase.completed) {
       unawaited(_onCompleted());
@@ -491,6 +501,10 @@ class PlaybackController {
     _isOpening = false;
     _failedAt = position;
     _stallTimer?.cancel();
+    if (failure == EngineFailure.unsupportedDsd) {
+      final isHandled = await _onUnsupportedDsd(track, wasReady, position);
+      if (isHandled || generation != _generation) return;
+    }
     try {
       // Hệ điều hành báo mất mạng thì tin nó: lúc mạng chập chờn, ping của app
       // có thể vẫn qua, và hỏi ping sẽ đổ lỗi oan cho bài hát.
@@ -534,9 +548,43 @@ class PlaybackController {
     await _open(next, play: _state.isActive);
   }
 
-  /// Bài DSD trên server vẫn phát được, vì server đổi sang dạng khác.
-  static bool _isUnplayable(Track track, PlayableSource? source) =>
-      track.isDsd && (source?.isLocal ?? false);
+  /// Bài DSD trên server thì nhờ server đổi sang dạng khác: file gốc quá nặng
+  /// để phát qua mạng.
+  Future<PlayableSource?> _resolve(
+    Track track, {
+    bool transcode = false,
+  }) async {
+    final source = await _resolver.resolve(track, transcode: transcode);
+    if (transcode || !track.isDsd || source == null || source.isLocal) {
+      return source;
+    }
+    return _resolver.resolve(track, transcode: true);
+  }
+
+  bool _isUnplayable(Track track, PlayableSource? source) =>
+      track.isDsd &&
+      (source?.isLocal ?? false) &&
+      (!_engine.canPlayDsd || _unsupported.contains(track.key));
+
+  /// Trả về false khi không tìm ra bài nào gây lỗi; khi đó coi là lỗi thường.
+  Future<bool> _onUnsupportedDsd(
+    Track track,
+    bool wasReady,
+    Duration position,
+  ) async {
+    // Bài đang nghe đã mở được, nên lỗi là của bài kế chuẩn bị sẵn.
+    final culprit = wasReady ? _state.queue.afterCurrent()?.current : track;
+    if (culprit == null || !culprit.isDsd || !_unsupported.add(culprit.key)) {
+      return false;
+    }
+    _isHandlingFailure = false;
+    if (wasReady) {
+      await _load(play: _state.isActive, position: position);
+    } else {
+      await _skipDsd();
+    }
+    return true;
+  }
 
   /// Đi từ [from] theo [step] tới bài phát được. Null khi không còn bài nào;
   /// số bước có hạn vì hàng đợi đang lặp thì không bao giờ hết.
@@ -559,11 +607,15 @@ class PlaybackController {
   /// Không tính vào [maxBrokenInARow]: file không hỏng, và một album DSD dài
   /// không được chặn những bài phía sau.
   Future<void> _skipDsd() async {
-    _notices.add(const DsdSkipped());
+    if (!_isSkippingDsd) _notices.add(const DsdSkipped());
+    _isSkippingDsd = true;
     final generation = _generation;
     final next = await _nearestPlayable(_state.queue, (q) => q.next());
     if (generation != _generation) return;
-    if (next == null) return _rewind();
+    if (next == null) {
+      _isSkippingDsd = false;
+      return _rewind();
+    }
     await _open(next, play: _state.isActive);
   }
 

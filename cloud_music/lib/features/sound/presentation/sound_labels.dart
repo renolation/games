@@ -19,6 +19,7 @@ String soundSummary(
   SoundCapabilities capabilities, {
   required bool hasGain,
 }) {
+  if (settings.highResolution) return AppStrings.highResolution;
   final parts = [
     if (capabilities.equalizer != null && settings.isEqualizerOn)
       settings.preset.label,

@@ -16,7 +16,9 @@ class SwitchRow extends StatelessWidget {
   final String title;
   final String body;
   final bool value;
-  final ValueChanged<bool> onChanged;
+
+  /// Null thì công tắc mờ đi, không bấm được.
+  final ValueChanged<bool>? onChanged;
 
   @override
   Widget build(BuildContext context) => DividedRow(

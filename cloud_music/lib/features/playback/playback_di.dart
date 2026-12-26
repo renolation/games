@@ -36,10 +36,20 @@ final soundOutputProvider = Provider<SoundOutput>(
   (ref) => ref.watch(_justAudioProvider),
 );
 
+/// Phát một lần mỗi khi máy không nhận tiếng 24-bit.
+final highResolutionRefusedProvider = StreamProvider<int>((ref) {
+  var count = 0;
+  return ref
+      .watch(soundOutputProvider)
+      .highResolutionRefusals
+      .map((_) => ++count);
+});
+
 /// Giữ bộ phát đúng với cài đặt âm thanh và bài đang phát. `bootstrap` theo dõi
 /// suốt đời app.
 final soundSyncProvider = Provider<void>((ref) {
   final settings = ref.watch(soundProvider);
+  final isPlain = !settings.highResolution;
   final layout = ref.watch(soundCapabilitiesProvider).equalizer;
   final gain = ref.watch(currentTrackProvider.select((track) => track?.gain));
   unawaited(
@@ -47,12 +57,13 @@ final soundSyncProvider = Provider<void>((ref) {
         .watch(soundOutputProvider)
         .applySound(
           SoundProfile(
-            bandGains: settings.isEqualizerOn && layout != null
+            bandGains: isPlain && settings.isEqualizerOn && layout != null
                 ? settings.curve.gainsFor(layout)
                 : null,
-            boostDb: settings.boostDb,
+            boostDb: isPlain ? settings.boostDb : 0,
             volume: settings.evenOut ? volumeForGain(gain) : 1,
-            skipSilence: settings.skipSilence,
+            skipSilence: isPlain && settings.skipSilence,
+            highResolution: settings.highResolution,
           ),
         ),
   );
@@ -86,6 +97,9 @@ final playbackControllerProvider = Provider<PlaybackController>((ref) {
     },
   );
   ref
+    ..listen(soundProvider.select((s) => s.highResolution), (_, isOn) {
+      if (isOn) unawaited(controller.setSpeed(1));
+    })
     ..listen(
       settingsProvider.select((s) => s.prepareNext),
       (_, _) => unawaited(controller.refreshNext()),

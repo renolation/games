@@ -23,7 +23,8 @@ class SoundScreen extends ConsumerWidget {
     final hasGain = ref.watch(hasGainProvider).value ?? false;
     final notifier = ref.read(soundProvider.notifier);
     final layout = capabilities.equalizer;
-    final canReset = layout != null || capabilities.canBoost;
+    final isPlain = !settings.highResolution;
+    final canReset = isPlain && (layout != null || capabilities.canBoost);
     return Scaffold(
       body: SafeArea(
         child: Column(
@@ -55,36 +56,63 @@ class SoundScreen extends ConsumerWidget {
                     const SizedBox(height: 12),
                   ] else ...[
                     _EqualizerSwitch(
-                      isOn: settings.isEqualizerOn,
-                      onChanged: (on) => notifier.setEqualizerOn(enabled: on),
+                      isOn: isPlain && settings.isEqualizerOn,
+                      onChanged: isPlain
+                          ? (on) => notifier.setEqualizerOn(enabled: on)
+                          : null,
                     ),
-                    ChoiceChips(
-                      values: EqualizerPreset.values,
-                      labelOf: (preset) => preset.label,
-                      selected: settings.preset,
-                      onSelected: notifier.selectPreset,
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(
-                        screenPadding,
-                        12,
-                        screenPadding,
-                        12,
+                    // Các dải và kiểu có sẵn đều tự bật bộ chỉnh âm, nên ẩn hẳn
+                    // khi nó không dùng được.
+                    if (isPlain) ...[
+                      ChoiceChips(
+                        values: EqualizerPreset.values,
+                        labelOf: (preset) => preset.label,
+                        selected: settings.preset,
+                        onSelected: notifier.selectPreset,
                       ),
-                      child: EqualizerCard(
-                        layout: layout,
-                        gains: settings.curve.gainsFor(layout),
-                        isOn: settings.isEqualizerOn,
-                        onChanged: (band, gain) =>
-                            notifier.setBand(band, gain, save: false),
-                        onChangeEnd: notifier.save,
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(
+                          screenPadding,
+                          12,
+                          screenPadding,
+                          12,
+                        ),
+                        child: EqualizerCard(
+                          layout: layout,
+                          gains: settings.curve.gainsFor(layout),
+                          isOn: settings.isEqualizerOn,
+                          onChanged: (band, gain) =>
+                              notifier.setBand(band, gain, save: false),
+                          onChangeEnd: notifier.save,
+                        ),
                       ),
+                    ],
+                  ],
+                  if (capabilities.canUseHighResolution) ...[
+                    SwitchRow(
+                      title: AppStrings.highResolution,
+                      body: AppStrings.highResolutionBody,
+                      value: settings.highResolution,
+                      onChanged: (on) =>
+                          notifier.setHighResolution(enabled: on),
                     ),
+                    if (!isPlain)
+                      const Padding(
+                        padding: EdgeInsets.fromLTRB(
+                          screenPadding,
+                          12,
+                          screenPadding,
+                          12,
+                        ),
+                        child: Text(AppStrings.highResolutionOn),
+                      ),
                   ],
                   if (capabilities.canBoost)
                     _BoostRow(
-                      decibels: settings.boostDb,
-                      onChanged: (db) => notifier.setBoost(db, save: false),
+                      decibels: isPlain ? settings.boostDb : 0,
+                      onChanged: isPlain
+                          ? (db) => notifier.setBoost(db, save: false)
+                          : null,
                       onChangeEnd: notifier.save,
                     ),
                   // Không có số liệu ReplayGain thì công tắc này chẳng làm gì.
@@ -99,8 +127,10 @@ class SoundScreen extends ConsumerWidget {
                     SwitchRow(
                       title: AppStrings.skipSilence,
                       body: AppStrings.skipSilenceBody,
-                      value: settings.skipSilence,
-                      onChanged: (on) => notifier.setSkipSilence(enabled: on),
+                      value: isPlain && settings.skipSilence,
+                      onChanged: isPlain
+                          ? (on) => notifier.setSkipSilence(enabled: on)
+                          : null,
                     ),
                 ],
               ),
@@ -116,7 +146,7 @@ class _EqualizerSwitch extends StatelessWidget {
   const _EqualizerSwitch({required this.isOn, required this.onChanged});
 
   final bool isOn;
-  final ValueChanged<bool> onChanged;
+  final ValueChanged<bool>? onChanged;
 
   @override
   Widget build(BuildContext context) => Padding(
@@ -144,7 +174,7 @@ class _BoostRow extends StatelessWidget {
   });
 
   final int decibels;
-  final ValueChanged<int> onChanged;
+  final ValueChanged<int>? onChanged;
   final VoidCallback onChangeEnd;
 
   @override
@@ -181,7 +211,9 @@ class _BoostRow extends StatelessWidget {
               divisions: SoundSettings.maxBoostDb,
               semanticFormatterCallback: (_) =>
                   '${AppStrings.volumeBoost}, $value',
-              onChanged: (value) => onChanged(value.round()),
+              onChanged: onChanged == null
+                  ? null
+                  : (value) => onChanged!(value.round()),
               onChangeEnd: (_) => onChangeEnd(),
             ),
           ),

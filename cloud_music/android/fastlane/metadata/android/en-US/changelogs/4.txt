@@ -1,0 +1,5 @@
+- Equalizer with presets, volume boost and skip silence
+- Favourites: tap the heart to keep a song close
+- New song menu: play next, add to a playlist, see song details
+- Automatic playlists: favourites, recently added, most played and not played lately
+- Clearer covers, and a cover for songs that have none

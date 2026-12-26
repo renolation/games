@@ -7,6 +7,7 @@ import '../../../../core/constants/app_strings.dart';
 import '../../../../core/core_di.dart';
 import '../../../../shared/track_actions.dart';
 import '../../../../shared/widgets/layout.dart';
+import '../../../sound/sound_di.dart';
 import '../../domain/entities/playback_state.dart';
 import '../../playback_di.dart';
 
@@ -56,6 +57,7 @@ class _SpeedSheet extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final speed = ref.watch(playbackProvider.select((s) => s.speed));
     final player = ref.read(playbackControllerProvider);
+    final isFixed = ref.watch(soundProvider.select((s) => s.highResolution));
     // Làm tròn một chữ số để 0,1 cộng dồn không lệch.
     void set(double value) =>
         unawaited(player.setSpeed((value.clamp(0.5, 2.0) * 10).round() / 10));
@@ -69,6 +71,14 @@ class _SpeedSheet extends ConsumerWidget {
               AppStrings.speed,
               style: Theme.of(context).textTheme.titleLarge,
             ),
+            if (isFixed)
+              const Padding(
+                padding: EdgeInsets.only(top: 8),
+                child: Text(
+                  AppStrings.highResolutionOn,
+                  textAlign: TextAlign.center,
+                ),
+              ),
             const SizedBox(height: 8),
             Text(
               AppStrings.speedValue(speed),
@@ -80,14 +90,14 @@ class _SpeedSheet extends ConsumerWidget {
               divisions: 15,
               value: speed,
               label: AppStrings.speedValue(speed),
-              onChanged: set,
+              onChanged: isFixed ? null : set,
             ),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
               children: [
                 for (final preset in const [0.8, 1.0, 1.2, 1.5])
                   TextButton(
-                    onPressed: () => set(preset),
+                    onPressed: isFixed ? null : () => set(preset),
                     child: Text(AppStrings.speedValue(preset)),
                   ),
               ],

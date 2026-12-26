@@ -180,7 +180,8 @@ abstract final class AppStrings {
   static const detailNumber = 'Track';
   static const detailLength = 'Length';
   static const detailGenre = 'Genre';
-  static const detailFormat = 'Format';
+  static const detailFile = 'File';
+  static const detailOutput = 'Output';
   static const detailSize = 'Size';
   static const detailAdded = 'Added';
   static const detailPlays = 'Played';
@@ -222,6 +223,13 @@ abstract final class AppStrings {
   static const evenOutBody = 'Loud and quiet songs play at one level';
   static const skipSilence = 'Skip silence';
   static const skipSilenceBody = 'Cuts long pauses inside songs';
+  static const highResolution = 'High-resolution output';
+  static const highResolutionBody = 'Plays 24-bit songs in full quality';
+  static const highResolutionOn =
+      'Equalizer, volume boost, skip silence and playback speed are off while '
+      'high-resolution output is on.';
+  static const highResolutionRefused =
+      "This phone can't play high-resolution output, so it was turned off.";
   static const noEqualizer =
       "This phone doesn't have an equalizer apps can use.";
   static const soundOff = 'Off';
@@ -342,7 +350,7 @@ abstract final class AppStrings {
   static String sleepLeft(int minutes) =>
       minutes <= 1 ? '1 min left' : '$minutes min left';
   static String speedValue(double v) => '${v.toStringAsFixed(1)}×';
-  static const dsdNotSupported = "This phone can't play DSD files.";
+  static const dsdNotSupported = "This kind of DSD file can't be played.";
   static String skippedTrack(String title) => 'Could not play "$title".';
   static String selected(int n) => '${songCount(n)} selected';
   static String addTo(String name) => 'Add to $name';

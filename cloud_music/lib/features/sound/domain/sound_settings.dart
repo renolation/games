@@ -8,6 +8,7 @@ class SoundCapabilities {
     this.equalizer,
     this.canBoost = false,
     this.canSkipSilence = false,
+    this.canUseHighResolution = false,
   });
 
   static const none = SoundCapabilities();
@@ -16,6 +17,7 @@ class SoundCapabilities {
   final EqualizerLayout? equalizer;
   final bool canBoost;
   final bool canSkipSilence;
+  final bool canUseHighResolution;
 }
 
 class SoundSettings {
@@ -26,6 +28,7 @@ class SoundSettings {
     this.boostDb = 0,
     this.evenOut = false,
     this.skipSilence = false,
+    this.highResolution = false,
   });
 
   /// Mức tăng cao nhất. Quá mức này thì tiếng dễ vỡ và hại tai.
@@ -40,6 +43,10 @@ class SoundSettings {
   final bool evenOut;
   final bool skipSilence;
 
+  /// Gửi đủ 24-bit ra ngoài. Tiếng đi thẳng, nên bộ chỉnh âm, tăng âm lượng,
+  /// bỏ khoảng lặng và tốc độ phát không dùng được; cài đặt của chúng vẫn giữ.
+  final bool highResolution;
+
   EqualizerCurve get curve =>
       preset == EqualizerPreset.custom ? customCurve : preset.curve;
 
@@ -50,6 +57,7 @@ class SoundSettings {
     int? boostDb,
     bool? evenOut,
     bool? skipSilence,
+    bool? highResolution,
   }) => SoundSettings(
     isEqualizerOn: isEqualizerOn ?? this.isEqualizerOn,
     preset: preset ?? this.preset,
@@ -57,6 +65,7 @@ class SoundSettings {
     boostDb: boostDb ?? this.boostDb,
     evenOut: evenOut ?? this.evenOut,
     skipSilence: skipSilence ?? this.skipSilence,
+    highResolution: highResolution ?? this.highResolution,
   );
 }
 

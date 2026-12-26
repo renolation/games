@@ -12,7 +12,9 @@ Bản vẽ: `docs/blueprint/light/` và `docs/blueprint/dark/`, cùng tên file.
 
 Dấu **[đề xuất]** nghĩa là chủ dự án chưa xác nhận. Hỏi lại trước khi code phần đó.
 
-**Trạng thái 26/12/2026:** bản 1.0.0 (4) thêm bộ chỉnh âm, yêu thích, menu bài hát và danh sách tự động, mới có trong máy, chưa đưa lên Play. Trên máy ảo Android đã thử: xin quyền, quét nhạc, phát, bộ chỉnh âm, nâng cấp từ bản (3) giữ đủ dữ liệu.
+**Trạng thái 26/12/2026:** bản 1.0.0 (5) thêm tiếng ra 24-bit, phát DSD và dòng File, Output trong chi tiết bài; chưa đưa lên Play. Đã thử trên máy ảo Android: DSD64, 128, 256, DFF, tua, sang bài, bật tắt 24-bit giữa bài, tự về tiếng thường khi máy từ chối.
+
+Bản 1.0.0 (4) (thử nghiệm nội bộ trên Play) thêm bộ chỉnh âm, yêu thích, menu bài hát và danh sách tự động. Trên máy ảo Android đã thử: xin quyền, quét nhạc, phát, bộ chỉnh âm, nâng cấp từ bản (3) giữ đủ dữ liệu.
 
 **Trạng thái 25/12/2026:** code đợt 1 đã đủ các màn ở mục 10, gồm lời bài hát và giao diện Đang phát mới (chủ dự án duyệt bản vẽ 25/12/2026). Đã chạy với server Navidrome thật trên iOS simulator. Chưa thử trên điện thoại Android thật: phát nền dài, Bluetooth, cuộc gọi; xem "Đạt khi" ở mục 13.
 
@@ -63,7 +65,7 @@ Không hiện nguồn chưa làm trong giao diện, kể cả dạng "sắp có"
 | State, DI | `flutter_riverpod ^3.5.0` | Quy ước chung |
 | Widget Material | `material_ui`, cùng phiên bản với `sinh_ton_mini` | Đang dùng ở `sinh_ton_mini` |
 | Cài đặt đơn giản | `shared_preferences` | Quy ước chung |
-| Phát nhạc | `just_audio ^0.10.6` | Đã dùng |
+| Phát nhạc | `just_audio 0.10.6`, bản riêng ở `packages/just_audio` (Media3 1.6.1) | Đã dùng. Những chỗ đã sửa ghi ở `RENOLATION.md` trong đó |
 | Phát nền, màn hình khóa | `audio_service ^0.18.19` | Đã dùng |
 | Phiên âm thanh, cuộc gọi, rút tai nghe | `audio_session ^0.2.4` | Đã dùng |
 | Cơ sở dữ liệu | `drift ^2.36.0` và gói đi kèm theo tài liệu của drift | Đã dùng |
@@ -189,7 +191,7 @@ Không cho bỏ qua lỗi chứng chỉ ở đợt 1.
 - Chuẩn bị trước bài kế để nối liền, không có khoảng lặng.
 - Mất mạng: phát hết phần đã đệm, rồi chuyển sang trạng thái chờ. Giữ vị trí, thử lại với khoảng cách tăng dần, tự phát tiếp khi có mạng. **Không tự nhảy bài.**
 - File lỗi hoặc server báo không có bài: báo ngắn rồi sang bài kế. Dừng sau 3 bài lỗi liên tiếp.
-- Bài DSD (`dsf`, `dff`) nằm trong máy: Android không phát được, nên giữ trong danh sách, báo một lần rồi nhảy tới bài phát được, không tính là bài lỗi. DSD trên server thì server đổi dạng.
+- Bài DSD (`dsf`, `dff`) nằm trong máy: tự giải mã, xem "DSD" bên dưới. Loại không đọc được (DFF nén DST, hơn 2 kênh, hơn DSD256) thì giữ trong danh sách, báo một lần rồi nhảy tới bài phát được, không tính là bài lỗi. DSD trên server thì nhờ server đổi dạng ngay từ đầu, vì file gốc quá nặng để phát qua mạng.
 - Rút tai nghe hoặc mất Bluetooth: tạm dừng. Cắm lại: **không tự phát**.
 - Cuộc gọi đến: tạm dừng, chỉ phát tiếp nếu trước đó đang phát.
 - Mở lại app: khôi phục hàng đợi và vị trí, ở trạng thái tạm dừng.
@@ -207,6 +209,22 @@ Không cho bỏ qua lỗi chứng chỉ ở đợt 1.
 - Tăng âm lượng tối đa 10 dB.
 - Làm đều âm lượng dùng `replayGain` của server và chỉ hạ xuống, để không vỡ tiếng. Bài không có số liệu giữ nguyên. Không bài nào có số liệu thì ẩn công tắc. Nhạc trong máy không có số liệu này.
 - Không có cài đặt riêng cho từng thiết bị nghe: `audio_session` chỉ liệt kê thiết bị đang nối, không cho biết tiếng đang ra thiết bị nào.
+
+**Tiếng ra 24-bit** (`High-resolution output`, mặc định tắt)
+
+- Tắt: tiếng ra 16-bit như just_audio gốc. Bật: gửi đủ 24-bit, đúng tần số của file, nếu máy có đường ra trực tiếp nhận số nguyên 32-bit (Android 12 trở lên); không có thì gửi số thực qua bộ trộn của máy.
+- Khi bật thì bộ chỉnh âm, tăng âm lượng, bỏ khoảng lặng và tốc độ phát không dùng được: khóa các nút và nói bằng một câu, giữ nguyên cài đặt cũ.
+- Kiểu tiếng ra chỉ đặt được lúc tạo bộ phát. Đổi công tắc thì `JustAudioEngine` thay bộ phát rồi mở lại đúng bài, đúng chỗ.
+- Máy từ chối định dạng thì tự về tiếng thường, phát tiếp, tắt công tắc và báo một câu. Không bao giờ để im tiếng.
+
+**DSD**
+
+- `DsdExtractor` đọc DSF và DFF không nén, mono hoặc stereo, DSD64 đến DSD256. `DsdDecimator` lọc và hạ xuống PCM 24-bit ở 176,4 hoặc 192 kHz.
+- Mức tối đa của DSD bằng mức tối đa của PCM để không vỡ tiếng, nên bài DSD nghe nhỏ hơn CD thu lớn chừng 6 dB.
+- Test bằng âm tự tạo: `./gradlew :just_audio:testDebugUnitTest` trong `android/`.
+- Danh sách bài lấy từ MediaStore. Android gốc không coi `dsf`, `dff` là nhạc nên có thể không liệt kê; HiBy R4 thì có.
+
+**Chi tiết bài:** `File` đọc từ phần đầu file. `Output` lấy từ luồng tiếng đang mở, chỉ cho bài đang phát; tiếng đi qua bộ trộn của máy thì chỉ ghi tần số, vì không biết số bit cuối.
 
 **Lượt nghe:** một bài được đếm khi nghe quá nửa. Lượt đếm trên máy cộng với lượt của server; lượt đã gửi lên server thì không cộng thêm ở máy.
 
@@ -234,7 +252,7 @@ Android cần quyền `WAKE_LOCK`, `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_MED
 | `Search` | 1 | Album, bài, ca sĩ; tìm trong máy nên chạy được offline | |
 | `Playlists` | 1 | Bốn ô danh sách tự động, rồi playlist của người dùng | Ẩn khối Import và Export |
 | `AutoPlaylists` | 1 | Favourites, Recently added (30 ngày), Most played (50 bài), Not played lately (hơn 6 tháng) | Bản vẽ ở canvas |
-| `Sound` | 1 | Công tắc, kiểu có sẵn, các dải, tăng âm lượng, làm đều âm lượng, bỏ khoảng lặng | Bản vẽ ở canvas. Không có dòng cài riêng từng thiết bị. Máy không hỗ trợ thì hiện một câu báo |
+| `Sound` | 1 | Công tắc, kiểu có sẵn, các dải, tăng âm lượng, làm đều âm lượng, bỏ khoảng lặng, tiếng ra 24-bit | Bản vẽ ở canvas, thêm công tắc `High-resolution output` (26/12/2026). Không có dòng cài riêng từng thiết bị. Máy không hỗ trợ thì hiện một câu báo |
 | `SongMenu` | 1 | Menu của mọi dòng bài hát và màn Đang phát, kèm chi tiết bài | Bản vẽ ở canvas |
 | `Playlist` | 1 | Bài trong playlist, thêm bài | Playlist chỉ đọc thì ẩn nút thêm |
 | `SelectSongs` | 1 | Chọn nhiều bài để thêm, phát kế tiếp hoặc tải | |

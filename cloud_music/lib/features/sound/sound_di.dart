@@ -2,12 +2,18 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/core_di.dart';
 import '../../core/storage/key_value_store.dart';
+import 'data/channel_sound_format.dart';
 import 'domain/equalizer.dart';
+import 'domain/sound_format.dart';
 import 'domain/sound_settings.dart';
 
 /// `bootstrap` hỏi máy rồi thay vào.
 final soundCapabilitiesProvider = Provider<SoundCapabilities>(
   (ref) => SoundCapabilities.none,
+);
+
+final soundFormatProvider = Provider<SoundFormatReader>(
+  (ref) => const ChannelSoundFormat(),
 );
 
 final soundProvider = NotifierProvider<SoundNotifier, SoundSettings>(
@@ -21,6 +27,7 @@ class SoundNotifier extends Notifier<SoundSettings> {
   static const _boost = 'sound.boost';
   static const _evenOut = 'sound.evenOut';
   static const _skipSilence = 'sound.skipSilence';
+  static const _highResolution = 'sound.highResolution';
 
   KeyValueStore get _store => ref.read(keyValueStoreProvider);
 
@@ -43,6 +50,9 @@ class SoundNotifier extends Notifier<SoundSettings> {
       ),
       evenOut: store.readBool(_evenOut, fallback: defaults.evenOut),
       skipSilence: store.readBool(_skipSilence, fallback: defaults.skipSilence),
+      highResolution:
+          ref.watch(soundCapabilitiesProvider).canUseHighResolution &&
+          store.readBool(_highResolution, fallback: defaults.highResolution),
     );
   }
 
@@ -91,6 +101,11 @@ class SoundNotifier extends Notifier<SoundSettings> {
   void setSkipSilence({required bool enabled}) {
     state = state.copyWith(skipSilence: enabled);
     _store.write(_skipSilence, enabled);
+  }
+
+  void setHighResolution({required bool enabled}) {
+    state = state.copyWith(highResolution: enabled);
+    _store.write(_highResolution, enabled);
   }
 
   /// Về đường phẳng và âm lượng gốc. Các công tắc giữ nguyên.
