@@ -11,5 +11,8 @@ class MainActivity : AudioServiceActivity() {
         if (!flutterEngine.plugins.has(LocalMusicPlugin::class.java)) {
             flutterEngine.plugins.add(LocalMusicPlugin())
         }
+        if (!flutterEngine.plugins.has(SoundPlugin::class.java)) {
+            flutterEngine.plugins.add(SoundPlugin())
+        }
     }
 }

@@ -15,6 +15,11 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.onAccent,
     required this.success,
     required this.error,
+    this.tileAmber = const Color(0xFFF2A33A),
+    this.onTileAmber = const Color(0xFF2A1206),
+    this.tileNavy = const Color(0xFF123B5D),
+    this.tileGreen = const Color(0xFF0F6B52),
+    this.onTileDeep = const Color(0xFFFFFFFF),
   });
 
   static const light = AppColors(
@@ -56,6 +61,13 @@ class AppColors extends ThemeExtension<AppColors> {
   final Color onAccent;
   final Color success;
   final Color error;
+
+  // Ô danh sách tự động, giống nhau ở hai theme.
+  final Color tileAmber;
+  final Color onTileAmber;
+  final Color tileNavy;
+  final Color tileGreen;
+  final Color onTileDeep;
 
   @override
   AppColors copyWith() => this;

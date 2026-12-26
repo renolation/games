@@ -132,7 +132,21 @@ void main() {
           ),
         );
     // Đưa file về đúng dạng của bản trước.
-    await old.customStatement('DROP TABLE track_lyrics');
+    for (final table in ['track_lyrics', 'favourites', 'play_stats']) {
+      await old.customStatement('DROP TABLE $table');
+    }
+    for (final column in [
+      old.tracks.genre,
+      old.tracks.addedAt,
+      old.tracks.trackGain,
+      old.tracks.trackPeak,
+      old.tracks.serverPlays,
+      old.tracks.serverPlayedAt,
+    ]) {
+      await old.customStatement(
+        'ALTER TABLE tracks DROP COLUMN ${column.name}',
+      );
+    }
     await old.customStatement('PRAGMA user_version = 1');
     await old.close();
 

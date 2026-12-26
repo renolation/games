@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/core_di.dart';
+import '../favourites/favourites_di.dart';
 import '../local_music/local_music_di.dart';
 import '../playlists/playlists_di.dart';
 import '../sources/sources_di.dart';
@@ -32,6 +33,7 @@ final librarySyncProvider = Provider<LibrarySync>((ref) {
     sourceOf: ref.watch(sourceOfProvider),
     writer: ref.watch(libraryWriterProvider),
     syncPlaylists: ref.watch(playlistRepositoryProvider).syncAccount,
+    syncFavourites: ref.watch(favouriteRepositoryProvider).syncAccount,
     now: ref.watch(clockProvider),
   );
   ref.onDispose(sync.dispose);
@@ -87,6 +89,9 @@ final songsProvider = StreamProvider<List<Track>>(
 );
 final songCountsProvider = StreamProvider<Map<String, int>>(
   (ref) => ref.watch(libraryRepositoryProvider).watchSongCounts(),
+);
+final hasGainProvider = StreamProvider<bool>(
+  (ref) => ref.watch(libraryRepositoryProvider).watchHasGain(),
 );
 final albumProvider = StreamProvider.autoDispose.family<Album?, MediaKey>(
   (ref, key) => ref.watch(libraryRepositoryProvider).watchAlbum(key),

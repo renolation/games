@@ -2,7 +2,10 @@ import 'dart:async';
 
 import 'package:just_audio/just_audio.dart';
 
+import '../../sound/domain/sound_output.dart';
+import '../../sound/domain/sound_settings.dart';
 import '../domain/audio_engine.dart';
+import 'just_audio_effects.dart';
 
 /// iOS mặc định đoán chỗ tua theo bitrate trung bình. FLAC có bitrate thay đổi
 /// nên tiếng lệch với thời gian hiển thị hàng chục giây. Chỉ bật chính xác cho
@@ -55,8 +58,17 @@ EngineFailure failureOf(int? code) => _networkErrorCodes.contains(code)
     ? EngineFailure.network
     : EngineFailure.other;
 
-class JustAudioEngine implements AudioEngine {
-  JustAudioEngine() {
+class JustAudioEngine implements AudioEngine, SoundOutput {
+  JustAudioEngine([SoundCapabilities sound = SoundCapabilities.none])
+    : _canSkipSilence = sound.canSkipSilence {
+    _attach(JustAudioEffects.of(sound));
+  }
+
+  void _attach(JustAudioEffects? effects) {
+    _effects = effects;
+    // Mặc định của just_audio: tự tạm dừng khi có cuộc gọi và khi rút tai nghe;
+    // chỉ tự phát lại sau cuộc gọi, không phát lại khi cắm tai nghe.
+    _player = AudioPlayer(audioPipeline: effects?.pipeline);
     _subscriptions
       ..add(
         _player.playerEventStream.listen((_) {
@@ -71,12 +83,21 @@ class JustAudioEngine implements AudioEngine {
         }),
       )
       ..add(_player.currentIndexStream.listen(_onIndex))
-      ..add(_player.errorStream.listen((e) => _fail(e.code)));
+      ..add(_player.errorStream.listen((e) => _fail(e.code)))
+      ..add(
+        // Phiên âm thanh mới thì bộ chỉnh âm được tạo lại với mức của máy.
+        _player.androidAudioSessionIdStream.distinct().listen(
+          (_) => unawaited(_effects?.reapply()),
+        ),
+      );
   }
 
-  // Mặc định của just_audio: tự tạm dừng khi có cuộc gọi và khi rút tai nghe;
-  // chỉ tự phát lại sau cuộc gọi, không phát lại khi cắm tai nghe.
-  final _player = AudioPlayer();
+  late AudioPlayer _player;
+
+  /// Null khi máy không có bộ chỉnh âm nào.
+  JustAudioEffects? _effects;
+  final bool _canSkipSilence;
+  SoundProfile _sound = const SoundProfile();
   final _subscriptions = <StreamSubscription<Object?>>[];
   final _statuses = StreamController<EngineStatus>.broadcast();
   final _advanced = StreamController<void>.broadcast();
@@ -146,10 +167,44 @@ class JustAudioEngine implements AudioEngine {
     } on PlayerException catch (error) {
       if (id == _loadId) _fail(error.code);
     } on Object {
-      if (id == _loadId) _fail();
+      if (id != _loadId) return;
+      if (_effects == null) return _fail();
+      // Lỗi không phải của bài hát: có thể máy không gắn được bộ chỉnh âm.
+      // Nhạc quan trọng hơn, nên bỏ chỉnh âm và mở lại.
+      await _dropEffects();
+      if (id == _loadId) return load(source, position: position, play: play);
     } finally {
       if (id == _loadId) _isLoading = false;
     }
+  }
+
+  Future<void> _dropEffects() async {
+    final (old, speed) = (_player, _player.speed);
+    for (final subscription in _subscriptions) {
+      await subscription.cancel();
+    }
+    _subscriptions.clear();
+    _attach(null);
+    unawaited(old.dispose().catchError((Object _) {}));
+    await _player.setSpeed(speed);
+    await applySound(_sound);
+  }
+
+  @override
+  Future<void> applySound(SoundProfile profile) async {
+    _sound = profile;
+    final player = _player;
+    try {
+      if (player.volume != profile.volume) {
+        await player.setVolume(profile.volume);
+      }
+      if (_canSkipSilence) {
+        await player.setSkipSilenceEnabled(profile.skipSilence);
+      }
+    } on Object {
+      // Máy không chịu thì thôi, nhạc vẫn phát như cũ.
+    }
+    await _effects?.apply(profile);
   }
 
   @override

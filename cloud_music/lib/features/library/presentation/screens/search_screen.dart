@@ -85,6 +85,10 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                   onChanged: ref.read(_queryProvider.notifier).set,
                   textInputAction: TextInputAction.search,
                   autocorrect: false,
+                  // Chạm kết quả thì cất bàn phím. Để ô này giữ con trỏ thì đóng
+                  // menu của bài là bàn phím bật lên lại.
+                  onTapOutside: (_) =>
+                      FocusManager.instance.primaryFocus?.unfocus(),
                   decoration: InputDecoration(
                     hintText: AppStrings.searchHint,
                     prefixIcon: const Icon(Icons.search_rounded),

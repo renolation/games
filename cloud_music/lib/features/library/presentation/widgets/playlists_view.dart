@@ -10,6 +10,7 @@ import '../../../../shared/widgets/cover_art.dart';
 import '../../../../shared/widgets/layout.dart';
 import '../../../playlists/domain/entities/playlist.dart';
 import '../../../playlists/playlists_di.dart';
+import '../../../playlists/presentation/widgets/auto_playlist_grid.dart';
 import '../../../sources/sources_di.dart';
 
 class PlaylistsView extends ConsumerWidget {
@@ -19,15 +20,25 @@ class PlaylistsView extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final playlists = ref.watch(playlistsProvider).value;
     if (playlists == null) return const LoadingView();
-    if (playlists.isEmpty) {
-      return const MessageView(body: AppStrings.emptyPlaylists);
-    }
-    return ListView.builder(
+    return CustomScrollView(
       key: const PageStorageKey('playlists'),
       physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.symmetric(vertical: 10),
-      itemCount: playlists.length,
-      itemBuilder: (context, index) => _PlaylistRow(playlists[index]),
+      slivers: [
+        const SliverToBoxAdapter(
+          child: SectionTitle(AppStrings.madeFromLibrary),
+        ),
+        const SliverToBoxAdapter(child: AutoPlaylistGrid()),
+        const SliverToBoxAdapter(child: SectionTitle(AppStrings.yourPlaylists)),
+        if (playlists.isEmpty)
+          const SliverToBoxAdapter(
+            child: MessageView(body: AppStrings.emptyPlaylists),
+          ),
+        SliverList.builder(
+          itemCount: playlists.length,
+          itemBuilder: (context, index) => _PlaylistRow(playlists[index]),
+        ),
+        const SliverToBoxAdapter(child: SizedBox(height: 10)),
+      ],
     );
   }
 }

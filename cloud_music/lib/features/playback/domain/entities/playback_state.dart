@@ -88,6 +88,11 @@ class TrackSkipped extends PlaybackNotice {
   final Track track;
 }
 
+/// Gặp bài DSD nằm trong máy. Chỉ báo một lần cho cả đoạn bài DSD liền nhau.
+class DsdSkipped extends PlaybackNotice {
+  const DsdSkipped();
+}
+
 /// Dừng hẳn vì nhiều bài liên tiếp không phát được.
 class PlaybackGaveUp extends PlaybackNotice {
   const PlaybackGaveUp();

@@ -18,7 +18,10 @@ final localMusicDeviceProvider = Provider<LocalMusicDevice>(
 const _enabledKey = 'local.enabled';
 const _askedKey = 'local.asked';
 const _lastScanKey = 'local.lastScanAt';
-const _fingerprintKey = 'local.fingerprint';
+
+/// Đổi tên khóa khi bản mới đọc thêm trường (lần này: thể loại, ngày thêm), để
+/// máy đã quét rồi cũng quét lại một lần.
+const _fingerprintKey = 'local.fingerprint.2';
 
 /// Tìm nguồn theo mã: server, hoặc nhạc trong máy khi công tắc đang bật.
 final sourceOfProvider = Provider<MusicSource? Function(String accountId)>((

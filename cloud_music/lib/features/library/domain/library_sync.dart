@@ -12,6 +12,7 @@ class LibrarySync {
     required this._sourceOf,
     required this._writer,
     required this._syncPlaylists,
+    required this._syncFavourites,
     required this._now,
   });
 
@@ -20,6 +21,7 @@ class LibrarySync {
   final MusicSource? Function(String accountId) _sourceOf;
   final LibraryWriter _writer;
   final Future<void> Function(String accountId) _syncPlaylists;
+  final Future<void> Function(String accountId) _syncFavourites;
   final DateTime Function() _now;
 
   final _statuses = <String, SyncStatus>{};
@@ -67,6 +69,7 @@ class LibrarySync {
         prune: songs > 0 || source.canBeEmpty,
       );
       await _syncPlaylists(accountId);
+      await _syncFavourites(accountId);
       _update(accountId, SyncStatus(songs: songs));
     } on SourceException catch (error) {
       _update(accountId, SyncStatus(songs: songs, error: error.kind));

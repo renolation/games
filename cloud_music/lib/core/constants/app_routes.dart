@@ -7,6 +7,7 @@ abstract final class AppRoutes {
   static const lyrics = '/lyrics';
   static const selectSongs = '/select-songs';
   static const settings = '/settings';
+  static const sound = '/sound';
   static const privacy = '/privacy';
 
   // Navigator trong từng tab, giữ thanh phát nhỏ.
@@ -14,4 +15,5 @@ abstract final class AppRoutes {
   static const album = 'album';
   static const artist = 'artist';
   static const playlist = 'playlist';
+  static const autoPlaylist = 'auto-playlist';
 }

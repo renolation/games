@@ -50,4 +50,8 @@ abstract interface class ServerSource implements MusicSource {
   Future<Lyrics?> fetchLyrics(Track track);
 
   Future<void> reportPlayed(String trackId, DateTime at);
+
+  /// Mọi bài đã gắn sao, kèm lúc gắn nếu server có ghi.
+  Future<Map<String, DateTime?>> fetchFavourites();
+  Future<void> setFavourite(String trackId, {required bool isFavourite});
 }

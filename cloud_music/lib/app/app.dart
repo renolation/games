@@ -42,6 +42,7 @@ class _MusicAppState extends ConsumerState<MusicApp> {
                 TrackSkipped(:final track) => AppStrings.skippedTrack(
                   track.title,
                 ),
+                DsdSkipped() => AppStrings.dsdNotSupported,
                 PlaybackGaveUp() => AppStrings.tooManyErrors,
               }),
             ),

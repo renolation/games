@@ -8,6 +8,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../shared/messages.dart';
 import '../../../../shared/track_actions.dart';
 import '../../../../shared/widgets/buttons.dart';
+import '../../../../shared/widgets/choice_chips.dart';
 import '../../../../shared/widgets/layout.dart';
 import '../../../local_music/local_music_di.dart';
 import '../../../local_music/presentation/widgets/local_music_intro.dart';
@@ -96,7 +97,9 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                   ),
               ],
             ),
-            _SectionChips(
+            ChoiceChips(
+              values: LibrarySection.values,
+              labelOf: (section) => section.label,
               selected: _section,
               onSelected: (section) => setState(() => _section = section),
             ),
@@ -143,45 +146,6 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
     await ref
         .read(playbackControllerProvider)
         .playTracks(songs, label: AppStrings.library, shuffle: true);
-  }
-}
-
-class _SectionChips extends StatelessWidget {
-  const _SectionChips({required this.selected, required this.onSelected});
-
-  final LibrarySection selected;
-  final ValueChanged<LibrarySection> onSelected;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.colors;
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      padding: const EdgeInsets.symmetric(horizontal: screenPadding),
-      child: Row(
-        spacing: 8,
-        children: [
-          for (final section in LibrarySection.values)
-            Semantics(
-              selected: section == selected,
-              child: TextButton(
-                onPressed: () => onSelected(section),
-                style: TextButton.styleFrom(
-                  shape: const StadiumBorder(),
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  backgroundColor: section == selected
-                      ? colors.text
-                      : colors.surfaceMuted,
-                  foregroundColor: section == selected
-                      ? colors.background
-                      : colors.text,
-                ),
-                child: Text(section.label),
-              ),
-            ),
-        ],
-      ),
-    );
   }
 }
 

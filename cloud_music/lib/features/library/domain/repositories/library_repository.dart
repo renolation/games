@@ -19,6 +19,15 @@ abstract interface class LibraryRepository {
   Stream<Map<String, int>> watchSongCounts();
 
   Future<List<Track>> artistTracks(String artistSortKey);
+
+  /// Ca sĩ của một bài. Null khi không có album nào của ca sĩ đó.
+  Future<Artist?> artistOf(Track track);
+
+  /// Bài cùng ca sĩ rồi tới bài cùng thể loại, mỗi nhóm xáo ngẫu nhiên.
+  Future<List<Track>> similarTracks(Track track, {required int limit});
+
+  /// Có bài nào kèm số liệu âm lượng để làm đều tiếng không.
+  Stream<bool> watchHasGain();
   Future<List<Track>> tracksByKeys(List<MediaKey> keys);
   Future<SearchResults> search(String query);
   Future<void> markAlbumPlayed(MediaKey key, DateTime at);

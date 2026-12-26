@@ -51,6 +51,8 @@ class _Library {
     'p1': (name: 'Demo playlist', songs: ['s0', 's9', 's18']),
   };
 
+  final starred = {'s2'};
+
   int get songCount => albums.length * _tracksPerAlbum;
 
   Map<String, Object> song(int index) {
@@ -71,6 +73,15 @@ class _Library {
       'contentType': 'audio/wav',
       'bitDepth': 16,
       'samplingRate': _sampleRate,
+      'genre': index.isEven ? 'Tones' : 'Beeps',
+      'created': album['created']!,
+      'replayGain': {'trackGain': -6.5 + index % 5, 'trackPeak': 0.9},
+      // Một nửa số bài chưa nghe lần nào.
+      if (index % 16 < 8) ...{
+        'playCount': 12 - index % 8,
+        'played': DateTime.utc(2025, 1 + index % 12, 3).toIso8601String(),
+      },
+      if (starred.contains('s$index')) 'starred': '2026-01-01T00:00:00Z',
     };
   }
 
@@ -117,6 +128,21 @@ Future<void> _handle(HttpRequest request, _Library library) async {
       return _bytes(request, _cover(int.parse(id.substring(2))), 'image/bmp');
     case 'ping' || 'scrobble':
       return _reply(request, {});
+    case 'star':
+      library.starred.add(id);
+      return _reply(request, {});
+    case 'unstar':
+      library.starred.remove(id);
+      return _reply(request, {});
+    case 'getStarred2':
+      return _reply(request, {
+        'starred2': {
+          'song': [
+            for (final id in library.starred)
+              library.song(int.parse(id.substring(1))),
+          ],
+        },
+      });
     case 'getOpenSubsonicExtensions':
       return _reply(request, {
         'openSubsonicExtensions': [

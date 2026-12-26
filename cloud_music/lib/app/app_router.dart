@@ -11,11 +11,14 @@ import '../features/library/presentation/screens/search_screen.dart';
 import '../features/playback/presentation/screens/lyrics_screen.dart';
 import '../features/playback/presentation/screens/player_screen.dart';
 import '../features/playback/presentation/screens/queue_screen.dart';
+import '../features/playlists/domain/entities/auto_playlist.dart';
 import '../features/playlists/domain/entities/playlist.dart';
+import '../features/playlists/presentation/screens/auto_playlist_screen.dart';
 import '../features/playlists/presentation/screens/playlist_screen.dart';
 import '../features/playlists/presentation/screens/select_songs_screen.dart';
 import '../features/settings/presentation/screens/privacy_screen.dart';
 import '../features/settings/presentation/screens/settings_screen.dart';
+import '../features/sound/presentation/screens/sound_screen.dart';
 import '../features/sources/presentation/screens/connect_screen.dart';
 import '../features/sources/presentation/screens/sources_screen.dart';
 import '../shared/tab_navigation.dart';
@@ -30,6 +33,7 @@ Route<void> onGenerateRootRoute(RouteSettings settings) {
     AppRoutes.lyrics => const LyricsScreen(),
     AppRoutes.selectSongs => SelectSongsScreen(settings.arguments! as Playlist),
     AppRoutes.settings => const SettingsScreen(),
+    AppRoutes.sound => const SoundScreen(),
     AppRoutes.privacy => const PrivacyScreen(),
     _ => const Shell(),
   };
@@ -59,6 +63,9 @@ Route<void> onGenerateTabRoute(AppTab tab, RouteSettings settings) {
     AppRoutes.album => AlbumScreen(settings.arguments! as MediaKey),
     AppRoutes.artist => ArtistScreen(settings.arguments! as Artist),
     AppRoutes.playlist => PlaylistScreen(settings.arguments! as MediaKey),
+    AppRoutes.autoPlaylist => AutoPlaylistScreen(
+      settings.arguments! as AutoPlaylist,
+    ),
     _ => switch (tab) {
       AppTab.library => const LibraryScreen(),
       AppTab.search => const SearchScreen(),

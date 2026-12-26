@@ -364,6 +364,74 @@ void main() {
     });
   });
 
+  group('bài DSD trong máy', () {
+    List<Track> queue(String kinds) => [
+      for (final (i, kind) in kinds.split('').indexed)
+        track('$i', suffix: kind == 'd' ? 'dsf' : 'flac'),
+    ];
+
+    void runLocal(
+      String kinds,
+      void Function(FakeAsync async, PlaybackController player) body, {
+      int startAt = 0,
+    }) => run((async, player) {
+      resolver.downloaded.addAll([for (var i = 0; i < kinds.length; i++) '$i']);
+      player.playTracks(queue(kinds), startAt: startAt);
+      async.flushMicrotasks();
+      body(async, player);
+    });
+
+    test('bỏ qua hơn ba bài liền, báo một lần, không gọi bộ phát', () {
+      runLocal('dddddf', (async, player) {
+        expect(current(player), '5');
+        expect(player.state.phase, PlayPhase.playing);
+        expect(notices.single, isA<DsdSkipped>());
+        expect(engine.loads.single.source, Uri.parse('file:///5'));
+      });
+    });
+
+    test('hết bài thì tự qua bài DSD, không đưa nó vào bộ phát', () {
+      runLocal('fdf', (async, player) {
+        expect(engine.next, isNull);
+        engine.emit(EnginePhase.completed);
+        async.flushMicrotasks();
+        expect(current(player), '2');
+        expect(player.state.phase, PlayPhase.playing);
+      });
+    });
+
+    test('cả hàng đợi là DSD và đang lặp thì dừng ở bài đã chọn', () {
+      runLocal('dddd', startAt: 1, (async, player) {
+        player.cycleRepeat();
+        async.flushMicrotasks();
+        player.play();
+        async.flushMicrotasks();
+        expect(current(player), '1');
+        expect(player.state.phase, PlayPhase.paused);
+        expect(engine.loads, isEmpty);
+        expect(notices, everyElement(isA<DsdSkipped>()));
+      });
+    });
+
+    test('bấm lùi thì nhảy qua bài DSD', () {
+      runLocal('fddf', startAt: 3, (async, player) {
+        player.skipPrevious();
+        async.flushMicrotasks();
+        expect(current(player), '0');
+      });
+    });
+
+    test('DSD trên server thì vẫn nhờ server đổi dạng', () {
+      run((async, player) {
+        engine.failsOn = (uri) => uri.path == '/0';
+        player.playTracks(queue('df'));
+        async.flushMicrotasks();
+        expect(engine.loads.last.source, Uri.parse('https://x/0.mp3'));
+        expect(notices, isEmpty);
+      });
+    });
+  });
+
   test('bài không còn nguồn phát cũng bị bỏ qua', () {
     run((async, player) {
       resolver.missing.add('0');

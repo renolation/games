@@ -25,6 +25,7 @@ void main() {
     sync = LibrarySync(
       sourceOf: (id) => id == 'a' ? server : null,
       writer: library,
+      syncFavourites: (_) async {},
       syncPlaylists: playlists.syncAccount,
       now: () => DateTime(2026),
     );

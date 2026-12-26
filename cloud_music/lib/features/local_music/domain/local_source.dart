@@ -73,6 +73,8 @@ class LocalSource implements MusicSource {
     sampleRate: song.sampleRate,
     bitRate: song.bitRate,
     sizeBytes: song.sizeBytes,
+    genre: song.genre,
+    addedAt: song.addedAt,
     // Một ảnh cho cả album. File không có tag bị Android gom theo thư mục, các
     // bài không liên quan gì nhau nên mỗi bài một ảnh.
     coverId: album == null || _isUntagged(song) ? coverIdOf(song) : album.cover,

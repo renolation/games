@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -40,21 +42,23 @@ class _ShellState extends ConsumerState<Shell> {
       child: Scaffold(
         // Bàn phím che thanh phát nhỏ, không đẩy nó lên giữa màn hình.
         resizeToAvoidBottomInset: false,
-        body: IndexedStack(
-          index: tab.index,
-          children: [
-            for (final item in AppTab.values)
-              if (_opened.contains(item))
-                HeroControllerScope.none(
-                  child: Navigator(
-                    key: notifier.navigators[item],
-                    onGenerateRoute: (settings) =>
-                        onGenerateTabRoute(item, settings),
-                  ),
-                )
-              else
-                const SizedBox.shrink(),
-          ],
+        body: _KeyboardAboveBars(
+          child: IndexedStack(
+            index: tab.index,
+            children: [
+              for (final item in AppTab.values)
+                if (_opened.contains(item))
+                  HeroControllerScope.none(
+                    child: Navigator(
+                      key: notifier.navigators[item],
+                      onGenerateRoute: (settings) =>
+                          onGenerateTabRoute(item, settings),
+                    ),
+                  )
+                else
+                  const SizedBox.shrink(),
+            ],
+          ),
         ),
         bottomNavigationBar: Column(
           mainAxisSize: MainAxisSize.min,
@@ -66,6 +70,31 @@ class _ShellState extends ConsumerState<Shell> {
       ),
     );
   }
+}
+
+/// Bàn phím che luôn thanh phát nhỏ và thanh điều hướng, nên các màn trong tab
+/// chỉ mất phần bàn phím cao hơn hai thanh đó. Không trừ đi thì mỗi màn chừa
+/// chỗ hai lần và vùng kết quả tìm kiếm gần như biến mất.
+class _KeyboardAboveBars extends StatelessWidget {
+  const _KeyboardAboveBars({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) {
+      final media = MediaQuery.of(context);
+      final bars = media.size.height - box.maxHeight;
+      return MediaQuery(
+        data: media.copyWith(
+          viewInsets: media.viewInsets.copyWith(
+            bottom: max(0, media.viewInsets.bottom - bars),
+          ),
+        ),
+        child: child,
+      );
+    },
+  );
 }
 
 class _TabBar extends StatelessWidget {

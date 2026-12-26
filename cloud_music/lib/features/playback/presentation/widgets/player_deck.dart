@@ -8,6 +8,7 @@ import '../../../../core/constants/app_strings.dart';
 import '../../../../core/core_di.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../shared/widgets/buttons.dart';
+import '../../../sound/sound_di.dart';
 import '../../domain/entities/play_queue.dart';
 import '../../domain/entities/playback_state.dart';
 import '../../playback_di.dart';
@@ -230,6 +231,15 @@ class _ExtrasRow extends ConsumerWidget {
                 ),
           isOn: state.speed != 1,
           onPressed: () => showSpeedSheet(context),
+        ),
+        button(
+          label: AppStrings.soundAndEqualizer,
+          icon: const Icon(Icons.tune_rounded),
+          isOn:
+              ref.watch(soundProvider.select((s) => s.isEqualizerOn)) &&
+              ref.watch(soundCapabilitiesProvider).equalizer != null,
+          onPressed: () =>
+              unawaited(Navigator.of(context).pushNamed(AppRoutes.sound)),
         ),
         button(
           label: AppStrings.queue,

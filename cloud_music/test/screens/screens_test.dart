@@ -70,6 +70,43 @@ void main() {
     await app.stop();
   });
 
+  testWidgets('bàn phím mở: kết quả tìm kiếm xuống sát mép bàn phím', (
+    tester,
+  ) async {
+    final app = AppHarness(tester);
+    await app.start(size: const Size(400, 711));
+    await app.tap(find.byTooltip(AppStrings.shuffleAll));
+    await app.tap(find.text(AppStrings.search).last);
+    await tester.enterText(find.byType(TextField), 'harb');
+    tester.view.viewInsets = FakeViewPadding(
+      bottom: 300 * tester.view.devicePixelRatio,
+    );
+    addTearDown(tester.view.resetViewInsets);
+    await app.settleAll();
+    final results = tester.getRect(find.byType(Scrollable).hitTestable().last);
+    expect(results.bottom, closeTo(711 - 300, 1));
+    await app.stop();
+  });
+
+  testWidgets('đóng menu của bài thì bàn phím không tự bật lại', (
+    tester,
+  ) async {
+    final app = AppHarness(tester);
+    await app.start();
+    await app.tap(find.text(AppStrings.search).last);
+    await app.tap(find.byType(TextField));
+    await tester.enterText(find.byType(TextField), 'pilot');
+    await tester.pump(const Duration(milliseconds: 200));
+    await app.settleAll();
+    expect(tester.testTextInput.isVisible, isTrue);
+    await app.tap(find.byTooltip(AppStrings.more).first);
+    await tester.tapAt(const Offset(200, 20));
+    await app.settleAll();
+    expect(find.text(AppStrings.playNext), findsNothing);
+    expect(tester.testTextInput.isVisible, isFalse);
+    await app.stop();
+  });
+
   testWidgets('nút dừng và phát trên thanh nhỏ', (tester) async {
     final app = AppHarness(tester);
     await app.start();

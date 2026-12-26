@@ -247,6 +247,19 @@ class SubsonicSource implements ServerSource {
     {'id': trackId, 'time': at.millisecondsSinceEpoch, 'submission': true},
   );
 
+  @override
+  Future<Map<String, DateTime?>> fetchFavourites() async {
+    final response = await _client.call('getStarred2');
+    return {
+      for (final song in _list(_map(response['starred2'])['song']))
+        ?_string(song['id']): _time(song['starred']),
+    };
+  }
+
+  @override
+  Future<void> setFavourite(String trackId, {required bool isFavourite}) =>
+      _client.call(isFavourite ? 'star' : 'unstar', {'id': trackId});
+
   Album? _album(Json json) {
     final id = _string(json['id']);
     if (id == null) return null;
@@ -256,7 +269,7 @@ class SubsonicSource implements ServerSource {
       artist: _string(json['displayArtist']) ?? _string(json['artist']) ?? '',
       year: _positive(json['year']),
       coverId: _string(json['coverArt']),
-      addedAt: DateTime.tryParse(_string(json['created']) ?? ''),
+      addedAt: _time(json['created']),
     );
   }
 
@@ -265,6 +278,7 @@ class SubsonicSource implements ServerSource {
     if (id == null || json['isDir'] == true || json['isVideo'] == true) {
       return null;
     }
+    final gain = _map(json['replayGain']);
     return Track(
       key: MediaKey(accountId, id),
       title: _string(json['title']) ?? '',
@@ -280,6 +294,12 @@ class SubsonicSource implements ServerSource {
       bitRate: _positive(json['bitRate']),
       sizeBytes: _positive(json['size']),
       coverId: _string(json['coverArt']),
+      genre: _string(json['genre']),
+      addedAt: _time(json['created']),
+      gain: _number(gain['trackGain']),
+      peak: _number(gain['trackPeak']),
+      serverPlays: _positive(json['playCount']),
+      serverPlayedAt: _time(json['played']),
     );
   }
 
@@ -320,6 +340,14 @@ class SubsonicSource implements ServerSource {
   static String? _string(Object? value) => switch (value) {
     final String text when text.isNotEmpty => text,
     final num number => '$number',
+    _ => null,
+  };
+
+  static DateTime? _time(Object? value) =>
+      DateTime.tryParse(_string(value) ?? '');
+
+  static double? _number(Object? value) => switch (value) {
+    final num number when number.isFinite => number.toDouble(),
     _ => null,
   };
 

@@ -165,6 +165,62 @@ class DriftLibraryRepository implements LibraryRepository, LibraryWriter {
   }
 
   @override
+  Future<Artist?> artistOf(Track track) async {
+    // Ca sĩ trong thư viện gom theo album artist. Bài trong album tuyển tập
+    // thì ưu tiên ca sĩ của chính bài đó, không có mới lấy của album.
+    final albumKey = track.albumKey;
+    final album = albumKey == null ? null : await watchAlbum(albumKey).first;
+    for (final name in {track.artist, ?album?.artist}) {
+      if (name.isEmpty) continue;
+      final found = await _artists(
+        where: 'a.artist_sort = ?',
+        args: [sortKeyOf(name)],
+      ).getSingleOrNull();
+      if (found != null) return found;
+    }
+    return null;
+  }
+
+  @override
+  Future<List<Track>> similarTracks(Track track, {required int limit}) async {
+    Future<List<Track>> pick(Expression<bool> Function($TracksTable t) where) =>
+        (_db.select(_db.tracks)
+              ..where(
+                (t) =>
+                    where(t) &
+                    (t.accountId.equals(track.key.accountId) &
+                            t.remoteId.equals(track.key.id))
+                        .not(),
+              )
+              ..orderBy([(_) => OrderingTerm.random()])
+              ..limit(limit))
+            .map((r) => r.toTrack())
+            .get();
+
+    final genre = track.genre;
+    final byArtist = track.artist.isEmpty
+        ? const <Track>[]
+        : await pick((t) => t.artist.equals(track.artist));
+    final byGenre = genre == null || byArtist.length >= limit
+        ? const <Track>[]
+        : await pick(
+            (t) =>
+                t.genre.lower().equals(genre.toLowerCase()) &
+                t.artist.equals(track.artist).not(),
+          );
+    return [...byArtist, ...byGenre].take(limit).toList();
+  }
+
+  @override
+  Stream<bool> watchHasGain() => _db
+      .customSelect(
+        'SELECT EXISTS(SELECT 1 FROM tracks WHERE track_gain IS NOT NULL) AS e',
+        readsFrom: {_db.tracks},
+      )
+      .map((row) => row.read<bool>('e'))
+      .watchSingle();
+
+  @override
   Future<List<Track>> tracksByKeys(List<MediaKey> keys) async {
     final idsByAccount = <String, Set<String>>{};
     for (final key in keys) {
@@ -321,6 +377,13 @@ class DriftLibraryRepository implements LibraryRepository, LibraryWriter {
         bitRate: Value(track.bitRate),
         sizeBytes: Value(track.sizeBytes),
         coverId: Value(track.coverId),
+        genre: Value(track.genre),
+        addedAt: Value(track.addedAt),
+        trackGain: Value(track.gain),
+        trackPeak: Value(track.peak),
+        // Server không gửi số lượt nghe thì giữ số đang có.
+        serverPlays: Value.absentIfNull(track.serverPlays),
+        serverPlayedAt: Value.absentIfNull(track.serverPlayedAt),
         syncRun: run,
       );
       batch.insert(_db.tracks, row, onConflict: DoUpdate((_) => row));

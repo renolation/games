@@ -6,7 +6,9 @@ import 'package:cloud_music/features/lyrics/domain/entities/lyrics.dart';
 import 'package:cloud_music/features/playback/domain/audio_engine.dart';
 import 'package:cloud_music/features/playback/playback_di.dart';
 import 'package:cloud_music/features/playback/presentation/widgets/seek_bar.dart';
+import 'package:cloud_music/features/playlists/domain/entities/auto_playlist.dart';
 import 'package:cloud_music/features/playlists/playlists_di.dart';
+import 'package:cloud_music/features/playlists/presentation/widgets/auto_playlist_style.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart' hide EnginePhase;
 import 'package:material_ui/material_ui.dart';
@@ -114,8 +116,27 @@ void testTour(
     await app.tap(find.byTooltip(AppStrings.close).last);
     await app.tap(find.byTooltip(AppStrings.more).last);
     await shoot('05-actions');
+    await tester.ensureVisible(find.text(AppStrings.songDetails));
+    await app.tap(find.text(AppStrings.songDetails));
+    await shoot('05-details');
     await tester.tapAt(const Offset(20, 20));
     await app.settleAll();
+    await app.tap(find.byTooltip(AppStrings.addFavourite));
+    expect(app.server.starCalls, [('0-1', true)]);
+    await shoot('05-player-favourite');
+    await tester.ensureVisible(find.byTooltip(AppStrings.soundAndEqualizer));
+    await app.tap(find.byTooltip(AppStrings.soundAndEqualizer));
+    await shoot('05-sound-off');
+    await app.tap(find.text(AppStrings.presetBass));
+    await shoot('05-sound');
+    await tester.scrollUntilVisible(
+      find.text(AppStrings.skipSilence),
+      120,
+      scrollable: find.byType(Scrollable).hitTestable().first,
+    );
+    await app.settleAll();
+    await shoot('05-sound-end');
+    await app.tap(find.byTooltip(AppStrings.back).last);
     await tester.ensureVisible(find.byTooltip(AppStrings.queue));
     await app.tap(find.byTooltip(AppStrings.queue));
     await shoot('06-queue');
@@ -167,6 +188,18 @@ void testTour(
     await shoot('15-songs');
     await app.tap(find.text(AppStrings.playlists));
     await shoot('16-playlists');
+    for (final (i, list) in AutoPlaylist.values.indexed) {
+      await tester.ensureVisible(find.text(list.title));
+      await app.tap(find.text(list.title));
+      await shoot('16-auto-$i');
+      await app.tap(find.byTooltip(AppStrings.back));
+    }
+    await tester.dragUntilVisible(
+      find.text('Sunday drive'),
+      find.byType(CustomScrollView).hitTestable().first,
+      const Offset(0, -80),
+    );
+    await app.settleAll();
     await app.tap(find.text('Sunday drive'));
     await shoot('17-playlist');
     await app.tap(find.text(AppStrings.addSongs));

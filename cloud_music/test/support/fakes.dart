@@ -32,6 +32,11 @@ Track track(
   String? suffix,
   int? bitDepth,
   int? sampleRate,
+  String? genre,
+  DateTime? added,
+  double? gain,
+  int? serverPlays,
+  DateTime? serverPlayed,
 }) => Track(
   key: MediaKey(account, id),
   title: title ?? 'Song $id',
@@ -46,6 +51,11 @@ Track track(
   suffix: suffix,
   bitDepth: bitDepth,
   sampleRate: sampleRate,
+  genre: genre,
+  addedAt: added,
+  gain: gain,
+  serverPlays: serverPlays,
+  serverPlayedAt: serverPlayed,
 );
 
 Album album(
@@ -247,8 +257,38 @@ class FakeServer implements ServerSource {
     return lyrics[track.key.id];
   }
 
+  /// Lượt nghe đã nhận, theo id bài.
+  final played = <String>[];
+
   @override
-  Future<void> reportPlayed(String trackId, DateTime at) async {}
+  Future<void> reportPlayed(String trackId, DateTime at) async {
+    if (!isReachable) throw const SourceException(SourceErrorKind.unreachable);
+    played.add(trackId);
+  }
+
+  final starred = <String, DateTime?>{};
+
+  /// Mọi lệnh gắn hoặc bỏ sao đã nhận.
+  final starCalls = <(String, bool)>[];
+
+  /// Chặn trước khi trả lời, để bấm thêm trong lúc đang gửi.
+  Future<void>? starGate;
+
+  @override
+  Future<Map<String, DateTime?>> fetchFavourites() async {
+    final answer = {...starred};
+    await starGate;
+    if (!isReachable) throw const SourceException(SourceErrorKind.unreachable);
+    return answer;
+  }
+
+  @override
+  Future<void> setFavourite(String trackId, {required bool isFavourite}) async {
+    starCalls.add((trackId, isFavourite));
+    await starGate;
+    if (!isReachable) throw const SourceException(SourceErrorKind.unreachable);
+    isFavourite ? starred[trackId] = null : starred.remove(trackId);
+  }
 }
 
 LocalSong localSong(

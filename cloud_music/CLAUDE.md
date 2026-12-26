@@ -12,6 +12,8 @@ Bản vẽ: `docs/blueprint/light/` và `docs/blueprint/dark/`, cùng tên file.
 
 Dấu **[đề xuất]** nghĩa là chủ dự án chưa xác nhận. Hỏi lại trước khi code phần đó.
 
+**Trạng thái 26/12/2026:** bản 1.0.0 (4) thêm bộ chỉnh âm, yêu thích, menu bài hát và danh sách tự động, mới có trong máy, chưa đưa lên Play. Trên máy ảo Android đã thử: xin quyền, quét nhạc, phát, bộ chỉnh âm, nâng cấp từ bản (3) giữ đủ dữ liệu.
+
 **Trạng thái 25/12/2026:** code đợt 1 đã đủ các màn ở mục 10, gồm lời bài hát và giao diện Đang phát mới (chủ dự án duyệt bản vẽ 25/12/2026). Đã chạy với server Navidrome thật trên iOS simulator. Chưa thử trên điện thoại Android thật: phát nền dài, Bluetooth, cuộc gọi; xem "Đạt khi" ở mục 13.
 
 Chạy thử không cần server thật: `dart run tool/mock_server.dart`, đăng nhập `demo` / `demo`, máy ảo Android dùng địa chỉ `http://10.0.2.2:4533`. Sửa bảng drift thì chạy lại `dart run build_runner build`.
@@ -46,9 +48,9 @@ Lý do: review 1 đến 3 sao của CloudBeats và CloudPlayer chê nhiều nh�
 | 2 | Jellyfin, Emby, Plex | Nguồn đã chốt, thứ tự [đề xuất] |
 | 3 | Dropbox, pCloud, Box, Google Drive | Nguồn đã chốt, thứ tự [đề xuất] |
 
-**Có trong đợt 1:** nghe nhạc trong máy không cần server, kết nối nhiều server, đồng bộ thư viện, duyệt, tìm kiếm, phát nền, hàng đợi, playlist, tải offline, hẹn giờ tắt, tốc độ phát, theme sáng và tối, lời bài hát (thêm 24/12/2026).
+**Có trong đợt 1:** nghe nhạc trong máy không cần server, kết nối nhiều server, đồng bộ thư viện, duyệt, tìm kiếm, phát nền, hàng đợi, playlist, tải offline, hẹn giờ tắt, tốc độ phát, theme sáng và tối, lời bài hát (thêm 24/12/2026), bộ chỉnh âm, yêu thích, menu bài hát, danh sách tự động (thêm 26/12/2026).
 
-**Không làm trong đợt 1:** chọn thư mục để quét (app lấy mọi bài hệ thống biết), OAuth, nhập và xuất M3U [đề xuất dời, vì playlist đã nằm trên server], Android Auto, Chromecast, equalizer, sửa tag, sửa hoặc tìm lời trên mạng, podcast, video, phát bit-perfect ra DAC.
+**Không làm trong đợt 1:** chọn thư mục để quét (app lấy mọi bài hệ thống biết), OAuth, nhập và xuất M3U [đề xuất dời, vì playlist đã nằm trên server], Android Auto, Chromecast, cài âm thanh riêng cho từng thiết bị, chuyển bài chồng tiếng, widget, sửa tag, sửa hoặc tìm lời trên mạng, podcast, video, phát bit-perfect ra DAC.
 
 Không hiện nguồn chưa làm trong giao diện, kể cả dạng "sắp có".
 
@@ -83,7 +85,9 @@ Drift sinh code bằng `build_runner`. Đây là ngoại lệ duy nhất; provid
 | `local_music` | `LocalMusicDevice`, `LocalSource`, trạng thái quyền và công tắc | Kênh gọi sang Kotlin/Swift, màn xin quyền và máy trống, dòng This phone ở màn Nguồn |
 | `playback` | Hàng đợi, trộn, lặp, luật chờ mạng, hẹn giờ tắt | `AudioHandler`, `just_audio`, màn Đang phát, Hàng đợi, thanh phát nhỏ |
 | `lyrics` | `Lyrics`, dòng đang hát | Lấy lời từ server, lưu trong máy. Màn Lời nằm ở `playback` |
-| `playlists` | `Playlist`, luật chọn nhiều bài | Đồng bộ playlist với server, các màn playlist |
+| `playlists` | `Playlist`, `AutoPlaylist`, luật chọn nhiều bài | Đồng bộ playlist với server, đếm lượt nghe, các màn playlist và danh sách tự động |
+| `favourites` | `FavouriteRepository` | Bài của server gửi `star`/`unstar`, lỗi thì trả lại như cũ. Nút tim ở `lib/shared/` |
+| `sound` | `EqualizerCurve`, `SoundSettings`, `SoundOutput` | Hỏi khả năng của máy, lưu cài đặt, màn Sound. Gắn vào bộ phát ở `playback/data/just_audio_effects.dart` |
 | `downloads` | Trạng thái tải, luật Wi-Fi, luật kiểm tra file | Bộ tải, màn Downloads |
 | `settings` | Theme, tùy chọn phát và tải | Lưu trữ, màn Cài đặt |
 
@@ -122,6 +126,7 @@ Nguồn: [Navidrome](https://www.navidrome.org/docs/developers/subsonic-api), [O
 | Ảnh bìa | `getCoverArt` | Giới hạn số ảnh tải cùng lúc, có cache |
 | Playlist | `getPlaylists`, `getPlaylist`, `createPlaylist`, `updatePlaylist`, `deletePlaylist` | Chỉ chủ playlist hoặc admin sửa được. Smart playlist chỉ đọc |
 | Lời bài hát | `getLyricsBySongId`, dự phòng `getLyrics` | Ưu tiên bản có thời gian. Server cũ không có lệnh đầu thì dùng lệnh sau, chỉ có lời thường |
+| Yêu thích | `getStarred2`, `star`, `unstar` | Chỉ cho bài hát, không cho album và ca sĩ |
 | Ghi nhận đã nghe | `scrobble` | Mặc định tắt, bật trong Cài đặt |
 
 Không dùng: `search` (Navidrome đã bỏ), duyệt theo thư mục (Navidrome chỉ giả lập, nên **ẩn nút Folders** ở đợt 1).
@@ -144,6 +149,7 @@ Không cho bỏ qua lỗi chứng chỉ ở đợt 1.
 - **Chỉ đọc.** Không có lệnh nào ghi hay xóa file của người dùng.
 - Android: `LocalMusicPlugin.kt` đọc MediaStore, theo trang 500 bài, ngoài luồng chính. Lấy file có `is_music` và dài từ 30 giây. Cột `album_artist`, `disc_number`, `bitrate`, `generation_modified` cần API 30; `samplerate`, `bits_per_sample` cần API 36.
 - Quyền: `READ_MEDIA_AUDIO`, và `READ_EXTERNAL_STORAGE` với `maxSdkVersion 32`. Không xin quyền ảnh, video hay quản lý mọi file.
+- Ảnh bìa: Android tự lấy ảnh trong file hoặc cạnh file. Không được thì app tìm `cover`, `folder`, `front` trong thư mục bài hát và thư mục con `Artwork`, bỏ qua file `._*` của macOS. Phần app tự tìm chỉ chạy tới Android 12, vì từ Android 13 cần quyền ảnh mà app không xin.
 - iOS chỉ để xem thử: quét thư mục Documents của app, chép nhạc vào bằng app Files.
 - Công tắc `This phone` ở màn Nguồn: chưa có server thì bật sẵn và hỏi quyền **một lần** lúc mở app đầu tiên. Người đã có server khi cập nhật thì tắt sẵn, không hỏi.
 - Quét lại khi mở app và khi quay lại app, chỉ khi dấu của MediaStore đổi; hoặc khi người dùng bấm `Scan again`.
@@ -159,12 +165,15 @@ Không cho bỏ qua lỗi chứng chỉ ở đợt 1.
 |---|---|
 | `accounts` | id, type, name, baseUrl, userName, lastSyncAt |
 | `albums` | accountId, remoteId, title, albumArtist, year, coverId, addedAt |
-| `tracks` | accountId, remoteId, albumId, title, artist, discNo, trackNo, durationMs, suffix, bitDepth, sampleRate, sizeBytes, coverId |
+| `tracks` | accountId, remoteId, albumId, title, artist, discNo, trackNo, durationMs, suffix, bitDepth, sampleRate, sizeBytes, coverId, genre, addedAt, trackGain, trackPeak, serverPlays, serverPlayedAt |
+| `favourites` | accountId, trackId, addedAt |
+| `play_stats` | accountId, trackId, số lượt nghe trên máy, lần nghe cuối |
 | `playlists`, `playlist_tracks` | accountId, remoteId, name, readOnly; vị trí trong playlist |
 | `downloads` | track, trạng thái, đường dẫn, số byte, lỗi |
 | `track_lyrics` | track, nội dung (null là bài không có lời), lúc hỏi server |
 | `playback_state` | Hàng đợi, bài hiện tại, vị trí, trộn, lặp |
 
+- Bảng đang ở phiên bản 3. Đổi bảng thì tăng `schemaVersion`, viết bước nâng cấp chỉ thêm chứ không dựng lại, và thêm test như `test/core/database_migration_test.dart`.
 - Không có bảng ca sĩ: danh sách ca sĩ gom từ album artist của `albums`.
 - Mật khẩu và API key chỉ nằm trong secure storage, theo `accountId`.
 - Trường server không trả (ví dụ `bitDepth`) để null và ẩn khỏi giao diện, không đoán.
@@ -179,6 +188,7 @@ Không cho bỏ qua lỗi chứng chỉ ở đợt 1.
 - Chuẩn bị trước bài kế để nối liền, không có khoảng lặng.
 - Mất mạng: phát hết phần đã đệm, rồi chuyển sang trạng thái chờ. Giữ vị trí, thử lại với khoảng cách tăng dần, tự phát tiếp khi có mạng. **Không tự nhảy bài.**
 - File lỗi hoặc server báo không có bài: báo ngắn rồi sang bài kế. Dừng sau 3 bài lỗi liên tiếp.
+- Bài DSD (`dsf`, `dff`) nằm trong máy: Android không phát được, nên giữ trong danh sách, báo một lần rồi nhảy tới bài phát được, không tính là bài lỗi. DSD trên server thì server đổi dạng.
 - Rút tai nghe hoặc mất Bluetooth: tạm dừng. Cắm lại: **không tự phát**.
 - Cuộc gọi đến: tạm dừng, chỉ phát tiếp nếu trước đó đang phát.
 - Mở lại app: khôi phục hàng đợi và vị trí, ở trạng thái tạm dừng.
@@ -187,6 +197,17 @@ Không cho bỏ qua lỗi chứng chỉ ở đợt 1.
 - Giới hạn trên iOS: bài FLAC phát thẳng từ server có thể tua sai chỗ hoặc hết bài sớm, vì iOS đoán vị trí theo bitrate trung bình. Bài đã tải thì tua đúng. Khi iOS bỏ dở ngay sau chỗ tua, app phát lại bài đó từ đầu, không nhảy sang bài kế. Chỗ tua lệch thì không sửa vì chỉ phát hành Android; Android dùng ExoPlayer, chưa thử tua FLAC trên máy thật.
 - Hẹn giờ tắt: 15, 30, 45, 60 phút hoặc hết bài.
 - Tốc độ: 0.5 đến 2.0, bước 0.1, giữ nguyên cao độ.
+
+**Bộ chỉnh âm**
+
+- Dùng `AndroidEqualizer` và `AndroidLoudnessEnhancer` của just_audio. Số dải, tần số và mức dB đọc từ máy, không viết cứng.
+- just_audio chỉ nhận hiệu ứng lúc tạo bộ phát, và máy không tạo được thì không bài nào phát được. Vì vậy `SoundPlugin.kt` thử trước trên một phiên riêng; lúc mở bài mà vẫn lỗi thì bỏ hiệu ứng rồi mở lại.
+- Tắt bộ chỉnh âm thì hiệu ứng tắt hẳn, tiếng đi thẳng. Đặt mức từng dải trước khi bật, vì mức có sẵn của Android không phẳng.
+- Tăng âm lượng tối đa 10 dB.
+- Làm đều âm lượng dùng `replayGain` của server và chỉ hạ xuống, để không vỡ tiếng. Bài không có số liệu giữ nguyên. Không bài nào có số liệu thì ẩn công tắc. Nhạc trong máy không có số liệu này.
+- Không có cài đặt riêng cho từng thiết bị nghe: `audio_session` chỉ liệt kê thiết bị đang nối, không cho biết tiếng đang ra thiết bị nào.
+
+**Lượt nghe:** một bài được đếm khi nghe quá nửa. Lượt đếm trên máy cộng với lượt của server; lượt đã gửi lên server thì không cộng thêm ở máy.
 
 Android cần quyền `WAKE_LOCK`, `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_MEDIA_PLAYBACK` và khai báo service theo [audio_service](https://pub.dev/packages/audio_service).
 
@@ -206,17 +227,20 @@ Android cần quyền `WAKE_LOCK`, `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_MED
 | `Library` | 1 | Kệ gáy đĩa, album mới, chip Albums, Artists, Playlists, Songs | Ẩn chỗ quảng cáo trong bản vẽ. Ẩn nút thư mục |
 | `LocalFirst`, `LocalEmpty`, `LocalLibrary` | 1 | Xin quyền đọc nhạc, máy chưa có bài, thư viện chỉ có nhạc trong máy | Bản vẽ ở canvas, chưa có trong `docs/blueprint/` |
 | `Album` | 1 | Bìa, tải, trộn, phát, danh sách theo đĩa | |
-| `Player` | 1 | Bìa, tên bài kế một dòng nhỏ ngay dưới bìa (chạm để mở Hàng đợi), thanh tua kèm chất lượng, điều khiển, hàng icon Lời, Hẹn giờ, Tốc độ, Hàng đợi | Phát từ playlist hay tìm kiếm thì ghi `Playing from` |
+| `Player` | 1 | Bìa, tên bài kế một dòng nhỏ ngay dưới bìa (chạm để mở Hàng đợi), thanh tua kèm chất lượng, tim, điều khiển, hàng icon Lời, Hẹn giờ, Tốc độ, Chỉnh âm, Hàng đợi | Phát từ playlist hay tìm kiếm thì ghi `Playing from` |
 | `Lyrics`, `LyricsPlain`, `LyricsNone` | 1 | Lời chạy theo nhạc, chạm một dòng để tua; cuộn tay thì ngừng chạy theo và hiện nút quay lại | Cùng khung thanh tua và nút với `Player`, không được lệch nhau |
 | `Waiting` | 1 | Khung như `Player`, bìa nhỏ lại, thẻ báo chờ mạng có giờ phát tiếp và nút `Play offline` | |
 | `Search` | 1 | Album, bài, ca sĩ; tìm trong máy nên chạy được offline | |
-| `Playlists` | 1 | Danh sách playlist của server | Ẩn khối Import và Export |
+| `Playlists` | 1 | Bốn ô danh sách tự động, rồi playlist của người dùng | Ẩn khối Import và Export |
+| `AutoPlaylists` | 1 | Favourites, Recently added (30 ngày), Most played (50 bài), Not played lately (hơn 6 tháng) | Bản vẽ ở canvas |
+| `Sound` | 1 | Công tắc, kiểu có sẵn, các dải, tăng âm lượng, làm đều âm lượng, bỏ khoảng lặng | Bản vẽ ở canvas. Không có dòng cài riêng từng thiết bị. Máy không hỗ trợ thì hiện một câu báo |
+| `SongMenu` | 1 | Menu của mọi dòng bài hát và màn Đang phát, kèm chi tiết bài | Bản vẽ ở canvas |
 | `Playlist` | 1 | Bài trong playlist, thêm bài | Playlist chỉ đọc thì ẩn nút thêm |
 | `SelectSongs` | 1 | Chọn nhiều bài để thêm, phát kế tiếp hoặc tải | |
 | `Queue` | 1 | Đang phát, bài tự thêm, phần còn lại; kéo để đổi thứ tự; thanh tua và nút cố định phía dưới | `Clear` chỉ bỏ bài tự thêm |
 | `Downloads` | 1 | Dung lượng, công tắc Wi-Fi, trạng thái từng album | |
 | `Sources` | 1 | Dòng This phone có công tắc, danh sách server, đồng bộ lại | Chỉ có nhạc trong máy, Navidrome, Subsonic. Không có khối tắt quảng cáo |
-| `Settings` | 1 | Theme, phát và tải, ngôn ngữ | Không có dòng quảng cáo. Ẩn dòng Language khi mới có một ngôn ngữ |
+| `Settings` | 1 | Theme, âm thanh, phát và tải, ngôn ngữ | Không có dòng quảng cáo. Ẩn dòng Language khi mới có một ngôn ngữ |
 | `Main`, `Folders`, `Scanning` | 2 trở đi | Chọn nguồn, chọn thư mục | Chưa dựng |
 
 Màn nào cũng phải có trạng thái trống, đang tải và lỗi. Không có mạng thì thư viện vẫn mở được; bài chưa tải hiện mờ.
@@ -295,9 +319,11 @@ No ads. How to earn money is undecided. Quy ước quảng cáo chung của thư
 - [ ] Các mục của mốc 0 trên điện thoại Android thật
 - [x] Khóa ký bản lên Play: dùng chung khóa upload với Sinh tồn mini (chủ dự án chốt 25/12/2026), khai báo ở `android/key.properties`, không commit. Đưa lên bằng fastlane chung, xem `fastlane/README.md` ở thư mục gốc
 - [ ] Thử nhạc trong máy trên điện thoại Android thật: hộp hỏi quyền, quét, ảnh bìa, phát nền
-- [ ] Tải lên cửa hàng mô tả, icon và ảnh mới cùng lúc với bản có nhạc trong máy. File trong máy đã sửa 25/12/2026, trang trên Play vẫn là bản cũ
+- [x] Tải lên cửa hàng mô tả, icon và ảnh mới cùng bản 3 (25/12/2026)
+- [ ] Đã thử trên HiBy R4 (Android 12, 26/12/2026): xin quyền, quét, FLAC và WAV, bộ chỉnh âm gắn đúng luồng tiếng, tắt màn hình 5 phút khi cắm USB. Chưa có: nghe bằng tai, MP3, chạy lâu khi không cắm sạc
+- [ ] Bộ chỉnh âm trên điện thoại vivo thật: nghe khác biệt, tai nghe Bluetooth, đổi thiết bị giữa bài
 - [ ] Cách kiếm tiền (mục 12)
-- [ ] Tên app trên store
+- [x] Tên app trên store: Renolation Music (25/12/2026)
 - [ ] Dời M3U sang đợt sau (mục 3)
 - [ ] Trang chính sách quyền riêng tư, cần trước khi lên store
 

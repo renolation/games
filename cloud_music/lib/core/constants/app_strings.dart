@@ -165,9 +165,68 @@ abstract final class AppStrings {
   static const addToQueue = 'Add to queue';
   static const addToPlaylist = 'Add to playlist';
   static const goToAlbum = 'Go to album';
+  static const goToArtist = 'Go to artist';
+  static const playSimilar = 'Play more like this';
+  static const noSimilar = 'No similar songs in your library yet.';
+  static const noArtistPage = "This artist isn't in your library.";
+  static const addFavourite = 'Add to favourites';
+  static const removeFavourite = 'Remove from favourites';
+
+  // Chi tiết bài hát
+  static const songDetails = 'Song details';
+  static const detailTitle = 'Title';
+  static const detailArtist = 'Artist';
+  static const detailAlbum = 'Album';
+  static const detailNumber = 'Track';
+  static const detailLength = 'Length';
+  static const detailGenre = 'Genre';
+  static const detailFormat = 'Format';
+  static const detailSize = 'Size';
+  static const detailAdded = 'Added';
+  static const detailPlays = 'Played';
+  static const detailLastPlayed = 'Last played';
+  static const detailSource = 'From';
   static const removeFromPlaylist = 'Remove from this playlist';
   static const addedToQueue = 'Added to queue.';
   static const willPlayNext = 'Will play next.';
+
+  // Danh sách tự động
+  static const madeFromLibrary = 'Made from your library';
+  static const yourPlaylists = 'Your playlists';
+  static const favourites = 'Favourites';
+  static const mostPlayed = 'Most played';
+  static const notPlayedLately = 'Not played lately';
+  static const overSixMonths = 'Over 6 months ago';
+  static const emptyFavourites =
+      'No favourites yet. Tap the heart on a song to keep it here.';
+  static const emptyRecentlyAdded =
+      'Nothing was added to your library in the last 30 days.';
+  static const emptyMostPlayed =
+      'Nothing here yet. Songs show up after you listen to them.';
+  static const emptyNotPlayedLately =
+      "Nothing here yet. Songs you haven't played for 6 months show up here.";
+
+  // Âm thanh
+  static const sound = 'Sound';
+  static const soundAndEqualizer = 'Sound and equalizer';
+  static const equalizer = 'Equalizer';
+  static const reset = 'Reset';
+  static const presetCustom = 'Custom';
+  static const presetFlat = 'Flat';
+  static const presetBass = 'Bass';
+  static const presetVocal = 'Vocal';
+  static const presetAcoustic = 'Acoustic';
+  static const presetRock = 'Rock';
+  static const volumeBoost = 'Volume boost';
+  static const evenOut = 'Even out volume';
+  static const evenOutBody = 'Loud and quiet songs play at one level';
+  static const skipSilence = 'Skip silence';
+  static const skipSilenceBody = 'Cuts long pauses inside songs';
+  static const noEqualizer =
+      "This phone doesn't have an equalizer apps can use.";
+  static const soundOff = 'Off';
+  static const volumeEvened = 'volume evened out';
+  static const silenceSkipped = 'silence skipped';
 
   // Playlist
   static const newPlaylist = 'New playlist';
@@ -240,6 +299,11 @@ abstract final class AppStrings {
       'If you allow it, the app reads the list of songs stored on this phone. '
       'The list stays on this phone, and the app never changes or deletes your '
       'files.\n\n'
+      'The app counts the songs you play on this phone, to make lists such as '
+      'Most played. The counts go to your server only if you turn on "Send '
+      'plays to the server". When you mark a song from a server as a '
+      'favourite, the app tells that server. Favourites among the songs on '
+      'this phone stay on this phone.\n\n'
       'The app talks only to the music servers you add. '
       'Your music, your library and your searches are never sent to us.\n\n'
       'Removing a server also deletes its library, downloads and sign-in from '
@@ -278,6 +342,7 @@ abstract final class AppStrings {
   static String sleepLeft(int minutes) =>
       minutes <= 1 ? '1 min left' : '$minutes min left';
   static String speedValue(double v) => '${v.toStringAsFixed(1)}×';
+  static const dsdNotSupported = "This phone can't play DSD files.";
   static String skippedTrack(String title) => 'Could not play "$title".';
   static String selected(int n) => '${songCount(n)} selected';
   static String addTo(String name) => 'Add to $name';
@@ -287,6 +352,34 @@ abstract final class AppStrings {
       '"$name" will be deleted from the server for all your devices.';
   static String deleteLocalPlaylistBody(String name) =>
       '"$name" will be deleted. The songs stay on this phone.';
+  static String lastDays(int days) => 'Last $days days';
+  static String top(int n) => 'Top $n';
+  static String similarTo(String title) => 'Like "$title"';
+  static String playCount(int n) => n == 1 ? '1 time' : '${_grouped(n)} times';
+  static String trackNumber(int n, {int? disc}) =>
+      disc == null ? '$n' : '$n, disc $disc';
+  static String boosted(int decibels) => 'boost +$decibels dB';
+
+  /// "+5 dB", "−1.5 dB", "0 dB".
+  static String decibels(double value) {
+    final size = value.abs();
+    final number = size == size.roundToDouble()
+        ? '${size.round()}'
+        : size.toStringAsFixed(1);
+    if (number == '0' || number == '0.0') return '0 dB';
+    return '${value < 0 ? '−' : '+'}$number dB';
+  }
+
+  /// "60 Hz", "3.6 kHz".
+  static String frequency(double hertz) {
+    if (hertz < 1000) return '${hertz.round()} Hz';
+    final kilo = hertz / 1000;
+    final number = kilo == kilo.roundToDouble() || kilo >= 10
+        ? '${kilo.round()}'
+        : kilo.toStringAsFixed(1);
+    return '$number kHz';
+  }
+
   static String musicSize(String size) => '$size of music';
   static String downloading(int done, int total) =>
       'Downloading $done of ${songCount(total)}';

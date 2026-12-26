@@ -59,10 +59,45 @@ class Tracks extends Table {
   IntColumn get bitRate => integer().nullable()();
   IntColumn get sizeBytes => integer().nullable()();
   TextColumn get coverId => text().nullable()();
+  TextColumn get genre => text().nullable()();
+  DateTimeColumn get addedAt => dateTime().nullable()();
+
+  /// ReplayGain của riêng bài, tính bằng dB. Chỉ có khi server gửi về.
+  RealColumn get trackGain => real().nullable()();
+  RealColumn get trackPeak => real().nullable()();
+
+  /// Số lượt nghe server đang giữ cho tài khoản này.
+  IntColumn get serverPlays => integer().nullable()();
+  DateTimeColumn get serverPlayedAt => dateTime().nullable()();
   IntColumn get syncRun => integer()();
 
   @override
   Set<Column<Object>> get primaryKey => {accountId, remoteId};
+}
+
+/// Bài yêu thích. Bài của server là bản sao những bài đã gắn sao trên server;
+/// bài trong máy chỉ có ở đây.
+@DataClassName('FavouriteRow')
+class Favourites extends Table {
+  TextColumn get accountId => text()();
+  TextColumn get trackId => text()();
+  DateTimeColumn get addedAt => dateTime()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {accountId, trackId};
+}
+
+/// Lượt nghe đếm trên máy này mà server chưa biết. Lượt đã gửi lên server thì
+/// nằm ở `tracks.serverPlays`, nên cộng hai số không bị đếm hai lần.
+@DataClassName('PlayStatRow')
+class PlayStats extends Table {
+  TextColumn get accountId => text()();
+  TextColumn get trackId => text()();
+  IntColumn get plays => integer()();
+  DateTimeColumn get lastPlayedAt => dateTime()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {accountId, trackId};
 }
 
 @DataClassName('PlaylistRow')
@@ -137,6 +172,8 @@ class PlaybackStates extends Table {
     Downloads,
     TrackLyrics,
     PlaybackStates,
+    Favourites,
+    PlayStats,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -144,13 +181,27 @@ class AppDatabase extends _$AppDatabase {
     : super(executor ?? driftDatabase(name: 'library'));
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   /// Người dùng đã có thư viện và bài tải: chỉ thêm, không dựng lại.
   @override
   MigrationStrategy get migration => MigrationStrategy(
     onUpgrade: (migrator, from, _) async {
       if (from < 2) await migrator.createTable(trackLyrics);
+      if (from < 3) {
+        await migrator.createTable(favourites);
+        await migrator.createTable(playStats);
+        for (final column in [
+          tracks.genre,
+          tracks.addedAt,
+          tracks.trackGain,
+          tracks.trackPeak,
+          tracks.serverPlays,
+          tracks.serverPlayedAt,
+        ]) {
+          await migrator.addColumn(tracks, column);
+        }
+      }
     },
   );
 }

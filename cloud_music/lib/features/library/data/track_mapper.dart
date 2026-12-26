@@ -19,6 +19,12 @@ extension TrackRowMapper on TrackRow {
     bitRate: bitRate,
     sizeBytes: sizeBytes,
     coverId: coverId,
+    genre: genre,
+    addedAt: addedAt,
+    gain: trackGain,
+    peak: trackPeak,
+    serverPlays: serverPlays,
+    serverPlayedAt: serverPlayedAt,
   );
 }
 

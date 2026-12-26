@@ -12,6 +12,7 @@ class LocalSong {
     this.discNo,
     this.trackNo,
     this.year,
+    this.genre,
     this.suffix,
     this.sizeBytes,
     this.bitRate,
@@ -34,6 +35,7 @@ class LocalSong {
   final int? discNo;
   final int? trackNo;
   final int? year;
+  final String? genre;
   final String? suffix;
   final int? sizeBytes;
 

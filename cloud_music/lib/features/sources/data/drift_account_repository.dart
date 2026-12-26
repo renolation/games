@@ -136,6 +136,12 @@ class DriftAccountRepository implements AccountRepository {
       await (_db.delete(
         _db.trackLyrics,
       )..where((t) => t.accountId.equals(accountId))).go();
+      await (_db.delete(
+        _db.favourites,
+      )..where((t) => t.accountId.equals(accountId))).go();
+      await (_db.delete(
+        _db.playStats,
+      )..where((t) => t.accountId.equals(accountId))).go();
     });
   }
 

@@ -1,0 +1,67 @@
+import 'dart:math';
+
+import 'equalizer.dart';
+
+/// Máy này chỉnh được những gì.
+class SoundCapabilities {
+  const SoundCapabilities({
+    this.equalizer,
+    this.canBoost = false,
+    this.canSkipSilence = false,
+  });
+
+  static const none = SoundCapabilities();
+
+  /// Null khi máy không có bộ chỉnh âm.
+  final EqualizerLayout? equalizer;
+  final bool canBoost;
+  final bool canSkipSilence;
+}
+
+class SoundSettings {
+  const SoundSettings({
+    this.isEqualizerOn = false,
+    this.preset = EqualizerPreset.flat,
+    this.customCurve = EqualizerCurve.flat,
+    this.boostDb = 0,
+    this.evenOut = false,
+    this.skipSilence = false,
+  });
+
+  /// Mức tăng cao nhất. Quá mức này thì tiếng dễ vỡ và hại tai.
+  static const maxBoostDb = 10;
+
+  final bool isEqualizerOn;
+  final EqualizerPreset preset;
+  final EqualizerCurve customCurve;
+  final int boostDb;
+
+  /// Làm đều âm lượng giữa các bài.
+  final bool evenOut;
+  final bool skipSilence;
+
+  EqualizerCurve get curve =>
+      preset == EqualizerPreset.custom ? customCurve : preset.curve;
+
+  SoundSettings copyWith({
+    bool? isEqualizerOn,
+    EqualizerPreset? preset,
+    EqualizerCurve? customCurve,
+    int? boostDb,
+    bool? evenOut,
+    bool? skipSilence,
+  }) => SoundSettings(
+    isEqualizerOn: isEqualizerOn ?? this.isEqualizerOn,
+    preset: preset ?? this.preset,
+    customCurve: customCurve ?? this.customCurve,
+    boostDb: boostDb ?? this.boostDb,
+    evenOut: evenOut ?? this.evenOut,
+    skipSilence: skipSilence ?? this.skipSilence,
+  );
+}
+
+/// Âm lượng để bài có ReplayGain [gain] nghe ngang các bài khác. Chỉ hạ xuống,
+/// không nâng lên: nâng lên thì đỉnh của bài bị cắt và tiếng vỡ. Bài không có
+/// số liệu thì để nguyên.
+double volumeForGain(double? gain) =>
+    gain == null || gain >= 0 ? 1 : pow(10, gain / 20).toDouble();

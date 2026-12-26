@@ -15,6 +15,8 @@ LISTENING
 • Songs from your server are requested in their original quality, FLAC included. If your phone can't play a file, the app asks the server for a converted copy.
 • Lyrics move with the song when your server has timed lyrics. Tap a line to jump to it.
 • Build a queue, drag songs to reorder it, shuffle or repeat.
+• Shape the sound with an equalizer, ready-made presets and a volume boost, on phones that support it.
+• Mark favourites with a heart.
 • Set a sleep timer, or change the speed from 0.5x to 2x.
 • If the connection drops, the app keeps your place and carries on when you are back online. It does not skip ahead.
 
@@ -26,11 +28,13 @@ OFFLINE
 
 PLAYLISTS
 • Make playlists from the songs on your phone, or open and edit the playlists on your server. A playlist holds songs from one place, not both.
+• Favourites, Recently added, Most played and Not played lately fill themselves in.
 
 PRIVACY
 • The app reads the music on your phone only to list and play it. It does not change your files or send them anywhere.
 • The app talks only to the servers you add. There is no extra account to create.
 • Your sign-in is stored only on your phone.
+• Play counts stay on your phone, unless you choose to send them to your server. If you mark a song from your server as a favourite, the app tells that server.
 • You are warned before you connect to an address that is not encrypted.
 
 Light and dark themes are included. The app is in English.

@@ -9,6 +9,7 @@ import '../core/theme/app_colors.dart';
 import '../features/downloads/downloads_di.dart';
 import '../features/library/domain/entities/media_key.dart';
 import '../features/library/domain/entities/track.dart';
+import '../features/library/library_di.dart';
 import '../features/library/presentation/widgets/artist_label.dart';
 import '../features/local_music/local_music_di.dart';
 import '../features/playback/playback_di.dart';
@@ -16,18 +17,27 @@ import '../features/playlists/playlists_di.dart';
 import '../features/sources/sources_di.dart';
 import 'messages.dart';
 import 'tab_navigation.dart';
+import 'track_details.dart';
 import 'widgets/cover_art.dart';
+import 'widgets/favourite_button.dart';
 import 'widgets/layout.dart';
+
+/// Đủ nghe vài tiếng mà hàng đợi vẫn gọn.
+const _similarLimit = 49;
 
 class TrackAction {
   const TrackAction({
     required this.icon,
     required this.label,
     required this.onSelected,
+    this.detail,
   });
 
   final IconData icon;
   final String label;
+
+  /// Chữ nhạt bên phải, như tên album.
+  final String? detail;
   final VoidCallback onSelected;
 }
 
@@ -50,81 +60,129 @@ void showTrackActions(
             .where((a) => a.id == track.key.accountId)
             .firstOrNull
             ?.name;
+  final library = container.read(libraryRepositoryProvider);
+
+  void open(String route, Object argument, VoidCallback fromFullScreen) {
+    if (isFullScreen) {
+      Navigator.of(context).popUntil((route) => route.isFirst);
+      fromFullScreen();
+    } else {
+      unawaited(Navigator.of(context).pushNamed(route, arguments: argument));
+    }
+  }
+
+  Future<void> openArtist() async {
+    final artist = await library.artistOf(track);
+    if (!context.mounted) return;
+    if (artist == null) return showMessage(context, AppStrings.noArtistPage);
+    open(
+      AppRoutes.artist,
+      artist,
+      () => container.read(tabProvider.notifier).openArtist(artist),
+    );
+  }
+
+  Future<void> playSimilar() async {
+    final similar = await library.similarTracks(track, limit: _similarLimit);
+    if (!context.mounted) return;
+    if (similar.isEmpty) return showMessage(context, AppStrings.noSimilar);
+    await player.playWith(
+      track,
+      similar,
+      label: AppStrings.similarTo(track.title),
+    );
+  }
+
   _showActionSheet(
     context,
     header: ListTile(
-      contentPadding: const EdgeInsets.symmetric(horizontal: screenPadding),
-      leading: CoverArt(track.cover, dimension: 46),
-      title: Text(track.title, maxLines: 1, overflow: TextOverflow.ellipsis),
+      contentPadding: const EdgeInsets.only(left: screenPadding, right: 8),
+      leading: CoverArt(track.cover, dimension: 56),
+      title: Text(
+        track.title,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: Theme.of(context).textTheme.titleMedium
+            ?.copyWith(fontWeight: FontWeight.w700),
+      ),
       subtitle: Text(
-        [
-          [artistLabel(track.artist), ?track.quality].join(', '),
-          ?source,
-        ].join('\n'),
+        [artistLabel(track.artist), ?source].join('\n'),
         maxLines: 2,
         overflow: TextOverflow.ellipsis,
         style: Theme.of(context).textTheme.bodyMedium,
       ),
+      trailing: FavouriteButton(track.key, messageContext: context),
     ),
     actions: [
-      if (!isFullScreen) ...[
-        TrackAction(
-          icon: Icons.playlist_play_rounded,
-          label: AppStrings.playNext,
-          onSelected: () {
-            unawaited(player.playNext([track]));
-            showMessage(context, AppStrings.willPlayNext);
-          },
-        ),
-        TrackAction(
-          icon: Icons.queue_music_rounded,
-          label: AppStrings.addToQueue,
-          onSelected: () {
-            unawaited(player.addLast([track]));
-            showMessage(context, AppStrings.addedToQueue);
-          },
-        ),
-      ],
+      TrackAction(
+        icon: Icons.playlist_play_rounded,
+        label: AppStrings.playNext,
+        onSelected: () {
+          unawaited(player.playNext([track]));
+          showMessage(context, AppStrings.willPlayNext);
+        },
+      ),
+      TrackAction(
+        icon: Icons.queue_music_rounded,
+        label: AppStrings.addToQueue,
+        onSelected: () {
+          unawaited(player.addLast([track]));
+          showMessage(context, AppStrings.addedToQueue);
+        },
+      ),
       TrackAction(
         icon: Icons.playlist_add_rounded,
         label: AppStrings.addToPlaylist,
         onSelected: () => unawaited(addToPlaylist(context, [track])),
       ),
-      if (track.key.isLocal)
-        ...const <TrackAction>[]
-      else if (isDownloaded)
-        TrackAction(
-          icon: Icons.delete_outline_rounded,
-          label: AppStrings.removeDownload,
-          onSelected: () => unawaited(
-            container.read(downloadRepositoryProvider).remove([track.key]),
-          ),
-        )
-      else
-        TrackAction(
-          icon: Icons.download_rounded,
-          label: AppStrings.download,
-          onSelected: () => unawaited(
-            container.read(downloadRepositoryProvider).add([track]),
-          ),
-        ),
+      TrackAction(
+        icon: Icons.auto_awesome_outlined,
+        label: AppStrings.playSimilar,
+        onSelected: () => unawaited(playSimilar()),
+      ),
       if (albumKey != null)
         TrackAction(
           icon: Icons.album_outlined,
           label: AppStrings.goToAlbum,
-          onSelected: () {
-            if (isFullScreen) {
-              Navigator.of(context).popUntil((route) => route.isFirst);
-              container.read(tabProvider.notifier).openAlbum(albumKey);
-            } else {
-              unawaited(
-                Navigator.of(context)
-                    .pushNamed(AppRoutes.album, arguments: albumKey),
-              );
-            }
-          },
+          detail: track.albumTitle,
+          onSelected: () => open(
+            AppRoutes.album,
+            albumKey,
+            () => container.read(tabProvider.notifier).openAlbum(albumKey),
+          ),
         ),
+      if (track.artist.isNotEmpty)
+        TrackAction(
+          icon: Icons.person_outline_rounded,
+          label: AppStrings.goToArtist,
+          detail: track.artist,
+          onSelected: () => unawaited(openArtist()),
+        ),
+      if (!track.key.isLocal)
+        if (isDownloaded)
+          TrackAction(
+            icon: Icons.delete_outline_rounded,
+            label: AppStrings.removeDownload,
+            onSelected: () => unawaited(
+              container.read(downloadRepositoryProvider).remove([track.key]),
+            ),
+          )
+        else
+          TrackAction(
+            icon: Icons.download_rounded,
+            label: AppStrings.download,
+            onSelected: () => unawaited(
+              container.read(downloadRepositoryProvider).add([track]),
+            ),
+          ),
       ...extra,
+      TrackAction(
+        icon: Icons.info_outline_rounded,
+        label: AppStrings.songDetails,
+        detail: track.shortQuality,
+        onSelected: () =>
+            unawaited(showTrackDetails(context, track, source: source)),
+      ),
     ],
   );
 }
@@ -142,6 +200,7 @@ void _showActionSheet(
       context: context,
       useRootNavigator: true,
       isScrollControlled: true,
+      showDragHandle: true,
       builder: (sheet) => SafeArea(
         child: SingleChildScrollView(
           child: Column(
@@ -157,7 +216,9 @@ void _showActionSheet(
                     horizontal: screenPadding,
                   ),
                   leading: Icon(action.icon, color: sheet.colors.text),
-                  title: Text(action.label),
+                  title: action.detail == null
+                      ? Text(action.label)
+                      : _LabelWithDetail(action.label, action.detail!),
                   onTap: () {
                     Navigator.of(sheet).pop();
                     action.onSelected();
@@ -169,6 +230,31 @@ void _showActionSheet(
         ),
       ),
     ),
+  );
+}
+
+/// Tên dài thì cắt chữ nhạt bên phải, tên việc luôn đọc được trọn.
+class _LabelWithDetail extends StatelessWidget {
+  const _LabelWithDetail(this.label, this.detail);
+
+  final String label;
+  final String detail;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    children: [
+      Text(label),
+      const SizedBox(width: 16),
+      Expanded(
+        child: Text(
+          detail,
+          maxLines: 1,
+          textAlign: TextAlign.end,
+          overflow: TextOverflow.ellipsis,
+          style: Theme.of(context).textTheme.bodyMedium,
+        ),
+      ),
+    ],
   );
 }
 

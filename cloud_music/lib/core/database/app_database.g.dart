@@ -1316,6 +1316,71 @@ class $TracksTable extends Tracks with TableInfo<$TracksTable, TrackRow> {
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _genreMeta = const VerificationMeta('genre');
+  @override
+  late final GeneratedColumn<String> genre = GeneratedColumn<String>(
+    'genre',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _addedAtMeta = const VerificationMeta(
+    'addedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> addedAt = GeneratedColumn<DateTime>(
+    'added_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _trackGainMeta = const VerificationMeta(
+    'trackGain',
+  );
+  @override
+  late final GeneratedColumn<double> trackGain = GeneratedColumn<double>(
+    'track_gain',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _trackPeakMeta = const VerificationMeta(
+    'trackPeak',
+  );
+  @override
+  late final GeneratedColumn<double> trackPeak = GeneratedColumn<double>(
+    'track_peak',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _serverPlaysMeta = const VerificationMeta(
+    'serverPlays',
+  );
+  @override
+  late final GeneratedColumn<int> serverPlays = GeneratedColumn<int>(
+    'server_plays',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _serverPlayedAtMeta = const VerificationMeta(
+    'serverPlayedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> serverPlayedAt =
+      GeneratedColumn<DateTime>(
+        'server_played_at',
+        aliasedName,
+        true,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: false,
+      );
   static const VerificationMeta _syncRunMeta = const VerificationMeta(
     'syncRun',
   );
@@ -1346,6 +1411,12 @@ class $TracksTable extends Tracks with TableInfo<$TracksTable, TrackRow> {
     bitRate,
     sizeBytes,
     coverId,
+    genre,
+    addedAt,
+    trackGain,
+    trackPeak,
+    serverPlays,
+    serverPlayedAt,
     syncRun,
   ];
   @override
@@ -1478,6 +1549,48 @@ class $TracksTable extends Tracks with TableInfo<$TracksTable, TrackRow> {
         coverId.isAcceptableOrUnknown(data['cover_id']!, _coverIdMeta),
       );
     }
+    if (data.containsKey('genre')) {
+      context.handle(
+        _genreMeta,
+        genre.isAcceptableOrUnknown(data['genre']!, _genreMeta),
+      );
+    }
+    if (data.containsKey('added_at')) {
+      context.handle(
+        _addedAtMeta,
+        addedAt.isAcceptableOrUnknown(data['added_at']!, _addedAtMeta),
+      );
+    }
+    if (data.containsKey('track_gain')) {
+      context.handle(
+        _trackGainMeta,
+        trackGain.isAcceptableOrUnknown(data['track_gain']!, _trackGainMeta),
+      );
+    }
+    if (data.containsKey('track_peak')) {
+      context.handle(
+        _trackPeakMeta,
+        trackPeak.isAcceptableOrUnknown(data['track_peak']!, _trackPeakMeta),
+      );
+    }
+    if (data.containsKey('server_plays')) {
+      context.handle(
+        _serverPlaysMeta,
+        serverPlays.isAcceptableOrUnknown(
+          data['server_plays']!,
+          _serverPlaysMeta,
+        ),
+      );
+    }
+    if (data.containsKey('server_played_at')) {
+      context.handle(
+        _serverPlayedAtMeta,
+        serverPlayedAt.isAcceptableOrUnknown(
+          data['server_played_at']!,
+          _serverPlayedAtMeta,
+        ),
+      );
+    }
     if (data.containsKey('sync_run')) {
       context.handle(
         _syncRunMeta,
@@ -1563,6 +1676,30 @@ class $TracksTable extends Tracks with TableInfo<$TracksTable, TrackRow> {
         DriftSqlType.string,
         data['${effectivePrefix}cover_id'],
       ),
+      genre: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}genre'],
+      ),
+      addedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}added_at'],
+      ),
+      trackGain: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}track_gain'],
+      ),
+      trackPeak: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}track_peak'],
+      ),
+      serverPlays: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}server_plays'],
+      ),
+      serverPlayedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}server_played_at'],
+      ),
       syncRun: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}sync_run'],
@@ -1594,6 +1731,16 @@ class TrackRow extends DataClass implements Insertable<TrackRow> {
   final int? bitRate;
   final int? sizeBytes;
   final String? coverId;
+  final String? genre;
+  final DateTime? addedAt;
+
+  /// ReplayGain của riêng bài, tính bằng dB. Chỉ có khi server gửi về.
+  final double? trackGain;
+  final double? trackPeak;
+
+  /// Số lượt nghe server đang giữ cho tài khoản này.
+  final int? serverPlays;
+  final DateTime? serverPlayedAt;
   final int syncRun;
   const TrackRow({
     required this.accountId,
@@ -1613,6 +1760,12 @@ class TrackRow extends DataClass implements Insertable<TrackRow> {
     this.bitRate,
     this.sizeBytes,
     this.coverId,
+    this.genre,
+    this.addedAt,
+    this.trackGain,
+    this.trackPeak,
+    this.serverPlays,
+    this.serverPlayedAt,
     required this.syncRun,
   });
   @override
@@ -1652,6 +1805,24 @@ class TrackRow extends DataClass implements Insertable<TrackRow> {
     }
     if (!nullToAbsent || coverId != null) {
       map['cover_id'] = Variable<String>(coverId);
+    }
+    if (!nullToAbsent || genre != null) {
+      map['genre'] = Variable<String>(genre);
+    }
+    if (!nullToAbsent || addedAt != null) {
+      map['added_at'] = Variable<DateTime>(addedAt);
+    }
+    if (!nullToAbsent || trackGain != null) {
+      map['track_gain'] = Variable<double>(trackGain);
+    }
+    if (!nullToAbsent || trackPeak != null) {
+      map['track_peak'] = Variable<double>(trackPeak);
+    }
+    if (!nullToAbsent || serverPlays != null) {
+      map['server_plays'] = Variable<int>(serverPlays);
+    }
+    if (!nullToAbsent || serverPlayedAt != null) {
+      map['server_played_at'] = Variable<DateTime>(serverPlayedAt);
     }
     map['sync_run'] = Variable<int>(syncRun);
     return map;
@@ -1694,6 +1865,24 @@ class TrackRow extends DataClass implements Insertable<TrackRow> {
       coverId: coverId == null && nullToAbsent
           ? const Value.absent()
           : Value(coverId),
+      genre: genre == null && nullToAbsent
+          ? const Value.absent()
+          : Value(genre),
+      addedAt: addedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(addedAt),
+      trackGain: trackGain == null && nullToAbsent
+          ? const Value.absent()
+          : Value(trackGain),
+      trackPeak: trackPeak == null && nullToAbsent
+          ? const Value.absent()
+          : Value(trackPeak),
+      serverPlays: serverPlays == null && nullToAbsent
+          ? const Value.absent()
+          : Value(serverPlays),
+      serverPlayedAt: serverPlayedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(serverPlayedAt),
       syncRun: Value(syncRun),
     );
   }
@@ -1721,6 +1910,12 @@ class TrackRow extends DataClass implements Insertable<TrackRow> {
       bitRate: serializer.fromJson<int?>(json['bitRate']),
       sizeBytes: serializer.fromJson<int?>(json['sizeBytes']),
       coverId: serializer.fromJson<String?>(json['coverId']),
+      genre: serializer.fromJson<String?>(json['genre']),
+      addedAt: serializer.fromJson<DateTime?>(json['addedAt']),
+      trackGain: serializer.fromJson<double?>(json['trackGain']),
+      trackPeak: serializer.fromJson<double?>(json['trackPeak']),
+      serverPlays: serializer.fromJson<int?>(json['serverPlays']),
+      serverPlayedAt: serializer.fromJson<DateTime?>(json['serverPlayedAt']),
       syncRun: serializer.fromJson<int>(json['syncRun']),
     );
   }
@@ -1745,6 +1940,12 @@ class TrackRow extends DataClass implements Insertable<TrackRow> {
       'bitRate': serializer.toJson<int?>(bitRate),
       'sizeBytes': serializer.toJson<int?>(sizeBytes),
       'coverId': serializer.toJson<String?>(coverId),
+      'genre': serializer.toJson<String?>(genre),
+      'addedAt': serializer.toJson<DateTime?>(addedAt),
+      'trackGain': serializer.toJson<double?>(trackGain),
+      'trackPeak': serializer.toJson<double?>(trackPeak),
+      'serverPlays': serializer.toJson<int?>(serverPlays),
+      'serverPlayedAt': serializer.toJson<DateTime?>(serverPlayedAt),
       'syncRun': serializer.toJson<int>(syncRun),
     };
   }
@@ -1767,6 +1968,12 @@ class TrackRow extends DataClass implements Insertable<TrackRow> {
     Value<int?> bitRate = const Value.absent(),
     Value<int?> sizeBytes = const Value.absent(),
     Value<String?> coverId = const Value.absent(),
+    Value<String?> genre = const Value.absent(),
+    Value<DateTime?> addedAt = const Value.absent(),
+    Value<double?> trackGain = const Value.absent(),
+    Value<double?> trackPeak = const Value.absent(),
+    Value<int?> serverPlays = const Value.absent(),
+    Value<DateTime?> serverPlayedAt = const Value.absent(),
     int? syncRun,
   }) => TrackRow(
     accountId: accountId ?? this.accountId,
@@ -1786,6 +1993,14 @@ class TrackRow extends DataClass implements Insertable<TrackRow> {
     bitRate: bitRate.present ? bitRate.value : this.bitRate,
     sizeBytes: sizeBytes.present ? sizeBytes.value : this.sizeBytes,
     coverId: coverId.present ? coverId.value : this.coverId,
+    genre: genre.present ? genre.value : this.genre,
+    addedAt: addedAt.present ? addedAt.value : this.addedAt,
+    trackGain: trackGain.present ? trackGain.value : this.trackGain,
+    trackPeak: trackPeak.present ? trackPeak.value : this.trackPeak,
+    serverPlays: serverPlays.present ? serverPlays.value : this.serverPlays,
+    serverPlayedAt: serverPlayedAt.present
+        ? serverPlayedAt.value
+        : this.serverPlayedAt,
     syncRun: syncRun ?? this.syncRun,
   );
   TrackRow copyWithCompanion(TracksCompanion data) {
@@ -1815,6 +2030,16 @@ class TrackRow extends DataClass implements Insertable<TrackRow> {
       bitRate: data.bitRate.present ? data.bitRate.value : this.bitRate,
       sizeBytes: data.sizeBytes.present ? data.sizeBytes.value : this.sizeBytes,
       coverId: data.coverId.present ? data.coverId.value : this.coverId,
+      genre: data.genre.present ? data.genre.value : this.genre,
+      addedAt: data.addedAt.present ? data.addedAt.value : this.addedAt,
+      trackGain: data.trackGain.present ? data.trackGain.value : this.trackGain,
+      trackPeak: data.trackPeak.present ? data.trackPeak.value : this.trackPeak,
+      serverPlays: data.serverPlays.present
+          ? data.serverPlays.value
+          : this.serverPlays,
+      serverPlayedAt: data.serverPlayedAt.present
+          ? data.serverPlayedAt.value
+          : this.serverPlayedAt,
       syncRun: data.syncRun.present ? data.syncRun.value : this.syncRun,
     );
   }
@@ -1839,13 +2064,19 @@ class TrackRow extends DataClass implements Insertable<TrackRow> {
           ..write('bitRate: $bitRate, ')
           ..write('sizeBytes: $sizeBytes, ')
           ..write('coverId: $coverId, ')
+          ..write('genre: $genre, ')
+          ..write('addedAt: $addedAt, ')
+          ..write('trackGain: $trackGain, ')
+          ..write('trackPeak: $trackPeak, ')
+          ..write('serverPlays: $serverPlays, ')
+          ..write('serverPlayedAt: $serverPlayedAt, ')
           ..write('syncRun: $syncRun')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(
+  int get hashCode => Object.hashAll([
     accountId,
     remoteId,
     albumId,
@@ -1863,8 +2094,14 @@ class TrackRow extends DataClass implements Insertable<TrackRow> {
     bitRate,
     sizeBytes,
     coverId,
+    genre,
+    addedAt,
+    trackGain,
+    trackPeak,
+    serverPlays,
+    serverPlayedAt,
     syncRun,
-  );
+  ]);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -1886,6 +2123,12 @@ class TrackRow extends DataClass implements Insertable<TrackRow> {
           other.bitRate == this.bitRate &&
           other.sizeBytes == this.sizeBytes &&
           other.coverId == this.coverId &&
+          other.genre == this.genre &&
+          other.addedAt == this.addedAt &&
+          other.trackGain == this.trackGain &&
+          other.trackPeak == this.trackPeak &&
+          other.serverPlays == this.serverPlays &&
+          other.serverPlayedAt == this.serverPlayedAt &&
           other.syncRun == this.syncRun);
 }
 
@@ -1907,6 +2150,12 @@ class TracksCompanion extends UpdateCompanion<TrackRow> {
   final Value<int?> bitRate;
   final Value<int?> sizeBytes;
   final Value<String?> coverId;
+  final Value<String?> genre;
+  final Value<DateTime?> addedAt;
+  final Value<double?> trackGain;
+  final Value<double?> trackPeak;
+  final Value<int?> serverPlays;
+  final Value<DateTime?> serverPlayedAt;
   final Value<int> syncRun;
   final Value<int> rowid;
   const TracksCompanion({
@@ -1927,6 +2176,12 @@ class TracksCompanion extends UpdateCompanion<TrackRow> {
     this.bitRate = const Value.absent(),
     this.sizeBytes = const Value.absent(),
     this.coverId = const Value.absent(),
+    this.genre = const Value.absent(),
+    this.addedAt = const Value.absent(),
+    this.trackGain = const Value.absent(),
+    this.trackPeak = const Value.absent(),
+    this.serverPlays = const Value.absent(),
+    this.serverPlayedAt = const Value.absent(),
     this.syncRun = const Value.absent(),
     this.rowid = const Value.absent(),
   });
@@ -1948,6 +2203,12 @@ class TracksCompanion extends UpdateCompanion<TrackRow> {
     this.bitRate = const Value.absent(),
     this.sizeBytes = const Value.absent(),
     this.coverId = const Value.absent(),
+    this.genre = const Value.absent(),
+    this.addedAt = const Value.absent(),
+    this.trackGain = const Value.absent(),
+    this.trackPeak = const Value.absent(),
+    this.serverPlays = const Value.absent(),
+    this.serverPlayedAt = const Value.absent(),
     required int syncRun,
     this.rowid = const Value.absent(),
   }) : accountId = Value(accountId),
@@ -1977,6 +2238,12 @@ class TracksCompanion extends UpdateCompanion<TrackRow> {
     Expression<int>? bitRate,
     Expression<int>? sizeBytes,
     Expression<String>? coverId,
+    Expression<String>? genre,
+    Expression<DateTime>? addedAt,
+    Expression<double>? trackGain,
+    Expression<double>? trackPeak,
+    Expression<int>? serverPlays,
+    Expression<DateTime>? serverPlayedAt,
     Expression<int>? syncRun,
     Expression<int>? rowid,
   }) {
@@ -1998,6 +2265,12 @@ class TracksCompanion extends UpdateCompanion<TrackRow> {
       if (bitRate != null) 'bit_rate': bitRate,
       if (sizeBytes != null) 'size_bytes': sizeBytes,
       if (coverId != null) 'cover_id': coverId,
+      if (genre != null) 'genre': genre,
+      if (addedAt != null) 'added_at': addedAt,
+      if (trackGain != null) 'track_gain': trackGain,
+      if (trackPeak != null) 'track_peak': trackPeak,
+      if (serverPlays != null) 'server_plays': serverPlays,
+      if (serverPlayedAt != null) 'server_played_at': serverPlayedAt,
       if (syncRun != null) 'sync_run': syncRun,
       if (rowid != null) 'rowid': rowid,
     });
@@ -2021,6 +2294,12 @@ class TracksCompanion extends UpdateCompanion<TrackRow> {
     Value<int?>? bitRate,
     Value<int?>? sizeBytes,
     Value<String?>? coverId,
+    Value<String?>? genre,
+    Value<DateTime?>? addedAt,
+    Value<double?>? trackGain,
+    Value<double?>? trackPeak,
+    Value<int?>? serverPlays,
+    Value<DateTime?>? serverPlayedAt,
     Value<int>? syncRun,
     Value<int>? rowid,
   }) {
@@ -2042,6 +2321,12 @@ class TracksCompanion extends UpdateCompanion<TrackRow> {
       bitRate: bitRate ?? this.bitRate,
       sizeBytes: sizeBytes ?? this.sizeBytes,
       coverId: coverId ?? this.coverId,
+      genre: genre ?? this.genre,
+      addedAt: addedAt ?? this.addedAt,
+      trackGain: trackGain ?? this.trackGain,
+      trackPeak: trackPeak ?? this.trackPeak,
+      serverPlays: serverPlays ?? this.serverPlays,
+      serverPlayedAt: serverPlayedAt ?? this.serverPlayedAt,
       syncRun: syncRun ?? this.syncRun,
       rowid: rowid ?? this.rowid,
     );
@@ -2101,6 +2386,24 @@ class TracksCompanion extends UpdateCompanion<TrackRow> {
     if (coverId.present) {
       map['cover_id'] = Variable<String>(coverId.value);
     }
+    if (genre.present) {
+      map['genre'] = Variable<String>(genre.value);
+    }
+    if (addedAt.present) {
+      map['added_at'] = Variable<DateTime>(addedAt.value);
+    }
+    if (trackGain.present) {
+      map['track_gain'] = Variable<double>(trackGain.value);
+    }
+    if (trackPeak.present) {
+      map['track_peak'] = Variable<double>(trackPeak.value);
+    }
+    if (serverPlays.present) {
+      map['server_plays'] = Variable<int>(serverPlays.value);
+    }
+    if (serverPlayedAt.present) {
+      map['server_played_at'] = Variable<DateTime>(serverPlayedAt.value);
+    }
     if (syncRun.present) {
       map['sync_run'] = Variable<int>(syncRun.value);
     }
@@ -2130,6 +2433,12 @@ class TracksCompanion extends UpdateCompanion<TrackRow> {
           ..write('bitRate: $bitRate, ')
           ..write('sizeBytes: $sizeBytes, ')
           ..write('coverId: $coverId, ')
+          ..write('genre: $genre, ')
+          ..write('addedAt: $addedAt, ')
+          ..write('trackGain: $trackGain, ')
+          ..write('trackPeak: $trackPeak, ')
+          ..write('serverPlays: $serverPlays, ')
+          ..write('serverPlayedAt: $serverPlayedAt, ')
           ..write('syncRun: $syncRun, ')
           ..write('rowid: $rowid')
           ..write(')'))
@@ -3807,6 +4116,598 @@ class PlaybackStatesCompanion extends UpdateCompanion<PlaybackRow> {
   }
 }
 
+class $FavouritesTable extends Favourites
+    with TableInfo<$FavouritesTable, FavouriteRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $FavouritesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _accountIdMeta = const VerificationMeta(
+    'accountId',
+  );
+  @override
+  late final GeneratedColumn<String> accountId = GeneratedColumn<String>(
+    'account_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _trackIdMeta = const VerificationMeta(
+    'trackId',
+  );
+  @override
+  late final GeneratedColumn<String> trackId = GeneratedColumn<String>(
+    'track_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _addedAtMeta = const VerificationMeta(
+    'addedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> addedAt = GeneratedColumn<DateTime>(
+    'added_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [accountId, trackId, addedAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'favourites';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<FavouriteRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('account_id')) {
+      context.handle(
+        _accountIdMeta,
+        accountId.isAcceptableOrUnknown(data['account_id']!, _accountIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_accountIdMeta);
+    }
+    if (data.containsKey('track_id')) {
+      context.handle(
+        _trackIdMeta,
+        trackId.isAcceptableOrUnknown(data['track_id']!, _trackIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_trackIdMeta);
+    }
+    if (data.containsKey('added_at')) {
+      context.handle(
+        _addedAtMeta,
+        addedAt.isAcceptableOrUnknown(data['added_at']!, _addedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_addedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {accountId, trackId};
+  @override
+  FavouriteRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return FavouriteRow(
+      accountId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}account_id'],
+      )!,
+      trackId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}track_id'],
+      )!,
+      addedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}added_at'],
+      )!,
+    );
+  }
+
+  @override
+  $FavouritesTable createAlias(String alias) {
+    return $FavouritesTable(attachedDatabase, alias);
+  }
+}
+
+class FavouriteRow extends DataClass implements Insertable<FavouriteRow> {
+  final String accountId;
+  final String trackId;
+  final DateTime addedAt;
+  const FavouriteRow({
+    required this.accountId,
+    required this.trackId,
+    required this.addedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['account_id'] = Variable<String>(accountId);
+    map['track_id'] = Variable<String>(trackId);
+    map['added_at'] = Variable<DateTime>(addedAt);
+    return map;
+  }
+
+  FavouritesCompanion toCompanion(bool nullToAbsent) {
+    return FavouritesCompanion(
+      accountId: Value(accountId),
+      trackId: Value(trackId),
+      addedAt: Value(addedAt),
+    );
+  }
+
+  factory FavouriteRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return FavouriteRow(
+      accountId: serializer.fromJson<String>(json['accountId']),
+      trackId: serializer.fromJson<String>(json['trackId']),
+      addedAt: serializer.fromJson<DateTime>(json['addedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'accountId': serializer.toJson<String>(accountId),
+      'trackId': serializer.toJson<String>(trackId),
+      'addedAt': serializer.toJson<DateTime>(addedAt),
+    };
+  }
+
+  FavouriteRow copyWith({
+    String? accountId,
+    String? trackId,
+    DateTime? addedAt,
+  }) => FavouriteRow(
+    accountId: accountId ?? this.accountId,
+    trackId: trackId ?? this.trackId,
+    addedAt: addedAt ?? this.addedAt,
+  );
+  FavouriteRow copyWithCompanion(FavouritesCompanion data) {
+    return FavouriteRow(
+      accountId: data.accountId.present ? data.accountId.value : this.accountId,
+      trackId: data.trackId.present ? data.trackId.value : this.trackId,
+      addedAt: data.addedAt.present ? data.addedAt.value : this.addedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('FavouriteRow(')
+          ..write('accountId: $accountId, ')
+          ..write('trackId: $trackId, ')
+          ..write('addedAt: $addedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(accountId, trackId, addedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is FavouriteRow &&
+          other.accountId == this.accountId &&
+          other.trackId == this.trackId &&
+          other.addedAt == this.addedAt);
+}
+
+class FavouritesCompanion extends UpdateCompanion<FavouriteRow> {
+  final Value<String> accountId;
+  final Value<String> trackId;
+  final Value<DateTime> addedAt;
+  final Value<int> rowid;
+  const FavouritesCompanion({
+    this.accountId = const Value.absent(),
+    this.trackId = const Value.absent(),
+    this.addedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  FavouritesCompanion.insert({
+    required String accountId,
+    required String trackId,
+    required DateTime addedAt,
+    this.rowid = const Value.absent(),
+  }) : accountId = Value(accountId),
+       trackId = Value(trackId),
+       addedAt = Value(addedAt);
+  static Insertable<FavouriteRow> custom({
+    Expression<String>? accountId,
+    Expression<String>? trackId,
+    Expression<DateTime>? addedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (accountId != null) 'account_id': accountId,
+      if (trackId != null) 'track_id': trackId,
+      if (addedAt != null) 'added_at': addedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  FavouritesCompanion copyWith({
+    Value<String>? accountId,
+    Value<String>? trackId,
+    Value<DateTime>? addedAt,
+    Value<int>? rowid,
+  }) {
+    return FavouritesCompanion(
+      accountId: accountId ?? this.accountId,
+      trackId: trackId ?? this.trackId,
+      addedAt: addedAt ?? this.addedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (accountId.present) {
+      map['account_id'] = Variable<String>(accountId.value);
+    }
+    if (trackId.present) {
+      map['track_id'] = Variable<String>(trackId.value);
+    }
+    if (addedAt.present) {
+      map['added_at'] = Variable<DateTime>(addedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('FavouritesCompanion(')
+          ..write('accountId: $accountId, ')
+          ..write('trackId: $trackId, ')
+          ..write('addedAt: $addedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $PlayStatsTable extends PlayStats
+    with TableInfo<$PlayStatsTable, PlayStatRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $PlayStatsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _accountIdMeta = const VerificationMeta(
+    'accountId',
+  );
+  @override
+  late final GeneratedColumn<String> accountId = GeneratedColumn<String>(
+    'account_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _trackIdMeta = const VerificationMeta(
+    'trackId',
+  );
+  @override
+  late final GeneratedColumn<String> trackId = GeneratedColumn<String>(
+    'track_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _playsMeta = const VerificationMeta('plays');
+  @override
+  late final GeneratedColumn<int> plays = GeneratedColumn<int>(
+    'plays',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _lastPlayedAtMeta = const VerificationMeta(
+    'lastPlayedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> lastPlayedAt = GeneratedColumn<DateTime>(
+    'last_played_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    accountId,
+    trackId,
+    plays,
+    lastPlayedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'play_stats';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<PlayStatRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('account_id')) {
+      context.handle(
+        _accountIdMeta,
+        accountId.isAcceptableOrUnknown(data['account_id']!, _accountIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_accountIdMeta);
+    }
+    if (data.containsKey('track_id')) {
+      context.handle(
+        _trackIdMeta,
+        trackId.isAcceptableOrUnknown(data['track_id']!, _trackIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_trackIdMeta);
+    }
+    if (data.containsKey('plays')) {
+      context.handle(
+        _playsMeta,
+        plays.isAcceptableOrUnknown(data['plays']!, _playsMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_playsMeta);
+    }
+    if (data.containsKey('last_played_at')) {
+      context.handle(
+        _lastPlayedAtMeta,
+        lastPlayedAt.isAcceptableOrUnknown(
+          data['last_played_at']!,
+          _lastPlayedAtMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_lastPlayedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {accountId, trackId};
+  @override
+  PlayStatRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return PlayStatRow(
+      accountId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}account_id'],
+      )!,
+      trackId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}track_id'],
+      )!,
+      plays: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}plays'],
+      )!,
+      lastPlayedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}last_played_at'],
+      )!,
+    );
+  }
+
+  @override
+  $PlayStatsTable createAlias(String alias) {
+    return $PlayStatsTable(attachedDatabase, alias);
+  }
+}
+
+class PlayStatRow extends DataClass implements Insertable<PlayStatRow> {
+  final String accountId;
+  final String trackId;
+  final int plays;
+  final DateTime lastPlayedAt;
+  const PlayStatRow({
+    required this.accountId,
+    required this.trackId,
+    required this.plays,
+    required this.lastPlayedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['account_id'] = Variable<String>(accountId);
+    map['track_id'] = Variable<String>(trackId);
+    map['plays'] = Variable<int>(plays);
+    map['last_played_at'] = Variable<DateTime>(lastPlayedAt);
+    return map;
+  }
+
+  PlayStatsCompanion toCompanion(bool nullToAbsent) {
+    return PlayStatsCompanion(
+      accountId: Value(accountId),
+      trackId: Value(trackId),
+      plays: Value(plays),
+      lastPlayedAt: Value(lastPlayedAt),
+    );
+  }
+
+  factory PlayStatRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return PlayStatRow(
+      accountId: serializer.fromJson<String>(json['accountId']),
+      trackId: serializer.fromJson<String>(json['trackId']),
+      plays: serializer.fromJson<int>(json['plays']),
+      lastPlayedAt: serializer.fromJson<DateTime>(json['lastPlayedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'accountId': serializer.toJson<String>(accountId),
+      'trackId': serializer.toJson<String>(trackId),
+      'plays': serializer.toJson<int>(plays),
+      'lastPlayedAt': serializer.toJson<DateTime>(lastPlayedAt),
+    };
+  }
+
+  PlayStatRow copyWith({
+    String? accountId,
+    String? trackId,
+    int? plays,
+    DateTime? lastPlayedAt,
+  }) => PlayStatRow(
+    accountId: accountId ?? this.accountId,
+    trackId: trackId ?? this.trackId,
+    plays: plays ?? this.plays,
+    lastPlayedAt: lastPlayedAt ?? this.lastPlayedAt,
+  );
+  PlayStatRow copyWithCompanion(PlayStatsCompanion data) {
+    return PlayStatRow(
+      accountId: data.accountId.present ? data.accountId.value : this.accountId,
+      trackId: data.trackId.present ? data.trackId.value : this.trackId,
+      plays: data.plays.present ? data.plays.value : this.plays,
+      lastPlayedAt: data.lastPlayedAt.present
+          ? data.lastPlayedAt.value
+          : this.lastPlayedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PlayStatRow(')
+          ..write('accountId: $accountId, ')
+          ..write('trackId: $trackId, ')
+          ..write('plays: $plays, ')
+          ..write('lastPlayedAt: $lastPlayedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(accountId, trackId, plays, lastPlayedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is PlayStatRow &&
+          other.accountId == this.accountId &&
+          other.trackId == this.trackId &&
+          other.plays == this.plays &&
+          other.lastPlayedAt == this.lastPlayedAt);
+}
+
+class PlayStatsCompanion extends UpdateCompanion<PlayStatRow> {
+  final Value<String> accountId;
+  final Value<String> trackId;
+  final Value<int> plays;
+  final Value<DateTime> lastPlayedAt;
+  final Value<int> rowid;
+  const PlayStatsCompanion({
+    this.accountId = const Value.absent(),
+    this.trackId = const Value.absent(),
+    this.plays = const Value.absent(),
+    this.lastPlayedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  PlayStatsCompanion.insert({
+    required String accountId,
+    required String trackId,
+    required int plays,
+    required DateTime lastPlayedAt,
+    this.rowid = const Value.absent(),
+  }) : accountId = Value(accountId),
+       trackId = Value(trackId),
+       plays = Value(plays),
+       lastPlayedAt = Value(lastPlayedAt);
+  static Insertable<PlayStatRow> custom({
+    Expression<String>? accountId,
+    Expression<String>? trackId,
+    Expression<int>? plays,
+    Expression<DateTime>? lastPlayedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (accountId != null) 'account_id': accountId,
+      if (trackId != null) 'track_id': trackId,
+      if (plays != null) 'plays': plays,
+      if (lastPlayedAt != null) 'last_played_at': lastPlayedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  PlayStatsCompanion copyWith({
+    Value<String>? accountId,
+    Value<String>? trackId,
+    Value<int>? plays,
+    Value<DateTime>? lastPlayedAt,
+    Value<int>? rowid,
+  }) {
+    return PlayStatsCompanion(
+      accountId: accountId ?? this.accountId,
+      trackId: trackId ?? this.trackId,
+      plays: plays ?? this.plays,
+      lastPlayedAt: lastPlayedAt ?? this.lastPlayedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (accountId.present) {
+      map['account_id'] = Variable<String>(accountId.value);
+    }
+    if (trackId.present) {
+      map['track_id'] = Variable<String>(trackId.value);
+    }
+    if (plays.present) {
+      map['plays'] = Variable<int>(plays.value);
+    }
+    if (lastPlayedAt.present) {
+      map['last_played_at'] = Variable<DateTime>(lastPlayedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PlayStatsCompanion(')
+          ..write('accountId: $accountId, ')
+          ..write('trackId: $trackId, ')
+          ..write('plays: $plays, ')
+          ..write('lastPlayedAt: $lastPlayedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -3818,6 +4719,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $DownloadsTable downloads = $DownloadsTable(this);
   late final $TrackLyricsTable trackLyrics = $TrackLyricsTable(this);
   late final $PlaybackStatesTable playbackStates = $PlaybackStatesTable(this);
+  late final $FavouritesTable favourites = $FavouritesTable(this);
+  late final $PlayStatsTable playStats = $PlayStatsTable(this);
   late final Index albumsSort = Index(
     'albums_sort',
     'CREATE INDEX albums_sort ON albums (artist_sort, year, title_sort)',
@@ -3843,6 +4746,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     downloads,
     trackLyrics,
     playbackStates,
+    favourites,
+    playStats,
     albumsSort,
     tracksAlbum,
     tracksTitle,
@@ -4432,6 +5337,12 @@ typedef $$TracksTableCreateCompanionBuilder = TracksCompanion Function({
   Value<int?> bitRate,
   Value<int?> sizeBytes,
   Value<String?> coverId,
+  Value<String?> genre,
+  Value<DateTime?> addedAt,
+  Value<double?> trackGain,
+  Value<double?> trackPeak,
+  Value<int?> serverPlays,
+  Value<DateTime?> serverPlayedAt,
   required int syncRun,
   Value<int> rowid,
 });
@@ -4453,6 +5364,12 @@ typedef $$TracksTableUpdateCompanionBuilder = TracksCompanion Function({
   Value<int?> bitRate,
   Value<int?> sizeBytes,
   Value<String?> coverId,
+  Value<String?> genre,
+  Value<DateTime?> addedAt,
+  Value<double?> trackGain,
+  Value<double?> trackPeak,
+  Value<int?> serverPlays,
+  Value<DateTime?> serverPlayedAt,
   Value<int> syncRun,
   Value<int> rowid,
 });
@@ -4548,6 +5465,36 @@ class $$TracksTableFilterComposer
 
   ColumnFilters<String> get coverId => $composableBuilder(
     column: $table.coverId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get genre => $composableBuilder(
+    column: $table.genre,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get addedAt => $composableBuilder(
+    column: $table.addedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get trackGain => $composableBuilder(
+    column: $table.trackGain,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get trackPeak => $composableBuilder(
+    column: $table.trackPeak,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get serverPlays => $composableBuilder(
+    column: $table.serverPlays,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get serverPlayedAt => $composableBuilder(
+    column: $table.serverPlayedAt,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -4651,6 +5598,36 @@ class $$TracksTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get genre => $composableBuilder(
+    column: $table.genre,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get addedAt => $composableBuilder(
+    column: $table.addedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get trackGain => $composableBuilder(
+    column: $table.trackGain,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get trackPeak => $composableBuilder(
+    column: $table.trackPeak,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get serverPlays => $composableBuilder(
+    column: $table.serverPlays,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get serverPlayedAt => $composableBuilder(
+    column: $table.serverPlayedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<int> get syncRun => $composableBuilder(
     column: $table.syncRun,
     builder: (column) => ColumnOrderings(column),
@@ -4725,6 +5702,28 @@ class $$TracksTableAnnotationComposer
   GeneratedColumn<String> get coverId =>
       $composableBuilder(column: $table.coverId, builder: (column) => column);
 
+  GeneratedColumn<String> get genre =>
+      $composableBuilder(column: $table.genre, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get addedAt =>
+      $composableBuilder(column: $table.addedAt, builder: (column) => column);
+
+  GeneratedColumn<double> get trackGain =>
+      $composableBuilder(column: $table.trackGain, builder: (column) => column);
+
+  GeneratedColumn<double> get trackPeak =>
+      $composableBuilder(column: $table.trackPeak, builder: (column) => column);
+
+  GeneratedColumn<int> get serverPlays => $composableBuilder(
+    column: $table.serverPlays,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get serverPlayedAt => $composableBuilder(
+    column: $table.serverPlayedAt,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<int> get syncRun =>
       $composableBuilder(column: $table.syncRun, builder: (column) => column);
 }
@@ -4774,6 +5773,12 @@ class $$TracksTableTableManager
                 Value<int?> bitRate = const Value.absent(),
                 Value<int?> sizeBytes = const Value.absent(),
                 Value<String?> coverId = const Value.absent(),
+                Value<String?> genre = const Value.absent(),
+                Value<DateTime?> addedAt = const Value.absent(),
+                Value<double?> trackGain = const Value.absent(),
+                Value<double?> trackPeak = const Value.absent(),
+                Value<int?> serverPlays = const Value.absent(),
+                Value<DateTime?> serverPlayedAt = const Value.absent(),
                 Value<int> syncRun = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => TracksCompanion(
@@ -4794,6 +5799,12 @@ class $$TracksTableTableManager
                 bitRate: bitRate,
                 sizeBytes: sizeBytes,
                 coverId: coverId,
+                genre: genre,
+                addedAt: addedAt,
+                trackGain: trackGain,
+                trackPeak: trackPeak,
+                serverPlays: serverPlays,
+                serverPlayedAt: serverPlayedAt,
                 syncRun: syncRun,
                 rowid: rowid,
               ),
@@ -4816,6 +5827,12 @@ class $$TracksTableTableManager
                 Value<int?> bitRate = const Value.absent(),
                 Value<int?> sizeBytes = const Value.absent(),
                 Value<String?> coverId = const Value.absent(),
+                Value<String?> genre = const Value.absent(),
+                Value<DateTime?> addedAt = const Value.absent(),
+                Value<double?> trackGain = const Value.absent(),
+                Value<double?> trackPeak = const Value.absent(),
+                Value<int?> serverPlays = const Value.absent(),
+                Value<DateTime?> serverPlayedAt = const Value.absent(),
                 required int syncRun,
                 Value<int> rowid = const Value.absent(),
               }) => TracksCompanion.insert(
@@ -4836,6 +5853,12 @@ class $$TracksTableTableManager
                 bitRate: bitRate,
                 sizeBytes: sizeBytes,
                 coverId: coverId,
+                genre: genre,
+                addedAt: addedAt,
+                trackGain: trackGain,
+                trackPeak: trackPeak,
+                serverPlays: serverPlays,
+                serverPlayedAt: serverPlayedAt,
                 syncRun: syncRun,
                 rowid: rowid,
               ),
@@ -5842,6 +6865,365 @@ typedef $$PlaybackStatesTableProcessedTableManager =
       PlaybackRow,
       PrefetchHooks Function()
     >;
+typedef $$FavouritesTableCreateCompanionBuilder = FavouritesCompanion Function({
+  required String accountId,
+  required String trackId,
+  required DateTime addedAt,
+  Value<int> rowid,
+});
+typedef $$FavouritesTableUpdateCompanionBuilder = FavouritesCompanion Function({
+  Value<String> accountId,
+  Value<String> trackId,
+  Value<DateTime> addedAt,
+  Value<int> rowid,
+});
+
+class $$FavouritesTableFilterComposer
+    extends Composer<_$AppDatabase, $FavouritesTable> {
+  $$FavouritesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get accountId => $composableBuilder(
+    column: $table.accountId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get trackId => $composableBuilder(
+    column: $table.trackId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get addedAt => $composableBuilder(
+    column: $table.addedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$FavouritesTableOrderingComposer
+    extends Composer<_$AppDatabase, $FavouritesTable> {
+  $$FavouritesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get accountId => $composableBuilder(
+    column: $table.accountId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get trackId => $composableBuilder(
+    column: $table.trackId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get addedAt => $composableBuilder(
+    column: $table.addedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$FavouritesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $FavouritesTable> {
+  $$FavouritesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get accountId =>
+      $composableBuilder(column: $table.accountId, builder: (column) => column);
+
+  GeneratedColumn<String> get trackId =>
+      $composableBuilder(column: $table.trackId, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get addedAt =>
+      $composableBuilder(column: $table.addedAt, builder: (column) => column);
+}
+
+class $$FavouritesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $FavouritesTable,
+          FavouriteRow,
+          $$FavouritesTableFilterComposer,
+          $$FavouritesTableOrderingComposer,
+          $$FavouritesTableAnnotationComposer,
+          $$FavouritesTableCreateCompanionBuilder,
+          $$FavouritesTableUpdateCompanionBuilder,
+          (
+            FavouriteRow,
+            BaseReferences<_$AppDatabase, $FavouritesTable, FavouriteRow>,
+          ),
+          FavouriteRow,
+          PrefetchHooks Function()
+        > {
+  $$FavouritesTableTableManager(_$AppDatabase db, $FavouritesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$FavouritesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$FavouritesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$FavouritesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> accountId = const Value.absent(),
+                Value<String> trackId = const Value.absent(),
+                Value<DateTime> addedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => FavouritesCompanion(
+                accountId: accountId,
+                trackId: trackId,
+                addedAt: addedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String accountId,
+                required String trackId,
+                required DateTime addedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => FavouritesCompanion.insert(
+                accountId: accountId,
+                trackId: trackId,
+                addedAt: addedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$FavouritesTable, FavouriteRow>(table),
+                  BaseReferences<_$AppDatabase, $FavouritesTable, FavouriteRow>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$FavouritesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $FavouritesTable,
+      FavouriteRow,
+      $$FavouritesTableFilterComposer,
+      $$FavouritesTableOrderingComposer,
+      $$FavouritesTableAnnotationComposer,
+      $$FavouritesTableCreateCompanionBuilder,
+      $$FavouritesTableUpdateCompanionBuilder,
+      (
+        FavouriteRow,
+        BaseReferences<_$AppDatabase, $FavouritesTable, FavouriteRow>,
+      ),
+      FavouriteRow,
+      PrefetchHooks Function()
+    >;
+typedef $$PlayStatsTableCreateCompanionBuilder = PlayStatsCompanion Function({
+  required String accountId,
+  required String trackId,
+  required int plays,
+  required DateTime lastPlayedAt,
+  Value<int> rowid,
+});
+typedef $$PlayStatsTableUpdateCompanionBuilder = PlayStatsCompanion Function({
+  Value<String> accountId,
+  Value<String> trackId,
+  Value<int> plays,
+  Value<DateTime> lastPlayedAt,
+  Value<int> rowid,
+});
+
+class $$PlayStatsTableFilterComposer
+    extends Composer<_$AppDatabase, $PlayStatsTable> {
+  $$PlayStatsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get accountId => $composableBuilder(
+    column: $table.accountId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get trackId => $composableBuilder(
+    column: $table.trackId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get plays => $composableBuilder(
+    column: $table.plays,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get lastPlayedAt => $composableBuilder(
+    column: $table.lastPlayedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$PlayStatsTableOrderingComposer
+    extends Composer<_$AppDatabase, $PlayStatsTable> {
+  $$PlayStatsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get accountId => $composableBuilder(
+    column: $table.accountId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get trackId => $composableBuilder(
+    column: $table.trackId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get plays => $composableBuilder(
+    column: $table.plays,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get lastPlayedAt => $composableBuilder(
+    column: $table.lastPlayedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$PlayStatsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $PlayStatsTable> {
+  $$PlayStatsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get accountId =>
+      $composableBuilder(column: $table.accountId, builder: (column) => column);
+
+  GeneratedColumn<String> get trackId =>
+      $composableBuilder(column: $table.trackId, builder: (column) => column);
+
+  GeneratedColumn<int> get plays =>
+      $composableBuilder(column: $table.plays, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get lastPlayedAt => $composableBuilder(
+    column: $table.lastPlayedAt,
+    builder: (column) => column,
+  );
+}
+
+class $$PlayStatsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $PlayStatsTable,
+          PlayStatRow,
+          $$PlayStatsTableFilterComposer,
+          $$PlayStatsTableOrderingComposer,
+          $$PlayStatsTableAnnotationComposer,
+          $$PlayStatsTableCreateCompanionBuilder,
+          $$PlayStatsTableUpdateCompanionBuilder,
+          (
+            PlayStatRow,
+            BaseReferences<_$AppDatabase, $PlayStatsTable, PlayStatRow>,
+          ),
+          PlayStatRow,
+          PrefetchHooks Function()
+        > {
+  $$PlayStatsTableTableManager(_$AppDatabase db, $PlayStatsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$PlayStatsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$PlayStatsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$PlayStatsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> accountId = const Value.absent(),
+                Value<String> trackId = const Value.absent(),
+                Value<int> plays = const Value.absent(),
+                Value<DateTime> lastPlayedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => PlayStatsCompanion(
+                accountId: accountId,
+                trackId: trackId,
+                plays: plays,
+                lastPlayedAt: lastPlayedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String accountId,
+                required String trackId,
+                required int plays,
+                required DateTime lastPlayedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => PlayStatsCompanion.insert(
+                accountId: accountId,
+                trackId: trackId,
+                plays: plays,
+                lastPlayedAt: lastPlayedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$PlayStatsTable, PlayStatRow>(table),
+                  BaseReferences<_$AppDatabase, $PlayStatsTable, PlayStatRow>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$PlayStatsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $PlayStatsTable,
+      PlayStatRow,
+      $$PlayStatsTableFilterComposer,
+      $$PlayStatsTableOrderingComposer,
+      $$PlayStatsTableAnnotationComposer,
+      $$PlayStatsTableCreateCompanionBuilder,
+      $$PlayStatsTableUpdateCompanionBuilder,
+      (
+        PlayStatRow,
+        BaseReferences<_$AppDatabase, $PlayStatsTable, PlayStatRow>,
+      ),
+      PlayStatRow,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -5862,4 +7244,8 @@ class $AppDatabaseManager {
       $$TrackLyricsTableTableManager(_db, _db.trackLyrics);
   $$PlaybackStatesTableTableManager get playbackStates =>
       $$PlaybackStatesTableTableManager(_db, _db.playbackStates);
+  $$FavouritesTableTableManager get favourites =>
+      $$FavouritesTableTableManager(_db, _db.favourites);
+  $$PlayStatsTableTableManager get playStats =>
+      $$PlayStatsTableTableManager(_db, _db.playStats);
 }

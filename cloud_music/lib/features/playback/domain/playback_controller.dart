@@ -157,10 +157,12 @@ class PlaybackController {
 
   /// Đã nghe hơn vài giây thì về đầu bài, giống mọi app nghe nhạc khác.
   Future<void> skipPrevious() async {
-    final previous = _state.queue.previous();
-    if (previous == null || _position.position > _restartThreshold) {
-      return seek(Duration.zero);
-    }
+    if (_position.position > _restartThreshold) return seek(Duration.zero);
+    final queue = _state.queue;
+    // Dừng ở bài DSD thì nó lại đẩy về bài đang nghe, không lùi qua được.
+    final previous = await _nearestPlayable(queue, (q) => q.previous());
+    if (!identical(queue, _state.queue)) return;
+    if (previous == null) return seek(Duration.zero);
     await _open(previous, play: _state.isActive);
   }
 
@@ -196,6 +198,29 @@ class PlaybackController {
     final queue = add(tracks);
     if (wasEmpty) return _open(queue);
     await editQueue((_) => queue);
+  }
+
+  /// Phát [track] rồi tới [others]. Bài đó đang phát sẵn thì chỉ thay phần phía
+  /// sau, không phát lại từ đầu.
+  Future<void> playWith(
+    Track track,
+    List<Track> others, {
+    required String label,
+  }) async {
+    final tracks = [track, ...others];
+    if (_state.track?.key != track.key) {
+      return playTracks(tracks, label: label, startAt: 0);
+    }
+    await editQueue(
+      (queue) => PlayQueue.of(
+        tracks,
+        label: label,
+        startAt: 0,
+        repeat: queue.repeat,
+        added: queue.added,
+        random: _random,
+      ),
+    );
   }
 
   /// Sửa phần phía sau của hàng đợi. Bài đang phát không được đổi.
@@ -306,6 +331,10 @@ class PlaybackController {
       _isOpening = false;
       return _onBroken(track);
     }
+    if (_isUnplayable(track, source)) {
+      _isOpening = false;
+      return _skipDsd();
+    }
     _isLocal = source.isLocal;
     await _engine.load(source.uri, position: position, play: play);
     if (generation != _generation) return;
@@ -326,7 +355,8 @@ class PlaybackController {
     final next = isLastSong || !_shouldPrepareNext()
         ? null
         : _state.queue.afterCurrent()?.current;
-    final source = next == null ? null : await _resolver.resolve(next);
+    var source = next == null ? null : await _resolver.resolve(next);
+    if (next != null && _isUnplayable(next, source)) source = null;
     if (request != _nextRequest || generation != _generation) return;
     _isNextLocal = source?.isLocal ?? false;
     await _engine.setNext(source?.uri);
@@ -501,6 +531,39 @@ class PlaybackController {
       return _rewind();
     }
     _notices.add(TrackSkipped(track));
+    await _open(next, play: _state.isActive);
+  }
+
+  /// Bài DSD trên server vẫn phát được, vì server đổi sang dạng khác.
+  static bool _isUnplayable(Track track, PlayableSource? source) =>
+      track.isDsd && (source?.isLocal ?? false);
+
+  /// Đi từ [from] theo [step] tới bài phát được. Null khi không còn bài nào;
+  /// số bước có hạn vì hàng đợi đang lặp thì không bao giờ hết.
+  Future<PlayQueue?> _nearestPlayable(
+    PlayQueue from,
+    PlayQueue? Function(PlayQueue queue) step,
+  ) async {
+    var queue = step(from);
+    var left = from.tracks.length + from.added.length;
+    while (queue != null && left-- > 0) {
+      final track = queue.current;
+      if (track == null) return null;
+      if (!track.isDsd) return queue;
+      if (!_isUnplayable(track, await _resolver.resolve(track))) return queue;
+      queue = step(queue);
+    }
+    return null;
+  }
+
+  /// Không tính vào [maxBrokenInARow]: file không hỏng, và một album DSD dài
+  /// không được chặn những bài phía sau.
+  Future<void> _skipDsd() async {
+    _notices.add(const DsdSkipped());
+    final generation = _generation;
+    final next = await _nearestPlayable(_state.queue, (q) => q.next());
+    if (generation != _generation) return;
+    if (next == null) return _rewind();
     await _open(next, play: _state.isActive);
   }
 

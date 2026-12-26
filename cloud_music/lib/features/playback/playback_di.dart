@@ -6,10 +6,15 @@ import '../../core/core_di.dart';
 import '../../core/network/network_monitor.dart';
 import '../downloads/domain/download_item.dart';
 import '../downloads/downloads_di.dart';
+import '../library/domain/entities/media_key.dart';
 import '../library/domain/entities/track.dart';
 import '../library/library_di.dart';
 import '../local_music/local_music_di.dart';
 import '../settings/settings_di.dart';
+import '../playlists/playlists_di.dart';
+import '../sound/domain/sound_output.dart';
+import '../sound/domain/sound_settings.dart';
+import '../sound/sound_di.dart';
 import '../sources/sources_di.dart';
 import 'data/default_track_resolver.dart';
 import 'data/drift_playback_repository.dart';
@@ -18,10 +23,39 @@ import 'domain/audio_engine.dart';
 import 'domain/entities/playback_state.dart';
 import 'domain/playback_controller.dart';
 
-final audioEngineProvider = Provider<AudioEngine>((ref) {
-  final engine = JustAudioEngine();
+final _justAudioProvider = Provider<JustAudioEngine>((ref) {
+  final engine = JustAudioEngine(ref.watch(soundCapabilitiesProvider));
   ref.onDispose(engine.dispose);
   return engine;
+});
+
+final audioEngineProvider = Provider<AudioEngine>(
+  (ref) => ref.watch(_justAudioProvider),
+);
+final soundOutputProvider = Provider<SoundOutput>(
+  (ref) => ref.watch(_justAudioProvider),
+);
+
+/// Giữ bộ phát đúng với cài đặt âm thanh và bài đang phát. `bootstrap` theo dõi
+/// suốt đời app.
+final soundSyncProvider = Provider<void>((ref) {
+  final settings = ref.watch(soundProvider);
+  final layout = ref.watch(soundCapabilitiesProvider).equalizer;
+  final gain = ref.watch(currentTrackProvider.select((track) => track?.gain));
+  unawaited(
+    ref
+        .watch(soundOutputProvider)
+        .applySound(
+          SoundProfile(
+            bandGains: settings.isEqualizerOn && layout != null
+                ? settings.curve.gainsFor(layout)
+                : null,
+            boostDb: settings.boostDb,
+            volume: settings.evenOut ? volumeForGain(gain) : 1,
+            skipSilence: settings.skipSilence,
+          ),
+        ),
+  );
 });
 
 final playbackControllerProvider = Provider<PlaybackController>((ref) {
@@ -48,15 +82,7 @@ final playbackControllerProvider = Provider<PlaybackController>((ref) {
       if (album != null) {
         unawaited(library.markAlbumPlayed(album, startedAt));
       }
-      if (ref.read(settingsProvider).sendPlays) {
-        // Mất mạng thì bỏ lượt này: số lượt nghe không đáng để giữ lại gửi sau.
-        unawaited(
-          accounts
-              .sourceOf(track.key.accountId)
-              ?.reportPlayed(track.key.id, startedAt)
-              .catchError((Object _) {}),
-        );
-      }
+      unawaited(_recordPlay(ref, track.key, startedAt));
     },
   );
   ref
@@ -67,6 +93,24 @@ final playbackControllerProvider = Provider<PlaybackController>((ref) {
     ..onDispose(controller.dispose);
   return controller;
 });
+
+/// Mất mạng thì không gửi lại sau, nhưng lượt nghe vẫn được đếm trên máy này.
+Future<void> _recordPlay(Ref ref, MediaKey key, DateTime startedAt) async {
+  final repository = ref.read(autoPlaylistRepositoryProvider);
+  final server = ref.read(settingsProvider).sendPlays
+      ? ref.read(accountRepositoryProvider).sourceOf(key.accountId)
+      : null;
+  var isOnServer = false;
+  if (server != null) {
+    try {
+      await server.reportPlayed(key.id, startedAt);
+      isOnServer = true;
+    } on Object {
+      // Không gửi được thì đếm như lượt nghe thường.
+    }
+  }
+  await repository.recordPlay(key, startedAt, isOnServer: isOnServer);
+}
 
 final playbackProvider = NotifierProvider<PlaybackNotifier, PlaybackState>(
   PlaybackNotifier.new,

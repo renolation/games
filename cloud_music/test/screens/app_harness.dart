@@ -9,6 +9,9 @@ import 'package:cloud_music/features/downloads/downloads_di.dart';
 import 'package:cloud_music/features/library/data/drift_library_repository.dart';
 import 'package:cloud_music/features/local_music/local_music_di.dart';
 import 'package:cloud_music/features/playback/playback_di.dart';
+import 'package:cloud_music/features/sound/domain/equalizer.dart';
+import 'package:cloud_music/features/sound/domain/sound_settings.dart';
+import 'package:cloud_music/features/sound/sound_di.dart';
 import 'package:cloud_music/features/sources/domain/entities/credentials.dart';
 import 'package:cloud_music/features/sources/domain/entities/server_account.dart';
 import 'package:cloud_music/features/sources/domain/entities/server_info.dart';
@@ -70,6 +73,7 @@ class AppHarness {
     this.covers,
     this.fill,
     this.songMegabytes,
+    this.sound = fullSound,
     FakeDevice? device,
   }) : device = device ?? FakeDevice();
 
@@ -81,6 +85,18 @@ class AppHarness {
   final Map<String, File>? covers;
   final Future<void> Function(DriftLibraryRepository, FakeServer)? fill;
   final int? songMegabytes;
+
+  /// Như một máy Android thường gặp: năm dải, từ -15 đến +15 dB.
+  static const fullSound = SoundCapabilities(
+    equalizer: EqualizerLayout(
+      frequencies: [60, 230, 910, 3600, 14000],
+      minDb: -15,
+      maxDb: 15,
+    ),
+    canBoost: true,
+    canSkipSilence: true,
+  );
+  final SoundCapabilities sound;
 
   /// Nhạc và quyền của điện thoại giả.
   final FakeDevice device;
@@ -143,6 +159,7 @@ class AppHarness {
         ),
         localMusicDeviceProvider.overrideWithValue(device),
         audioEngineProvider.overrideWithValue(engine),
+        soundCapabilitiesProvider.overrideWithValue(sound),
         clockProvider.overrideWithValue(() => DateTime(2026, 1, 1, 9)),
         randomProvider.overrideWithValue(Random(1)),
       ],
@@ -234,6 +251,10 @@ class AppHarness {
               suffix: 'flac',
               bitDepth: 24,
               sampleRate: 96000,
+              genre: i.isEven ? 'Folk' : 'Rock',
+              gain: -7,
+              serverPlays: i < 3 ? 9 - n : null,
+              serverPlayed: i < 3 ? DateTime(2025, 12 - n) : null,
             ),
       ],
     );

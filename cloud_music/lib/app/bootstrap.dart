@@ -19,6 +19,8 @@ import '../features/local_music/domain/local_source.dart';
 import '../features/local_music/local_music_di.dart';
 import '../features/playback/data/system_media_handler.dart';
 import '../features/playback/playback_di.dart';
+import '../features/sound/data/channel_sound_probe.dart';
+import '../features/sound/sound_di.dart';
 import '../features/sources/data/credential_store.dart';
 import '../features/sources/data/drift_account_repository.dart';
 import '../features/sources/data/file_cover_repository.dart';
@@ -34,7 +36,7 @@ Future<ProviderContainer> bootstrap() async {
 
   final database = AppDatabase();
   final client = http.Client();
-  final (store, network, directory, accounts, localMusic) = await (
+  final (store, network, directory, accounts, localMusic, sound) = await (
     SharedPreferencesStore.open(),
     ConnectivityNetworkMonitor.open(),
     getApplicationSupportDirectory(),
@@ -44,6 +46,7 @@ Future<ProviderContainer> bootstrap() async {
       client,
     ),
     ChannelLocalMusicDevice.open(),
+    probeSound(),
   ).wait;
   final covers = FileCoverRepository(
     directory: Directory('${directory.path}/covers'),
@@ -65,6 +68,7 @@ Future<ProviderContainer> bootstrap() async {
       coverRepositoryProvider.overrideWithValue(covers),
       accountRepositoryProvider.overrideWithValue(accounts),
       localMusicDeviceProvider.overrideWithValue(localMusic),
+      soundCapabilitiesProvider.overrideWithValue(sound),
     ],
   );
 
@@ -72,6 +76,7 @@ Future<ProviderContainer> bootstrap() async {
   // Đối chiếu file đã tải trước, để hàng đợi khôi phục biết bài nào có sẵn.
   await container.read(fileDownloadsProvider).start();
   await controller.restore();
+  container.listen(soundSyncProvider, (_, _) {});
   try {
     // Báo cho hệ điều hành đây là app nhạc: app khác phát thì nhường nhau.
     final session = await AudioSession.instance;

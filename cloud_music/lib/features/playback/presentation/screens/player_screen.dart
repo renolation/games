@@ -13,6 +13,7 @@ import '../../../../shared/messages.dart';
 import '../../../../shared/track_actions.dart';
 import '../../../../shared/widgets/cover_art.dart';
 import '../../../../shared/widgets/cover_tint.dart';
+import '../../../../shared/widgets/favourite_button.dart';
 import '../../../../shared/widgets/layout.dart';
 import '../../../downloads/domain/download_item.dart';
 import '../../../downloads/downloads_di.dart';
@@ -325,33 +326,37 @@ class _TitleRow extends ConsumerWidget {
               ],
             ),
           ),
-          switch (status) {
-            DownloadStatus.done => Padding(
-              padding: const EdgeInsets.all(12),
-              child: Icon(
-                Icons.download_done_rounded,
-                color: colors.success,
-                semanticLabel: AppStrings.downloaded,
-              ),
-            ),
-            DownloadStatus.queued || DownloadStatus.running => Padding(
-              padding: const EdgeInsets.all(14),
-              child: SizedBox.square(
-                dimension: 20,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2.5,
-                  color: colors.accent,
-                  semanticsLabel: AppStrings.loading,
+          FavouriteButton(track.key),
+          // Nhạc trong máy thì không có gì để tải.
+          if (!track.key.isLocal)
+            switch (status) {
+              DownloadStatus.done => Padding(
+                padding: const EdgeInsets.all(12),
+                child: Icon(
+                  Icons.download_done_rounded,
+                  color: colors.success,
+                  semanticLabel: AppStrings.downloaded,
                 ),
               ),
-            ),
-            _ => IconButton(
-              onPressed: () =>
-                  unawaited(ref.read(downloadRepositoryProvider).add([track])),
-              tooltip: AppStrings.download,
-              icon: const Icon(Icons.download_rounded),
-            ),
-          },
+              DownloadStatus.queued || DownloadStatus.running => Padding(
+                padding: const EdgeInsets.all(14),
+                child: SizedBox.square(
+                  dimension: 20,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2.5,
+                    color: colors.accent,
+                    semanticsLabel: AppStrings.loading,
+                  ),
+                ),
+              ),
+              _ => IconButton(
+                onPressed: () => unawaited(
+                  ref.read(downloadRepositoryProvider).add([track]),
+                ),
+                tooltip: AppStrings.download,
+                icon: const Icon(Icons.download_rounded),
+              ),
+            },
         ],
       ),
     );

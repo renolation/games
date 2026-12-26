@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/constants/app_routes.dart';
+import '../features/library/domain/entities/artist.dart';
 import '../features/library/domain/entities/media_key.dart';
 
 enum AppTab { library, search, downloads, sources }
@@ -27,13 +28,16 @@ class TabNotifier extends Notifier<AppTab> {
     state = tab;
   }
 
-  /// Mở album từ màn che cả thanh điều hướng, như màn Đang phát.
-  void openAlbum(MediaKey key) {
+  // Mở từ màn che cả thanh điều hướng, như màn Đang phát.
+  void openAlbum(MediaKey key) => _open(AppRoutes.album, key);
+  void openArtist(Artist artist) => _open(AppRoutes.artist, artist);
+
+  void _open(String route, Object argument) {
     state = AppTab.library;
     unawaited(
       navigators[AppTab.library]!.currentState?.pushNamed(
-        AppRoutes.album,
-        arguments: key,
+        route,
+        arguments: argument,
       ),
     );
   }

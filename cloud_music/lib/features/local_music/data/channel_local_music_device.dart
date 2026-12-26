@@ -143,6 +143,7 @@ class ChannelLocalMusicDevice implements LocalMusicDevice {
           _leadingNumber(text('disc')) ?? (isPacked ? rawTrack ~/ 1000 : null),
       trackNo: trackNo == 0 ? null : trackNo,
       year: number('year'),
+      genre: _known(text('genre')),
       suffix: text('suffix')?.toLowerCase(),
       sizeBytes: number('sizeBytes'),
       bitRate: bitRate == null ? null : (bitRate / 1000).round(),

@@ -121,6 +121,13 @@ void main() {
       await app.tap(find.text(AppStrings.library).last);
       await app.tap(find.byTooltip(AppStrings.back));
       await tap(find.text(AppStrings.playlists));
+      // Bốn ô tự động đứng trên, màn nhỏ thì playlist nằm dưới mép.
+      await tester.dragUntilVisible(
+        find.text('Trip'),
+        find.byType(CustomScrollView).hitTestable().first,
+        const Offset(0, -80),
+      );
+      await app.settleAll();
       await app.tap(find.text('Trip'));
       expect(find.text('Tidewater'), findsWidgets);
       await shoot('10-playlist');

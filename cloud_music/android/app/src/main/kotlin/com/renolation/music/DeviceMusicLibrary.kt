@@ -26,7 +26,7 @@ class DeviceMusicLibrary(private val context: Context) {
     )
     private val columns = buildList {
         addAll(basicColumns)
-        if (Build.VERSION.SDK_INT >= 30) addAll(listOf("album_artist", "disc_number", "bitrate"))
+        if (Build.VERSION.SDK_INT >= 30) addAll(listOf("album_artist", "disc_number", "bitrate", "genre"))
         if (Build.VERSION.SDK_INT >= 36) addAll(listOf("samplerate", "bits_per_sample"))
     }.toTypedArray()
 
@@ -92,6 +92,7 @@ class DeviceMusicLibrary(private val context: Context) {
             "disc" to cursor.text("disc_number"),
             "track" to cursor.number("track"),
             "year" to cursor.number("year"),
+            "genre" to cursor.text("genre"),
             "durationMs" to cursor.number("duration"),
             "suffix" to name?.substringAfterLast('.', ""),
             "sizeBytes" to cursor.number("_size"),
@@ -124,7 +125,7 @@ class DeviceMusicLibrary(private val context: Context) {
             }
         } catch (error: IOException) {
             null
-        } ?: return null
+        } ?: folderPicture(uri, pixels) ?: return null
         return ByteArrayOutputStream().use { output ->
             bitmap.compress(Bitmap.CompressFormat.JPEG, 88, output)
             bitmap.recycle()
@@ -143,16 +144,54 @@ class DeviceMusicLibrary(private val context: Context) {
         } finally {
             retriever.release()
         } ?: return null
+        return decode(pixels) { BitmapFactory.decodeByteArray(data, 0, data.size, it) }
+    }
+
+    /**
+     * Ảnh bìa để cạnh file nhạc. Android tự tìm rồi, nhưng nó vấp ở file rác
+     * "._cover.png" do macOS để lại, và không tìm trong thư mục con.
+     *
+     * Chỉ chạy được tới Android 12: từ Android 13, quyền đọc nhạc không cho xem
+     * file ảnh, danh sách trả về rỗng.
+     */
+    private fun folderPicture(uri: Uri, pixels: Int): Bitmap? {
+        val path = context.contentResolver.query(uri, arrayOf("_data"), null, null, null)
+            ?.use { if (it.moveToFirst()) it.text("_data") else null } ?: return null
+        val folder = File(path).parentFile ?: return null
+        // Thư mục tải về chứa đủ thứ, ảnh ở đó thường không phải bìa.
+        if (folder.name.equals("Download", ignoreCase = true)) return null
+        val folders = listOf(folder) + folder.listFiles().orEmpty()
+            .filter { it.name.lowercase() in artworkFolders && it.isDirectory }
+        return folders.asSequence()
+            .flatMap { it.listFiles().orEmpty().filter { file -> coverRank(file.name) != null }.sortedBy { file -> coverRank(file.name) } }
+            .firstNotNullOfOrNull { file -> decode(pixels) { BitmapFactory.decodeFile(file.path, it) } }
+    }
+
+    /** Số nhỏ là giống ảnh bìa hơn, null là không phải. */
+    private fun coverRank(fileName: String): Int? {
+        val name = fileName.lowercase()
+        if (name.startsWith(".") || name.substringAfterLast('.') !in imageTypes) return null
+        val base = name.substringBeforeLast('.')
+        return when {
+            base in listOf("cover", "folder", "front", "albumart") -> 0
+            "back" in base -> null
+            "front" in base -> 1
+            "cover" in base -> 2
+            else -> null
+        }
+    }
+
+    private fun decode(pixels: Int, read: (BitmapFactory.Options) -> Bitmap?): Bitmap? {
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-        BitmapFactory.decodeByteArray(data, 0, data.size, bounds)
+        read(bounds)
         // Giảm theo lũy thừa của 2 nhưng không nhỏ hơn cỡ cần dùng.
         var sample = 1
         while (minOf(bounds.outWidth, bounds.outHeight) / (sample * 2) >= pixels) sample *= 2
-        return BitmapFactory.decodeByteArray(
-            data,
-            0,
-            data.size,
-            BitmapFactory.Options().apply { inSampleSize = sample },
-        )
+        return read(BitmapFactory.Options().apply { inSampleSize = sample })
+    }
+
+    private companion object {
+        val artworkFolders = setOf("artwork", "cover", "covers", "scans", "images")
+        val imageTypes = setOf("jpg", "jpeg", "png", "webp")
     }
 }

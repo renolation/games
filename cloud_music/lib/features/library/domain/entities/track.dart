@@ -17,6 +17,12 @@ class Track {
     this.bitRate,
     this.sizeBytes,
     this.coverId,
+    this.genre,
+    this.addedAt,
+    this.gain,
+    this.peak,
+    this.serverPlays,
+    this.serverPlayedAt,
   });
 
   final MediaKey key;
@@ -35,6 +41,16 @@ class Track {
   final int? bitRate;
   final int? sizeBytes;
   final String? coverId;
+  final String? genre;
+  final DateTime? addedAt;
+
+  /// ReplayGain: số dB cần chỉnh, và đỉnh của bài (1 là mức lớn nhất).
+  final double? gain;
+  final double? peak;
+
+  /// Lượt nghe server đang giữ. Null khi server không gửi.
+  final int? serverPlays;
+  final DateTime? serverPlayedAt;
 
   CoverRef? get cover => CoverRef.of(key.accountId, coverId);
 
@@ -44,6 +60,9 @@ class Track {
   };
 
   static const _lossless = {'flac', 'alac', 'wav', 'aiff', 'aif', 'ape', 'wv'};
+
+  /// Bộ phát của Android không đọc được DSD, phải nhờ server đổi sang dạng khác.
+  bool get isDsd => const {'dsf', 'dff'}.contains(suffix?.toLowerCase());
 
   /// "FLAC 24-bit / 96 kHz" hoặc "MP3 320 kbps". Trường nào server không trả
   /// thì bỏ, không đoán.
@@ -92,7 +111,8 @@ class Track {
       other.discNo == discNo &&
       other.trackNo == trackNo &&
       other.sizeBytes == sizeBytes &&
-      other.coverId == coverId;
+      other.coverId == coverId &&
+      other.gain == gain;
 
   @override
   int get hashCode => Object.hash(key, title, artist, duration);
