@@ -50,6 +50,9 @@ class RunState {
     this.clearStreak = 0,
     this.noReviveStreak = 0,
     this.usedRevive = false,
+    this.runStarMask = 0,
+    this.newStarMask = 0,
+    this.starCoins = 0,
   });
 
   factory RunState.start({
@@ -184,6 +187,16 @@ class RunState {
   /// để tính sao 2.
   final bool usedRevive;
 
+  /// Ba sao đạt được ở ván thắng này (bit 0 hạ trùm, 1 không hồi sinh, 2 còn
+  /// nửa máu). Chỉ có nghĩa ở màn Xong map.
+  final int runStarMask;
+
+  /// Trong [runStarMask], những sao lần đầu đạt (được cộng xu).
+  final int newStarMask;
+
+  /// Xu nhận từ các sao mới của ván này.
+  final int starCoins;
+
   /// Số quái hạ nhiều nhất bằng một nhóm vũ khí.
   int get bestGroupKills =>
       killsByGroup.values.fold(0, (best, n) => n > best ? n : best);
@@ -225,6 +238,9 @@ class RunState {
     int? clearStreak,
     int? noReviveStreak,
     bool? usedRevive,
+    int? runStarMask,
+    int? newStarMask,
+    int? starCoins,
   }) => RunState._(
     phase: phase ?? this.phase,
     wave: wave ?? this.wave,
@@ -251,6 +267,9 @@ class RunState {
     clearStreak: clearStreak ?? this.clearStreak,
     noReviveStreak: noReviveStreak ?? this.noReviveStreak,
     usedRevive: usedRevive ?? this.usedRevive,
+    runStarMask: runStarMask ?? this.runStarMask,
+    newStarMask: newStarMask ?? this.newStarMask,
+    starCoins: starCoins ?? this.starCoins,
   );
 
   /// Loadout, cửa hàng và danh sách thẻ bất biến nên so theo tham chiếu là đủ.
@@ -280,6 +299,9 @@ class RunState {
     clearStreak,
     noReviveStreak,
     usedRevive,
+    runStarMask,
+    newStarMask,
+    starCoins,
   );
 
   @override

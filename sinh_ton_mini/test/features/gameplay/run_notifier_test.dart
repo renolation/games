@@ -273,6 +273,24 @@ void main() {
     expect(state().ending, RunEnding.died);
   });
 
+  test('thắng còn đầy máu, không hồi sinh: đủ ba sao', () {
+    run.win();
+    expect(state().runStarMask, 7);
+  });
+
+  test('hồi sinh mất sao 2, dưới nửa máu mất sao 3', () {
+    run
+      ..takeDamage(1000) // gục
+      ..revive() // hồi sinh: usedRevive = true, máu về 55 (nửa)
+      ..takeDamage(1) // xuống dưới nửa máu
+      ..win();
+    final mask = state().runStarMask;
+    expect(mask & 1, 1); // vẫn có sao hạ trùm
+    expect(mask & 2, 0); // đã hồi sinh: không sao "không hồi sinh"
+    expect(mask & 4, 0); // dưới nửa máu: không sao "còn nửa máu"
+    expect(state().newStarMask, 1);
+  });
+
   test('healing stops at max hp', () {
     run
       ..takeDamage(3)
@@ -303,8 +321,11 @@ void main() {
     expect(state().score, 38 * 10 + 30 * 5);
     expect(state().coins, 10);
     final progress = container.read(progressRepositoryProvider).current;
-    expect(progress.coins, 10);
-    expect(progress.totalXp, 530);
+    // Thắng bản đồ 1 còn đầy máu, không hồi sinh: đủ 3 sao, +20+30+50 xu.
+    expect(progress.coins, 10 + 20 + 30 + 50);
+    expect(progress.totalStars, 3);
+    expect(state().newStarMask, 7);
+    expect(progress.totalXp, 530); // sao không cộng XP
     expect(progress.completedRuns, 1);
   });
 

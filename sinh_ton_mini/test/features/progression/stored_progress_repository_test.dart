@@ -68,6 +68,32 @@ void main() {
     expect(progress.playerLevel.level, 1);
   });
 
+  test('bản đồ đã hạ trùm được tặng sao 1 và 20 xu, chỉ một lần', () {
+    // Đã mở tới bản đồ 4 nghĩa là bản đồ 0..2 đã hạ trùm (3 bản đồ).
+    final store = MemoryStore({
+      'progress.unlocked_maps': 4,
+      'progress.coins': 100,
+    });
+    final migrated = StoredProgressRepository(store).current;
+    expect(migrated.coins, 100 + 3 * 20);
+    expect(migrated.totalStars, 3);
+    expect(migrated.starsMaskOf(0), 1);
+    expect(migrated.starsMaskOf(2), 1);
+    expect(migrated.starsMaskOf(3), 0); // bản đồ đang mở dở chưa có sao
+
+    // Mở lại app: không tặng thêm lần nữa.
+    final again = StoredProgressRepository(store).current;
+    expect(again.coins, 160);
+    expect(again.totalStars, 3);
+  });
+
+  test('sao đã có được giữ qua lần mở lại', () {
+    final store = MemoryStore();
+    final repo = StoredProgressRepository(store);
+    repo.save(repo.current.earnStars(1, 7).progress);
+    expect(StoredProgressRepository(store).current.starsMaskOf(1), 7);
+  });
+
   test('an unknown, mistyped or locked saved skin becomes the chicken', () {
     Skin load(Object skin) => StoredProgressRepository(
       MemoryStore({'progress.total_xp': 400, 'progress.skin': skin}),

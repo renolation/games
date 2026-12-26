@@ -17,6 +17,7 @@ class PlayerProgress {
     this.totalXp = 0,
     this.skin = Skin.chicken,
     this.unlockedMaps = 1,
+    this.mapStars = const {},
   });
 
   final int bestScore;
@@ -37,6 +38,10 @@ class PlayerProgress {
   /// Số bản đồ Phiêu lưu đã mở, luôn ít nhất 1.
   final int unlockedMaps;
 
+  /// Sao của từng bản đồ (chỉ số 0..mapCount-1) dưới dạng bitmask 3 bit: bit 0
+  /// hạ trùm, bit 1 không hồi sinh, bit 2 còn từ nửa máu. Giữ mãi.
+  final Map<int, int> mapStars;
+
   PlayerLevel get playerLevel => PlayerLevel.fromTotalXp(totalXp);
 
   /// Tiến trình mở khoá bản đồ Phiêu lưu.
@@ -47,6 +52,44 @@ class PlayerProgress {
   /// kế đã mở từ trước.
   PlayerProgress clearedMap(int index) =>
       _copyWith(unlockedMaps: adventure.clearedMap(index).unlockedMaps);
+
+  /// Bitmask sao của bản đồ [mapIndex]; 0 khi chưa có sao nào.
+  int starsMaskOf(int mapIndex) => mapStars[mapIndex] ?? 0;
+
+  /// Tổng số sao trên mọi bản đồ (tối đa mapCount * mapStarCount).
+  int get totalStars =>
+      mapStars.values.fold(0, (sum, mask) => sum + _bitCount(mask));
+
+  static int _bitCount(int mask) {
+    var count = 0;
+    for (var bits = mask; bits != 0; bits >>= 1) {
+      if (bits & 1 != 0) count++;
+    }
+    return count;
+  }
+
+  /// Ghi các sao đạt ở [mask] cho bản đồ [mapIndex]. Chỉ sao lần đầu mới cộng
+  /// xu. Trả về tiến trình mới, xu vừa cộng và bitmask sao mới.
+  ({PlayerProgress progress, int coins, int newStars}) earnStars(
+    int mapIndex,
+    int mask,
+  ) {
+    final current = starsMaskOf(mapIndex);
+    final added = mask & ~current;
+    if (added == 0) return (progress: this, coins: 0, newStars: 0);
+    var coins = 0;
+    for (var i = 0; i < Balance.mapStarCount; i++) {
+      if (added & (1 << i) != 0) coins += Balance.starRewards[i];
+    }
+    return (
+      progress: _copyWith(
+        coins: this.coins + coins,
+        mapStars: {...mapStars, mapIndex: current | added},
+      ),
+      coins: coins,
+      newStars: added,
+    );
+  }
 
   int levelOf(PermanentUpgradeType type) => upgradeLevels[type] ?? 0;
 
@@ -115,6 +158,7 @@ class PlayerProgress {
     int? totalXp,
     Skin? skin,
     int? unlockedMaps,
+    Map<int, int>? mapStars,
   }) => PlayerProgress(
     bestScore: bestScore ?? this.bestScore,
     coins: coins ?? this.coins,
@@ -123,11 +167,17 @@ class PlayerProgress {
     totalXp: totalXp ?? this.totalXp,
     skin: skin ?? this.skin,
     unlockedMaps: unlockedMaps ?? this.unlockedMaps,
+    mapStars: mapStars ?? this.mapStars,
   );
 
   /// Chuỗi so sánh ổn định cho cấp nâng cấp, vì Map không so sánh theo giá trị.
   String get _upgradeKey =>
       [for (final type in PermanentUpgradeType.values) levelOf(type)].join(',');
+
+  /// Chuỗi so sánh ổn định cho sao của các bản đồ.
+  String get _starsKey =>
+      [for (var map = 0; map < Balance.mapCount; map++) starsMaskOf(map)]
+          .join(',');
 
   Object get _values => (
     bestScore,
@@ -137,6 +187,7 @@ class PlayerProgress {
     totalXp,
     skin,
     unlockedMaps,
+    _starsKey,
   );
 
   @override

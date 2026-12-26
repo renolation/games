@@ -9,7 +9,23 @@ import '../../domain/entities/skin.dart';
 import '../../domain/repositories/progress_repository.dart';
 
 class StoredProgressRepository implements ProgressRepository {
-  StoredProgressRepository(this._store) : _current = _read(_store);
+  StoredProgressRepository(this._store) : _current = _read(_store) {
+    _migrateStars();
+  }
+
+  /// Một lần duy nhất: bản đồ đã hạ trùm từ trước (mọi bản đồ trừ bản đồ đang
+  /// mở dở) được tặng sao 1 và 20 xu, để người chơi cũ không thiệt.
+  void _migrateStars() {
+    if (_store.readBool(_starsMigrated, fallback: false)) return;
+    final clearedMaps = _current.unlockedMaps - 1;
+    var progress = _current;
+    for (var map = 0; map < clearedMaps; map++) {
+      progress = progress.earnStars(map, 1).progress;
+    }
+    _store.write(_starsMigrated, true);
+    if (progress != _current) _writeAll(progress);
+    _current = progress;
+  }
 
   static PlayerProgress _read(KeyValueStore store) {
     final totalXp = store.readInt(_totalXp);
@@ -24,8 +40,21 @@ class StoredProgressRepository implements ProgressRepository {
         level: PlayerLevel.fromTotalXp(totalXp).level,
       ),
       unlockedMaps: store.readInt(_unlockedMaps).clamp(1, Balance.mapCount),
+      mapStars: _readStars(store),
     );
   }
+
+  static Map<int, int> _readStars(KeyValueStore store) {
+    const fullMask = (1 << Balance.mapStarCount) - 1;
+    final stars = <int, int>{};
+    for (var map = 0; map < Balance.mapCount; map++) {
+      final mask = store.readInt(_starKey(map), max: fullMask);
+      if (mask > 0) stars[map] = mask;
+    }
+    return stars;
+  }
+
+  static String _starKey(int map) => 'progress.stars_$map';
 
   /// Đọc cấp của sáu nâng cấp. Máu và Sát thương nhận thêm dữ liệu cũ
   /// (`hp_level`, `damage_level`) để người chơi cũ không mất tiến trình.
@@ -65,6 +94,7 @@ class StoredProgressRepository implements ProgressRepository {
   static const _totalXp = 'progress.total_xp';
   static const _skin = 'progress.skin';
   static const _unlockedMaps = 'progress.unlocked_maps';
+  static const _starsMigrated = 'progress.stars_migrated';
 
   final KeyValueStore _store;
   final _changes = StreamController<PlayerProgress>.broadcast(sync: true);
@@ -80,6 +110,11 @@ class StoredProgressRepository implements ProgressRepository {
   void save(PlayerProgress progress) {
     if (progress == _current) return;
     _current = progress;
+    _writeAll(progress);
+    _changes.add(progress);
+  }
+
+  void _writeAll(PlayerProgress progress) {
     _store
       ..write(_bestScore, progress.bestScore)
       ..write(_coins, progress.coins)
@@ -90,7 +125,9 @@ class StoredProgressRepository implements ProgressRepository {
     for (final type in PermanentUpgradeType.values) {
       _store.write(_upgradeKey(type), progress.levelOf(type));
     }
-    _changes.add(progress);
+    for (var map = 0; map < Balance.mapCount; map++) {
+      _store.write(_starKey(map), progress.starsMaskOf(map));
+    }
   }
 
   void dispose() => unawaited(_changes.close());

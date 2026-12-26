@@ -343,7 +343,17 @@ class RunNotifier extends Notifier<RunState> {
       coins: state.coins,
       completed: ending != RunEnding.abandoned,
     );
-    if (won) progress = progress.clearedMap(state.mapIndex);
+    var runStarMask = 0;
+    var newStarMask = 0;
+    var starCoins = 0;
+    if (won) {
+      progress = progress.clearedMap(state.mapIndex);
+      runStarMask = _starMask();
+      final earned = progress.earnStars(state.mapIndex, runStarMask);
+      progress = earned.progress;
+      newStarMask = earned.newStars;
+      starCoins = earned.coins;
+    }
     _progress.save(progress);
     _recordDailyQuests(won: won);
     // Ván đã kết thúc (thắng, thua, hết giờ hay bỏ ván): xoá ván dở. Chết không
@@ -353,7 +363,19 @@ class RunNotifier extends Notifier<RunState> {
       phase: RunPhase.finished,
       ending: ending,
       unlockedNewMap: won && progress.unlockedMaps > before.unlockedMaps,
+      runStarMask: runStarMask,
+      newStarMask: newStarMask,
+      starCoins: starCoins,
     );
+  }
+
+  /// Ba sao của ván thắng: bit 0 hạ trùm (luôn có khi thắng), bit 1 không hồi
+  /// sinh suốt ván, bit 2 còn từ nửa máu lúc hạ trùm.
+  int _starMask() {
+    var mask = 1; // hạ trùm
+    if (!state.usedRevive) mask |= 1 << 1;
+    if (state.hp >= state.maxHp * Balance.star3HpRatio) mask |= 1 << 2;
+    return mask;
   }
 
   /// Cộng kết quả ván vào nhiệm vụ hằng ngày. Repository tự lo việc sang ngày.
