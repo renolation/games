@@ -12,7 +12,7 @@ Bản vẽ: `docs/blueprint/light/` và `docs/blueprint/dark/`, cùng tên file.
 
 Dấu **[đề xuất]** nghĩa là chủ dự án chưa xác nhận. Hỏi lại trước khi code phần đó.
 
-**Bản 1.1.1 (9) (26/12/2026):** app tự tăng âm lượng, bỏ hẳn hiệu ứng của Android, vì trên HiBy R4 bản 8 cứ kéo `Volume boost` là nhạc im. Tăng âm lượng giờ chạy cả khi bật `High-resolution output`. Máy ảo đo được tiếng to lên đúng mức; chưa thử trên R4.
+**Bản 1.1.1 (9) (26/12/2026):** app tự tăng âm lượng, bỏ hẳn hiệu ứng của Android, vì trên HiBy R4 bản 8 cứ kéo `Volume boost` là nhạc im. Tăng âm lượng giờ chạy cả khi bật `High-resolution output`. Trên R4 với FLAC 24/48: kéo mức tăng lúc đang phát nhạc vẫn chạy, tiếng to lên thật (cùng một đoạn: -18,0, -14,2 và -10,4 dBFS ở mức 0, +4, +10), bật tắt `High-resolution output` 20 lần ở +4 dB không lỗi. Chưa thử DSD và 24/96 với mức tăng trên R4.
 
 **Bản 1.1.0 (8) (26/12/2026):** sửa lỗi app tự đóng khi tắt `High-resolution output` lúc đang phát (gặp 2 lần trên HiBy R4 với bản 7), và tắt một nguồn không còn xóa cả hàng đợi. Trên R4 đã bật tắt 66 lần với FLAC 24/48, app không đóng.
 
