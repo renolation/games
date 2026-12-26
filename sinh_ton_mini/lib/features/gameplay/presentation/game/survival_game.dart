@@ -32,6 +32,7 @@ import 'components/attack_effects.dart';
 import 'components/boss.dart';
 import 'components/bullet.dart';
 import 'components/burst_effects.dart';
+import 'components/level_up_burst.dart';
 import 'components/enemy.dart';
 import 'components/gem.dart';
 import 'components/hazard.dart';
@@ -598,7 +599,7 @@ class SurvivalGame extends FlameGame
 
   /// Một lần trúng đòn: xét chí mạng, hút máu rồi trừ máu quái.
   void hitEnemy(Enemy enemy, double damage) {
-    if (!enemy.isAlive) return;
+    if (!enemy.canBeHit) return;
     if (stats.stealsLife(_random)) _run.heal(1);
     final crit = stats.isCritical(_random);
     final dealt = crit ? damage * Balance.critMultiplier : damage;
@@ -656,17 +657,11 @@ class SurvivalGame extends FlameGame
     }
   }
 
-  /// Lên cấp giữa đợt: vòng sáng vàng, chữ "LÊN CẤP" và một nhịp rung.
+  /// Lên cấp giữa đợt: người chơi nhảy lên, vòng sáng vàng với cánh sen và lá
+  /// toả ra, chữ "LÊN CẤP" và một nhịp rung.
   void _playLevelUp() {
-    world.add(
-      DeathPop(
-        center: player.position,
-        radius: Balance.playerRadius * 2,
-        color: const Color(0xFFFFD60A),
-        random: _random,
-        sparks: 12,
-      ),
-    );
+    player.jump();
+    world.add(LevelUpBurst(center: player.position.clone()));
     floatText(
       AppStrings.levelUpBurst,
       player.position - Vector2(0, Balance.playerRadius + 12),

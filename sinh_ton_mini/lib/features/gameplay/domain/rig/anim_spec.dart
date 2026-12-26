@@ -111,4 +111,20 @@ abstract final class AnimSpec {
   static const gemAccel = 1100.0; // hút nhanh dần (px/s²)
   static const playerBulge = 1.1; // phình khi nhặt ngọc
   static const playerBulgeTime = 0.18;
+
+  // ----- Anim 6: trùm rơi xuống đáp -----
+  static const bossDropTime =
+      0.57; // thời gian rơi; chỉ sau đó mới ra đòn/bị đánh
+  static const bossDropHeight = 260.0; // độ cao bắt đầu rơi
+  static const bossDropSettle = 0.22; // cú bẹp nhẹ sau khi chạm đất (chỉ hình)
+  static const bossDropShake = 0.4; // sân rung khi đáp
+  static const bossSquashX = 1.22, bossSquashY = 0.76;
+  static const bossDropDust = 16;
+
+  // ----- Anim 7: lên cấp -----
+  static const levelUpTime = 1.2;
+  static const levelUpJump = 20.0; // nhảy lên
+  static const levelUpJumpTime = 0.5; // nhịp hop ngắn trong cả hiệu ứng
+  static const levelUpPetals = 6; // cánh sen hồng
+  static const levelUpLeaves = 6; // lá xanh/vàng
 }

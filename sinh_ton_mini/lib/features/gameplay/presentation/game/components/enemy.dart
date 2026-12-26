@@ -58,6 +58,9 @@ class Enemy extends PositionComponent with HasGameReference<SurvivalGame> {
   /// Chạm vào người chơi có gây sát thương không.
   bool get canTouch => isAlive;
 
+  /// Vũ khí người chơi có đánh trúng được không. Trùm đang rơi thì chưa.
+  bool get canBeHit => isAlive;
+
   bool get isWindingUp => _attackClock.isWindingUp;
 
   void spawn(

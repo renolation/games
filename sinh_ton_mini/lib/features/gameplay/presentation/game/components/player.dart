@@ -48,6 +48,9 @@ class Player extends PositionComponent
   /// Phình nhẹ một nhịp khi vừa nhặt ngọc (chỉ hình).
   double _bulgeFor = 0;
 
+  /// Nhảy lên một nhịp khi lên cấp (chỉ hình).
+  double _jumpFor = 0;
+
   // Trạng thái hoạt ảnh (chỉ để vẽ).
   double _movePhase = 0; // 0..1 trên một chu kỳ bước
   double _idleSeconds = 0; // thời gian cho nhịp đứng yên
@@ -70,6 +73,7 @@ class Player extends PositionComponent
     _hitDir.setZero();
     _lastHitFrom = null;
     _bulgeFor = 0;
+    _jumpFor = 0;
     _movePhase = 0;
     _idleSeconds = 0;
     _moving = 0;
@@ -111,6 +115,7 @@ class Player extends PositionComponent
     _slowFor = max(0, _slowFor - dt);
     _hitFor = max(0, _hitFor - dt);
     _bulgeFor = max(0, _bulgeFor - dt);
+    _jumpFor = max(0, _jumpFor - dt);
 
     const nearest = Balance.playerRadius;
     const furthest = Balance.arenaSize - Balance.playerRadius;
@@ -156,6 +161,9 @@ class Player extends PositionComponent
   /// Phình nhẹ một nhịp khi vừa nhặt ngọc.
   void bulge() => _bulgeFor = AnimSpec.playerBulgeTime;
 
+  /// Nhảy lên một nhịp khi lên cấp.
+  void jump() => _jumpFor = AnimSpec.levelUpJumpTime;
+
   /// Né được đòn vẫn bất tử, để không phải né lại ngay ở frame sau. [from] là vị
   /// trí nguồn gây hại, dùng cho hướng giật lùi khi vẽ.
   void takeHit(double damage, {Vector2? from}) {
@@ -198,6 +206,13 @@ class Player extends PositionComponent
     );
 
     canvas.save();
+    // Nhảy lên rồi về khi lên cấp (chỉ hình).
+    if (_jumpFor > 0) {
+      final lift =
+          AnimSpec.levelUpJump *
+          sin(pi * (1 - _jumpFor / AnimSpec.levelUpJumpTime));
+      canvas.translate(0, -lift);
+    }
     // Giật lùi khi trúng đòn (chỉ hình), lớn nhất lúc vừa trúng rồi về chỗ.
     if (_hitFor > 0) {
       final k = AnimSpec.hitKnockback * _hitFor / AnimSpec.hitFlash;
