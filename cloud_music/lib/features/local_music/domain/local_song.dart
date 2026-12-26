@@ -1,0 +1,46 @@
+/// Một file nhạc như hệ điều hành báo về. Trường nào máy không biết thì null.
+class LocalSong {
+  const LocalSong({
+    required this.id,
+    required this.title,
+    required this.duration,
+    this.artist,
+    this.album,
+    this.albumArtist,
+    this.albumId,
+    this.folder,
+    this.discNo,
+    this.trackNo,
+    this.year,
+    this.suffix,
+    this.sizeBytes,
+    this.bitRate,
+    this.sampleRate,
+    this.bitDepth,
+    this.addedAt,
+    this.modifiedAt,
+  });
+
+  final String id;
+  final String title;
+  final Duration duration;
+  final String? artist;
+  final String? album;
+  final String? albumArtist;
+  final String? albumId;
+
+  /// Tên thư mục chứa file.
+  final String? folder;
+  final int? discNo;
+  final int? trackNo;
+  final int? year;
+  final String? suffix;
+  final int? sizeBytes;
+
+  /// kbps.
+  final int? bitRate;
+  final int? sampleRate;
+  final int? bitDepth;
+  final DateTime? addedAt;
+  final DateTime? modifiedAt;
+}

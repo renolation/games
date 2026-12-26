@@ -1,0 +1,31 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="768"
+    android:viewportHeight="768">
+    <!-- Chữ R, vòng tròn của chữ là đĩa than. Bản phẳng: tool/store/icon.svg -->
+    <group
+        android:translateX="128"
+        android:translateY="128">
+        <path
+            android:fillColor="#F9E4C8"
+            android:pathData="M125 96 H288 A114 114 0 0 1 340.500 311.200 L417 405 Q424 416 411 416 H336 Q328 416 323 410 L246 324 H194 V409 Q194 416 187 416 H125 Q118 416 118 409 V103 Q118 96 125 96 Z"/>
+        <path
+            android:fillColor="#121413"
+            android:pathData="M204 210 A84 84 0 1 1 372 210 A84 84 0 1 1 204 210 Z"/>
+        <path
+            android:strokeColor="#3F4643"
+            android:strokeWidth="5"
+            android:pathData="M222 210 A66 66 0 1 1 354 210 A66 66 0 1 1 222 210 Z"/>
+        <path
+            android:strokeColor="#3F4643"
+            android:strokeWidth="5"
+            android:pathData="M238 210 A50 50 0 1 1 338 210 A50 50 0 1 1 238 210 Z"/>
+        <path
+            android:fillColor="#FF7A45"
+            android:pathData="M256 210 A32 32 0 1 1 320 210 A32 32 0 1 1 256 210 Z"/>
+        <path
+            android:fillColor="#121413"
+            android:pathData="M279 210 A9 9 0 1 1 297 210 A9 9 0 1 1 279 210 Z"/>
+    </group>
+</vector>
