@@ -1,0 +1,5 @@
+- Browse the music on your phone and SD card by folder
+- New 10-band equalizer that also works with high-resolution output, with headphone profiles from AutoEq files
+- Lyrics from your song files and .lrc files, and from LRCLIB if you turn it on
+- Three home screen widgets
+- Favourite and shuffle buttons in the notification

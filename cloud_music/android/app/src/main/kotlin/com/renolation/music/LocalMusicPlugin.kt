@@ -1,6 +1,7 @@
 package com.renolation.music
 
 import android.content.Context
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import io.flutter.embedding.engine.plugins.FlutterPlugin
@@ -49,6 +50,8 @@ class LocalMusicPlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodCallH
                 access.openSettings()
                 result.success(null)
             }
+            // Riêng Android 10 không cho đọc file .lrc bằng quyền đọc nhạc.
+            "canReadSidecars" -> result.success(Build.VERSION.SDK_INT != Build.VERSION_CODES.Q)
             "songs" -> scan(result) {
                 library.songs(
                     after = call.argument<String>("after")?.toLong(),

@@ -1,12 +1,13 @@
 import 'package:cloud_music/core/core_di.dart';
 import 'package:cloud_music/core/storage/key_value_store.dart';
 import 'package:cloud_music/features/playback/playback_di.dart';
-import 'package:cloud_music/features/sound/data/channel_sound_probe.dart';
 import 'package:cloud_music/features/sound/domain/equalizer.dart';
 import 'package:cloud_music/features/sound/domain/sound_format.dart';
 import 'package:cloud_music/features/sound/domain/sound_settings.dart';
 import 'package:cloud_music/features/sound/presentation/sound_labels.dart';
 import 'package:cloud_music/features/sound/sound_di.dart';
+import 'package:cloud_music/features/sound/domain/equalizer_filter.dart';
+import 'package:cloud_music/features/sound/domain/headphone_profile.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -17,6 +18,7 @@ const _five = EqualizerLayout(
   minDb: -15,
   maxDb: 15,
 );
+const _bands = EqualizerLayout.tenBands;
 const _ten = EqualizerLayout(
   frequencies: [31, 62, 125, 250, 500, 1000, 2000, 4000, 8000, 16000],
   minDb: -3,
@@ -64,32 +66,6 @@ void main() {
     });
   });
 
-  test('đọc số liệu máy trả về, bỏ số vô lý', () {
-    final good = layoutOf({
-      'frequencies': [60.0, 230, 910],
-      'minDb': -15.0,
-      'maxDb': 15,
-    });
-    expect(good?.frequencies, [60, 230, 910]);
-    for (final bad in <Object?>[
-      null,
-      <String, Object>{},
-      {'frequencies': <double>[], 'minDb': -15, 'maxDb': 15},
-      {
-        'frequencies': [230, 60],
-        'minDb': -15,
-        'maxDb': 15,
-      },
-      {
-        'frequencies': [60],
-        'minDb': 0,
-        'maxDb': 0,
-      },
-    ]) {
-      expect(layoutOf(bad), isNull, reason: '$bad');
-    }
-  });
-
   test('làm đều âm lượng chỉ hạ xuống, không nâng lên', () {
     expect(volumeForGain(null), 1);
     expect(volumeForGain(3), 1);
@@ -102,7 +78,7 @@ void main() {
 
     ProviderContainer open({
       SoundCapabilities sound = const SoundCapabilities(
-        equalizer: _five,
+        equalizer: EqualizerLayout.tenBands,
         canBoost: true,
         canSkipSilence: true,
         canUseHighResolution: true,
@@ -124,7 +100,7 @@ void main() {
 
     test('mặc định không đụng gì tới tiếng', () {
       open();
-      expect(output.last.bandGains, isNull);
+      expect(output.last.filters, isEmpty);
       expect(output.last.boostDb, 0);
       expect(output.last.volume, 1);
       expect(output.last.skipSilence, isFalse);
@@ -136,11 +112,11 @@ void main() {
         final container = open();
         final notifier = container.read(soundProvider.notifier)
           ..selectPreset(EqualizerPreset.bass)
-          ..setBand(4, 40, save: false);
-        final bass = EqualizerPreset.bass.curve.gainsFor(_five);
-        final expected = [...bass.take(4), 15.0];
+          ..setBand(9, 40, save: false);
+        final bass = EqualizerPreset.bass.curve.gainsFor(_bands);
+        final expected = [...bass.take(9), 15.0];
         expect(
-          container.read(soundProvider).curve.gainsFor(_five),
+          container.read(soundProvider).curve.gainsFor(_bands),
           expected.map((g) => closeTo(g, 1e-9)),
         );
         notifier
@@ -148,14 +124,15 @@ void main() {
           ..setSkipSilence(enabled: true)
           ..setEvenOut(enabled: true);
         await container.pump();
-        expect(output.last.bandGains?.last, 15);
+        expect(output.last.filters.last.hertz, 16000);
+        expect(output.last.filters.last.gain, 15);
         expect(output.last.boostDb, 10);
 
         final again = open().read(soundProvider);
         expect(again.preset, EqualizerPreset.custom);
         expect(again.isEqualizerOn, isTrue);
         expect(
-          again.curve.gainsFor(_five),
+          again.curve.gainsFor(_bands),
           expected.map((g) => closeTo(g, 1e-9)),
         );
         expect(
@@ -170,10 +147,11 @@ void main() {
       final notifier = container.read(soundProvider.notifier)
         ..selectPreset(EqualizerPreset.rock);
       await container.pump();
-      expect(output.last.bandGains, isNotNull);
+      expect(output.last.filters, isNotEmpty);
+      expect(output.last.preampDb, isNull);
       notifier.setEqualizerOn(enabled: false);
       await container.pump();
-      expect(output.last.bandGains, isNull);
+      expect(output.last.filters, isEmpty);
       expect(container.read(soundProvider).preset, EqualizerPreset.rock);
     });
 
@@ -183,7 +161,7 @@ void main() {
         ..setBoost(4, save: true)
         ..reset();
       final again = open().read(soundProvider);
-      expect(again.curve.gainsFor(_five), [0, 0, 0, 0, 0]);
+      expect(again.curve.gainsFor(_bands), everyElement(0));
       expect(again.boostDb, 0);
     });
 
@@ -195,7 +173,7 @@ void main() {
     });
 
     test(
-      '24-bit tắt sẵn; bật thì tiếng đi thẳng, tắt lại thì như cũ',
+      '24-bit tắt sẵn; bật thì bộ chỉnh âm vẫn chạy, phần khác tạm dừng',
       () async {
         final container = open(gain: -6);
         final notifier = container.read(soundProvider.notifier)
@@ -209,14 +187,14 @@ void main() {
         notifier.setHighResolution(enabled: true);
         await container.pump();
         expect(output.last.highResolution, isTrue);
-        expect(output.last.bandGains, isNull);
+        expect(output.last.filters, before.filters);
         expect(output.last.boostDb, 0);
         expect(output.last.skipSilence, isFalse);
         expect(open().read(soundProvider).highResolution, isTrue);
 
         notifier.setHighResolution(enabled: false);
         await container.pump();
-        expect(output.last.bandGains, before.bandGains);
+        expect(output.last.filters, before.filters);
         expect(output.last.boostDb, 5);
         expect(output.last.skipSilence, isTrue);
       },
@@ -232,7 +210,7 @@ void main() {
       store = MemoryStore({'sound.equalizer': true, 'sound.preset': 'rock'});
       final container = open(sound: SoundCapabilities.none);
       container.read(soundProvider.notifier).setBand(0, 3, save: true);
-      expect(output.last.bandGains, isNull);
+      expect(output.last.filters, isEmpty);
       expect(
         soundSummary(
           container.read(soundProvider),
@@ -242,6 +220,165 @@ void main() {
         'Off',
       );
     });
+  });
+
+  group('nâng cấp từ bộ chỉnh âm năm dải', () {
+    test('kiểu, công tắc và đường tự chỉnh còn nguyên', () {
+      final store = MemoryStore({
+        'sound.equalizer': true,
+        'sound.preset': 'custom',
+        'sound.custom': '60:6.0,230:3.0,910:0.0,3600:-2.0,14000:15.0',
+      });
+      final container = ProviderContainer.test(
+        overrides: [
+          keyValueStoreProvider.overrideWithValue(store),
+          soundCapabilitiesProvider.overrideWithValue(
+            const SoundCapabilities(equalizer: _bands),
+          ),
+        ],
+      );
+      final settings = container.read(soundProvider);
+      expect(settings.isEqualizerOn, isTrue);
+      expect(settings.preventClipping, isTrue);
+      final gains = settings.curve.gainsFor(_bands);
+      expect(gains[0], 6);
+      expect(gains[1], closeTo(6, 0.1));
+      expect(gains[3], closeTo(2.8, 0.2));
+      expect(gains[5], closeTo(-0.1, 0.2));
+      expect(gains[7], greaterThan(-2));
+      expect(gains[9], 15);
+    });
+  });
+
+  group('chừa chỗ để không vỡ tiếng', () {
+    test('một bộ lọc thì đúng bằng mức nâng của nó', () {
+      const peak = EqualizerFilter(FilterShape.peak, 1000, 6, 1);
+      expect(highestGainOf([peak]), closeTo(6, 0.01));
+      expect(
+        highestGainOf([
+          const EqualizerFilter(FilterShape.lowShelf, 105, 4, 0.7),
+        ]),
+        closeTo(4, 0.1),
+      );
+      expect(
+        highestGainOf([
+          const EqualizerFilter(FilterShape.highShelf, 8e3, 5, 0.7),
+        ]),
+        closeTo(5, 0.2),
+      );
+    });
+
+    test('hai dải cạnh nhau cộng vào nhau, chỉ hạ thì là 0', () {
+      final both = _bands.filtersFor([0, 0, 0, 0, 6, 6, 0, 0, 0, 0]);
+      expect(both, hasLength(2));
+      expect(highestGainOf(both), inExclusiveRange(6.5, 9));
+      expect(highestGainOf(_bands.filtersFor(List.filled(10, -3))), 0);
+      expect(highestGainOf([]), 0);
+    });
+  });
+
+  group('cấu hình tai nghe', () {
+    const file =
+        'Preamp: -6.1 dB\r\n'
+        'Filter 1: ON LSC Fc 105 Hz Gain -2.5 dB Q 0.70\r\n'
+        'Filter 2: ON PK Fc 2750 Hz Gain 5,5 dB Q 1.41\r\n'
+        'Filter 3: OFF PK Fc 100 Hz Gain 9.0 dB Q 1.00\r\n'
+        'Filter 4: ON HSC Fc 10000 Hz Gain +1.0 dB Q 0.70\r\n';
+
+    test('đọc file của AutoEq', () {
+      final profile = HeadphoneProfile.parse(
+        'Mira One (2024) ParametricEQ.txt',
+        '\uFEFF$file',
+      );
+      expect(profile.name, 'Mira One (2024)');
+      expect(profile.preampDb, -6.1);
+      expect(profile.filters.map((f) => f.toNumbers()), [
+        [1, 105, -2.5, 0.7],
+        [0, 2750, 5.5, 1.41],
+        [2, 10000, 1, 0.7],
+      ]);
+      final again = HeadphoneProfile.decodeAll(
+        HeadphoneProfile.encodeAll([profile]),
+      ).single;
+      expect(again.name, profile.name);
+      expect(again.filters.last.toNumbers(), [2, 10000, 1, 0.7]);
+    });
+
+    test('file lạ, bộ lọc không hiểu hay số vô lý thì từ chối cả file', () {
+      for (final bad in [
+        '',
+        'hello',
+        'Preamp: -6 dB',
+        'GraphicEQ: 20 -1.0; 30 -2',
+        'Filter 1: ON LP Fc 100 Hz',
+        'Filter 1: ON PK Fc 100 Hz Gain 3 dB',
+        'Filter 1: ON PK Fc 0 Hz Gain 3 dB Q 1',
+        'Filter 1: ON PK Fc 100 Hz Gain 300 dB Q 1',
+        'Filter 1: ON PK Fc 100 Hz Gain 3 dB Q 0',
+        '${file}Filter 5: ON BP Fc 100 Hz Q 1',
+        for (final _ in [1]) file * 11,
+      ]) {
+        expect(
+          () => HeadphoneProfile.parse('x.txt', bad),
+          throwsFormatException,
+          reason: bad,
+        );
+      }
+    });
+
+    test('dữ liệu đã lưu bị hỏng thì bỏ qua', () {
+      expect(HeadphoneProfile.decodeAll('{'), isEmpty);
+      expect(HeadphoneProfile.decodeAll('[1, {"name": "x"}]'), isEmpty);
+    });
+
+    test(
+      'nhập, dùng cùng đường tự chỉnh, còn sau khi mở lại, rồi xóa',
+      () async {
+        final store = MemoryStore();
+        final output = FakeSoundOutput();
+        final picker = FakeProfilePicker()..answer('A ParametricEQ.txt', file);
+        ProviderContainer open() => ProviderContainer.test(
+          overrides: [
+            keyValueStoreProvider.overrideWithValue(store),
+            soundCapabilitiesProvider.overrideWithValue(
+              const SoundCapabilities(equalizer: _bands),
+            ),
+            soundOutputProvider.overrideWithValue(output),
+            profileFilePickerProvider.overrideWithValue(picker),
+            currentTrackProvider.overrideWithValue(null),
+          ],
+        )..listen(soundSyncProvider, (_, _) {});
+
+        final container = open();
+        final sound = container.read(soundProvider.notifier)
+          ..setBand(0, 4, save: true);
+        await container.read(headphoneProfilesProvider.notifier).import();
+        await container.pump();
+        expect(output.last.filters, hasLength(4));
+        expect(output.last.filters.last.hertz, 31);
+        expect(output.last.preampDb, isNull);
+        sound.setPreventClipping(enabled: false);
+        await container.pump();
+        expect(output.last.preampDb, -6.1);
+
+        // Nhập lại cùng tên thì thay, không thành hai.
+        await container.read(headphoneProfilesProvider.notifier).import();
+        final again = open();
+        expect(again.read(headphoneProfileProvider)?.name, 'A');
+        final profile = again.read(headphoneProfilesProvider).single;
+        again.read(headphoneProfilesProvider.notifier).remove(profile);
+        await again.pump();
+        expect(output.last.filters, hasLength(1));
+        expect(output.last.preampDb, 0);
+        expect(open().read(headphoneProfilesProvider), isEmpty);
+
+        picker.cancel();
+        expect(
+          await again.read(headphoneProfilesProvider.notifier).import(),
+          isNull,
+        );
+      },
+    );
   });
 
   group('dòng File và Output', () {

@@ -115,6 +115,13 @@ abstract final class AppStrings {
   static const phoneNeedsSettings =
       'Access is off. Tap to turn it on in settings.';
 
+  // Thư mục
+  static const browseFolders = 'Browse folders';
+  static const sdCard = 'SD card';
+  static const folderPath = 'Folder path';
+  static const searchFolder = 'Search in this folder';
+  static const folderGone = 'There is no music in this folder any more.';
+
   // Tìm kiếm
   static const searchHint = 'Songs, albums, artists';
   static const searchOffline = 'Search works even when you are offline.';
@@ -146,10 +153,35 @@ abstract final class AppStrings {
       'Lyrics come from your server. Add them to the song file or as an .lrc '
       'file there.';
   static const noLyricsBodyLocal =
-      "Lyrics aren't shown for songs stored on this phone.";
+      'This file has no lyrics inside it, and there is no .lrc file next to '
+      'it.';
+  static const noLyricsBodyOnline = "LRCLIB doesn't have them either.";
+  static const noLyricsPlacesOff =
+      'Some of the places the app can look in are turned off.';
+  static const whereToLook = 'Where to look for lyrics';
   static const lyricsOffline =
       "You're offline, and these lyrics aren't saved on this phone.";
   static const lyricsError = "Couldn't load the lyrics.";
+  static const lyricsBusy = 'LRCLIB is busy. Try again in a few minutes.';
+  static const onThisPhone = 'On this phone';
+  static const lyricsEmbedded = 'Lyrics inside song files';
+  static const lyricsEmbeddedBody = 'Used first when a song has them';
+  static const lyricsSidecar = '.lrc files next to songs';
+  static const lyricsSidecarBody = 'Same name as the song, in the same folder';
+  static const lyricsSidecarBlocked = "Android 10 doesn't let apps read them";
+  static const online = 'Online';
+  static const lyricsOnline = 'Find missing lyrics on LRCLIB';
+  static const lyricsOnlineOff = 'Off until you turn it on';
+  static const lyricsOnlineOn = 'Asked when you open the lyrics of a song';
+  static const lyricsOnlineNote =
+      'When this is on, the app sends the title, artist, album and length of '
+      'the song you open lyrics for to lrclib.net. The music file never leaves '
+      'your phone.';
+  static const yourServer = 'Your server';
+  static const serverKinds = 'Navidrome and Subsonic';
+  static const serverLyrics = 'Always asked for songs that come from it';
+  static const lyricsFromServer = 'From your server';
+  static const lyricsWithOnline = 'On this phone and LRCLIB';
   static const backToCurrentLine = 'Back to current line';
 
   // Hàng đợi
@@ -224,15 +256,35 @@ abstract final class AppStrings {
   static const skipSilence = 'Skip silence';
   static const skipSilenceBody = 'Cuts long pauses inside songs';
   static const highResolution = 'High-resolution output';
-  static const highResolutionBody = 'Plays 24-bit songs in full quality';
+  static const highResolutionBody = '24-bit when the song and phone allow it';
+  static const highResolutionShort = 'high-resolution output';
   static const highResolutionOn =
-      'Equalizer, volume boost, skip silence and playback speed are off while '
-      'high-resolution output is on.';
+      'The equalizer stays on with high-resolution output. Volume boost, skip '
+      'silence and speed are still paused.';
+  static const speedPaused =
+      'Playback speed is paused while high-resolution output is on.';
   static const highResolutionRefused =
       "This phone can't play high-resolution output, so it was turned off.";
-  static const noEqualizer =
-      "This phone doesn't have an equalizer apps can use.";
+  static const noEqualizer = "The equalizer isn't available on this device.";
   static const soundOff = 'Off';
+  static const preventClipping = 'Prevent clipping';
+  static const preventClippingIdle =
+      'Turns songs down only when sound is boosted';
+  static const preventClippingOff = 'Loud songs may crackle';
+  static const headphoneProfile = 'Headphone profile';
+  static const headphoneProfileBody =
+      'Corrects how your headphones sound. Your own equalizer is added on top.';
+  static const noProfile = 'None';
+  static const noProfileBody = 'Only your equalizer';
+  static const importProfile = 'Import a profile';
+  static const importProfileNote =
+      'Use a ParametricEQ.txt file from the AutoEq project, or any file in the '
+      'same format. The file is read on your phone.';
+  static const profileUnreadable =
+      "This isn't a ParametricEQ file the app can read.";
+  static const noFilePicker = "Couldn't open a file on this phone.";
+  static const removeProfile = 'Remove profile';
+  static const removeProfileBody = 'You can import the file again at any time.';
   static const volumeEvened = 'volume evened out';
   static const silenceSkipped = 'silence skipped';
 
@@ -312,13 +364,21 @@ abstract final class AppStrings {
       'plays to the server". When you mark a song from a server as a '
       'favourite, the app tells that server. Favourites among the songs on '
       'this phone stay on this phone.\n\n'
-      'The app talks only to the music servers you add. '
+      'If you turn on "Find missing lyrics on LRCLIB", the app sends the '
+      'title, artist, album and length of a song to lrclib.net when you open '
+      'its lyrics. This is off until you turn it on.\n\n'
+      'Apart from that, the app talks only to the music servers you add. '
       'Your music, your library and your searches are never sent to us.\n\n'
       'Removing a server also deletes its library, downloads and sign-in from '
       'this phone.';
 
   static String songCount(int n) =>
       '${_grouped(n)} ${n == 1 ? 'song' : 'songs'}';
+  static String folderSummary(int songs, int folders) => folders == 0
+      ? songCount(songs)
+      : '${songCount(songs)} in ${_grouped(folders)} '
+            '${folders == 1 ? 'folder' : 'folders'}';
+  static String moreFor(String name) => 'More options for $name';
   static String albumCount(int n) =>
       '${_grouped(n)} ${n == 1 ? 'album' : 'albums'}';
   static String playlistCount(int n) =>
@@ -369,6 +429,16 @@ abstract final class AppStrings {
   static String boosted(int decibels) => 'boost +$decibels dB';
 
   /// "+5 dB", "−1.5 dB", "0 dB".
+  static String profileSummary(int filters, double preamp) =>
+      '$filters ${filters == 1 ? 'filter' : 'filters'}, ${decibels(preamp)}';
+  static String turnedDown(int decibels) =>
+      'Turns the song down $decibels dB to make room';
+
+  /// Không có đơn vị, cho chỗ hẹp: "+4.5", "1k".
+  static String shortDecibels(double value) =>
+      decibels(value).replaceFirst(' dB', '');
+  static String shortFrequency(double hertz) =>
+      frequency(hertz).replaceFirst(' Hz', '').replaceFirst(' kHz', 'k');
   static String decibels(double value) {
     final size = value.abs();
     final number = size == size.roundToDouble()

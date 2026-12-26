@@ -384,6 +384,7 @@ class DriftLibraryRepository implements LibraryRepository, LibraryWriter {
         // Server không gửi số lượt nghe thì giữ số đang có.
         serverPlays: Value.absentIfNull(track.serverPlays),
         serverPlayedAt: Value.absentIfNull(track.serverPlayedAt),
+        path: Value(track.path),
         syncRun: run,
       );
       batch.insert(_db.tracks, row, onConflict: DoUpdate((_) => row));

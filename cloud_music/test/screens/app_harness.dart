@@ -74,6 +74,7 @@ class AppHarness {
     this.fill,
     this.songMegabytes,
     this.sound = fullSound,
+    this.web,
     FakeDevice? device,
   }) : device = device ?? FakeDevice();
 
@@ -86,18 +87,17 @@ class AppHarness {
   final Future<void> Function(DriftLibraryRepository, FakeServer)? fill;
   final int? songMegabytes;
 
-  /// Như một máy Android thường gặp: năm dải, từ -15 đến +15 dB.
+  /// Như một máy Android thường gặp.
   static const fullSound = SoundCapabilities(
-    equalizer: EqualizerLayout(
-      frequencies: [60, 230, 910, 3600, 14000],
-      minDb: -15,
-      maxDb: 15,
-    ),
+    equalizer: EqualizerLayout.tenBands,
     canBoost: true,
     canSkipSilence: true,
     canUseHighResolution: true,
   );
   final SoundCapabilities sound;
+
+  /// Trả lời thay cho mạng. Null thì mọi địa chỉ trả một file nhạc giả.
+  final Future<http.Response> Function(http.Request)? web;
 
   /// Nhạc và quyền của điện thoại giả.
   final FakeDevice device;
@@ -106,6 +106,7 @@ class AppHarness {
   final engine = FakeEngine();
   final soundOutput = FakeSoundOutput();
   final soundFormat = FakeSoundFormat();
+  final profilePicker = FakeProfilePicker();
   final network = FakeNetwork();
   late final AppDatabase db;
   late final ProviderContainer container;
@@ -134,18 +135,22 @@ class AppHarness {
         databaseProvider.overrideWithValue(db),
         networkMonitorProvider.overrideWithValue(network),
         httpClientProvider.overrideWithValue(
-          MockClient.streaming(
-            (_, _) async => http.StreamedResponse(
-              songMegabytes == null
-                  ? Stream.value(List.filled(1000, 1))
-                  : Stream.fromIterable(List.filled(songMegabytes!, _megabyte)),
-              200,
-              contentLength: songMegabytes == null
-                  ? 1000
-                  : songMegabytes! * _megabyte.length,
-              headers: {'content-type': 'audio/flac'},
-            ),
-          ),
+          web != null
+              ? MockClient(web!)
+              : MockClient.streaming(
+                  (_, _) async => http.StreamedResponse(
+                    songMegabytes == null
+                        ? Stream.value(List.filled(1000, 1))
+                        : Stream.fromIterable(
+                            List.filled(songMegabytes!, _megabyte),
+                          ),
+                    200,
+                    contentLength: songMegabytes == null
+                        ? 1000
+                        : songMegabytes! * _megabyte.length,
+                    headers: {'content-type': 'audio/flac'},
+                  ),
+                ),
         ),
         supportDirectoryProvider.overrideWithValue(directory),
         coverRepositoryProvider.overrideWithValue(
@@ -165,6 +170,7 @@ class AppHarness {
         soundCapabilitiesProvider.overrideWithValue(sound),
         soundOutputProvider.overrideWithValue(soundOutput),
         soundFormatProvider.overrideWithValue(soundFormat),
+        profileFilePickerProvider.overrideWithValue(profilePicker),
         clockProvider.overrideWithValue(() => DateTime(2026, 1, 1, 9)),
         randomProvider.overrideWithValue(Random(1)),
       ],

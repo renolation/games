@@ -11,6 +11,7 @@ import 'data/drift_library_repository.dart';
 import 'domain/entities/album.dart';
 import 'domain/entities/artist.dart';
 import 'domain/entities/media_key.dart';
+import 'domain/entities/music_folder.dart';
 import 'domain/entities/sync_status.dart';
 import 'domain/entities/track.dart';
 import 'domain/library_sync.dart';
@@ -86,6 +87,15 @@ final artistsProvider = StreamProvider<List<Artist>>(
 );
 final songsProvider = StreamProvider<List<Track>>(
   (ref) => ref.watch(libraryRepositoryProvider).watchSongs(),
+);
+
+/// Các ổ nhớ có nhạc. Null khi chưa đọc xong thư viện.
+final volumesProvider = Provider<List<MusicFolder>?>((ref) {
+  final songs = ref.watch(songsProvider).value;
+  return songs == null ? null : MusicFolder.volumesOf(songs);
+});
+final folderProvider = Provider.autoDispose.family<MusicFolder?, String>(
+  (ref, path) => MusicFolder.find(ref.watch(volumesProvider) ?? const [], path),
 );
 final songCountsProvider = StreamProvider<Map<String, int>>(
   (ref) => ref.watch(libraryRepositoryProvider).watchSongCounts(),

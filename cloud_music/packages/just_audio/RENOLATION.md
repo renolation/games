@@ -11,7 +11,7 @@ Changes in existing files are marked `Renolation Music`:
 New files, all in `android/src/main/java/com/ryanheise/just_audio/`:
 
 - `HighResolutionOutput`, `PcmConversion`: 24-bit output.
-- `ParametricEqualizer`: bell and shelf filters that also work with 24-bit output. Off by default.
+- `ParametricEqualizer`, `EqualizerProcessor`: bell and shelf filters. The processor handles 16-bit output, `HighResolutionOutput` the rest. Off by default. The equalizer of Android is not used.
 - `DsdExtractor`, `DsdDecimator`, `DsdExtractorsFactory`, `DsdUnsupportedException`: DSF and DFF.
 - `SoundFormatHandler`: the channel `com.renolation.music/sound_format`, for the format of a file and the equalizer bands.
 

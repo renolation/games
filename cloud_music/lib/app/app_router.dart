@@ -6,8 +6,10 @@ import '../features/library/domain/entities/artist.dart';
 import '../features/library/domain/entities/media_key.dart';
 import '../features/library/presentation/screens/album_screen.dart';
 import '../features/library/presentation/screens/artist_screen.dart';
+import '../features/library/presentation/screens/folder_screen.dart';
 import '../features/library/presentation/screens/library_screen.dart';
 import '../features/library/presentation/screens/search_screen.dart';
+import '../features/lyrics/presentation/screens/lyrics_sources_screen.dart';
 import '../features/playback/presentation/screens/lyrics_screen.dart';
 import '../features/playback/presentation/screens/player_screen.dart';
 import '../features/playback/presentation/screens/queue_screen.dart';
@@ -18,6 +20,7 @@ import '../features/playlists/presentation/screens/playlist_screen.dart';
 import '../features/playlists/presentation/screens/select_songs_screen.dart';
 import '../features/settings/presentation/screens/privacy_screen.dart';
 import '../features/settings/presentation/screens/settings_screen.dart';
+import '../features/sound/presentation/screens/headphone_profiles_screen.dart';
 import '../features/sound/presentation/screens/sound_screen.dart';
 import '../features/sources/presentation/screens/connect_screen.dart';
 import '../features/sources/presentation/screens/sources_screen.dart';
@@ -34,6 +37,8 @@ Route<void> onGenerateRootRoute(RouteSettings settings) {
     AppRoutes.selectSongs => SelectSongsScreen(settings.arguments! as Playlist),
     AppRoutes.settings => const SettingsScreen(),
     AppRoutes.sound => const SoundScreen(),
+    AppRoutes.headphoneProfiles => const HeadphoneProfilesScreen(),
+    AppRoutes.lyricsSources => const LyricsSourcesScreen(),
     AppRoutes.privacy => const PrivacyScreen(),
     _ => const Shell(),
   };
@@ -62,6 +67,7 @@ Route<void> onGenerateTabRoute(AppTab tab, RouteSettings settings) {
   final screen = switch (settings.name) {
     AppRoutes.album => AlbumScreen(settings.arguments! as MediaKey),
     AppRoutes.artist => ArtistScreen(settings.arguments! as Artist),
+    AppRoutes.folder => FolderScreen(settings.arguments! as String),
     AppRoutes.playlist => PlaylistScreen(settings.arguments! as MediaKey),
     AppRoutes.autoPlaylist => AutoPlaylistScreen(
       settings.arguments! as AutoPlaylist,

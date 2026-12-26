@@ -25,6 +25,7 @@ extension TrackRowMapper on TrackRow {
     peak: trackPeak,
     serverPlays: serverPlays,
     serverPlayedAt: serverPlayedAt,
+    path: path,
   );
 }
 

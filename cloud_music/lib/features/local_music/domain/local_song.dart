@@ -9,6 +9,7 @@ class LocalSong {
     this.albumArtist,
     this.albumId,
     this.folder,
+    this.path,
     this.discNo,
     this.trackNo,
     this.year,
@@ -32,6 +33,9 @@ class LocalSong {
 
   /// Tên thư mục chứa file.
   final String? folder;
+
+  /// Xem `Track.path`.
+  final String? path;
   final int? discNo;
   final int? trackNo;
   final int? year;

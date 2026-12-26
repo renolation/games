@@ -5,7 +5,6 @@ import 'package:cloud_music/core/constants/app_strings.dart';
 import 'package:cloud_music/features/lyrics/domain/entities/lyrics.dart';
 import 'package:cloud_music/features/playback/domain/audio_engine.dart';
 import 'package:cloud_music/features/playback/playback_di.dart';
-import 'package:cloud_music/features/sound/presentation/widgets/equalizer_card.dart';
 import 'package:cloud_music/features/playback/presentation/widgets/seek_bar.dart';
 import 'package:cloud_music/features/playlists/domain/entities/auto_playlist.dart';
 import 'package:cloud_music/features/playlists/playlists_di.dart';
@@ -141,8 +140,35 @@ void testTour(
     await app.settleAll();
     await app.tap(find.text(AppStrings.highResolution));
     expect(app.soundOutput.last.highResolution, isTrue);
-    expect(find.byType(EqualizerCard), findsNothing);
+    expect(app.soundOutput.last.filters, isNotEmpty);
     await shoot('05-sound-high-resolution');
+
+    final list = find.byType(ListView).last;
+    await tester.scrollUntilVisible(
+      find.text(AppStrings.headphoneProfile),
+      -100,
+      scrollable: find
+          .descendant(of: list, matching: find.byType(Scrollable))
+          .first,
+    );
+    await app.settleAll();
+    await app.tap(find.text(AppStrings.headphoneProfile));
+    app.profilePicker.answer('notes.txt', 'hello');
+    await app.tap(find.text(AppStrings.importProfile));
+    expect(find.text(AppStrings.profileUnreadable), findsOneWidget);
+    await tester.pump(const Duration(seconds: 5));
+    await app.settleAll();
+    app.profilePicker.answer(
+      'Mira One ParametricEQ.txt',
+      'Preamp: -6.1 dB\nFilter 1: ON LSC Fc 105 Hz Gain 5.5 dB Q 0.70\n',
+    );
+    await app.tap(find.text(AppStrings.importProfile));
+    expect(find.text('Mira One'), findsOneWidget);
+    expect(find.text('1 filter, −6.1 dB'), findsOneWidget);
+    await shoot('05-sound-profiles');
+    await app.tap(find.byTooltip(AppStrings.back).last);
+    expect(find.text('Mira One'), findsOneWidget);
+    await shoot('05-sound-with-profile');
     // Máy từ chối thì công tắc tự tắt và app nói một câu.
     app.soundOutput.refuse();
     await app.settleAll();

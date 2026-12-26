@@ -23,6 +23,7 @@ class Track {
     this.peak,
     this.serverPlays,
     this.serverPlayedAt,
+    this.path,
   });
 
   final MediaKey key;
@@ -51,6 +52,10 @@ class Track {
   /// Lượt nghe server đang giữ. Null khi server không gửi.
   final int? serverPlays;
   final DateTime? serverPlayedAt;
+
+  /// Chỉ có với nhạc trong máy: ổ nhớ, thư mục rồi tên file, như
+  /// "phone/Music/a.flac". Ổ khác "phone" là thẻ nhớ.
+  final String? path;
 
   CoverRef? get cover => CoverRef.of(key.accountId, coverId);
 
@@ -90,6 +95,12 @@ class Track {
     return (bitRate ?? 0) > 0 ? '$format $bitRate' : format;
   }
 
+  /// "24/96", không có số thì như [shortQuality].
+  String? get depthAndRate {
+    final (depth, rate) = (bitDepth ?? 0, sampleRate ?? 0);
+    return depth > 1 && rate > 0 ? '$depth/${_kilo(rate)}' : shortQuality;
+  }
+
   static String _khz(int hz) => '${_kilo(hz)} kHz';
 
   static String _kilo(int hz) {
@@ -112,7 +123,8 @@ class Track {
       other.trackNo == trackNo &&
       other.sizeBytes == sizeBytes &&
       other.coverId == coverId &&
-      other.gain == gain;
+      other.gain == gain &&
+      other.path == path;
 
   @override
   int get hashCode => Object.hash(key, title, artist, duration);

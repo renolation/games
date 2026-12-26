@@ -130,6 +130,25 @@ public class ParametricEqualizerTest {
     }
 
     @Test
+    public void ownPreampReplacesTheAutomaticOne() {
+        Band[] bands = {new Band(ParametricEqualizer.PEAK, 1000, 6, 1)};
+        assertEquals(6, equalizer(bands, 0.0).decibelsAt(1000), 0.01);
+        assertEquals(2, equalizer(bands, -4.0).decibelsAt(1000), 0.01);
+        assertEquals(0, equalizer(bands, null).decibelsAt(1000), 0.01);
+        // A preamp without filters still turns the song down.
+        float[] samples = {0.5f, -0.5f};
+        ParametricEqualizer quieter = equalizer(new Band[0], -6.0206);
+        assertTrue(!quieter.isIdle());
+        quieter.process(samples, 2);
+        assertArrayEquals(new float[] {0.25f, -0.25f}, samples, 1e-5f);
+        assertTrue(equalizer(new Band[0], null).isIdle());
+    }
+
+    private static ParametricEqualizer equalizer(Band[] bands, Double preamp) {
+        return new ParametricEqualizer(96000, 2, new ParametricEqualizer.Settings(bands, preamp));
+    }
+
+    @Test
     public void speed() {
         ParametricEqualizer equalizer = new ParametricEqualizer(176400, 2, TEN);
         float[] samples = tone(176400, 440, 0.5, 17640);

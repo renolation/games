@@ -1,28 +1,25 @@
-import 'dart:convert';
-
-import 'package:drift/drift.dart';
-
 import '../../../core/database/app_database.dart';
 import '../../library/domain/entities/track.dart';
 import '../../sources/domain/entities/source_exception.dart';
 import '../../sources/domain/music_source.dart';
 import '../domain/entities/lyrics.dart';
 import '../domain/lyrics_repository.dart';
+import 'lyrics_cache.dart';
 
 /// Lời đã lấy thì giữ trong máy, để xem được khi offline.
 class DriftLyricsRepository implements LyricsRepository {
   DriftLyricsRepository({
-    required this._db,
+    required AppDatabase db,
     required this._sourceOf,
     required this._now,
     required this._localLyrics,
-  });
+  }) : _cache = LyricsCache(db);
 
   /// Người dùng có thể thêm lời trên server sau, nên "không có lời" chỉ tin
   /// trong một ngày.
   static const _recheckMissingAfter = Duration(days: 1);
 
-  final AppDatabase _db;
+  final LyricsCache _cache;
   final ServerSource? Function(String accountId) _sourceOf;
   final DateTime Function() _now;
   final Future<Lyrics?> Function(String songId) _localLyrics;
@@ -32,14 +29,8 @@ class DriftLyricsRepository implements LyricsRepository {
     final key = track.key;
     // File ở ngay trong máy, đọc lại mỗi lần thì sửa lời trong file thấy ngay.
     if (key.isLocal) return _localLyrics(key.id);
-    final row =
-        await (_db.select(_db.trackLyrics)..where(
-              (l) =>
-                  l.accountId.equals(key.accountId) & l.trackId.equals(key.id),
-            ))
-            .getSingleOrNull();
-    final content = row?.content;
-    if (content != null) return _decode(content);
+    final row = await _cache.read(key.accountId, key.id);
+    if (row?.lyrics case final lyrics?) return lyrics;
     if (row != null &&
         _now().difference(row.checkedAt) < _recheckMissingAfter) {
       return null;
@@ -50,7 +41,7 @@ class DriftLyricsRepository implements LyricsRepository {
         throw const SourceException(SourceErrorKind.unreachable);
       }
       final lyrics = await source.fetchLyrics(track);
-      await _save(track, lyrics);
+      await _cache.write(key.accountId, key.id, lyrics, _now());
       return lyrics;
     } on SourceException {
       // Lần trước server đã nói không có lời: vẫn tin, còn hơn báo lỗi.
@@ -66,35 +57,5 @@ class DriftLyricsRepository implements LyricsRepository {
     } on Object {
       // Lời chỉ là phần thêm. Mở màn lời khi có mạng sẽ lấy lại.
     }
-  }
-
-  Future<void> _save(Track track, Lyrics? lyrics) => _db
-      .into(_db.trackLyrics)
-      .insertOnConflictUpdate(
-        TrackLyricsCompanion.insert(
-          accountId: track.key.accountId,
-          trackId: track.key.id,
-          content: Value(lyrics == null ? null : _encode(lyrics)),
-          checkedAt: _now(),
-        ),
-      );
-
-  static String _encode(Lyrics lyrics) => jsonEncode({
-    'synced': lyrics.isSynced,
-    'lines': [
-      for (final line in lyrics.lines) [line.start.inMilliseconds, line.text],
-    ],
-  });
-
-  static Lyrics _decode(String content) {
-    final json = jsonDecode(content) as Map<String, Object?>;
-    final lines = [
-      for (final line in json['lines']! as List<Object?>)
-        if (line case [final int start, final String text])
-          LyricLine(text, start: Duration(milliseconds: start)),
-    ];
-    return json['synced'] == true
-        ? Lyrics.synced(lines)
-        : Lyrics.plain(lines.map((line) => line.text));
   }
 }

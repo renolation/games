@@ -1,13 +1,18 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/constants/app_routes.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../shared/widgets/choice_chips.dart';
 import '../../../../shared/widgets/layout.dart';
+import '../../../../shared/widgets/note_panel.dart';
 import '../../../../shared/widgets/setting_rows.dart';
 import '../../../library/library_di.dart';
 import '../../domain/equalizer.dart';
+import '../../domain/equalizer_filter.dart';
 import '../../domain/sound_settings.dart';
 import '../../sound_di.dart';
 import '../sound_labels.dart';
@@ -24,7 +29,7 @@ class SoundScreen extends ConsumerWidget {
     final notifier = ref.read(soundProvider.notifier);
     final layout = capabilities.equalizer;
     final isPlain = !settings.highResolution;
-    final canReset = isPlain && (layout != null || capabilities.canBoost);
+    final canReset = layout != null || capabilities.canBoost;
     return Scaffold(
       body: SafeArea(
         child: Column(
@@ -56,37 +61,42 @@ class SoundScreen extends ConsumerWidget {
                     const SizedBox(height: 12),
                   ] else ...[
                     _EqualizerSwitch(
-                      isOn: isPlain && settings.isEqualizerOn,
-                      onChanged: isPlain
-                          ? (on) => notifier.setEqualizerOn(enabled: on)
-                          : null,
+                      isOn: settings.isEqualizerOn,
+                      onChanged: (on) => notifier.setEqualizerOn(enabled: on),
                     ),
-                    // Các dải và kiểu có sẵn đều tự bật bộ chỉnh âm, nên ẩn hẳn
-                    // khi nó không dùng được.
-                    if (isPlain) ...[
-                      ChoiceChips(
-                        values: EqualizerPreset.values,
-                        labelOf: (preset) => preset.label,
-                        selected: settings.preset,
-                        onSelected: notifier.selectPreset,
+                    ChoiceChips(
+                      values: EqualizerPreset.values,
+                      labelOf: (preset) => preset.label,
+                      selected: settings.preset,
+                      onSelected: notifier.selectPreset,
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(
+                        screenPadding,
+                        12,
+                        screenPadding,
+                        12,
                       ),
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(
-                          screenPadding,
-                          12,
-                          screenPadding,
-                          12,
-                        ),
-                        child: EqualizerCard(
-                          layout: layout,
-                          gains: settings.curve.gainsFor(layout),
-                          isOn: settings.isEqualizerOn,
-                          onChanged: (band, gain) =>
-                              notifier.setBand(band, gain, save: false),
-                          onChangeEnd: notifier.save,
-                        ),
+                      child: EqualizerCard(
+                        layout: layout,
+                        gains: settings.curve.gainsFor(layout),
+                        isOn: settings.isEqualizerOn,
+                        onChanged: (band, gain) =>
+                            notifier.setBand(band, gain, save: false),
+                        onChangeEnd: notifier.save,
                       ),
-                    ],
+                    ),
+                    const _ProfileRow(),
+                    SwitchRow(
+                      title: AppStrings.preventClipping,
+                      body: _clippingText(
+                        settings,
+                        ref.watch(equalizerFiltersProvider),
+                      ),
+                      value: settings.preventClipping,
+                      onChanged: (on) =>
+                          notifier.setPreventClipping(enabled: on),
+                    ),
                   ],
                   if (capabilities.canUseHighResolution) ...[
                     SwitchRow(
@@ -104,7 +114,7 @@ class SoundScreen extends ConsumerWidget {
                           screenPadding,
                           12,
                         ),
-                        child: Text(AppStrings.highResolutionOn),
+                        child: NotePanel(AppStrings.highResolutionOn),
                       ),
                   ],
                   if (capabilities.canBoost)
@@ -142,11 +152,48 @@ class SoundScreen extends ConsumerWidget {
   }
 }
 
+String _clippingText(SoundSettings settings, List<EqualizerFilter> filters) {
+  if (!settings.preventClipping) return AppStrings.preventClippingOff;
+  final decibels = highestGainOf(filters).round();
+  return decibels == 0
+      ? AppStrings.preventClippingIdle
+      : AppStrings.turnedDown(decibels);
+}
+
+class _ProfileRow extends ConsumerWidget {
+  const _ProfileRow();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final text = Theme.of(context).textTheme;
+    return DividedRow(
+      child: ListTile(
+        contentPadding: EdgeInsets.zero,
+        leading: const Icon(Icons.headphones_rounded),
+        title: Text(AppStrings.headphoneProfile, style: text.titleMedium),
+        subtitle: Text(
+          ref.watch(headphoneProfileProvider)?.name ?? AppStrings.noProfile,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          style: text.bodyMedium,
+        ),
+        trailing: Icon(
+          Icons.chevron_right_rounded,
+          color: context.colors.textMuted,
+        ),
+        onTap: () => unawaited(
+          Navigator.of(context).pushNamed(AppRoutes.headphoneProfiles),
+        ),
+      ),
+    );
+  }
+}
+
 class _EqualizerSwitch extends StatelessWidget {
   const _EqualizerSwitch({required this.isOn, required this.onChanged});
 
   final bool isOn;
-  final ValueChanged<bool>? onChanged;
+  final ValueChanged<bool> onChanged;
 
   @override
   Widget build(BuildContext context) => Padding(

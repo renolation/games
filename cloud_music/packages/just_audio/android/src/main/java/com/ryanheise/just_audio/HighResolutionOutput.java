@@ -7,6 +7,7 @@ import android.media.AudioTrack;
 import android.os.Build;
 import androidx.media3.common.AudioAttributes;
 import androidx.media3.common.C;
+import androidx.media3.common.audio.AudioProcessor;
 import androidx.media3.exoplayer.DefaultRenderersFactory;
 import androidx.media3.exoplayer.audio.AudioSink;
 import androidx.media3.exoplayer.audio.DefaultAudioSink;
@@ -91,6 +92,9 @@ final class HighResolutionOutput {
                     .setEnableFloatOutput(isHighResolution)
                     .setEnableAudioTrackPlaybackParams(playbackParams)
                     .setAudioTrackProvider(new TrackProvider())
+                    // ExoPlayer skips these when it sends float samples. FloatTrack does the same
+                    // work there, so a song never goes through the equalizer twice.
+                    .setAudioProcessors(new AudioProcessor[] {new EqualizerProcessor()})
                     .build();
             }
         };
@@ -145,13 +149,6 @@ final class HighResolutionOutput {
         }
     }
 
-    private static volatile ParametricEqualizer.Band[] equalizerBands = new ParametricEqualizer.Band[0];
-
-    /** Heard once the sound already waiting in the track has played, within half a second. */
-    static void setEqualizer(ParametricEqualizer.Band[] bands) {
-        equalizerBands = bands;
-    }
-
     /**
      * Takes float samples, runs the equalizer and plays the result. Direct outputs often accept
      * integers only, and float samples would go through the system mixer, which may resample them.
@@ -159,7 +156,7 @@ final class HighResolutionOutput {
      */
     private static final class FloatTrack extends AudioTrack {
         private final boolean isInteger;
-        private ParametricEqualizer.Band[] bands = equalizerBands;
+        private ParametricEqualizer.Settings settings = ParametricEqualizer.Settings.wanted;
         private final ParametricEqualizer equalizer;
         /** Finished sound that the track had no room for yet. The filters must not see it twice. */
         private ByteBuffer waiting = ByteBuffer.allocateDirect(0);
@@ -169,7 +166,7 @@ final class HighResolutionOutput {
         FloatTrack(android.media.AudioAttributes attributes, AudioFormat format, int bufferSize, int sessionId) {
             super(attributes, format, bufferSize, MODE_STREAM, sessionId);
             isInteger = format.getEncoding() == AudioFormat.ENCODING_PCM_32BIT;
-            equalizer = new ParametricEqualizer(format.getSampleRate(), format.getChannelCount(), bands);
+            equalizer = new ParametricEqualizer(format.getSampleRate(), format.getChannelCount(), settings);
         }
 
         @Override
@@ -197,10 +194,10 @@ final class HighResolutionOutput {
                 integers = new int[count];
             }
             samples.duplicate().order(ByteOrder.nativeOrder()).asFloatBuffer().get(floats, 0, count);
-            ParametricEqualizer.Band[] wanted = equalizerBands;
-            if (wanted != bands) {
-                bands = wanted;
-                equalizer.setBands(wanted);
+            ParametricEqualizer.Settings wanted = ParametricEqualizer.Settings.wanted;
+            if (wanted != settings) {
+                settings = wanted;
+                equalizer.apply(wanted);
             }
             equalizer.process(floats, count);
             if (isInteger) {

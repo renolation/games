@@ -75,7 +75,7 @@ class _SpeedSheet extends ConsumerWidget {
               const Padding(
                 padding: EdgeInsets.only(top: 8),
                 child: Text(
-                  AppStrings.highResolutionOn,
+                  AppStrings.speedPaused,
                   textAlign: TextAlign.center,
                 ),
               ),

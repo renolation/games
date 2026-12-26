@@ -2,7 +2,6 @@ package com.renolation.music
 
 import android.content.Context
 import android.media.AudioManager
-import android.media.audiofx.Equalizer
 import android.media.audiofx.LoudnessEnhancer
 import android.os.Handler
 import android.os.Looper
@@ -12,8 +11,8 @@ import io.flutter.plugin.common.MethodChannel
 import kotlin.concurrent.thread
 
 /**
- * Trả lời probeSound ở phía Dart: thử tạo bộ chỉnh âm trên một phiên âm thanh
- * riêng, đọc số dải rồi thả ra ngay. Không đụng tới nhạc đang phát.
+ * Trả lời probeSound ở phía Dart: thử tạo hiệu ứng tăng âm lượng trên một phiên
+ * âm thanh riêng rồi thả ra ngay. Không đụng tới nhạc đang phát.
  */
 class SoundPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
     private lateinit var channel: MethodChannel
@@ -35,28 +34,9 @@ class SoundPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
         thread {
             val session = context.getSystemService(AudioManager::class.java).generateAudioSessionId()
             val answer = mapOf(
-                "equalizer" to attempt { equalizer(session) },
                 "canBoost" to (attempt { boost(session) } ?: false),
             )
             main.post { result.success(answer) }
-        }
-    }
-
-    private fun equalizer(session: Int): Map<String, Any> {
-        val equalizer = Equalizer(0, session)
-        try {
-            equalizer.enabled = true
-            val range = equalizer.bandLevelRange
-            return mapOf(
-                // Máy trả milihertz và phần trăm của dB.
-                "frequencies" to (0 until equalizer.numberOfBands).map {
-                    equalizer.getCenterFreq(it.toShort()) / 1000.0
-                },
-                "minDb" to range[0] / 100.0,
-                "maxDb" to range[1] / 100.0,
-            )
-        } finally {
-            equalizer.release()
         }
     }
 

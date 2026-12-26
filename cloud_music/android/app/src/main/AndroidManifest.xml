@@ -13,7 +13,9 @@
     <!-- usesCleartextTraffic: server ở nhà thường chỉ có http. App luôn cảnh
          báo và hỏi trước khi dùng địa chỉ http.
          allowBackup: khóa của kho bảo mật không sao lưu được, khôi phục sang
-         máy khác sẽ ra dữ liệu không đọc nổi. -->
+         máy khác sẽ ra dữ liệu không đọc nổi.
+         Không thêm requestLegacyExternalStorage: bản cập nhật mới có cờ này
+         thì Android thu hồi quyền đọc nhạc mà người dùng đã cho. -->
     <application
         android:label="Renolation Music"
         android:allowBackup="false"

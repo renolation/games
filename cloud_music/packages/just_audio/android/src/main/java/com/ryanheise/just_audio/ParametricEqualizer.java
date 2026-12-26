@@ -26,6 +26,23 @@ final class ParametricEqualizer {
         }
     }
 
+    /** All filters, and how much the song is turned down (or up) before them. */
+    static final class Settings {
+        static final Settings FLAT = new Settings(new Band[0], null);
+
+        /** What the user asked for. Heard once the sound already waiting has played, within half a second. */
+        static volatile Settings wanted = FLAT;
+
+        final Band[] bands;
+        /** Null turns the song down by the largest boost, so nothing clips. */
+        final Double preampDecibels;
+
+        Settings(Band[] bands, Double preampDecibels) {
+            this.bands = bands;
+            this.preampDecibels = preampDecibels;
+        }
+    }
+
     /** Long enough to hide the step when a band changes, short enough to feel immediate. */
     private static final double FADE_SECONDS = 0.02;
 
@@ -37,17 +54,30 @@ final class ParametricEqualizer {
     private final int fadeFrames;
 
     ParametricEqualizer(int sampleRate, int channels, Band[] bands) {
+        this(sampleRate, channels, new Settings(bands, null));
+    }
+
+    ParametricEqualizer(int sampleRate, int channels, Settings settings) {
         this.sampleRate = sampleRate;
         this.channels = channels;
         fadeFrames = Math.max(1, (int) (sampleRate * FADE_SECONDS));
-        current = new Filters(bands);
+        current = new Filters(settings);
     }
 
     /** Takes effect with the next samples. Both settings run for a moment, so nothing clicks. */
     void setBands(Band[] bands) {
+        apply(new Settings(bands, null));
+    }
+
+    void apply(Settings settings) {
         if (next != null) current = next;
-        next = new Filters(bands);
+        next = new Filters(settings);
         faded = 0;
+    }
+
+    /** True when every sample would leave as it came. */
+    boolean isIdle() {
+        return next == null && current.isIdle();
     }
 
     void reset() {
@@ -93,7 +123,8 @@ final class ParametricEqualizer {
         private final double[] state;
         final double preamp;
 
-        Filters(Band[] bands) {
+        Filters(Settings settings) {
+            Band[] bands = settings.bands;
             int count = 0;
             for (Band band : bands) if (isUsed(band)) count++;
             b0 = new double[count];
@@ -104,7 +135,13 @@ final class ParametricEqualizer {
             state = new double[count * channels * 2];
             int i = 0;
             for (Band band : bands) if (isUsed(band)) design(band, i++);
-            preamp = 1 / highestGain(bands);
+            preamp = settings.preampDecibels == null
+                ? 1 / highestGain(bands)
+                : Math.pow(10, settings.preampDecibels / 20);
+        }
+
+        boolean isIdle() {
+            return b0.length == 0 && preamp == 1;
         }
 
         private boolean isUsed(Band band) {
@@ -171,7 +208,7 @@ final class ParametricEqualizer {
 
         void process(float[] samples, int from, int to) {
             int filters = b0.length;
-            if (filters == 0) return;
+            if (isIdle()) return;
             for (int c = 0; c < channels; c++) {
                 // One filter at a time over a short block: the loop stays small and in the cache.
                 for (int start = from; start < to; start += BLOCK * channels) {

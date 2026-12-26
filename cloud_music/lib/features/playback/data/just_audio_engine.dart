@@ -71,7 +71,7 @@ class JustAudioEngine implements AudioEngine, SoundOutput {
     _attach();
   }
 
-  /// Bộ chỉnh âm và kiểu tiếng ra chỉ đặt được lúc tạo bộ phát.
+  /// Tăng âm lượng và kiểu tiếng ra chỉ đặt được lúc tạo bộ phát.
   void _attach() {
     final effects = _effects = _isHighResolution || _areEffectsBroken
         ? null
@@ -95,7 +95,7 @@ class JustAudioEngine implements AudioEngine, SoundOutput {
       ..add(_player.currentIndexStream.listen(_onIndex))
       ..add(_player.errorStream.listen((e) => _fail(e.code)))
       ..add(
-        // Phiên âm thanh mới thì bộ chỉnh âm được tạo lại với mức của máy.
+        // Phiên âm thanh mới thì hiệu ứng được tạo lại với mức của máy.
         _player.androidAudioSessionIdStream.distinct().listen(
           (_) => unawaited(_effects?.reapply()),
         ),
@@ -104,11 +104,12 @@ class JustAudioEngine implements AudioEngine, SoundOutput {
 
   late AudioPlayer _player;
 
-  /// Null khi máy không có bộ chỉnh âm nào, hoặc đang phát 24-bit.
+  /// Null khi máy không tăng âm lượng được, hoặc đang phát 24-bit.
   JustAudioEffects? _effects;
   final SoundCapabilities _capabilities;
   static const _format = ChannelSoundFormat();
   bool _areEffectsBroken = false;
+  bool _isEqualizerSent = false;
   bool _isHighResolution = false;
 
   /// Đổi bộ phát xong thì mở lại những bài này ở đúng chỗ cũ.
@@ -207,8 +208,8 @@ class JustAudioEngine implements AudioEngine, SoundOutput {
     } on Object {
       if (id != _loadId) return;
       if (_effects == null) return _fail();
-      // Lỗi không phải của bài hát: có thể máy không gắn được bộ chỉnh âm.
-      // Nhạc quan trọng hơn, nên bỏ chỉnh âm và mở lại.
+      // Lỗi không phải của bài hát: có thể máy không gắn được hiệu ứng. Nhạc
+      // quan trọng hơn, nên bỏ hiệu ứng và mở lại.
       _areEffectsBroken = true;
       await _replacePlayer();
     } finally {
@@ -269,7 +270,16 @@ class JustAudioEngine implements AudioEngine, SoundOutput {
   @override
   Future<void> applySound(SoundProfile profile) async {
     final wanted = profile.highResolution;
+    final before = _sound;
     _sound = profile;
+    // Mỗi lần gửi là một lần chuyển dần sang bộ lọc mới, nên chỉ gửi khi đổi.
+    // Lần đầu thì luôn gửi: phần Android có thể còn giữ mức của lần mở trước.
+    if (!_isEqualizerSent ||
+        !identical(before.filters, profile.filters) ||
+        before.preampDb != profile.preampDb) {
+      _isEqualizerSent = true;
+      await _format.setEqualizer(profile.filters, preampDb: profile.preampDb);
+    }
     if (wanted != _isHighResolution) {
       _isHighResolution = wanted;
       await _format.setHighResolution(enabled: wanted);
@@ -292,7 +302,7 @@ class JustAudioEngine implements AudioEngine, SoundOutput {
     } on Object {
       // Máy không chịu thì thôi, nhạc vẫn phát như cũ.
     }
-    await _effects?.apply(profile);
+    await _effects?.boost(profile.boostDb);
   }
 
   @override

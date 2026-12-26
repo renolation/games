@@ -13,6 +13,8 @@ import '../../../../shared/widgets/setting_rows.dart';
 import '../../../downloads/domain/download_item.dart';
 import '../../../downloads/downloads_di.dart';
 import '../../../library/library_di.dart';
+import '../../../lyrics/lyrics_di.dart';
+import '../../../lyrics/presentation/screens/lyrics_sources_screen.dart';
 import '../../../sound/presentation/sound_labels.dart';
 import '../../../sound/sound_di.dart';
 import '../../../sources/sources_di.dart';
@@ -79,6 +81,16 @@ class SettingsScreen extends ConsumerWidget {
               ),
               onTap: () =>
                   unawaited(Navigator.of(context).pushNamed(AppRoutes.sound)),
+            ),
+            LinkRow(
+              title: AppStrings.lyrics,
+              body: lyricsSummary(
+                ref.watch(lyricsSettingsProvider),
+                hasServer: hasServer,
+              ),
+              onTap: () => unawaited(
+                Navigator.of(context).pushNamed(AppRoutes.lyricsSources),
+              ),
             ),
             SwitchRow(
               title: AppStrings.prepareNext,

@@ -142,29 +142,24 @@ void main() {
     await app.stop();
   });
 
-  testWidgets('máy có mười dải, màn hẹp chữ lớn: cuộn ngang, không tràn', (
+  testWidgets('màn hẹp chữ lớn: đủ mười dải, kéo được dải cuối', (
     tester,
   ) async {
-    final app = AppHarness(
-      tester,
-      sound: const SoundCapabilities(
-        equalizer: EqualizerLayout(
-          frequencies: [
-            31, 62, 125, 250, 500, 1000, 2000, 4000, 8000, 16000, //
-          ],
-          minDb: -12,
-          maxDb: 12,
-        ),
-        canBoost: false,
-        canSkipSilence: false,
-      ),
-    );
+    final app = AppHarness(tester);
     await app.start(size: const Size(360, 640), text: 1.3);
     await openSound(app);
     await shootScreen(tester, 'small-large-text/20-sound-ten-bands');
+    final last = find.byKey(const ValueKey('band-9'));
+    expect(tester.getSize(last).width, greaterThanOrEqualTo(30));
+    expect(tester.getRect(last).right, lessThanOrEqualTo(360 - 16));
+    await tester.ensureVisible(last);
+    await app.settleAll();
+    await tester.drag(last, const Offset(0, -40));
+    await app.settleAll();
+    final settings = app.container.read(soundProvider);
     expect(
-      tester.getSize(find.byKey(const ValueKey('band-9'))).width,
-      greaterThanOrEqualTo(48),
+      settings.curve.gainsFor(EqualizerLayout.tenBands).last,
+      greaterThan(3),
     );
     await app.stop();
   });

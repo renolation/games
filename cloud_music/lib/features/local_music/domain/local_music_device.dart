@@ -46,6 +46,9 @@ abstract interface class LocalMusicDevice {
     required int length,
   });
 
+  /// Hệ điều hành này có cho đọc file `.lrc` cạnh bài hát không.
+  bool get canReadSidecars;
+
   /// Nội dung file `.lrc` cùng tên, nằm cạnh file nhạc. Null khi không có hoặc
   /// hệ điều hành không cho đọc.
   Future<Uint8List?> sidecarLyrics(String songId);

@@ -19,14 +19,19 @@ String soundSummary(
   SoundCapabilities capabilities, {
   required bool hasGain,
 }) {
-  if (settings.highResolution) return AppStrings.highResolution;
+  final isPlain = !settings.highResolution;
+  final profile = settings.profileName;
   final parts = [
-    if (capabilities.equalizer != null && settings.isEqualizerOn)
-      settings.preset.label,
-    if (capabilities.canBoost && settings.boostDb > 0)
+    if (capabilities.equalizer != null && settings.isEqualizerOn) ...[
+      ?profile,
+      if (profile == null || settings.preset != EqualizerPreset.flat)
+        settings.preset.label,
+    ],
+    if (!isPlain) AppStrings.highResolutionShort,
+    if (isPlain && capabilities.canBoost && settings.boostDb > 0)
       AppStrings.boosted(settings.boostDb),
     if (hasGain && settings.evenOut) AppStrings.volumeEvened,
-    if (capabilities.canSkipSilence && settings.skipSilence)
+    if (isPlain && capabilities.canSkipSilence && settings.skipSilence)
       AppStrings.silenceSkipped,
   ];
   if (parts.isEmpty) return AppStrings.soundOff;

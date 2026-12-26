@@ -19,6 +19,7 @@ import '../../domain/entities/media_key.dart';
 import '../../library_di.dart';
 import '../widgets/albums_view.dart';
 import '../widgets/artists_view.dart';
+import '../widgets/folders_view.dart';
 import '../widgets/playlists_view.dart';
 import '../widgets/songs_view.dart';
 
@@ -26,11 +27,16 @@ enum LibrarySection {
   albums(AppStrings.albums),
   artists(AppStrings.artists),
   playlists(AppStrings.playlists),
-  songs(AppStrings.songs);
+  songs(AppStrings.songs),
+
+  /// Nút tròn ở cuối hàng, không phải nút chữ.
+  folders(AppStrings.browseFolders);
 
   const LibrarySection(this.label);
 
   final String label;
+
+  static const chips = [albums, artists, playlists, songs];
 }
 
 class LibraryScreen extends ConsumerStatefulWidget {
@@ -45,6 +51,13 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // Chỉ nhạc trong máy có thư mục.
+    final hasFolders = ref.watch(
+      volumesProvider.select((volumes) => volumes?.isNotEmpty ?? false),
+    );
+    if (_section == LibrarySection.folders && !hasFolders) {
+      _section = LibrarySection.albums;
+    }
     final isPlaylists = _section == LibrarySection.playlists;
     final counts = ref.watch(songCountsProvider).value;
     final songs = (counts ?? const {}).values.fold(0, (sum, n) => sum + n);
@@ -98,10 +111,16 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
               ],
             ),
             ChoiceChips(
-              values: LibrarySection.values,
+              values: LibrarySection.chips,
               labelOf: (section) => section.label,
               selected: _section,
-              onSelected: (section) => setState(() => _section = section),
+              onSelected: _select,
+              trailing: hasFolders
+                  ? _FolderButton(
+                      isSelected: _section == LibrarySection.folders,
+                      onPressed: () => _select(LibrarySection.folders),
+                    )
+                  : null,
             ),
             Expanded(
               child: RefreshIndicator(
@@ -118,6 +137,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                         LibrarySection.artists => const ArtistsView(),
                         LibrarySection.playlists => const PlaylistsView(),
                         LibrarySection.songs => const SongsView(),
+                        LibrarySection.folders => const FoldersView(),
                       },
               ),
             ),
@@ -126,6 +146,8 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
       ),
     );
   }
+
+  void _select(LibrarySection section) => setState(() => _section = section);
 
   Future<void> _refresh() async {
     await ref.read(syncStatusProvider.notifier).syncAll();
@@ -146,6 +168,31 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
     await ref
         .read(playbackControllerProvider)
         .playTracks(songs, label: AppStrings.library, shuffle: true);
+  }
+}
+
+class _FolderButton extends StatelessWidget {
+  const _FolderButton({required this.isSelected, required this.onPressed});
+
+  final bool isSelected;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    return Semantics(
+      selected: isSelected,
+      child: IconButton(
+        onPressed: onPressed,
+        tooltip: AppStrings.browseFolders,
+        style: IconButton.styleFrom(
+          backgroundColor: isSelected ? colors.text : colors.surfaceMuted,
+          foregroundColor: isSelected ? colors.background : colors.text,
+          fixedSize: const Size.square(44),
+        ),
+        icon: const Icon(Icons.folder_outlined, size: 20),
+      ),
+    );
   }
 }
 

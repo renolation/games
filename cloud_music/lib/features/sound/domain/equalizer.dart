@@ -1,7 +1,8 @@
 import 'dart:math';
 
-/// Các dải của bộ chỉnh âm trong máy. Số dải, tần số và mức chỉnh khác nhau
-/// giữa các máy, nên luôn đọc từ máy.
+import 'equalizer_filter.dart';
+
+/// Các dải của bộ chỉnh âm.
 class EqualizerLayout {
   const EqualizerLayout({
     required this.frequencies,
@@ -9,10 +10,27 @@ class EqualizerLayout {
     required this.maxDb,
   });
 
+  /// Bộ chỉnh âm của app, cách nhau một quãng tám. Mức chỉnh rộng bằng bộ chỉnh
+  /// âm của Android mà bản trước dùng, để cài đặt cũ không bị cắt bớt.
+  static const tenBands = EqualizerLayout(
+    frequencies: [31, 62, 125, 250, 500, 1000, 2000, 4000, 8000, 16000],
+    minDb: -15,
+    maxDb: 15,
+  );
+
+  /// Độ rộng của một dải, vừa đúng một quãng tám.
+  static const _bandQ = 1.41;
+
   /// Tần số giữa của từng dải, tính bằng Hz, tăng dần.
   final List<double> frequencies;
   final double minDb;
   final double maxDb;
+
+  List<EqualizerFilter> filtersFor(List<double> gains) => [
+    for (final (i, gain) in gains.indexed)
+      if (gain != 0)
+        EqualizerFilter(FilterShape.peak, frequencies[i], gain, _bandQ),
+  ];
 
   double clamp(double gain) => gain.clamp(minDb, maxDb).toDouble();
 }

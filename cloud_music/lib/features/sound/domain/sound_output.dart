@@ -1,15 +1,21 @@
+import 'equalizer_filter.dart';
+
 /// Những gì bộ phát cần áp dụng ngay lúc này.
 class SoundProfile {
   const SoundProfile({
-    this.bandGains,
+    this.filters = const [],
+    this.preampDb = 0,
     this.boostDb = 0,
     this.volume = 1,
     this.skipSilence = false,
     this.highResolution = false,
   });
 
-  /// Null là tắt bộ chỉnh âm: tiếng đi thẳng, không bị đụng vào.
-  final List<double>? bandGains;
+  /// Trống và [preampDb] bằng 0 thì tiếng đi thẳng, không bị đụng vào.
+  final List<EqualizerFilter> filters;
+
+  /// Mức hạ trước khi chỉnh âm. Null là tự tính cho vừa đủ không vỡ tiếng.
+  final double? preampDb;
   final int boostDb;
 
   /// Từ 0 tới 1.

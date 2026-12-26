@@ -145,6 +145,7 @@ void main() {
       old.tracks.trackPeak,
       old.tracks.serverPlays,
       old.tracks.serverPlayedAt,
+      old.tracks.path,
     ]) {
       await old.customStatement(
         'ALTER TABLE tracks DROP COLUMN ${column.name}',

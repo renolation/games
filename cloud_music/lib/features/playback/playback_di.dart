@@ -50,16 +50,19 @@ final highResolutionRefusedProvider = StreamProvider<int>((ref) {
 final soundSyncProvider = Provider<void>((ref) {
   final settings = ref.watch(soundProvider);
   final isPlain = !settings.highResolution;
-  final layout = ref.watch(soundCapabilitiesProvider).equalizer;
+  final filters = ref.watch(equalizerFiltersProvider);
   final gain = ref.watch(currentTrackProvider.select((track) => track?.gain));
   unawaited(
     ref
         .watch(soundOutputProvider)
         .applySound(
           SoundProfile(
-            bandGains: isPlain && settings.isEqualizerOn && layout != null
-                ? settings.curve.gainsFor(layout)
-                : null,
+            filters: filters,
+            preampDb: filters.isEmpty
+                ? 0
+                : settings.preventClipping
+                ? null
+                : ref.watch(headphoneProfileProvider)?.preampDb ?? 0,
             boostDb: isPlain ? settings.boostDb : 0,
             volume: settings.evenOut ? volumeForGain(gain) : 1,
             skipSilence: isPlain && settings.skipSilence,

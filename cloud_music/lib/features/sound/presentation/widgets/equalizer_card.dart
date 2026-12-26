@@ -21,9 +21,6 @@ class EqualizerCard extends StatelessWidget {
   /// Chừa hai đầu cho nút tròn không bị cắt.
   static const inset = 14.0;
 
-  /// Đủ rộng để ngón tay không chạm nhầm dải bên cạnh.
-  static const _minBandWidth = 48.0;
-
   final EqualizerLayout layout;
   final List<double> gains;
   final bool isOn;
@@ -32,20 +29,8 @@ class EqualizerCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Panel(
-    padding: const EdgeInsets.symmetric(vertical: 12),
-    child: LayoutBuilder(
-      builder: (context, box) {
-        final wanted = _minBandWidth * gains.length;
-        final content = _content(context);
-        // Máy có nhiều dải thì cuộn ngang, không ép các dải sát nhau.
-        return wanted <= box.maxWidth
-            ? content
-            : SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: SizedBox(width: wanted, child: content),
-              );
-      },
-    ),
+    padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 12),
+    child: _content(context),
   );
 
   Widget _content(BuildContext context) {
@@ -57,7 +42,7 @@ class EqualizerCard extends StatelessWidget {
           for (final value in values)
             Expanded(
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 2),
+                padding: const EdgeInsets.symmetric(horizontal: 1),
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
                   child: Text(value, style: style),
@@ -70,8 +55,8 @@ class EqualizerCard extends StatelessWidget {
     return Column(
       children: [
         labels([
-          for (final gain in gains) AppStrings.decibels(gain),
-        ], text.titleMedium?.copyWith(fontSize: 13)),
+          for (final gain in gains) AppStrings.shortDecibels(gain),
+        ], text.titleMedium?.copyWith(fontSize: 12)),
         SizedBox(
           height: _height,
           child: CustomPaint(
@@ -84,6 +69,7 @@ class EqualizerCard extends StatelessWidget {
               ),
               track: colors.outline,
               zero: colors.control,
+              border: colors.surface,
             ),
             child: Row(
               children: [
@@ -94,8 +80,8 @@ class EqualizerCard extends StatelessWidget {
           ),
         ),
         labels([
-          for (final f in layout.frequencies) AppStrings.frequency(f),
-        ], text.bodyMedium?.copyWith(fontSize: 13)),
+          for (final f in layout.frequencies) AppStrings.shortFrequency(f),
+        ], text.bodyMedium?.copyWith(fontSize: 12)),
       ],
     );
   }
@@ -143,6 +129,7 @@ class _CurvePainter extends CustomPainter {
     required this.fill,
     required this.track,
     required this.zero,
+    required this.border,
   });
 
   final EqualizerLayout layout;
@@ -151,6 +138,7 @@ class _CurvePainter extends CustomPainter {
   final Color fill;
   final Color track;
   final Color zero;
+  final Color border;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -191,11 +179,11 @@ class _CurvePainter extends CustomPainter {
 
     final rail = Paint()
       ..color = track
-      ..strokeWidth = 4
+      ..strokeWidth = 3
       ..strokeCap = StrokeCap.round;
     final level = Paint()
       ..color = line
-      ..strokeWidth = 4
+      ..strokeWidth = 3
       ..strokeCap = StrokeCap.round;
     for (final point in points) {
       canvas
@@ -214,7 +202,9 @@ class _CurvePainter extends CustomPainter {
         ..strokeWidth = 2,
     );
     for (final point in points) {
-      canvas.drawCircle(point, 10, Paint()..color = line);
+      canvas
+        ..drawCircle(point, 8, Paint()..color = border)
+        ..drawCircle(point, 5.5, Paint()..color = line);
     }
   }
 

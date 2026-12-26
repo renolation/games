@@ -1381,6 +1381,15 @@ class $TracksTable extends Tracks with TableInfo<$TracksTable, TrackRow> {
         type: DriftSqlType.dateTime,
         requiredDuringInsert: false,
       );
+  static const VerificationMeta _pathMeta = const VerificationMeta('path');
+  @override
+  late final GeneratedColumn<String> path = GeneratedColumn<String>(
+    'path',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _syncRunMeta = const VerificationMeta(
     'syncRun',
   );
@@ -1417,6 +1426,7 @@ class $TracksTable extends Tracks with TableInfo<$TracksTable, TrackRow> {
     trackPeak,
     serverPlays,
     serverPlayedAt,
+    path,
     syncRun,
   ];
   @override
@@ -1591,6 +1601,12 @@ class $TracksTable extends Tracks with TableInfo<$TracksTable, TrackRow> {
         ),
       );
     }
+    if (data.containsKey('path')) {
+      context.handle(
+        _pathMeta,
+        path.isAcceptableOrUnknown(data['path']!, _pathMeta),
+      );
+    }
     if (data.containsKey('sync_run')) {
       context.handle(
         _syncRunMeta,
@@ -1700,6 +1716,10 @@ class $TracksTable extends Tracks with TableInfo<$TracksTable, TrackRow> {
         DriftSqlType.dateTime,
         data['${effectivePrefix}server_played_at'],
       ),
+      path: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}path'],
+      ),
       syncRun: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}sync_run'],
@@ -1741,6 +1761,9 @@ class TrackRow extends DataClass implements Insertable<TrackRow> {
   /// Số lượt nghe server đang giữ cho tài khoản này.
   final int? serverPlays;
   final DateTime? serverPlayedAt;
+
+  /// Xem `Track.path`.
+  final String? path;
   final int syncRun;
   const TrackRow({
     required this.accountId,
@@ -1766,6 +1789,7 @@ class TrackRow extends DataClass implements Insertable<TrackRow> {
     this.trackPeak,
     this.serverPlays,
     this.serverPlayedAt,
+    this.path,
     required this.syncRun,
   });
   @override
@@ -1823,6 +1847,9 @@ class TrackRow extends DataClass implements Insertable<TrackRow> {
     }
     if (!nullToAbsent || serverPlayedAt != null) {
       map['server_played_at'] = Variable<DateTime>(serverPlayedAt);
+    }
+    if (!nullToAbsent || path != null) {
+      map['path'] = Variable<String>(path);
     }
     map['sync_run'] = Variable<int>(syncRun);
     return map;
@@ -1883,6 +1910,7 @@ class TrackRow extends DataClass implements Insertable<TrackRow> {
       serverPlayedAt: serverPlayedAt == null && nullToAbsent
           ? const Value.absent()
           : Value(serverPlayedAt),
+      path: path == null && nullToAbsent ? const Value.absent() : Value(path),
       syncRun: Value(syncRun),
     );
   }
@@ -1916,6 +1944,7 @@ class TrackRow extends DataClass implements Insertable<TrackRow> {
       trackPeak: serializer.fromJson<double?>(json['trackPeak']),
       serverPlays: serializer.fromJson<int?>(json['serverPlays']),
       serverPlayedAt: serializer.fromJson<DateTime?>(json['serverPlayedAt']),
+      path: serializer.fromJson<String?>(json['path']),
       syncRun: serializer.fromJson<int>(json['syncRun']),
     );
   }
@@ -1946,6 +1975,7 @@ class TrackRow extends DataClass implements Insertable<TrackRow> {
       'trackPeak': serializer.toJson<double?>(trackPeak),
       'serverPlays': serializer.toJson<int?>(serverPlays),
       'serverPlayedAt': serializer.toJson<DateTime?>(serverPlayedAt),
+      'path': serializer.toJson<String?>(path),
       'syncRun': serializer.toJson<int>(syncRun),
     };
   }
@@ -1974,6 +2004,7 @@ class TrackRow extends DataClass implements Insertable<TrackRow> {
     Value<double?> trackPeak = const Value.absent(),
     Value<int?> serverPlays = const Value.absent(),
     Value<DateTime?> serverPlayedAt = const Value.absent(),
+    Value<String?> path = const Value.absent(),
     int? syncRun,
   }) => TrackRow(
     accountId: accountId ?? this.accountId,
@@ -2001,6 +2032,7 @@ class TrackRow extends DataClass implements Insertable<TrackRow> {
     serverPlayedAt: serverPlayedAt.present
         ? serverPlayedAt.value
         : this.serverPlayedAt,
+    path: path.present ? path.value : this.path,
     syncRun: syncRun ?? this.syncRun,
   );
   TrackRow copyWithCompanion(TracksCompanion data) {
@@ -2040,6 +2072,7 @@ class TrackRow extends DataClass implements Insertable<TrackRow> {
       serverPlayedAt: data.serverPlayedAt.present
           ? data.serverPlayedAt.value
           : this.serverPlayedAt,
+      path: data.path.present ? data.path.value : this.path,
       syncRun: data.syncRun.present ? data.syncRun.value : this.syncRun,
     );
   }
@@ -2070,6 +2103,7 @@ class TrackRow extends DataClass implements Insertable<TrackRow> {
           ..write('trackPeak: $trackPeak, ')
           ..write('serverPlays: $serverPlays, ')
           ..write('serverPlayedAt: $serverPlayedAt, ')
+          ..write('path: $path, ')
           ..write('syncRun: $syncRun')
           ..write(')'))
         .toString();
@@ -2100,6 +2134,7 @@ class TrackRow extends DataClass implements Insertable<TrackRow> {
     trackPeak,
     serverPlays,
     serverPlayedAt,
+    path,
     syncRun,
   ]);
   @override
@@ -2129,6 +2164,7 @@ class TrackRow extends DataClass implements Insertable<TrackRow> {
           other.trackPeak == this.trackPeak &&
           other.serverPlays == this.serverPlays &&
           other.serverPlayedAt == this.serverPlayedAt &&
+          other.path == this.path &&
           other.syncRun == this.syncRun);
 }
 
@@ -2156,6 +2192,7 @@ class TracksCompanion extends UpdateCompanion<TrackRow> {
   final Value<double?> trackPeak;
   final Value<int?> serverPlays;
   final Value<DateTime?> serverPlayedAt;
+  final Value<String?> path;
   final Value<int> syncRun;
   final Value<int> rowid;
   const TracksCompanion({
@@ -2182,6 +2219,7 @@ class TracksCompanion extends UpdateCompanion<TrackRow> {
     this.trackPeak = const Value.absent(),
     this.serverPlays = const Value.absent(),
     this.serverPlayedAt = const Value.absent(),
+    this.path = const Value.absent(),
     this.syncRun = const Value.absent(),
     this.rowid = const Value.absent(),
   });
@@ -2209,6 +2247,7 @@ class TracksCompanion extends UpdateCompanion<TrackRow> {
     this.trackPeak = const Value.absent(),
     this.serverPlays = const Value.absent(),
     this.serverPlayedAt = const Value.absent(),
+    this.path = const Value.absent(),
     required int syncRun,
     this.rowid = const Value.absent(),
   }) : accountId = Value(accountId),
@@ -2244,6 +2283,7 @@ class TracksCompanion extends UpdateCompanion<TrackRow> {
     Expression<double>? trackPeak,
     Expression<int>? serverPlays,
     Expression<DateTime>? serverPlayedAt,
+    Expression<String>? path,
     Expression<int>? syncRun,
     Expression<int>? rowid,
   }) {
@@ -2271,6 +2311,7 @@ class TracksCompanion extends UpdateCompanion<TrackRow> {
       if (trackPeak != null) 'track_peak': trackPeak,
       if (serverPlays != null) 'server_plays': serverPlays,
       if (serverPlayedAt != null) 'server_played_at': serverPlayedAt,
+      if (path != null) 'path': path,
       if (syncRun != null) 'sync_run': syncRun,
       if (rowid != null) 'rowid': rowid,
     });
@@ -2300,6 +2341,7 @@ class TracksCompanion extends UpdateCompanion<TrackRow> {
     Value<double?>? trackPeak,
     Value<int?>? serverPlays,
     Value<DateTime?>? serverPlayedAt,
+    Value<String?>? path,
     Value<int>? syncRun,
     Value<int>? rowid,
   }) {
@@ -2327,6 +2369,7 @@ class TracksCompanion extends UpdateCompanion<TrackRow> {
       trackPeak: trackPeak ?? this.trackPeak,
       serverPlays: serverPlays ?? this.serverPlays,
       serverPlayedAt: serverPlayedAt ?? this.serverPlayedAt,
+      path: path ?? this.path,
       syncRun: syncRun ?? this.syncRun,
       rowid: rowid ?? this.rowid,
     );
@@ -2404,6 +2447,9 @@ class TracksCompanion extends UpdateCompanion<TrackRow> {
     if (serverPlayedAt.present) {
       map['server_played_at'] = Variable<DateTime>(serverPlayedAt.value);
     }
+    if (path.present) {
+      map['path'] = Variable<String>(path.value);
+    }
     if (syncRun.present) {
       map['sync_run'] = Variable<int>(syncRun.value);
     }
@@ -2439,6 +2485,7 @@ class TracksCompanion extends UpdateCompanion<TrackRow> {
           ..write('trackPeak: $trackPeak, ')
           ..write('serverPlays: $serverPlays, ')
           ..write('serverPlayedAt: $serverPlayedAt, ')
+          ..write('path: $path, ')
           ..write('syncRun: $syncRun, ')
           ..write('rowid: $rowid')
           ..write(')'))
@@ -5343,6 +5390,7 @@ typedef $$TracksTableCreateCompanionBuilder = TracksCompanion Function({
   Value<double?> trackPeak,
   Value<int?> serverPlays,
   Value<DateTime?> serverPlayedAt,
+  Value<String?> path,
   required int syncRun,
   Value<int> rowid,
 });
@@ -5370,6 +5418,7 @@ typedef $$TracksTableUpdateCompanionBuilder = TracksCompanion Function({
   Value<double?> trackPeak,
   Value<int?> serverPlays,
   Value<DateTime?> serverPlayedAt,
+  Value<String?> path,
   Value<int> syncRun,
   Value<int> rowid,
 });
@@ -5495,6 +5544,11 @@ class $$TracksTableFilterComposer
 
   ColumnFilters<DateTime> get serverPlayedAt => $composableBuilder(
     column: $table.serverPlayedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get path => $composableBuilder(
+    column: $table.path,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -5628,6 +5682,11 @@ class $$TracksTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get path => $composableBuilder(
+    column: $table.path,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<int> get syncRun => $composableBuilder(
     column: $table.syncRun,
     builder: (column) => ColumnOrderings(column),
@@ -5724,6 +5783,9 @@ class $$TracksTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<String> get path =>
+      $composableBuilder(column: $table.path, builder: (column) => column);
+
   GeneratedColumn<int> get syncRun =>
       $composableBuilder(column: $table.syncRun, builder: (column) => column);
 }
@@ -5779,6 +5841,7 @@ class $$TracksTableTableManager
                 Value<double?> trackPeak = const Value.absent(),
                 Value<int?> serverPlays = const Value.absent(),
                 Value<DateTime?> serverPlayedAt = const Value.absent(),
+                Value<String?> path = const Value.absent(),
                 Value<int> syncRun = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => TracksCompanion(
@@ -5805,6 +5868,7 @@ class $$TracksTableTableManager
                 trackPeak: trackPeak,
                 serverPlays: serverPlays,
                 serverPlayedAt: serverPlayedAt,
+                path: path,
                 syncRun: syncRun,
                 rowid: rowid,
               ),
@@ -5833,6 +5897,7 @@ class $$TracksTableTableManager
                 Value<double?> trackPeak = const Value.absent(),
                 Value<int?> serverPlays = const Value.absent(),
                 Value<DateTime?> serverPlayedAt = const Value.absent(),
+                Value<String?> path = const Value.absent(),
                 required int syncRun,
                 Value<int> rowid = const Value.absent(),
               }) => TracksCompanion.insert(
@@ -5859,6 +5924,7 @@ class $$TracksTableTableManager
                 trackPeak: trackPeak,
                 serverPlays: serverPlays,
                 serverPlayedAt: serverPlayedAt,
+                path: path,
                 syncRun: syncRun,
                 rowid: rowid,
               ),

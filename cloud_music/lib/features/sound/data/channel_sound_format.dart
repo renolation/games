@@ -1,5 +1,6 @@
 import 'package:flutter/services.dart';
 
+import '../domain/equalizer_filter.dart';
 import '../domain/sound_format.dart';
 
 /// Kênh của bản just_audio riêng, xem `packages/just_audio/RENOLATION.md`.
@@ -12,6 +13,15 @@ class ChannelSoundFormat implements SoundFormatReader {
   /// Chỉ có tác dụng với bộ phát tạo sau đó.
   Future<void> setHighResolution({required bool enabled}) =>
       _call<void>('setHighResolution', enabled);
+
+  /// Nghe thấy sau chừng nửa giây. Bộ phát tạo sau đó cũng dùng.
+  Future<void> setEqualizer(
+    List<EqualizerFilter> filters, {
+    required double? preampDb,
+  }) => _call<void>('setEqualizer', {
+    'filters': [for (final filter in filters) ...filter.toNumbers()],
+    'preamp': preampDb,
+  });
 
   @override
   Future<SoundFormat?> file(Uri source) async => _formatOf(

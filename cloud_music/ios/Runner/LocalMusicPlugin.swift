@@ -112,6 +112,7 @@ class LocalMusicPlugin: NSObject, FlutterPlugin {
       "title": url.deletingPathExtension().lastPathComponent,
       "suffix": url.pathExtension,
       "folder": folder,
+      "path": "phone/\(path)",
       "sizeBytes": info[.size] as? Int ?? 0,
     ]
     let seconds = asset.duration.seconds

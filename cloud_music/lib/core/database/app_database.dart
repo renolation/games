@@ -69,6 +69,9 @@ class Tracks extends Table {
   /// Số lượt nghe server đang giữ cho tài khoản này.
   IntColumn get serverPlays => integer().nullable()();
   DateTimeColumn get serverPlayedAt => dateTime().nullable()();
+
+  /// Xem `Track.path`.
+  TextColumn get path => text().nullable()();
   IntColumn get syncRun => integer()();
 
   @override
@@ -181,7 +184,7 @@ class AppDatabase extends _$AppDatabase {
     : super(executor ?? driftDatabase(name: 'library'));
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   /// Người dùng đã có thư viện và bài tải: chỉ thêm, không dựng lại.
   @override
@@ -202,6 +205,7 @@ class AppDatabase extends _$AppDatabase {
           await migrator.addColumn(tracks, column);
         }
       }
+      if (from < 4) await migrator.addColumn(tracks, tracks.path);
     },
   );
 }

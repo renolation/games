@@ -8,6 +8,7 @@ import android.graphics.BitmapFactory
 import android.media.MediaMetadataRetriever
 import android.net.Uri
 import android.os.Build
+import android.os.Environment
 import android.provider.MediaStore
 import android.util.Size
 import java.io.ByteArrayOutputStream
@@ -19,6 +20,9 @@ import java.nio.ByteBuffer
 /** Đọc danh sách nhạc từ MediaStore. Chỉ đọc. */
 class DeviceMusicLibrary(private val context: Context) {
     private val songsUri: Uri = MediaStore.Audio.Media.EXTERNAL_CONTENT_URI
+
+    @Suppress("DEPRECATION") // Chỉ dùng để nhận ra bộ nhớ của máy, không mở file.
+    private val phoneRoot = Environment.getExternalStorageDirectory().path
 
     // Tên cột viết thẳng: hằng số tương ứng chỉ có từ API ghi bên cạnh, dù cột
     // "duration" đã có từ API 1.
@@ -91,6 +95,7 @@ class DeviceMusicLibrary(private val context: Context) {
             "albumArtist" to cursor.text("album_artist"),
             "albumId" to cursor.number("album_id")?.toString(),
             "folder" to cursor.text("_data")?.let { File(it).parentFile?.name },
+            "path" to cursor.text("_data")?.let(::volumePath),
             "disc" to cursor.text("disc_number"),
             "track" to cursor.number("track"),
             "year" to cursor.number("year"),
@@ -104,6 +109,16 @@ class DeviceMusicLibrary(private val context: Context) {
             "addedAtMs" to cursor.number("date_added")?.times(1000),
             "modifiedAtMs" to cursor.number("date_modified")?.times(1000),
         )
+    }
+
+    /** "phone/Music/a.flac", hoặc "9C33-6BBD/Music/a.flac" với thẻ nhớ. */
+    private fun volumePath(path: String): String {
+        val name = path.removePrefix("$phoneRoot/")
+        return when {
+            name != path -> "phone/$name"
+            path.startsWith("/storage/") -> path.removePrefix("/storage/")
+            else -> "phone$path"
+        }
     }
 
     private fun Cursor.text(column: String): String? {

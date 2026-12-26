@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
@@ -13,6 +14,7 @@ import 'package:cloud_music/features/local_music/domain/local_song.dart';
 import 'package:cloud_music/features/lyrics/domain/entities/lyrics.dart';
 import 'package:cloud_music/features/playback/domain/audio_engine.dart';
 import 'package:cloud_music/features/playlists/domain/entities/remote_playlist.dart';
+import 'package:cloud_music/features/sound/domain/profile_file_picker.dart';
 import 'package:cloud_music/features/sound/domain/sound_format.dart';
 import 'package:cloud_music/features/sound/domain/sound_output.dart';
 import 'package:cloud_music/features/sources/domain/entities/server_info.dart';
@@ -39,6 +41,7 @@ Track track(
   double? gain,
   int? serverPlays,
   DateTime? serverPlayed,
+  String? path,
 }) => Track(
   key: MediaKey(account, id),
   title: title ?? 'Song $id',
@@ -58,6 +61,7 @@ Track track(
   gain: gain,
   serverPlays: serverPlays,
   serverPlayedAt: serverPlayed,
+  path: path,
 );
 
 Album album(
@@ -190,6 +194,17 @@ class FakeSoundOutput implements SoundOutput {
   Stream<void> get highResolutionRefusals => _refusals.stream;
   @override
   Future<void> applySound(SoundProfile profile) async => profiles.add(profile);
+}
+
+class FakeProfilePicker implements ProfileFilePicker {
+  ({String name, Uint8List bytes})? _file;
+
+  void answer(String name, String text) =>
+      _file = (name: name, bytes: utf8.encode(text));
+  void cancel() => _file = null;
+
+  @override
+  Future<({String name, Uint8List bytes})?> pick() async => _file;
 }
 
 class FakeSoundFormat implements SoundFormatReader {
@@ -331,6 +346,7 @@ LocalSong localSong(
   int seconds = 200,
   DateTime? added,
   String suffix = 'mp3',
+  String? path,
 }) => LocalSong(
   id: id,
   title: title ?? 'Song $id',
@@ -340,6 +356,7 @@ LocalSong localSong(
   albumArtist: albumArtist,
   albumId: albumId,
   folder: folder,
+  path: path,
   trackNo: no,
   suffix: suffix,
   addedAt: added,
@@ -351,6 +368,8 @@ class FakeDevice implements LocalMusicDevice {
   FakeDevice({this.files = const [], this.current = MusicAccess.granted});
 
   List<LocalSong> files;
+  @override
+  bool canReadSidecars = true;
   MusicAccess current;
 
   /// Người dùng chọn gì trong hộp hỏi quyền.

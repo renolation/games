@@ -348,21 +348,33 @@ void main() {
     }
   });
 
-  test('file .lrc cạnh bài đứng trước lời trong file', () async {
-    final device = FakeDevice()
-      ..contents = {
-        '1': Uint8List.fromList(
-          _tag([
-            _frame('USLT', [0, 1, 2, 3, 0, ...ascii.encode('inside')]),
-          ]),
-        ),
-      };
-    final lyrics = LocalLyrics(device);
-    expect((await lyrics.of('1'))!.lines.single.text, 'inside');
-    device.sidecars['1'] = utf8.encode('beside');
-    expect((await lyrics.of('1'))!.lines.single.text, 'beside');
-    expect(await lyrics.of('2'), isNull);
-  });
+  test(
+    'lời trong file đứng trước file .lrc, trừ khi chỉ .lrc có giờ',
+    () async {
+      final device = FakeDevice()
+        ..contents = {
+          '1': Uint8List.fromList(
+            _tag([
+              _frame('USLT', [0, 1, 2, 3, 0, ...ascii.encode('inside')]),
+            ]),
+          ),
+        };
+      final lyrics = LocalLyrics(device);
+      Future<String?> first(LocalLyrics from) async =>
+          (await from.of('1'))?.lines.first.text;
+      device.sidecars['1'] = utf8.encode('beside');
+      expect(await first(lyrics), 'inside');
+      expect(await first(LocalLyrics(device, embedded: false)), 'beside');
+      device.sidecars['1'] = utf8.encode('[00:01.00]timed\n[00:02.00]b');
+      expect(await first(lyrics), 'timed');
+      expect(await first(LocalLyrics(device, sidecar: false)), 'inside');
+      expect(
+        await first(LocalLyrics(device, embedded: false, sidecar: false)),
+        isNull,
+      );
+      expect(await lyrics.of('2'), isNull);
+    },
+  );
 
   test(
     'bài DSD chỉ đọc từ file khi hệ thống không biết ca sĩ, album',

@@ -9,12 +9,15 @@ import '../domain/local_song.dart';
 
 /// Gọi sang Kotlin (MediaStore) và Swift (thư mục Documents của app).
 class ChannelLocalMusicDevice implements LocalMusicDevice {
-  ChannelLocalMusicDevice(this._base);
+  ChannelLocalMusicDevice(this._base, {this.canReadSidecars = true});
 
   static const channel = MethodChannel('com.renolation.music/local_music');
   static const _noAccess = 'no_access';
 
   final Uri _base;
+
+  @override
+  final bool canReadSidecars;
 
   static Future<LocalMusicDevice> open() async => ChannelLocalMusicDevice(
     Platform.isIOS
@@ -22,7 +25,18 @@ class ChannelLocalMusicDevice implements LocalMusicDevice {
         // tính từ đây trở đi.
         ? (await getApplicationDocumentsDirectory()).uri
         : Uri.parse('content://media/external/audio/media/'),
+    canReadSidecars: await _canReadSidecars(),
   );
+
+  static Future<bool> _canReadSidecars() async {
+    try {
+      return await channel.invokeMethod<bool>('canReadSidecars') ?? true;
+    } on PlatformException {
+      return true;
+    } on MissingPluginException {
+      return true;
+    }
+  }
 
   @override
   Uri uriOf(String songId) => _base.replace(
@@ -172,6 +186,8 @@ class ChannelLocalMusicDevice implements LocalMusicDevice {
       albumArtist: _known(text('albumArtist')),
       albumId: text('albumId'),
       folder: text('folder'),
+      // Không cắt khoảng trắng: tên file có thể bắt đầu hay kết thúc bằng nó.
+      path: row['path'] as String?,
       discNo:
           _leadingNumber(text('disc')) ?? (isPacked ? rawTrack ~/ 1000 : null),
       trackNo: trackNo == 0 ? null : trackNo,

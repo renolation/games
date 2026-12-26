@@ -8,6 +8,8 @@ abstract final class AppRoutes {
   static const selectSongs = '/select-songs';
   static const settings = '/settings';
   static const sound = '/sound';
+  static const headphoneProfiles = '/headphone-profiles';
+  static const lyricsSources = '/lyrics-sources';
   static const privacy = '/privacy';
 
   // Navigator trong từng tab, giữ thanh phát nhỏ.
@@ -16,4 +18,5 @@ abstract final class AppRoutes {
   static const artist = 'artist';
   static const playlist = 'playlist';
   static const autoPlaylist = 'auto-playlist';
+  static const folder = 'folder';
 }

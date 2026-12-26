@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/constants/app_routes.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../../../../core/network/network_monitor.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -9,6 +12,7 @@ import '../../../../shared/widgets/cover_tint.dart';
 import '../../../../shared/widgets/layout.dart';
 import '../../../library/domain/entities/track.dart';
 import '../../../library/presentation/widgets/artist_label.dart';
+import '../../../lyrics/domain/online_lyrics.dart';
 import '../../../lyrics/lyrics_di.dart';
 import '../../playback_di.dart';
 import '../widgets/lyrics_view.dart';
@@ -110,7 +114,11 @@ class _Body extends ConsumerWidget {
     if (lyrics.hasError) {
       final isOffline = ref.watch(networkProvider) == NetworkKind.none;
       return MessageView(
-        body: isOffline ? AppStrings.lyricsOffline : AppStrings.lyricsError,
+        body: lyrics.error is LyricsServiceBusy
+            ? AppStrings.lyricsBusy
+            : isOffline
+            ? AppStrings.lyricsOffline
+            : AppStrings.lyricsError,
         actionLabel: AppStrings.tryAgain,
         onAction: () => ref.invalidate(lyricsProvider(track)),
       );
@@ -122,13 +130,19 @@ class _Body extends ConsumerWidget {
   }
 }
 
-class _NoLyrics extends StatelessWidget {
+class _NoLyrics extends ConsumerWidget {
   const _NoLyrics({required this.isLocal});
 
   final bool isLocal;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final settings = ref.watch(lyricsSettingsProvider);
+    final reason = !isLocal
+        ? AppStrings.noLyricsBody
+        : settings.embedded && settings.sidecar
+        ? AppStrings.noLyricsBodyLocal
+        : AppStrings.noLyricsPlacesOff;
     final muted = context.colors.textMuted;
     final text = Theme.of(context).textTheme;
     return Center(
@@ -148,9 +162,29 @@ class _NoLyrics extends StatelessWidget {
             ),
             const SizedBox(height: 10),
             Text(
-              isLocal ? AppStrings.noLyricsBodyLocal : AppStrings.noLyricsBody,
+              settings.online
+                  ? '$reason ${AppStrings.noLyricsBodyOnline}'
+                  : reason,
               textAlign: TextAlign.center,
-              style: text.bodyMedium,
+              style: text.bodyMedium?.copyWith(fontSize: 15),
+            ),
+            const SizedBox(height: 22),
+            OutlinedButton(
+              onPressed: () => unawaited(
+                Navigator.of(context).pushNamed(AppRoutes.lyricsSources),
+              ),
+              style: OutlinedButton.styleFrom(
+                minimumSize: const Size(0, 48),
+                padding: const EdgeInsets.symmetric(horizontal: 24),
+                shape: const StadiumBorder(),
+                side: BorderSide(color: context.colors.control, width: 1.5),
+                foregroundColor: context.colors.text,
+                textStyle: text.labelLarge,
+              ),
+              child: const Text(
+                AppStrings.whereToLook,
+                textAlign: TextAlign.center,
+              ),
             ),
           ],
         ),
