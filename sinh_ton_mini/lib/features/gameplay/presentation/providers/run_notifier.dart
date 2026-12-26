@@ -58,8 +58,8 @@ class RunNotifier extends Notifier<RunState> {
   RunState _newRun() => RunState.start(
     character: Balance.characters[_progress.current.skin]!,
     firstWeapon: ref.read(firstWeaponProvider),
-    permanentHpLevel: _progress.current.hpLevel,
-    permanentDamageLevel: _progress.current.damageLevel,
+    permanentBonus: _progress.current.permanentStatBonus,
+    startingGems: _progress.current.permanentStartingGems,
     mapIndex: ref.read(selectedMapProvider),
   );
 

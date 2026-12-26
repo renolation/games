@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:sinh_ton_mini/core/storage/key_value_store.dart';
 import 'package:sinh_ton_mini/features/progression/data/repositories/stored_progress_repository.dart';
+import 'package:sinh_ton_mini/features/progression/domain/entities/permanent_upgrade.dart';
 import 'package:sinh_ton_mini/features/progression/domain/entities/player_progress.dart';
 import 'package:sinh_ton_mini/features/progression/domain/entities/skin.dart';
 
@@ -13,8 +14,14 @@ void main() {
     const progress = PlayerProgress(
       bestScore: 1800,
       coins: 240,
-      hpLevel: 2,
-      damageLevel: 1,
+      upgradeLevels: {
+        PermanentUpgradeType.hp: 2,
+        PermanentUpgradeType.damage: 1,
+        PermanentUpgradeType.speed: 3,
+        PermanentUpgradeType.magnet: 4,
+        PermanentUpgradeType.startingGems: 5,
+        PermanentUpgradeType.armor: 2,
+      },
       completedRuns: 7,
       totalXp: 6100,
       skin: Skin.witch,
@@ -37,7 +44,7 @@ void main() {
     },
   );
 
-  test('progress saved before levels existed is kept, starting at level 1', () {
+  test('dữ liệu cũ (hp_level, damage_level) được chuyển sang cấp mới', () {
     final store = MemoryStore({
       'progress.best_score': 1800,
       'progress.coins': 240,
@@ -51,8 +58,10 @@ void main() {
       const PlayerProgress(
         bestScore: 1800,
         coins: 240,
-        hpLevel: 2,
-        damageLevel: 1,
+        upgradeLevels: {
+          PermanentUpgradeType.hp: 2,
+          PermanentUpgradeType.damage: 1,
+        },
         completedRuns: 7,
       ),
     );
@@ -81,6 +90,9 @@ void main() {
     when(() => store.read(any())).thenReturn(-3);
     expect(StoredProgressRepository(store).current, const PlayerProgress());
     when(() => store.read('progress.hp_level')).thenReturn(99);
-    expect(StoredProgressRepository(store).current.hpLevel, 0);
+    expect(
+      StoredProgressRepository(store).current.levelOf(PermanentUpgradeType.hp),
+      0,
+    );
   });
 }

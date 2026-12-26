@@ -4,6 +4,7 @@ import 'adventure_map.dart';
 import 'character_bonus.dart';
 import 'loadout.dart';
 import 'run_wallet.dart';
+import 'stat_type.dart';
 import 'upgrade_card.dart';
 import 'weapon.dart';
 
@@ -54,22 +55,21 @@ class RunState {
   factory RunState.start({
     CharacterBonus character = const CharacterBonus(),
     WeaponType firstWeapon = WeaponType.pistol,
-    int permanentHpLevel = 0,
-    int permanentDamageLevel = 0,
+    Map<StatType, double> permanentBonus = const {},
+    int startingGems = 0,
     int mapIndex = 0,
   }) {
     final loadout = Loadout(
       character: character,
       weapons: [Weapon(firstWeapon)],
-      permanentHpLevel: permanentHpLevel,
-      permanentDamageLevel: permanentDamageLevel,
+      permanentBonus: permanentBonus,
     );
     return RunState._(
       phase: RunPhase.playing,
       wave: 1,
       secondsLeft: Balance.waveSeconds.first,
       loadout: loadout,
-      wallet: const RunWallet(),
+      wallet: RunWallet(gems: startingGems),
       hp: loadout.stats.maxHp,
       kills: 0,
       cards: const [],

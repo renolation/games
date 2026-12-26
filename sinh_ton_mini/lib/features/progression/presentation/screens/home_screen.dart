@@ -130,7 +130,7 @@ class _UpgradeCard extends ConsumerWidget {
       subtitle: AppStrings.permanentLevel(
         level,
         Balance.permanentMaxLevel,
-        permanentUpgradeCost(level),
+        permanentUpgradeCost(type, level),
       ),
       height: 88,
       onPressed: progress.canBuy(type)

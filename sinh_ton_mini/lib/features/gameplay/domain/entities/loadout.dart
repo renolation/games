@@ -14,18 +14,20 @@ class Loadout {
     this.character = const CharacterBonus(),
     List<Item> items = const [],
     List<UpgradeCard> upgrades = const [],
-    this.permanentHpLevel = 0,
-    this.permanentDamageLevel = 0,
+    Map<StatType, double> permanentBonus = const {},
   }) : weapons = List.unmodifiable(weapons),
        items = List.unmodifiable(items),
-       upgrades = List.unmodifiable(upgrades);
+       upgrades = List.unmodifiable(upgrades),
+       permanentBonus = Map.unmodifiable(permanentBonus);
 
   final CharacterBonus character;
   final List<Weapon> weapons;
   final List<Item> items;
   final List<UpgradeCard> upgrades;
-  final int permanentHpLevel;
-  final int permanentDamageLevel;
+
+  /// Cộng chỉ số đầu ván từ nâng cấp vĩnh viễn (Máu, Sát thương, Tốc độ chạy,
+  /// Tầm hút ngọc, Giáp). "Ngọc khởi đầu" vào ví, không ở đây.
+  final Map<StatType, double> permanentBonus;
 
   late final CombatStats stats = _computeStats();
 
@@ -84,14 +86,7 @@ class Loadout {
         totals[stat] = (totals[stat] ?? 0) + amount;
 
     character.stats.forEach(add);
-    add(
-      StatType.maxHp,
-      (permanentHpLevel * Balance.permanentHpPerLevel).toDouble(),
-    );
-    add(
-      StatType.damage,
-      permanentDamageLevel * Balance.permanentDamagePercentPerLevel,
-    );
+    permanentBonus.forEach(add);
     for (final card in upgrades) {
       add(card.stat, card.amount);
     }
@@ -121,7 +116,6 @@ class Loadout {
     weapons: weapons ?? this.weapons,
     items: items ?? this.items,
     upgrades: upgrades ?? this.upgrades,
-    permanentHpLevel: permanentHpLevel,
-    permanentDamageLevel: permanentDamageLevel,
+    permanentBonus: permanentBonus,
   );
 }

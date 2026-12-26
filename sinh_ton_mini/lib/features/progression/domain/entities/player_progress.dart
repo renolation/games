@@ -1,5 +1,7 @@
 import 'dart:math';
 
+import '../../../gameplay/domain/balance.dart';
+import '../../../gameplay/domain/entities/stat_type.dart';
 import 'adventure_progress.dart';
 import 'permanent_upgrade.dart';
 import 'player_level.dart';
@@ -10,8 +12,7 @@ class PlayerProgress {
   const PlayerProgress({
     this.bestScore = 0,
     this.coins = 0,
-    this.hpLevel = 0,
-    this.damageLevel = 0,
+    this.upgradeLevels = const {},
     this.completedRuns = 0,
     this.totalXp = 0,
     this.skin = Skin.chicken,
@@ -20,8 +21,9 @@ class PlayerProgress {
 
   final int bestScore;
   final int coins;
-  final int hpLevel;
-  final int damageLevel;
+
+  /// Cấp của từng nâng cấp vĩnh viễn; loại vắng mặt coi như cấp 0.
+  final Map<PermanentUpgradeType, int> upgradeLevels;
 
   /// Số ván chơi tới khi thắng hoặc thua; "Bỏ ván" không tính.
   final int completedRuns;
@@ -46,26 +48,46 @@ class PlayerProgress {
   PlayerProgress clearedMap(int index) =>
       _copyWith(unlockedMaps: adventure.clearedMap(index).unlockedMaps);
 
-  int levelOf(PermanentUpgradeType type) => switch (type) {
-    PermanentUpgradeType.hp => hpLevel,
-    PermanentUpgradeType.damage => damageLevel,
-  };
+  int levelOf(PermanentUpgradeType type) => upgradeLevels[type] ?? 0;
 
   bool canBuy(PermanentUpgradeType type) {
-    final cost = permanentUpgradeCost(levelOf(type));
+    final cost = permanentUpgradeCost(type, levelOf(type));
     return cost != null && coins >= cost;
   }
 
   /// Trả về chính nó khi không đủ xu hoặc đã đầy cấp.
   PlayerProgress buy(PermanentUpgradeType type) {
-    final cost = permanentUpgradeCost(levelOf(type));
+    final cost = permanentUpgradeCost(type, levelOf(type));
     if (cost == null || coins < cost) return this;
     return _copyWith(
       coins: coins - cost,
-      hpLevel: type == PermanentUpgradeType.hp ? hpLevel + 1 : null,
-      damageLevel: type == PermanentUpgradeType.damage ? damageLevel + 1 : null,
+      upgradeLevels: {...upgradeLevels, type: levelOf(type) + 1},
     );
   }
+
+  /// Cộng chỉ số đầu ván từ các nâng cấp vĩnh viễn.
+  Map<StatType, double> get permanentStatBonus => {
+    StatType.maxHp:
+        levelOf(PermanentUpgradeType.hp) *
+        Balance.permanentHpPerLevel.toDouble(),
+    StatType.damage:
+        levelOf(PermanentUpgradeType.damage) *
+        Balance.permanentDamagePercentPerLevel,
+    StatType.moveSpeed:
+        levelOf(PermanentUpgradeType.speed) *
+        Balance.permanentSpeedPercentPerLevel,
+    StatType.magnet:
+        levelOf(PermanentUpgradeType.magnet) *
+        Balance.permanentMagnetPercentPerLevel,
+    StatType.armor:
+        levelOf(PermanentUpgradeType.armor) *
+        Balance.permanentArmorPerLevel.toDouble(),
+  };
+
+  /// Số ngọc có sẵn đầu ván từ nâng cấp "Ngọc khởi đầu".
+  int get permanentStartingGems =>
+      levelOf(PermanentUpgradeType.startingGems) *
+      Balance.permanentStartGemsPerLevel;
 
   /// Trả về chính nó khi [skin] còn khóa.
   PlayerProgress useSkin(Skin skin) =>
@@ -88,8 +110,7 @@ class PlayerProgress {
   PlayerProgress _copyWith({
     int? bestScore,
     int? coins,
-    int? hpLevel,
-    int? damageLevel,
+    Map<PermanentUpgradeType, int>? upgradeLevels,
     int? completedRuns,
     int? totalXp,
     Skin? skin,
@@ -97,19 +118,21 @@ class PlayerProgress {
   }) => PlayerProgress(
     bestScore: bestScore ?? this.bestScore,
     coins: coins ?? this.coins,
-    hpLevel: hpLevel ?? this.hpLevel,
-    damageLevel: damageLevel ?? this.damageLevel,
+    upgradeLevels: upgradeLevels ?? this.upgradeLevels,
     completedRuns: completedRuns ?? this.completedRuns,
     totalXp: totalXp ?? this.totalXp,
     skin: skin ?? this.skin,
     unlockedMaps: unlockedMaps ?? this.unlockedMaps,
   );
 
+  /// Chuỗi so sánh ổn định cho cấp nâng cấp, vì Map không so sánh theo giá trị.
+  String get _upgradeKey =>
+      [for (final type in PermanentUpgradeType.values) levelOf(type)].join(',');
+
   Object get _values => (
     bestScore,
     coins,
-    hpLevel,
-    damageLevel,
+    _upgradeKey,
     completedRuns,
     totalXp,
     skin,
