@@ -39,7 +39,11 @@ class Player extends PositionComponent
   double _invulnerableFor = 0;
   double _slowFor = 0;
   double _slowFactor = 1;
-  double _flashFor = 0;
+
+  // Trúng đòn (chỉ hình): chớp trắng và giật lùi theo hướng bị đánh.
+  double _hitFor = 0;
+  final Vector2 _hitDir = Vector2.zero();
+  Vector2? _lastHitFrom;
 
   // Trạng thái hoạt ảnh (chỉ để vẽ).
   double _movePhase = 0; // 0..1 trên một chu kỳ bước
@@ -59,7 +63,9 @@ class Player extends PositionComponent
     _invulnerableFor = 0;
     _slowFor = 0;
     _slowFactor = 1;
-    _flashFor = 0;
+    _hitFor = 0;
+    _hitDir.setZero();
+    _lastHitFrom = null;
     _movePhase = 0;
     _idleSeconds = 0;
     _moving = 0;
@@ -69,8 +75,19 @@ class Player extends PositionComponent
   void makeInvulnerable(double seconds) =>
       _invulnerableFor = max(_invulnerableFor, seconds);
 
-  /// Chớp ngắn khi vừa trúng đòn.
-  void flashHit() => _flashFor = Balance.flashOnHit;
+  /// Chớp trắng và giật lùi khi vừa trúng đòn. Hướng giật lấy từ nguồn gây hại
+  /// đặt trong [takeHit].
+  void flashHit() {
+    _hitFor = AnimSpec.hitFlash;
+    final from = _lastHitFrom;
+    if (from != null && position.distanceToSquared(from) > 0) {
+      _hitDir
+        ..setFrom(position - from)
+        ..normalize();
+    } else {
+      _hitDir.setZero();
+    }
+  }
 
   /// Nọc Sứa Độc: chỉ còn [factor] tốc độ trong [seconds] giây.
   void applySlow(double factor, double seconds) {
@@ -88,7 +105,7 @@ class Player extends PositionComponent
     super.update(dt);
     _invulnerableFor = max(0, _invulnerableFor - dt);
     _slowFor = max(0, _slowFor - dt);
-    _flashFor = max(0, _flashFor - dt);
+    _hitFor = max(0, _hitFor - dt);
 
     const nearest = Balance.playerRadius;
     const furthest = Balance.arenaSize - Balance.playerRadius;
@@ -118,20 +135,23 @@ class Player extends PositionComponent
     super.onCollision(intersectionPoints, other);
     switch (other) {
       case Enemy(canTouch: true) when !isInvulnerable:
-        takeHit(other.touchDamage);
+        takeHit(other.touchDamage, from: other.position);
       case EnemyProjectile(isHarmful: true) when isInvulnerable:
         other.isHarmful = false;
       case EnemyProjectile(isHarmful: true):
+        final from = other.position.clone();
         other.owner.remove(other);
-        takeHit(other.damage);
+        takeHit(other.damage, from: from);
         if (other.slowsPlayer) {
           applySlow(Balance.jellySlowFactor, Balance.jellySlowDuration);
         }
     }
   }
 
-  /// Né được đòn vẫn bất tử, để không phải né lại ngay ở frame sau.
-  void takeHit(double damage) {
+  /// Né được đòn vẫn bất tử, để không phải né lại ngay ở frame sau. [from] là vị
+  /// trí nguồn gây hại, dùng cho hướng giật lùi khi vẽ.
+  void takeHit(double damage, {Vector2? from}) {
+    _lastHitFrom = from;
     makeInvulnerable(Balance.hitInvulnerability);
     game.damagePlayer(damage);
   }
@@ -170,6 +190,11 @@ class Player extends PositionComponent
     );
 
     canvas.save();
+    // Giật lùi khi trúng đòn (chỉ hình), lớn nhất lúc vừa trúng rồi về chỗ.
+    if (_hitFor > 0) {
+      final k = AnimSpec.hitKnockback * _hitFor / AnimSpec.hitFlash;
+      canvas.translate(_hitDir.x * k, _hitDir.y * k);
+    }
     // Lật ngang quanh tâm ô để quay mặt theo hướng chạy. Vũ khí vẽ ở component
     // riêng nên không lật theo.
     if (_facingLeft) {
@@ -195,14 +220,14 @@ class Player extends PositionComponent
       canvas.restore();
     }
 
-    // Phủ đỏ lên đúng phần đục của từng lớp khi vừa trúng đòn.
-    if (_flashFor > 0) {
+    // Phủ trắng lên đúng phần đục của từng lớp khi vừa trúng đòn.
+    if (_hitFor > 0) {
       _flashPaint.colorFilter = ColorFilter.mode(
         Color.fromARGB(
-          (200 * _flashFor / Balance.flashOnHit).round(),
+          (220 * _hitFor / AnimSpec.hitFlash).round(),
           255,
-          80,
-          80,
+          255,
+          255,
         ),
         BlendMode.srcATop,
       );

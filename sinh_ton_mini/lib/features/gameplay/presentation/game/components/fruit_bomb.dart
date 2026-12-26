@@ -35,7 +35,7 @@ class FruitBomb extends PositionComponent with HasGameReference<SurvivalGame> {
     final player = game.player;
     if (!player.isInvulnerable &&
         player.position.distanceTo(position) <= Balance.fruitBombRadius) {
-      player.takeHit(Balance.fruitBombDamage);
+      player.takeHit(Balance.fruitBombDamage, from: position);
     }
     game.spawnHazard(
       position.clone(),

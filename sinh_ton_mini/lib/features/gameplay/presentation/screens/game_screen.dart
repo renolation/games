@@ -90,7 +90,7 @@ class _GameScreenState extends ConsumerState<GameScreen> {
           game: _game,
           initialActiveOverlays: [RunPhase.playing.name],
           overlayBuilderMap: {
-            RunPhase.playing.name: (_, _) => const HudOverlay(),
+            RunPhase.playing.name: (_, game) => HudOverlay(game: game),
             RunPhase.levelCleared.name: (_, _) => const LevelClearedOverlay(),
             RunPhase.levelUp.name: (_, _) => const LevelUpOverlay(),
             RunPhase.shop.name: (_, _) => const ShopOverlay(),

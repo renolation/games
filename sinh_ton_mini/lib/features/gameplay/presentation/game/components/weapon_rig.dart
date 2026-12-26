@@ -5,6 +5,7 @@ import 'package:flame/components.dart';
 
 import '../../../../../core/drawing/game_art.dart';
 import '../../../domain/balance.dart';
+import '../../../domain/rig/anim_spec.dart';
 import '../../../domain/entities/weapon.dart';
 import '../survival_game.dart';
 import 'enemy.dart';
@@ -77,10 +78,13 @@ class WeaponRig extends Component with HasGameReference<SurvivalGame> {
       final pointsLeft = cos(mounted.angle) < 0;
       final dx = cos(mounted.angle);
       final dy = sin(mounted.angle);
-      // Giật lùi theo hướng bắn, tắt dần sau khi khai hỏa.
-      final recoil =
-          (1 - mounted.sinceFire / Balance.recoilTime).clamp(0.0, 1.0) *
-          Balance.weaponRecoil;
+      // Giật lùi và hất nòng theo hướng bắn, tắt dần sau khi khai hỏa.
+      final kick = (1 - mounted.sinceFire / AnimSpec.recoilTime).clamp(
+        0.0,
+        1.0,
+      );
+      final recoil = kick * AnimSpec.weaponRecoil;
+      final recoilTilt = kick * AnimSpec.weaponRecoilRotDeg * pi / 180;
       canvas
         ..save()
         ..translate(
@@ -90,13 +94,13 @@ class WeaponRig extends Component with HasGameReference<SurvivalGame> {
         ..rotate(mounted.angle)
         // Lật theo trục dọc để báng súng không ngửa lên trời khi bắn sang trái.
         ..scale(1, pointsLeft ? -1 : 1)
-        ..rotate(mounted.artAngle);
+        ..rotate(mounted.artAngle + recoilTilt);
       mounted.art.paint(canvas, _iconSize);
       canvas.restore();
 
       // Chớp nòng cho súng và đồ ném, ngay sau phát bắn.
-      if (mounted.hasMuzzle && mounted.sinceFire < Balance.muzzleFlashTime) {
-        final f = 1 - mounted.sinceFire / Balance.muzzleFlashTime;
+      if (mounted.hasMuzzle && mounted.sinceFire < AnimSpec.muzzleFlashTime) {
+        final f = 1 - mounted.sinceFire / AnimSpec.muzzleFlashTime;
         _flashPaint.color = const Color(0xFFFFE08A).withValues(alpha: f);
         canvas.drawCircle(
           Offset(

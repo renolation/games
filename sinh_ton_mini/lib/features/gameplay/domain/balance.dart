@@ -40,7 +40,6 @@ abstract final class Balance {
   static const shakeSlam = 10.0; // trùm dậm xuống
   static const shakeBomb = 7.0; // trái nổ lớn
   static const shakeDuration = 0.22;
-  static const flashOnHit = 0.18; // giây chớp đỏ khi trúng đòn
 
   /// Hiệu ứng nổ khi quái chết và ngọc bật ra (chỉ hình).
   static const deathPopDuration = 0.3;
@@ -50,11 +49,6 @@ abstract final class Balance {
   /// Chữ nổi (số sát thương, "+ngọc"): quãng bay lên và thời gian sống.
   static const floatTextRise = 26.0;
   static const floatTextLife = 0.6;
-
-  /// Khai hỏa: vũ khí giật lùi và chớp nòng (chỉ hình).
-  static const weaponRecoil = 4.0; // px giật lùi theo hướng bắn
-  static const recoilTime = 0.1;
-  static const muzzleFlashTime = 0.07;
 
   /// Trùm xuất hiện: cú zoom nhẹ rồi giãn ra (chỉ hình).
   static const bossIntroZoom = 0.15; // zoom thêm tối đa

@@ -6,7 +6,7 @@ import 'package:flame/experimental.dart';
 import 'package:flame/game.dart';
 import 'package:flame_riverpod/flame_riverpod.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter/widgets.dart' show EdgeInsets;
+import 'package:flutter/widgets.dart' show EdgeInsets, ValueNotifier;
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_strings.dart';
@@ -22,6 +22,7 @@ import '../../domain/entities/loadout.dart';
 import '../../domain/entities/run_state.dart';
 import '../../domain/entities/weapon.dart';
 import '../../domain/regeneration.dart';
+import '../../domain/rig/anim_spec.dart';
 import '../../domain/rig/rig_def.dart';
 import '../../domain/wave.dart';
 import '../../domain/wave_spawner.dart';
@@ -69,6 +70,9 @@ class SurvivalGame extends FlameGame
   /// Rig nhiều lớp của nhân vật đang dùng và ảnh của từng lớp, cùng thứ tự.
   late final RigDef playerRig;
   late final List<Image> playerLayers;
+
+  /// Độ đậm viền đỏ mép màn khi trúng đòn (0..1); HUD vẽ, tắt dần ở update.
+  final hitVignette = ValueNotifier<double>(0);
 
   /// Ảnh trùm theo thứ tự bản đồ.
   late final List<Image> bossImages;
@@ -206,6 +210,9 @@ class SurvivalGame extends FlameGame
     super.update(dt);
     _applyShake(dt);
     _applyBossZoom(dt);
+    if (hitVignette.value > 0) {
+      hitVignette.value = max(0, hitVignette.value - dt / AnimSpec.hitVignette);
+    }
   }
 
   /// Zoom vào một chút khi trùm hiện rồi giãn về bình thường. Chỉ zoom vào nên
@@ -474,6 +481,7 @@ class SurvivalGame extends FlameGame
       ..vibrate();
     player.flashHit();
     shake(Balance.shakeHit);
+    hitVignette.value = 1;
     _run.takeDamage(stats.damageTaken(amount));
   }
 
@@ -528,7 +536,7 @@ class SurvivalGame extends FlameGame
     const reach = Balance.bossSlamRadius + Balance.playerRadius;
     if (player.isInvulnerable) return;
     if (player.position.distanceTo(center) >= reach) return;
-    player.takeHit(Balance.bossSlamDamage);
+    player.takeHit(Balance.bossSlamDamage, from: center);
   }
 
   void collectGem(Gem gem) {

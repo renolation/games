@@ -66,4 +66,17 @@ abstract final class AnimSpec {
   static const shadowWidth = 42.0, shadowHeight = 9.0; // viewBox
   static const shadowAlpha = 0.35;
   static const shadowSquash = 0.84; // co nhỏ nhất theo D/2
+
+  // ----- Anim 1: khai hỏa -----
+  /// Vũ khí lùi và xoay rồi về chỗ trong [recoilTime]; chớp nòng [muzzleFlashTime].
+  static const weaponRecoil = 9.0; // px giật lùi theo hướng bắn
+  static const weaponRecoilRotDeg = -14.0;
+  static const recoilTime = 0.3;
+  static const muzzleFlashTime = 0.1;
+
+  // ----- Anim 2: trúng đòn (chỉ hình, vị trí thật không đổi) -----
+  static const hitFlash = 0.45; // giây chớp trắng và giật lùi
+  static const hitKnockback = 14.0; // px giật lùi hình
+  static const hitVignette = 0.45; // giây viền đỏ mép màn
+  static const hitVignetteColor = 0xFFFF3B5C;
 }

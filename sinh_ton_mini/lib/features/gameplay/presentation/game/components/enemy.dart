@@ -173,7 +173,7 @@ class Enemy extends PositionComponent with HasGameReference<SurvivalGame> {
     final player = game.player;
     if (!player.isInvulnerable &&
         position.distanceTo(player.position) <= Balance.durianExplodeRadius) {
-      player.takeHit(Balance.durianExplodeDamage);
+      player.takeHit(Balance.durianExplodeDamage, from: position);
     }
     game.spawnHazard(
       position.clone(),
