@@ -12,9 +12,9 @@ Bản vẽ: `docs/blueprint/light/` và `docs/blueprint/dark/`, cùng tên file.
 
 Dấu **[đề xuất]** nghĩa là chủ dự án chưa xác nhận. Hỏi lại trước khi code phần đó.
 
-**Bản 7 (26/12/2026):** duyệt theo thư mục, nút yêu thích và trộn ở thông báo, ba widget, lời cho nhạc trong máy và LRCLIB (tắt sẵn), bộ chỉnh âm riêng 10 dải chạy cả với 24-bit, cấu hình tai nghe AutoEq, đọc thông tin file DSD thiếu tag. Bản vẽ của các màn mới ở canvas (bản 29 đến 34).
+**Bản 7 (26/12/2026), đang ở kênh thử nghiệm nội bộ trên Play:** duyệt theo thư mục, nút yêu thích và trộn ở thông báo, ba widget, lời cho nhạc trong máy và LRCLIB (tắt sẵn), bộ chỉnh âm riêng 10 dải chạy cả với 24-bit, cấu hình tai nghe AutoEq, đọc thông tin file DSD thiếu tag. Bản vẽ của các màn mới ở canvas (bản 29 đến 34). Đã thử trên máy ảo Android 17: nâng cấp từ bản 6 giữ quyền, yêu thích và hàng đợi; duyệt thư mục; nhập cấu hình tai nghe; phát 24-bit khi bật bộ chỉnh âm; lời từ file `.lrc`. Chưa thử: R4 (Android 12), thẻ nhớ thật, nghe bằng tai.
 
-**Trạng thái 26/12/2026:** bản 1.0.0 (6) thêm tiếng ra 24-bit, phát DSD và dòng File, Output trong chi tiết bài; đang ở kênh thử nghiệm nội bộ trên Play. Đã thử trên máy ảo Android: DSD64, 128, 256, DFF, tua, sang bài, bật tắt 24-bit giữa bài, tự về tiếng thường khi máy từ chối. Đã đo trên HiBy R4, xem bảng ở mục 8.
+**Trạng thái 26/12/2026:** bản 1.0.0 (6) thêm tiếng ra 24-bit, phát DSD và dòng File, Output trong chi tiết bài. Đã thử trên máy ảo Android: DSD64, 128, 256, DFF, tua, sang bài, bật tắt 24-bit giữa bài, tự về tiếng thường khi máy từ chối. Đã đo trên HiBy R4, xem bảng ở mục 8.
 
 Bản 1.0.0 (4) thêm bộ chỉnh âm, yêu thích, menu bài hát và danh sách tự động. Trên máy ảo Android đã thử: xin quyền, quét nhạc, phát, bộ chỉnh âm, nâng cấp từ bản (3) giữ đủ dữ liệu.
 
