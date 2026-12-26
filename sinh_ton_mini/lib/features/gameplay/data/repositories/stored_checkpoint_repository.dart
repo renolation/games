@@ -61,6 +61,7 @@ class StoredCheckpointRepository implements CheckpointRepository {
     'xp': cp.wallet.xp,
     'pending': cp.wallet.pendingUpgrades,
     'remainder': cp.wallet.gemRemainder,
+    'revived': cp.usedRevive,
   };
 
   static Checkpoint? _read(KeyValueStore store) {
@@ -131,6 +132,7 @@ class StoredCheckpointRepository implements CheckpointRepository {
       skinNumber: skinNumber,
       loadout: loadout,
       wallet: wallet,
+      usedRevive: json['revived'] == true,
     );
   }
 }

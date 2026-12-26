@@ -195,10 +195,19 @@ abstract final class Balance {
   /// XP cần để Level người chơi đi từ [level] lên kế tiếp.
   static int playerXpToNext(int level) => 400 + (level - 1) * 200;
 
+  // ----- Nâng cấp vĩnh viễn (6 loại, mỗi loại 5 cấp) -----
   static const permanentMaxLevel = 5;
+
+  /// Giá cấp k của năm loại thường là `50 * k`; Giáp đắt hơn: `80 * k`.
   static const permanentCostPerLevel = 50;
+  static const permanentArmorCostPerLevel = 80;
+
   static const permanentHpPerLevel = 10;
   static const permanentDamagePercentPerLevel = 4.0;
+  static const permanentSpeedPercentPerLevel = 2.0;
+  static const permanentMagnetPercentPerLevel = 8.0;
+  static const permanentStartGemsPerLevel = 5;
+  static const permanentArmorPerLevel = 1;
 
   static const reviveHpRatio = 0.5;
   static const reviveInvulnerability = 2.0;
@@ -613,4 +622,35 @@ abstract final class Balance {
   static const shopWeaponPercent = 50;
   static const rerollPriceStart = 7;
   static const rerollPriceStep = 4;
+
+  // ----- Nhiệm vụ hằng ngày -----
+  // Mỗi ngày 3 việc: một Dễ, một Vừa, một Khó; đổi lúc 0 giờ theo giờ máy.
+  static const questRewardEasy = 15;
+  static const questRewardMedium = 20;
+  static const questRewardHard = 25;
+
+  /// Xong cả 3 việc thì mở rương ngày: nhận thẳng, hoặc xem video để gấp đôi.
+  static const dailyChestReward = 40;
+  static const dailyChestVideoReward = 80;
+
+  /// Mục tiêu của từng loại việc.
+  static const questKillsTarget = 100; // Dễ: hạ quái
+  static const questGemsTarget = 80; // Dễ: nhặt ngọc
+  static const questLevelsTarget = 3; // Dễ: qua màn
+  static const questBuyTarget = 5; // Vừa: mua món
+  static const questMergeTarget = 2; // Vừa: ghép vũ khí
+  static const questGroupKillsTarget = 40; // Vừa: hạ quái bằng một nhóm
+  static const questBossTarget = 1; // Khó: hạ trùm
+  static const questNoReviveTarget = 5; // Khó: qua màn liền không hồi sinh
+  static const questInRunLevelTarget = 8; // Khó: đạt cấp trong ván
+
+  // ----- Sao cho bản đồ -----
+  // Mỗi bản đồ 3 sao, lấy riêng từng sao, giữ mãi. Đủ 15 sao được tất cả.
+  static const mapStarCount = 3;
+
+  /// Xu thưởng lần đầu lấy được sao 1, sao 2, sao 3.
+  static const starRewards = [20, 30, 50];
+
+  /// Sao 3: hạ trùm khi máu còn từ tỉ lệ này trở lên.
+  static const star3HpRatio = 0.5;
 }

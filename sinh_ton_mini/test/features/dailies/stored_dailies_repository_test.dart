@@ -3,51 +3,111 @@ import 'dart:math';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sinh_ton_mini/core/storage/key_value_store.dart';
 import 'package:sinh_ton_mini/features/dailies/data/repositories/stored_dailies_repository.dart';
-import 'package:sinh_ton_mini/features/dailies/domain/ad_chest.dart';
-import 'package:sinh_ton_mini/features/dailies/domain/daily_streak.dart';
+import 'package:sinh_ton_mini/features/dailies/domain/day_stamp.dart';
+import 'package:sinh_ton_mini/features/dailies/domain/run_report.dart';
+import 'package:sinh_ton_mini/features/gameplay/domain/balance.dart';
 
 void main() {
-  StoredDailiesRepository open(KeyValueStore store, int today) =>
-      StoredDailiesRepository(store, today: today, random: Random(1));
+  final day26 = DateTime(2026, 12, 26, 12);
+  final day27 = DateTime(2026, 12, 27, 12);
 
-  test('lưu rồi đọc lại giữ nguyên tiến độ, chuỗi và rương', () {
+  // Mọi việc xong sau một ván, bất kể loại nào được rút.
+  const everything = RunReport(
+    kills: 1000,
+    gems: 1000,
+    levelsCleared: 100,
+    itemsBought: 100,
+    weaponsMerged: 100,
+    bossKills: 10,
+    oneGroupKills: 1000,
+    noReviveStreak: 100,
+    inRunLevel: 100,
+  );
+
+  late List<int> granted;
+  StoredDailiesRepository open(KeyValueStore store, DateTime when) =>
+      StoredDailiesRepository(
+        store,
+        clock: () => when,
+        random: Random(1),
+        grantCoins: granted.add,
+      );
+
+  setUp(() => granted = []);
+
+  test('mở mới thì rút bộ của hôm nay và ghi lại', () {
     final store = MemoryStore();
-    final repo = open(store, 100);
-    final chestTime = DateTime(2026, 12, 26, 9);
-    repo.save(
-      repo.current.copyWith(
-        quests: repo.current.quests.advance({}),
-        streak: const DailyStreak(streak: 3, lastClaimDay: 100),
-        chest: AdChest(lastOpened: chestTime),
-      ),
-    );
-
-    final reread = open(store, 100).current;
-    expect(reread.streak.streak, 3);
-    expect(reread.streak.lastClaimDay, 100);
-    expect(reread.chest.lastOpened, chestTime);
-    expect(reread.quests.day, 100);
+    final repo = open(store, day26);
+    expect(repo.current.day, epochDay(day26));
+    expect(repo.current.quests.length, 3);
+    expect(store.readString('dailies.state'), isNotNull);
   });
 
-  test('sang ngày mới thì làm mới nhiệm vụ nhưng giữ chuỗi và rương', () {
+  test('lưu tiến độ, đọc lại cùng ngày giữ nguyên', () {
     final store = MemoryStore();
-    final first = open(store, 100);
-    first.save(
-      first.current.copyWith(
-        streak: const DailyStreak(streak: 2, lastClaimDay: 100),
-      ),
-    );
+    final first = open(store, day26);
+    first.recordRun(everything);
+    final types = first.current.quests.map((q) => q.type).toList();
 
-    final nextDay = open(store, 101).current;
-    expect(nextDay.quests.day, 101);
-    expect(nextDay.streak.streak, 2);
-    expect(nextDay.streak.lastClaimDay, 100);
+    final reread = open(store, day26).current;
+    expect(reread.day, epochDay(day26));
+    expect(reread.quests.map((q) => q.type).toList(), types);
+    expect(reread.quests.every((q) => q.completed), isTrue);
+  });
+
+  test('nhận thưởng việc cộng xu một lần', () {
+    final store = MemoryStore();
+    final repo = open(store, day26);
+    repo.recordRun(everything);
+
+    final reward = repo.claimQuest(0);
+    expect(reward, greaterThan(0));
+    expect(granted, [reward]);
+    expect(repo.claimQuest(0), 0);
+    expect(granted, [reward]);
+  });
+
+  test('mở rương ngày khi xong cả ba', () {
+    final store = MemoryStore();
+    final repo = open(store, day26);
+    repo.recordRun(everything);
+    expect(repo.claimChest(withVideo: true), Balance.dailyChestVideoReward);
+    expect(granted, [Balance.dailyChestVideoReward]);
+    expect(repo.claimChest(withVideo: false), 0);
+  });
+
+  test('sang ngày mới tự cộng thưởng chưa nhận rồi rút bộ mới', () {
+    final store = MemoryStore();
+    open(store, day26).recordRun(everything); // xong cả ba, chưa nhận
+
+    granted = [];
+    final nextDay = open(store, day27);
+    final expected =
+        Balance.questRewardEasy +
+        Balance.questRewardMedium +
+        Balance.questRewardHard +
+        Balance.dailyChestReward;
+    expect(granted, [expected]);
+    expect(nextDay.current.day, epochDay(day27));
+    expect(nextDay.current.quests.every((q) => q.progress == 0), isTrue);
+  });
+
+  test('giờ máy lùi lại thì không rút bộ mới, không cộng thưởng', () {
+    final store = MemoryStore();
+    final today = open(store, day27);
+    final types = today.current.quests.map((q) => q.type).toList();
+
+    granted = [];
+    final back = open(store, day26); // lùi một ngày
+    expect(granted, isEmpty);
+    expect(back.current.day, epochDay(day27));
+    expect(back.current.quests.map((q) => q.type).toList(), types);
   });
 
   test('dữ liệu hỏng thì bắt đầu lại, không ném lỗi', () {
     final store = MemoryStore({'dailies.state': 'not json'});
-    final repo = open(store, 100);
-    expect(repo.current.quests.day, 100);
-    expect(repo.current.streak.streak, 0);
+    final repo = open(store, day26);
+    expect(repo.current.day, epochDay(day26));
+    expect(repo.current.quests.length, 3);
   });
 }

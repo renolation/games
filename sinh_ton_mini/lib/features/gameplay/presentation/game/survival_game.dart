@@ -472,7 +472,7 @@ class SurvivalGame extends FlameGame
       LightningEffect([from, for (final enemy in struck) enemy.position]),
     );
     for (final enemy in struck) {
-      hitEnemy(enemy, stats.weaponDamage(weapon));
+      hitEnemy(enemy, stats.weaponDamage(weapon), group: weapon.spec.group);
     }
   }
 
@@ -499,7 +499,7 @@ class SurvivalGame extends FlameGame
         continue;
       }
       enemy.knockBack(center);
-      hitEnemy(enemy, stats.weaponDamage(weapon));
+      hitEnemy(enemy, stats.weaponDamage(weapon), group: weapon.spec.group);
     }
   }
 
@@ -611,8 +611,9 @@ class SurvivalGame extends FlameGame
     world.add(gem);
   }
 
-  /// Một lần trúng đòn: xét chí mạng, hút máu rồi trừ máu quái.
-  void hitEnemy(Enemy enemy, double damage) {
+  /// Một lần trúng đòn: xét chí mạng, hút máu rồi trừ máu quái. [group] là nhóm
+  /// vũ khí ra đòn, để đếm cho nhiệm vụ "hạ quái bằng một nhóm".
+  void hitEnemy(Enemy enemy, double damage, {WeaponGroup? group}) {
     if (!enemy.canBeHit) return;
     if (stats.stealsLife(_random)) _run.heal(1);
     final crit = stats.isCritical(_random);
@@ -641,7 +642,7 @@ class SurvivalGame extends FlameGame
     enemies.remove(enemy);
     if (enemy.stats.gems > 0) dropGem(enemy.position, enemy.stats.gems);
     _feedback.play(SoundEffect.kill);
-    _run.addKill();
+    _run.addKill(group);
   }
 
   /// Hiện overlay của [phase] và chỉ cho engine chạy khi đang chơi.

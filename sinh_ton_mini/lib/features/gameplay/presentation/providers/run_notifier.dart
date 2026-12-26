@@ -5,9 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/core_di.dart';
 import '../../../dailies/dailies_di.dart';
-import '../../../dailies/domain/daily_quests.dart';
-import '../../../dailies/domain/day_stamp.dart';
 import '../../../dailies/domain/repositories/dailies_repository.dart';
+import '../../../dailies/domain/run_report.dart';
 import '../../../progression/domain/repositories/progress_repository.dart';
 import '../../../progression/progression_di.dart';
 import '../../domain/balance.dart';
@@ -15,6 +14,7 @@ import '../../domain/entities/checkpoint.dart';
 import '../../domain/entities/run_state.dart';
 import '../../domain/entities/stat_type.dart';
 import '../../domain/entities/upgrade_card.dart';
+import '../../domain/entities/weapon.dart';
 import '../../domain/repositories/checkpoint_repository.dart';
 import '../../domain/shop.dart';
 import '../../domain/upgrade_cards_roller.dart';
@@ -34,7 +34,6 @@ class RunNotifier extends Notifier<RunState> {
   late ProgressRepository _progress;
   late CheckpointRepository _checkpoint;
   late DailiesRepository _dailies;
-  late DateTime Function() _clock;
 
   @override
   RunState build() {
@@ -42,7 +41,6 @@ class RunNotifier extends Notifier<RunState> {
     _progress = ref.watch(progressRepositoryProvider);
     _checkpoint = ref.watch(checkpointRepositoryProvider);
     _dailies = ref.watch(dailiesRepositoryProvider);
-    _clock = ref.watch(clockProvider);
     // Người chơi bấm "Tiếp tục màn N" và vẫn còn ván dở: dựng lại từ đó.
     final saved = _checkpoint.current;
     if (ref.read(resumeRequestProvider) && saved != null) {
@@ -51,6 +49,7 @@ class RunNotifier extends Notifier<RunState> {
         wave: saved.wave,
         loadout: saved.loadout,
         wallet: saved.wallet,
+        usedRevive: saved.usedRevive,
       );
     }
     return _newRun();
@@ -73,7 +72,15 @@ class RunNotifier extends Notifier<RunState> {
   }
 
   void win() {
-    if (state.phase == RunPhase.playing) _finish(RunEnding.won);
+    if (state.phase != RunPhase.playing) return;
+    // Hạ trùm cũng là qua một màn (màn 10).
+    final streak = state.clearStreak + 1;
+    state = state.copyWith(
+      levelsCleared: state.levelsCleared + 1,
+      clearStreak: streak,
+      noReviveStreak: max(state.noReviveStreak, streak),
+    );
+    _finish(RunEnding.won);
   }
 
   /// Hết giờ mà trùm còn sống: vào thẳng kết quả, không mời hồi sinh.
@@ -91,9 +98,15 @@ class RunNotifier extends Notifier<RunState> {
     state = state.copyWith(bossHp: max(0, hp.ceil()));
   }
 
-  void addKill() {
+  /// Ghi một quái bị hạ. [group] là nhóm vũ khí ra đòn kết liễu, để đếm cho
+  /// nhiệm vụ "hạ quái bằng một nhóm"; null thì chỉ cộng tổng.
+  void addKill([WeaponGroup? group]) {
     if (state.phase != RunPhase.playing) return;
-    state = state.copyWith(kills: state.kills + 1);
+    var byGroup = state.killsByGroup;
+    if (group != null) {
+      byGroup = {...byGroup, group: (byGroup[group] ?? 0) + 1};
+    }
+    state = state.copyWith(kills: state.kills + 1, killsByGroup: byGroup);
   }
 
   void takeDamage(int amount) {
@@ -115,6 +128,7 @@ class RunNotifier extends Notifier<RunState> {
         bonusPercent: state.loadout.stats[StatType.gems],
       ),
       gemsThisWave: state.gemsThisWave + amount,
+      gemsCollected: state.gemsCollected + amount,
     );
   }
 
@@ -124,11 +138,15 @@ class RunNotifier extends Notifier<RunState> {
   /// chơi.
   void clearWave({int gemsLeftBehind = 0}) {
     if (state.phase != RunPhase.playing) return;
+    final streak = state.clearStreak + 1;
     state = state.copyWith(
       phase: RunPhase.levelCleared,
       secondsLeft: 0,
       wallet: state.wallet.addMoney(Balance.levelClearGems),
       gemsLeftBehind: gemsLeftBehind,
+      levelsCleared: state.levelsCleared + 1,
+      clearStreak: streak,
+      noReviveStreak: max(state.noReviveStreak, streak),
     );
     // Lưu ngay để "Thoát ra vẫn chơi tiếp được từ màn N+1" là đúng. Mua bán ở
     // cửa hàng sau đó sẽ ghi đè bằng trang bị mới ở [leaveShop].
@@ -164,10 +182,13 @@ class RunNotifier extends Notifier<RunState> {
       loadout: state.loadout,
     );
     if (bought == null) return false;
+    // Mua đồ (không phải vũ khí) thì số món trong loadout tăng.
+    final boughtItem = bought.loadout.items.length > state.loadout.items.length;
     state = state.copyWith(
       shop: bought.shop,
       wallet: bought.wallet,
       loadout: bought.loadout,
+      itemsBought: boughtItem ? state.itemsBought + 1 : null,
     );
     return true;
   }
@@ -213,7 +234,10 @@ class RunNotifier extends Notifier<RunState> {
   bool mergeWeapon(int index) {
     final merged = _openShop == null ? null : state.loadout.mergeAt(index);
     if (merged == null) return false;
-    state = state.copyWith(loadout: merged);
+    state = state.copyWith(
+      loadout: merged,
+      weaponsMerged: state.weaponsMerged + 1,
+    );
     return true;
   }
 
@@ -244,6 +268,9 @@ class RunNotifier extends Notifier<RunState> {
       hp: (state.maxHp * Balance.reviveHpRatio).round(),
       phase: RunPhase.playing,
       usedRewardedAd: true,
+      // Đã hồi sinh: mất cơ hội sao 2 và cắt chuỗi "qua màn liền không hồi sinh".
+      usedRevive: true,
+      clearStreak: 0,
     );
   }
 
@@ -301,6 +328,7 @@ class RunNotifier extends Notifier<RunState> {
         skinNumber: _progress.current.skin.number,
         loadout: state.loadout,
         wallet: state.wallet,
+        usedRevive: state.usedRevive,
       ),
     );
   }
@@ -328,20 +356,19 @@ class RunNotifier extends Notifier<RunState> {
     );
   }
 
-  /// Cộng kết quả ván vào nhiệm vụ hằng ngày. Đợt/màn và điểm lấy giá trị cao
-  /// nhất của một ván; số quái và số ván cộng dồn trong ngày.
+  /// Cộng kết quả ván vào nhiệm vụ hằng ngày. Repository tự lo việc sang ngày.
   void _recordDailyQuests({required bool won}) {
-    _dailies.save(
-      _dailies.current.recordRun(
-        {
-          QuestMetric.kills: state.kills,
-          QuestMetric.score: state.score,
-          QuestMetric.waveReached: state.wave,
-          QuestMetric.runsPlayed: 1,
-          if (won) QuestMetric.runsWon: 1,
-        },
-        today: epochDay(_clock()),
-        random: _random,
+    _dailies.recordRun(
+      RunReport(
+        kills: state.kills,
+        gems: state.gemsCollected,
+        levelsCleared: state.levelsCleared,
+        itemsBought: state.itemsBought,
+        weaponsMerged: state.weaponsMerged,
+        bossKills: won ? 1 : 0,
+        oneGroupKills: state.bestGroupKills,
+        noReviveStreak: state.noReviveStreak,
+        inRunLevel: state.wallet.level,
       ),
     );
   }
