@@ -102,57 +102,94 @@ final class HighResolutionOutput {
         @Override
         public AudioTrack getAudioTrack(
             AudioSink.AudioTrackConfig config, AudioAttributes attributes, int sessionId) {
-            AudioTrack track = integerTrack(config, attributes, sessionId);
+            AudioTrack track = floatTrack(config, attributes, sessionId);
             if (track == null) track = standard.getAudioTrack(config, attributes, sessionId);
             lastTrack = new WeakReference<>(track);
             return track;
         }
 
-        /** Null when the samples are not float or the device cannot take integers directly. */
-        private static AudioTrack integerTrack(
+        /** Null when the samples are not float. */
+        private static AudioTrack floatTrack(
             AudioSink.AudioTrackConfig config, AudioAttributes attributes, int sessionId) {
-            if (Build.VERSION.SDK_INT < 31 || config.encoding != C.ENCODING_PCM_FLOAT) return null;
+            if (config.encoding != C.ENCODING_PCM_FLOAT || config.tunneling || config.offload) return null;
             android.media.AudioAttributes platform = attributes.getAudioAttributesV21().audioAttributes;
+            if (Build.VERSION.SDK_INT >= 31) {
+                AudioFormat integers = formatOf(config, AudioFormat.ENCODING_PCM_32BIT);
+                try {
+                    if (AudioTrack.isDirectPlaybackSupported(integers, platform)) {
+                        AudioTrack track = new FloatTrack(platform, integers, config.bufferSize, sessionId);
+                        if (track.getState() == AudioTrack.STATE_INITIALIZED) return track;
+                        track.release();
+                    }
+                } catch (RuntimeException e) {
+                    // The device mixes the sound instead.
+                }
+            }
             try {
-                AudioFormat format = new AudioFormat.Builder()
-                    .setSampleRate(config.sampleRate)
-                    .setChannelMask(config.channelConfig)
-                    .setEncoding(AudioFormat.ENCODING_PCM_32BIT)
-                    .build();
-                if (!AudioTrack.isDirectPlaybackSupported(format, platform)) return null;
-                AudioTrack track = new IntegerTrack(platform, format, config.bufferSize, sessionId);
+                AudioFormat floats = formatOf(config, AudioFormat.ENCODING_PCM_FLOAT);
+                AudioTrack track = new FloatTrack(platform, floats, config.bufferSize, sessionId);
                 if (track.getState() == AudioTrack.STATE_INITIALIZED) return track;
                 track.release();
             } catch (RuntimeException e) {
-                // The standard track is used instead.
+                // The standard track is used instead, and reports why it cannot open.
             }
             return null;
         }
+
+        private static AudioFormat formatOf(AudioSink.AudioTrackConfig config, int encoding) {
+            return new AudioFormat.Builder()
+                .setSampleRate(config.sampleRate)
+                .setChannelMask(config.channelConfig)
+                .setEncoding(encoding)
+                .build();
+        }
+    }
+
+    private static volatile ParametricEqualizer.Band[] equalizerBands = new ParametricEqualizer.Band[0];
+
+    /** Heard once the sound already waiting in the track has played, within half a second. */
+    static void setEqualizer(ParametricEqualizer.Band[] bands) {
+        equalizerBands = bands;
     }
 
     /**
-     * Takes float samples and plays them as integers. Direct outputs often accept integers only, and
-     * float samples would go through the system mixer, which may resample them. Both formats use 4
-     * bytes per sample, so ExoPlayer can keep counting in its own format.
+     * Takes float samples, runs the equalizer and plays the result. Direct outputs often accept
+     * integers only, and float samples would go through the system mixer, which may resample them.
+     * Both formats use 4 bytes per sample, so ExoPlayer can keep counting in its own format.
      */
-    private static final class IntegerTrack extends AudioTrack {
-        private ByteBuffer converted = ByteBuffer.allocateDirect(0);
+    private static final class FloatTrack extends AudioTrack {
+        private final boolean isInteger;
+        private ParametricEqualizer.Band[] bands = equalizerBands;
+        private final ParametricEqualizer equalizer;
+        /** Finished sound that the track had no room for yet. The filters must not see it twice. */
+        private ByteBuffer waiting = ByteBuffer.allocateDirect(0);
         private float[] floats = new float[0];
         private int[] integers = new int[0];
 
-        IntegerTrack(android.media.AudioAttributes attributes, AudioFormat format, int bufferSize, int sessionId) {
+        FloatTrack(android.media.AudioAttributes attributes, AudioFormat format, int bufferSize, int sessionId) {
             super(attributes, format, bufferSize, MODE_STREAM, sessionId);
+            isInteger = format.getEncoding() == AudioFormat.ENCODING_PCM_32BIT;
+            equalizer = new ParametricEqualizer(format.getSampleRate(), format.getChannelCount(), bands);
         }
 
         @Override
         public int write(ByteBuffer samples, int size, int mode) {
-            // The track takes at most one buffer at a time; converting more would be thrown away.
-            size = Math.min(size, getBufferSizeInFrames() * getChannelCount() * 4);
-            if (converted.capacity() < size) {
-                converted = ByteBuffer.allocateDirect(size).order(ByteOrder.nativeOrder());
-            }
-            converted.clear();
             int start = samples.position();
+            if (!waiting.hasRemaining()) {
+                // The track takes at most one buffer at a time.
+                prepare(samples, Math.min(size, getBufferSizeInFrames() * getChannelCount() * 4));
+            }
+            // AudioTrack moves the position of the buffer it is given.
+            int written = super.write(waiting, Math.min(size, waiting.remaining()), mode);
+            if (written > 0) samples.position(start + written);
+            return written;
+        }
+
+        private void prepare(ByteBuffer samples, int size) {
+            if (waiting.capacity() < size) {
+                waiting = ByteBuffer.allocateDirect(size).order(ByteOrder.nativeOrder());
+            }
+            waiting.clear();
             // Arrays are several times faster than reading buffers one value at a time.
             int count = size / 4;
             if (floats.length < count) {
@@ -160,14 +197,26 @@ final class HighResolutionOutput {
                 integers = new int[count];
             }
             samples.duplicate().order(ByteOrder.nativeOrder()).asFloatBuffer().get(floats, 0, count);
-            for (int i = 0; i < count; i++) integers[i] = PcmConversion.floatToInteger(floats[i]);
-            converted.asIntBuffer().put(integers, 0, count);
-            converted.position(0);
-            converted.limit(size);
-            int written = super.write(converted, size, mode);
-            // AudioTrack moves the position of the buffer it is given.
-            if (written > 0) samples.position(start + written);
-            return written;
+            ParametricEqualizer.Band[] wanted = equalizerBands;
+            if (wanted != bands) {
+                bands = wanted;
+                equalizer.setBands(wanted);
+            }
+            equalizer.process(floats, count);
+            if (isInteger) {
+                for (int i = 0; i < count; i++) integers[i] = PcmConversion.floatToInteger(floats[i]);
+                waiting.asIntBuffer().put(integers, 0, count);
+            } else {
+                waiting.asFloatBuffer().put(floats, 0, count);
+            }
+            waiting.limit(size);
+        }
+
+        @Override
+        public void flush() {
+            super.flush();
+            waiting.position(waiting.limit());
+            equalizer.reset();
         }
     }
 }

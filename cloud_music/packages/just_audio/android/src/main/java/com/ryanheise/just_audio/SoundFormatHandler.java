@@ -18,6 +18,7 @@ import com.google.common.util.concurrent.Futures;
 import io.flutter.plugin.common.MethodCall;
 import io.flutter.plugin.common.MethodChannel;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -40,6 +41,10 @@ final class SoundFormatHandler implements MethodChannel.MethodCallHandler {
             HighResolutionOutput.isEnabled = Boolean.TRUE.equals(call.arguments);
             result.success(null);
             break;
+        case "setEqualizer":
+            HighResolutionOutput.setEqualizer(bandsOf((List<?>) call.arguments));
+            result.success(null);
+            break;
         case "output":
             result.success(HighResolutionOutput.describe());
             break;
@@ -49,6 +54,19 @@ final class SoundFormatHandler implements MethodChannel.MethodCallHandler {
         default:
             result.notImplemented();
         }
+    }
+
+    /** Four numbers for each band: type, hertz, decibels, q. */
+    private static ParametricEqualizer.Band[] bandsOf(List<?> values) {
+        ParametricEqualizer.Band[] bands = new ParametricEqualizer.Band[values.size() / 4];
+        for (int i = 0; i < bands.length; i++) {
+            bands[i] = new ParametricEqualizer.Band(
+                ((Number) values.get(i * 4)).intValue(),
+                ((Number) values.get(i * 4 + 1)).doubleValue(),
+                ((Number) values.get(i * 4 + 2)).doubleValue(),
+                ((Number) values.get(i * 4 + 3)).doubleValue());
+        }
+        return bands;
     }
 
     /** Reads the header only. Answers null when the file cannot be read. */
