@@ -1,0 +1,2 @@
+- DSD songs use much less processing power, and DSD128 and DSD256 play without gaps on slower devices
+- Song details no longer show 24-bit output when the system sends less

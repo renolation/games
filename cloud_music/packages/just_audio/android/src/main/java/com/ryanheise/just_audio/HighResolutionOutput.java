@@ -42,8 +42,11 @@ final class HighResolutionOutput {
         AudioTrack track = lastTrack.get();
         if (track == null || track.getState() != AudioTrack.STATE_INITIALIZED) return null;
         Map<String, Object> answer = new HashMap<>();
-        if (!isDirect(track)) {
-            answer.put("sampleRate", AudioTrack.getNativeOutputSampleRate(AudioManager.STREAM_MUSIC));
+        int mixerRate = AudioTrack.getNativeOutputSampleRate(AudioManager.STREAM_MUSIC);
+        // Android uses a direct output only for rates the mixer cannot reach, even when the device
+        // would take the format directly.
+        if (track.getSampleRate() <= mixerRate || !isDirect(track)) {
+            answer.put("sampleRate", mixerRate);
             return answer;
         }
         answer.put("sampleRate", track.getSampleRate());
@@ -134,6 +137,8 @@ final class HighResolutionOutput {
      */
     private static final class IntegerTrack extends AudioTrack {
         private ByteBuffer converted = ByteBuffer.allocateDirect(0);
+        private float[] floats = new float[0];
+        private int[] integers = new int[0];
 
         IntegerTrack(android.media.AudioAttributes attributes, AudioFormat format, int bufferSize, int sessionId) {
             super(attributes, format, bufferSize, MODE_STREAM, sessionId);
@@ -148,10 +153,15 @@ final class HighResolutionOutput {
             }
             converted.clear();
             int start = samples.position();
-            ByteBuffer source = samples.duplicate().order(ByteOrder.nativeOrder());
-            for (int i = 0; i < size; i += 4) {
-                converted.putInt(i, PcmConversion.floatToInteger(source.getFloat(start + i)));
+            // Arrays are several times faster than reading buffers one value at a time.
+            int count = size / 4;
+            if (floats.length < count) {
+                floats = new float[count];
+                integers = new int[count];
             }
+            samples.duplicate().order(ByteOrder.nativeOrder()).asFloatBuffer().get(floats, 0, count);
+            for (int i = 0; i < count; i++) integers[i] = PcmConversion.floatToInteger(floats[i]);
+            converted.asIntBuffer().put(integers, 0, count);
             converted.position(0);
             converted.limit(size);
             int written = super.write(converted, size, mode);

@@ -12,9 +12,9 @@ Bản vẽ: `docs/blueprint/light/` và `docs/blueprint/dark/`, cùng tên file.
 
 Dấu **[đề xuất]** nghĩa là chủ dự án chưa xác nhận. Hỏi lại trước khi code phần đó.
 
-**Trạng thái 26/12/2026:** bản 1.0.0 (5) thêm tiếng ra 24-bit, phát DSD và dòng File, Output trong chi tiết bài; chưa đưa lên Play. Đã thử trên máy ảo Android: DSD64, 128, 256, DFF, tua, sang bài, bật tắt 24-bit giữa bài, tự về tiếng thường khi máy từ chối.
+**Trạng thái 26/12/2026:** bản 1.0.0 (6) thêm tiếng ra 24-bit, phát DSD và dòng File, Output trong chi tiết bài; đang ở kênh thử nghiệm nội bộ trên Play. Đã thử trên máy ảo Android: DSD64, 128, 256, DFF, tua, sang bài, bật tắt 24-bit giữa bài, tự về tiếng thường khi máy từ chối. Đã đo trên HiBy R4, xem bảng ở mục 8.
 
-Bản 1.0.0 (4) (thử nghiệm nội bộ trên Play) thêm bộ chỉnh âm, yêu thích, menu bài hát và danh sách tự động. Trên máy ảo Android đã thử: xin quyền, quét nhạc, phát, bộ chỉnh âm, nâng cấp từ bản (3) giữ đủ dữ liệu.
+Bản 1.0.0 (4) thêm bộ chỉnh âm, yêu thích, menu bài hát và danh sách tự động. Trên máy ảo Android đã thử: xin quyền, quét nhạc, phát, bộ chỉnh âm, nâng cấp từ bản (3) giữ đủ dữ liệu.
 
 **Trạng thái 25/12/2026:** code đợt 1 đã đủ các màn ở mục 10, gồm lời bài hát và giao diện Đang phát mới (chủ dự án duyệt bản vẽ 25/12/2026). Đã chạy với server Navidrome thật trên iOS simulator. Chưa thử trên điện thoại Android thật: phát nền dài, Bluetooth, cuộc gọi; xem "Đạt khi" ở mục 13.
 
@@ -215,12 +215,22 @@ Không cho bỏ qua lỗi chứng chỉ ở đợt 1.
 - Tắt: tiếng ra 16-bit như just_audio gốc. Bật: gửi đủ 24-bit, đúng tần số của file, nếu máy có đường ra trực tiếp nhận số nguyên 32-bit (Android 12 trở lên); không có thì gửi số thực qua bộ trộn của máy.
 - Khi bật thì bộ chỉnh âm, tăng âm lượng, bỏ khoảng lặng và tốc độ phát không dùng được: khóa các nút và nói bằng một câu, giữ nguyên cài đặt cũ.
 - Kiểu tiếng ra chỉ đặt được lúc tạo bộ phát. Đổi công tắc thì `JustAudioEngine` thay bộ phát rồi mở lại đúng bài, đúng chỗ.
+- Android chỉ dùng đường ra trực tiếp cho tần số cao hơn tần số bộ trộn (R4: 44,1 kHz). Vì vậy bài 44,1 kHz 24-bit vẫn ra 16-bit dù bật.
+- Đo trên HiBy R4 bằng `dumpsys media.audio_flinger`, 26/12/2026:
+
+| File | Tắt | Bật |
+|---|---|---|
+| 44,1 kHz, 16 và 24-bit | 44,1 kHz, 16-bit, qua bộ trộn | Như khi tắt |
+| 48, 88,2, 96 kHz, 24-bit | Đúng tần số, 16-bit | Đúng tần số, 24-bit |
+| DSD64 | 176,4 kHz, 16-bit | 176,4 kHz, 24-bit |
+
 - Máy từ chối định dạng thì tự về tiếng thường, phát tiếp, tắt công tắc và báo một câu. Không bao giờ để im tiếng.
 
 **DSD**
 
-- `DsdExtractor` đọc DSF và DFF không nén, mono hoặc stereo, DSD64 đến DSD256. `DsdDecimator` lọc và hạ xuống PCM 24-bit ở 176,4 hoặc 192 kHz.
+- `DsdExtractor` đọc DSF và DFF không nén, mono hoặc stereo, DSD64 đến DSD256. `DsdDecimator` lọc hai bước và hạ xuống PCM 24-bit ở 176,4 hoặc 192 kHz.
 - Mức tối đa của DSD bằng mức tối đa của PCM để không vỡ tiếng, nên bài DSD nghe nhỏ hơn CD thu lớn chừng 6 dB.
+- Trên HiBy R4, bản release: DSD64 tốn khoảng 30 đến 40% một nhân, DSD128 khoảng 50 đến 65%, DSD256 khoảng 100%, giải mã nhanh hơn tiếng phát 1,6 lần nên chưa khựng. Bản debug và profile chậm hơn nhiều; muốn đo thì dùng bản release.
 - Test bằng âm tự tạo: `./gradlew :just_audio:testDebugUnitTest` trong `android/`.
 - Danh sách bài lấy từ MediaStore. Android gốc không coi `dsf`, `dff` là nhạc nên có thể không liệt kê; HiBy R4 thì có.
 
