@@ -18,9 +18,11 @@ class ChannelSoundFormat implements SoundFormatReader {
   Future<void> setEqualizer(
     List<EqualizerFilter> filters, {
     required double? preampDb,
+    required int boostDb,
   }) => _call<void>('setEqualizer', {
     'filters': [for (final filter in filters) ...filter.toNumbers()],
     'preamp': preampDb,
+    'boost': boostDb,
   });
 
   @override

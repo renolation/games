@@ -77,12 +77,7 @@ void main() {
     late FakeSoundOutput output;
 
     ProviderContainer open({
-      SoundCapabilities sound = const SoundCapabilities(
-        equalizer: EqualizerLayout.tenBands,
-        canBoost: true,
-        canSkipSilence: true,
-        canUseHighResolution: true,
-      ),
+      SoundCapabilities sound = SoundCapabilities.android,
       double? gain,
     }) => ProviderContainer.test(
       overrides: [
@@ -173,7 +168,8 @@ void main() {
     });
 
     test(
-      '24-bit tắt sẵn; bật thì bộ chỉnh âm vẫn chạy, phần khác tạm dừng',
+      '24-bit tắt sẵn; bật thì chỉnh âm và tăng âm lượng vẫn chạy, bỏ khoảng '
+      'lặng tạm dừng',
       () async {
         final container = open(gain: -6);
         final notifier = container.read(soundProvider.notifier)
@@ -188,7 +184,7 @@ void main() {
         await container.pump();
         expect(output.last.highResolution, isTrue);
         expect(output.last.filters, before.filters);
-        expect(output.last.boostDb, 0);
+        expect(output.last.boostDb, 5);
         expect(output.last.skipSilence, isFalse);
         expect(open().read(soundProvider).highResolution, isTrue);
 

@@ -119,10 +119,8 @@ class SoundScreen extends ConsumerWidget {
                   ],
                   if (capabilities.canBoost)
                     _BoostRow(
-                      decibels: isPlain ? settings.boostDb : 0,
-                      onChanged: isPlain
-                          ? (db) => notifier.setBoost(db, save: false)
-                          : null,
+                      decibels: settings.boostDb,
+                      onChanged: (db) => notifier.setBoost(db, save: false),
                       onChangeEnd: notifier.save,
                     ),
                   // Không có số liệu ReplayGain thì công tắc này chẳng làm gì.

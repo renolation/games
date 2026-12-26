@@ -33,7 +33,7 @@ public class MainMethodCallHandler implements MethodCallHandler {
                 result.error("Platform player " + id + " already exists", null, null);
                 break;
             }
-            List<Object> rawAudioEffects = call.argument("androidAudioEffects");
+            // Renolation Music: the effects of Android are left out, see ParametricEqualizer.
             players.put(
                 id,
                 new AudioPlayer(
@@ -41,7 +41,6 @@ public class MainMethodCallHandler implements MethodCallHandler {
                     messenger,
                     id,
                     call.argument("audioLoadConfiguration"),
-                    rawAudioEffects,
                     call.argument("androidAudioOffloadPreferences"),
                     call.argument("androidOffloadSchedulingEnabled"),
 		    call.argument("useLazyPreparation")

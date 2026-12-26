@@ -13,6 +13,14 @@ class SoundCapabilities {
 
   static const none = SoundCapabilities();
 
+  /// App tự làm hết, không nhờ hiệu ứng của Android, nên máy nào cũng có đủ.
+  static const android = SoundCapabilities(
+    equalizer: EqualizerLayout.tenBands,
+    canBoost: true,
+    canSkipSilence: true,
+    canUseHighResolution: true,
+  );
+
   /// Null khi app chưa có bộ chỉnh âm trên hệ điều hành này.
   final EqualizerLayout? equalizer;
   final bool canBoost;
@@ -45,7 +53,7 @@ class SoundSettings {
   final bool evenOut;
   final bool skipSilence;
 
-  /// Gửi đủ 24-bit ra ngoài. Bộ chỉnh âm vẫn chạy; tăng âm lượng, bỏ khoảng
+  /// Gửi đủ 24-bit ra ngoài. Bộ chỉnh âm và tăng âm lượng vẫn chạy; bỏ khoảng
   /// lặng và tốc độ phát thì không dùng được, cài đặt của chúng vẫn giữ.
   final bool highResolution;
 

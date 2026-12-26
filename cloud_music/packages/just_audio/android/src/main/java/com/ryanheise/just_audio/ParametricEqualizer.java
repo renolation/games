@@ -3,8 +3,9 @@ package com.ryanheise.just_audio;
 import java.util.Arrays;
 
 /**
- * Added to just_audio by Renolation Music. An equalizer on float samples, for the outputs where the
- * effects of Android do not work. Filters are the usual peaking and shelving biquads (RBJ cookbook).
+ * Added to just_audio by Renolation Music. An equalizer and volume boost on float samples. The effects
+ * of Android are not used: they silence or crash the direct outputs of some players. Filters are the
+ * usual peaking and shelving biquads (RBJ cookbook).
  */
 final class ParametricEqualizer {
     static final int PEAK = 0;
@@ -26,7 +27,7 @@ final class ParametricEqualizer {
         }
     }
 
-    /** All filters, and how much the song is turned down (or up) before them. */
+    /** All filters, how much the song is turned down (or up) before them, and the boost after them. */
     static final class Settings {
         static final Settings FLAT = new Settings(new Band[0], null);
 
@@ -36,10 +37,17 @@ final class ParametricEqualizer {
         final Band[] bands;
         /** Null turns the song down by the largest boost, so nothing clips. */
         final Double preampDecibels;
+        /** Above 0 the {@link Limiter} runs too, so the song gets louder without clipping. */
+        final double boostDecibels;
 
         Settings(Band[] bands, Double preampDecibels) {
+            this(bands, preampDecibels, 0);
+        }
+
+        Settings(Band[] bands, Double preampDecibels, double boostDecibels) {
             this.bands = bands;
             this.preampDecibels = preampDecibels;
+            this.boostDecibels = Math.max(0, boostDecibels);
         }
     }
 
@@ -72,6 +80,7 @@ final class ParametricEqualizer {
     void apply(Settings settings) {
         if (next != null) current = next;
         next = new Filters(settings);
+        next.continueFrom(current);
         faded = 0;
     }
 
@@ -86,10 +95,10 @@ final class ParametricEqualizer {
         current.reset();
     }
 
-    /** The change in level at one frequency, including the preamp. */
+    /** The change in level at one frequency, including preamp and boost, for sounds the limiter leaves alone. */
     double decibelsAt(double hertz) {
         Filters filters = next != null ? next : current;
-        return 20 * Math.log10(filters.preamp * filters.gainAt(hertz));
+        return 20 * Math.log10(filters.preamp * filters.gainAt(hertz) * filters.boost);
     }
 
     void process(float[] samples, int count) {
@@ -122,6 +131,9 @@ final class ParametricEqualizer {
         /** Two values per filter and channel. */
         private final double[] state;
         final double preamp;
+        final double boost;
+        /** Null without a boost: the song is then left as it is. */
+        private final Limiter limiter;
 
         Filters(Settings settings) {
             Band[] bands = settings.bands;
@@ -138,10 +150,21 @@ final class ParametricEqualizer {
             preamp = settings.preampDecibels == null
                 ? 1 / highestGain(bands)
                 : Math.pow(10, settings.preampDecibels / 20);
+            boost = Math.pow(10, settings.boostDecibels / 20);
+            limiter = boost == 1 ? null : new Limiter(sampleRate, channels, boost);
+        }
+
+        /** Filters that start from silence are heard as a bump in the bass. */
+        void continueFrom(Filters old) {
+            if (limiter != null && old.limiter != null) limiter.continueFrom(old.limiter);
+            if (preamp == old.preamp && Arrays.equals(b0, old.b0) && Arrays.equals(b1, old.b1)
+                && Arrays.equals(b2, old.b2) && Arrays.equals(a1, old.a1) && Arrays.equals(a2, old.a2)) {
+                System.arraycopy(old.state, 0, state, 0, state.length);
+            }
         }
 
         boolean isIdle() {
-            return b0.length == 0 && preamp == 1;
+            return b0.length == 0 && preamp == 1 && limiter == null;
         }
 
         private boolean isUsed(Band band) {
@@ -204,11 +227,16 @@ final class ParametricEqualizer {
 
         void reset() {
             Arrays.fill(state, 0);
+            if (limiter != null) limiter.reset();
         }
 
         void process(float[] samples, int from, int to) {
+            if (b0.length != 0 || preamp != 1) filter(samples, from, to);
+            if (limiter != null) limiter.process(samples, from, to);
+        }
+
+        private void filter(float[] samples, int from, int to) {
             int filters = b0.length;
-            if (isIdle()) return;
             for (int c = 0; c < channels; c++) {
                 // One filter at a time over a short block: the loop stays small and in the cache.
                 for (int start = from; start < to; start += BLOCK * channels) {

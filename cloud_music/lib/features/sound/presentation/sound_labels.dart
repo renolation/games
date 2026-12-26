@@ -28,7 +28,7 @@ String soundSummary(
         settings.preset.label,
     ],
     if (!isPlain) AppStrings.highResolutionShort,
-    if (isPlain && capabilities.canBoost && settings.boostDb > 0)
+    if (capabilities.canBoost && settings.boostDb > 0)
       AppStrings.boosted(settings.boostDb),
     if (hasGain && settings.evenOut) AppStrings.volumeEvened,
     if (isPlain && capabilities.canSkipSilence && settings.skipSilence)

@@ -63,7 +63,7 @@ final soundSyncProvider = Provider<void>((ref) {
                 : settings.preventClipping
                 ? null
                 : ref.watch(headphoneProfileProvider)?.preampDb ?? 0,
-            boostDb: isPlain ? settings.boostDb : 0,
+            boostDb: settings.boostDb,
             volume: settings.evenOut ? volumeForGain(gain) : 1,
             skipSilence: isPlain && settings.skipSilence,
             highResolution: settings.highResolution,

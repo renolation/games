@@ -12,7 +12,9 @@ Bản vẽ: `docs/blueprint/light/` và `docs/blueprint/dark/`, cùng tên file.
 
 Dấu **[đề xuất]** nghĩa là chủ dự án chưa xác nhận. Hỏi lại trước khi code phần đó.
 
-**Bản 1.1.0 (8) (26/12/2026):** sửa lỗi app tự đóng khi tắt `High-resolution output` lúc đang phát (gặp 2 lần trên HiBy R4 với bản 7), và tắt một nguồn không còn xóa cả hàng đợi. Đã bật tắt 136 lần với FLAC và DSD trên máy ảo; chưa thử lại trên R4.
+**Bản 1.1.1 (9) (26/12/2026):** app tự tăng âm lượng, bỏ hẳn hiệu ứng của Android, vì trên HiBy R4 bản 8 cứ kéo `Volume boost` là nhạc im. Tăng âm lượng giờ chạy cả khi bật `High-resolution output`. Máy ảo đo được tiếng to lên đúng mức; chưa thử trên R4.
+
+**Bản 1.1.0 (8) (26/12/2026):** sửa lỗi app tự đóng khi tắt `High-resolution output` lúc đang phát (gặp 2 lần trên HiBy R4 với bản 7), và tắt một nguồn không còn xóa cả hàng đợi. Trên R4 đã bật tắt 66 lần với FLAC 24/48, app không đóng.
 
 **Bản 7 (26/12/2026):** duyệt theo thư mục, nút yêu thích và trộn ở thông báo, ba widget, lời cho nhạc trong máy và LRCLIB (tắt sẵn), bộ chỉnh âm riêng 10 dải chạy cả với 24-bit, cấu hình tai nghe AutoEq, đọc thông tin file DSD thiếu tag. Bản vẽ của các màn mới ở canvas (bản 29 đến 34). Đã thử trên máy ảo Android 17: nâng cấp từ bản 6 giữ quyền, yêu thích và hàng đợi; duyệt thư mục; nhập cấu hình tai nghe; phát 24-bit khi bật bộ chỉnh âm; lời từ file `.lrc`. Trên R4 (Android 12) đã thử: thư mục trên thẻ nhớ thật, tim và trộn ở thông báo, bộ chỉnh âm tốn thêm khoảng 1 đến 6% một nhân, không hụt tiếng. Chưa thử: nghe bằng tai, đọc `.lrc` trên Android 12.
 
@@ -225,8 +227,8 @@ Không cho bỏ qua lỗi chứng chỉ ở đợt 1.
 - Đường tự chỉnh lưu theo tần số, nên cài đặt năm dải của bản cũ tự chuyển sang mười dải.
 - `Prevent clipping` (bật sẵn) hạ cả bài đúng bằng chỗ được nâng nhiều nhất khi các dải cộng lại. Vì vậy số dB hạ có thể lớn hơn dải cao nhất.
 - Cấu hình tai nghe: đọc `ParametricEQ.txt` của AutoEq (PK, LS, HS). Có dòng không hiểu thì từ chối cả file. Chạy trước đường tự chỉnh. Giữ lâu một dòng để xóa.
-- `AndroidLoudnessEnhancer` chỉ dùng để tăng âm lượng. just_audio chỉ nhận hiệu ứng lúc tạo bộ phát, và máy không tạo được thì không bài nào phát được. Vì vậy `SoundPlugin.kt` thử trước trên một phiên riêng; lúc mở bài mà vẫn lỗi thì bỏ hiệu ứng rồi mở lại.
-- Lúc Android đóng hoặc đổi đường ra tiếng, mọi lệnh gọi hiệu ứng đều có thể ném lỗi và làm app đóng. Vì vậy `VolumeBoost.java` bắt hết, thử lại vài lần, và chỉ tạo hiệu ứng khi mức tăng lớn hơn 0.
+- **Không dùng hiệu ứng nào của Android** (`LoudnessEnhancer`, `Equalizer`...). R4 phát nhiều bài qua đường tiếng trực tiếp; gắn hiệu ứng vào đó thì nhạc im hoặc app tự đóng. Máy ảo không có đường này nên không lộ lỗi. Phần Java của just_audio đã bỏ hết các lớp đó.
+- Tăng âm lượng: `Limiter.java`, chạy sau các bộ lọc, chung cho tiếng 16-bit, 24-bit và DSD. Dưới 70% mức tối đa thì tăng đủ số dB; phía trên thì nén dần, không bao giờ quá mức tối đa. Hai kênh hạ cùng nhau. Mức 0 thì từng mẫu tiếng giữ nguyên.
 - Tăng âm lượng tối đa 10 dB.
 - Làm đều âm lượng dùng `replayGain` của server và chỉ hạ xuống, để không vỡ tiếng. Bài không có số liệu giữ nguyên. Không bài nào có số liệu thì ẩn công tắc. Nhạc trong máy không có số liệu này.
 - Không có cài đặt riêng cho từng thiết bị nghe: `audio_session` chỉ liệt kê thiết bị đang nối, không cho biết tiếng đang ra thiết bị nào.
@@ -234,7 +236,7 @@ Không cho bỏ qua lỗi chứng chỉ ở đợt 1.
 **Tiếng ra 24-bit** (`High-resolution output`, mặc định tắt)
 
 - Tắt: tiếng ra 16-bit như just_audio gốc. Bật: gửi đủ 24-bit, đúng tần số của file, nếu máy có đường ra trực tiếp nhận số nguyên 32-bit (Android 12 trở lên); không có thì gửi số thực qua bộ trộn của máy.
-- Khi bật thì bộ chỉnh âm vẫn chạy. Tăng âm lượng, bỏ khoảng lặng và tốc độ phát không dùng được: khóa các nút và nói bằng một câu, giữ nguyên cài đặt cũ.
+- Khi bật thì bộ chỉnh âm và tăng âm lượng vẫn chạy. Bỏ khoảng lặng và tốc độ phát không dùng được: khóa các nút và nói bằng một câu, giữ nguyên cài đặt cũ.
 - Kiểu tiếng ra chỉ đặt được lúc tạo bộ phát. Đổi công tắc thì `JustAudioEngine` thay bộ phát rồi mở lại đúng bài, đúng chỗ.
 - Android chỉ dùng đường ra trực tiếp cho tần số cao hơn tần số bộ trộn (R4: 44,1 kHz). Vì vậy bài 44,1 kHz 24-bit vẫn ra 16-bit dù bật.
 - Đo trên HiBy R4 bằng `dumpsys media.audio_flinger`, 26/12/2026:

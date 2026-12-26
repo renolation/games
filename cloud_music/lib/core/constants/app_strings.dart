@@ -259,8 +259,8 @@ abstract final class AppStrings {
   static const highResolutionBody = '24-bit when the song and phone allow it';
   static const highResolutionShort = 'high-resolution output';
   static const highResolutionOn =
-      'The equalizer stays on with high-resolution output. Volume boost, skip '
-      'silence and speed are still paused.';
+      'The equalizer and volume boost work with high-resolution output. Skip '
+      'silence and speed are paused.';
   static const speedPaused =
       'Playback speed is paused while high-resolution output is on.';
   static const highResolutionRefused =

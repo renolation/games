@@ -21,7 +21,7 @@ import '../features/local_music/domain/local_source.dart';
 import '../features/local_music/local_music_di.dart';
 import '../features/playback/data/system_media_handler.dart';
 import '../features/playback/playback_di.dart';
-import '../features/sound/data/channel_sound_probe.dart';
+import '../features/sound/domain/sound_settings.dart';
 import '../features/sound/sound_di.dart';
 import '../features/sources/data/credential_store.dart';
 import '../features/sources/data/drift_account_repository.dart';
@@ -39,7 +39,7 @@ Future<ProviderContainer> bootstrap() async {
 
   final database = AppDatabase();
   final client = http.Client();
-  final (store, network, directory, accounts, localMusic, sound) = await (
+  final (store, network, directory, accounts, localMusic) = await (
     SharedPreferencesStore.open(),
     ConnectivityNetworkMonitor.open(),
     getApplicationSupportDirectory(),
@@ -49,7 +49,6 @@ Future<ProviderContainer> bootstrap() async {
       client,
     ),
     ChannelLocalMusicDevice.open(),
-    probeSound(),
   ).wait;
   final covers = FileCoverRepository(
     directory: Directory('${directory.path}/covers'),
@@ -71,7 +70,11 @@ Future<ProviderContainer> bootstrap() async {
       coverRepositoryProvider.overrideWithValue(covers),
       accountRepositoryProvider.overrideWithValue(accounts),
       localMusicDeviceProvider.overrideWithValue(localMusic),
-      soundCapabilitiesProvider.overrideWithValue(sound),
+      soundCapabilitiesProvider.overrideWithValue(
+        defaultTargetPlatform == TargetPlatform.android
+            ? SoundCapabilities.android
+            : SoundCapabilities.none,
+      ),
     ],
   );
 

@@ -9,7 +9,6 @@ import 'package:cloud_music/features/downloads/downloads_di.dart';
 import 'package:cloud_music/features/library/data/drift_library_repository.dart';
 import 'package:cloud_music/features/local_music/local_music_di.dart';
 import 'package:cloud_music/features/playback/playback_di.dart';
-import 'package:cloud_music/features/sound/domain/equalizer.dart';
 import 'package:cloud_music/features/sound/domain/sound_settings.dart';
 import 'package:cloud_music/features/sound/sound_di.dart';
 import 'package:cloud_music/features/sources/domain/entities/credentials.dart';
@@ -88,12 +87,7 @@ class AppHarness {
   final int? songMegabytes;
 
   /// Như một máy Android thường gặp.
-  static const fullSound = SoundCapabilities(
-    equalizer: EqualizerLayout.tenBands,
-    canBoost: true,
-    canSkipSilence: true,
-    canUseHighResolution: true,
-  );
+  static const fullSound = SoundCapabilities.android;
   final SoundCapabilities sound;
 
   /// Trả lời thay cho mạng. Null thì mọi địa chỉ trả một file nhạc giả.

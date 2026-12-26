@@ -1,0 +1,2 @@
+- Fixed the music going silent when you raise Volume boost on some players
+- Volume boost now works with high-resolution output, and loud songs no longer crackle when boosted

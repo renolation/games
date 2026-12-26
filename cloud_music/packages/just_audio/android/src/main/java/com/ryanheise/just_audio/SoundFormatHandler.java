@@ -43,7 +43,9 @@ final class SoundFormatHandler implements MethodChannel.MethodCallHandler {
             break;
         case "setEqualizer":
             ParametricEqualizer.Settings.wanted = new ParametricEqualizer.Settings(
-                bandsOf((List<?>) call.argument("filters")), (Double) call.argument("preamp"));
+                bandsOf((List<?>) call.argument("filters")),
+                (Double) call.argument("preamp"),
+                ((Number) call.argument("boost")).doubleValue());
             result.success(null);
             break;
         case "output":

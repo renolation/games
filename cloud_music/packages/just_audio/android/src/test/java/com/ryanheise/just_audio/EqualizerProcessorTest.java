@@ -93,4 +93,18 @@ public class EqualizerProcessorTest {
         Settings.wanted = new Settings(bands, null);
         assertEquals(0.9 * 32767, loudest(run(open(), tone(0.9))), 60);
     }
+
+    @Test
+    public void boostsSixteenBitSoundWhilePlaying() throws Exception {
+        EqualizerProcessor processor = open();
+        run(processor, tone(0.1));
+        Settings.wanted = new Settings(new Band[0], 0.0, 10);
+        assertEquals(0.1 * Math.pow(10, 0.5) * 32767, loudest(run(processor, tone(0.1))), 30);
+        // Already as loud as it gets: louder still, but never cut off.
+        int loudest = loudest(run(processor, tone(0.9)));
+        assertTrue("" + loudest, loudest > 0.95 * 32767 && loudest < 32767);
+        Settings.wanted = Settings.FLAT;
+        run(processor, tone(0.9));
+        assertArrayEquals(tone(0.9), run(processor, tone(0.9)));
+    }
 }

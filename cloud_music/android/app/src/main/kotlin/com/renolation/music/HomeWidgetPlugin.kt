@@ -16,7 +16,6 @@ import java.util.concurrent.Executors
 /** Các plugin viết riêng cho app, gắn vào cùng một engine dù app mở từ đâu. */
 fun addAppPlugins(engine: FlutterEngine) {
     if (!engine.plugins.has(LocalMusicPlugin::class.java)) engine.plugins.add(LocalMusicPlugin())
-    if (!engine.plugins.has(SoundPlugin::class.java)) engine.plugins.add(SoundPlugin())
     if (!engine.plugins.has(FilePickerPlugin::class.java)) engine.plugins.add(FilePickerPlugin())
     if (!engine.plugins.has(HomeWidgetPlugin::class.java)) engine.plugins.add(HomeWidgetPlugin())
 }

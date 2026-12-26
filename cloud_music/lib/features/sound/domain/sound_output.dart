@@ -11,11 +11,14 @@ class SoundProfile {
     this.highResolution = false,
   });
 
-  /// Trống và [preampDb] bằng 0 thì tiếng đi thẳng, không bị đụng vào.
+  /// Trống, [preampDb] và [boostDb] bằng 0 thì tiếng đi thẳng, không bị đụng
+  /// vào.
   final List<EqualizerFilter> filters;
 
   /// Mức hạ trước khi chỉnh âm. Null là tự tính cho vừa đủ không vỡ tiếng.
   final double? preampDb;
+
+  /// Tăng cả bài sau khi chỉnh âm. Chỗ nào sắp vỡ tiếng thì tự được hạ bớt.
   final int boostDb;
 
   /// Từ 0 tới 1.

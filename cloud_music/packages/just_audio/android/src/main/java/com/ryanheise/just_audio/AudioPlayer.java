@@ -1,8 +1,6 @@
 package com.ryanheise.just_audio;
 
 import android.content.Context;
-import android.media.audiofx.AudioEffect;
-import android.media.audiofx.Equalizer;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Handler;
@@ -64,7 +62,6 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
@@ -102,12 +99,6 @@ public class AudioPlayer implements MethodCallHandler, Player.Listener, Metadata
     private AudioOffloadPreferences audioOffloadPreferences;
     private boolean useLazyPreparation;
     private LivePlaybackSpeedControl livePlaybackSpeedControl;
-    private List<Object> rawAudioEffects;
-    private List<AudioEffect> audioEffects = new ArrayList<AudioEffect>();
-    private Map<String, AudioEffect> audioEffectsMap = new HashMap<String, AudioEffect>();
-    // Renolation Music: this effect must never stop the song, see VolumeBoost.
-    private static final String LOUDNESS_ENHANCER = "AndroidLoudnessEnhancer";
-    private final VolumeBoost volumeBoost;
     private int lastPlaylistLength = 0;
     private Map<String, Object> pendingPlaybackEvent;
 
@@ -151,15 +142,11 @@ public class AudioPlayer implements MethodCallHandler, Player.Listener, Metadata
         final BinaryMessenger messenger,
         final String id,
         Map<?, ?> audioLoadConfiguration,
-        List<Object> rawAudioEffects,
         Map<?, ?> audioOffloadPreferences,
         Boolean offloadSchedulingEnabled,
         boolean useLazyPreparation
     ) {
         this.context = applicationContext;
-        this.rawAudioEffects = rawAudioEffects;
-        volumeBoost = new VolumeBoost(
-            VolumeBoost::loudnessEnhancer, (milliseconds, task) -> handler.postDelayed(task, milliseconds));
         this.offloadSchedulingEnabled = offloadSchedulingEnabled != null ? offloadSchedulingEnabled : false;
         this.useLazyPreparation = useLazyPreparation;
 
@@ -227,21 +214,6 @@ public class AudioPlayer implements MethodCallHandler, Player.Listener, Metadata
             this.audioSessionId = null;
         } else {
             this.audioSessionId = audioSessionId;
-        }
-        clearAudioEffects();
-        volumeBoost.setSession(this.audioSessionId);
-        if (this.audioSessionId != null) {
-            for (Object rawAudioEffect : rawAudioEffects) {
-                Map<?, ?> json = (Map<?, ?>)rawAudioEffect;
-                // Renolation Music: volumeBoost looks after this one.
-                if (LOUDNESS_ENHANCER.equals(json.get("type"))) continue;
-                AudioEffect audioEffect = decodeAudioEffect(rawAudioEffect, this.audioSessionId);
-                if ((Boolean)json.get("enabled")) {
-                    audioEffect.setEnabled(true);
-                }
-                audioEffects.add(audioEffect);
-                audioEffectsMap.put((String)json.get("type"), audioEffect);
-            }
         }
         enqueuePlaybackEvent();
     }
@@ -559,21 +531,6 @@ public class AudioPlayer implements MethodCallHandler, Player.Listener, Metadata
                 setAudioAttributes(call.argument("contentType"), call.argument("flags"), call.argument("usage"));
                 result.success(new HashMap<String, Object>());
                 break;
-            case "audioEffectSetEnabled":
-                audioEffectSetEnabled(call.argument("type"), call.argument("enabled"));
-                result.success(new HashMap<String, Object>());
-                break;
-            case "androidLoudnessEnhancerSetTargetGain":
-                loudnessEnhancerSetTargetGain(call.argument("targetGain"));
-                result.success(new HashMap<String, Object>());
-                break;
-            case "androidEqualizerGetParameters":
-                result.success(equalizerAudioEffectGetParameters());
-                break;
-            case "androidEqualizerBandSetGain":
-                equalizerBandSetGain(call.argument("bandIndex"), call.argument("gain"));
-                result.success(new HashMap<String, Object>());
-                break;
             default:
                 result.notImplemented();
                 break;
@@ -725,27 +682,6 @@ public class AudioPlayer implements MethodCallHandler, Player.Listener, Metadata
         return mediaSources;
     }
 
-    private AudioEffect decodeAudioEffect(final Object json, int audioSessionId) {
-        Map<?, ?> map = (Map<?, ?>)json;
-        String type = (String)map.get("type");
-        switch (type) {
-        case "AndroidEqualizer":
-            Equalizer equalizer = new Equalizer(0, audioSessionId);
-            return equalizer;
-        default:
-            throw new IllegalArgumentException("Unknown AudioEffect type: " + map.get("type"));
-        }
-    }
-
-    private void clearAudioEffects() {
-        for (Iterator<AudioEffect> it = audioEffects.iterator(); it.hasNext();) {
-            AudioEffect audioEffect = it.next();
-            audioEffect.release();
-            it.remove();
-        }
-        audioEffectsMap.clear();
-    }
-
     private DataSource.Factory buildDataSourceFactory(Map<?, ?> headers) {
         final Map<String, String> stringHeaders = castToStringMap(headers);
         String userAgent = null;
@@ -835,44 +771,6 @@ public class AudioPlayer implements MethodCallHandler, Player.Listener, Metadata
         } else {
             player.setAudioAttributes(audioAttributes, false);
         }
-    }
-
-    private void audioEffectSetEnabled(String type, boolean enabled) {
-        if (LOUDNESS_ENHANCER.equals(type)) {
-            volumeBoost.setEnabled(enabled);
-            return;
-        }
-        audioEffectsMap.get(type).setEnabled(enabled);
-    }
-
-    private void loudnessEnhancerSetTargetGain(double targetGain) {
-        int targetGainMillibels = (int)Math.round(targetGain * 100.0); // target gain needs to be provided in milliBel, the user provides the value in deciBel
-        volumeBoost.setTargetGain(targetGainMillibels);
-    }
-
-    private Map<String, Object> equalizerAudioEffectGetParameters() {
-        Equalizer equalizer = (Equalizer)audioEffectsMap.get("AndroidEqualizer");
-        ArrayList<Object> rawBands = new ArrayList<>();
-        for (short i = 0; i < equalizer.getNumberOfBands(); i++) {
-            rawBands.add(mapOf(
-                "index", i,
-                "lowerFrequency", (double)equalizer.getBandFreqRange(i)[0] / 1000.0, // returns a value in milliHertz, we want Hertz
-                "upperFrequency", (double)equalizer.getBandFreqRange(i)[1] / 1000.0, // returns a value in milliHertz, we want Hertz
-                "centerFrequency", (double)equalizer.getCenterFreq(i) / 1000.0, // returns a value in milliHertz, we want Hertz
-                "gain", equalizer.getBandLevel(i) / 100.0 // returns a value in milliBel, we want deciBel
-            ));
-        }
-        return mapOf(
-            "parameters", mapOf(
-                "minDecibels", equalizer.getBandLevelRange()[0] / 100.0, // returns a value in milliBel, we want deciBel
-                "maxDecibels", equalizer.getBandLevelRange()[1] / 100.0, // returns a value in milliBel, we want deciBel
-                "bands", rawBands
-            )
-        );
-    }
-
-    private void equalizerBandSetGain(int bandIndex, double gain) {
-        ((Equalizer)audioEffectsMap.get("AndroidEqualizer")).setBandLevel((short)bandIndex, (short)(Math.round(gain * 100.0))); // target gain needs to be provided in milliBel, the user provides the value in deciBel
     }
 
     /// Creates an event based on the current state.
@@ -1077,8 +975,6 @@ public class AudioPlayer implements MethodCallHandler, Player.Listener, Metadata
             playResult = null;
         }
         mediaSources.clear();
-        clearAudioEffects();
-        volumeBoost.release();
         if (player != null) {
             player.release();
             player = null;

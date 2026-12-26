@@ -7,7 +7,6 @@ import '../../sound/data/channel_sound_format.dart';
 import '../../sound/domain/sound_output.dart';
 import '../../sound/domain/sound_settings.dart';
 import '../domain/audio_engine.dart';
-import 'just_audio_effects.dart';
 
 /// iOS mặc định đoán chỗ tua theo bitrate trung bình. FLAC có bitrate thay đổi
 /// nên tiếng lệch với thời gian hiển thị hàng chục giây. Chỉ bật chính xác cho
@@ -71,14 +70,11 @@ class JustAudioEngine implements AudioEngine, SoundOutput {
     _attach();
   }
 
-  /// Tăng âm lượng và kiểu tiếng ra chỉ đặt được lúc tạo bộ phát.
+  /// Kiểu tiếng ra chỉ đặt được lúc tạo bộ phát.
   void _attach() {
-    final effects = _effects = _isHighResolution || _areEffectsBroken
-        ? null
-        : JustAudioEffects.of(_capabilities);
     // Mặc định của just_audio: tự tạm dừng khi có cuộc gọi và khi rút tai nghe;
     // chỉ tự phát lại sau cuộc gọi, không phát lại khi cắm tai nghe.
-    _player = AudioPlayer(audioPipeline: effects?.pipeline);
+    _player = AudioPlayer();
     _subscriptions
       ..add(
         _player.playerEventStream.listen((_) {
@@ -93,22 +89,12 @@ class JustAudioEngine implements AudioEngine, SoundOutput {
         }),
       )
       ..add(_player.currentIndexStream.listen(_onIndex))
-      ..add(_player.errorStream.listen((e) => _fail(e.code)))
-      ..add(
-        // Phiên âm thanh mới thì hiệu ứng được tạo lại với mức của máy.
-        _player.androidAudioSessionIdStream.distinct().listen(
-          (_) => unawaited(_effects?.reapply()),
-        ),
-      );
+      ..add(_player.errorStream.listen((e) => _fail(e.code)));
   }
 
   late AudioPlayer _player;
-
-  /// Null khi máy không tăng âm lượng được, hoặc đang phát 24-bit.
-  JustAudioEffects? _effects;
   final SoundCapabilities _capabilities;
   static const _format = ChannelSoundFormat();
-  bool _areEffectsBroken = false;
   bool _isEqualizerSent = false;
   bool _isHighResolution = false;
 
@@ -206,12 +192,7 @@ class JustAudioEngine implements AudioEngine, SoundOutput {
     } on PlayerException catch (error) {
       if (id == _loadId) _fail(error.code);
     } on Object {
-      if (id != _loadId) return;
-      if (_effects == null) return _fail();
-      // Lỗi không phải của bài hát: có thể máy không gắn được hiệu ứng. Nhạc
-      // quan trọng hơn, nên bỏ hiệu ứng và mở lại.
-      _areEffectsBroken = true;
-      await _replacePlayer();
+      if (id == _loadId) _fail();
     } finally {
       if (id == _loadId) _isLoading = false;
     }
@@ -276,9 +257,14 @@ class JustAudioEngine implements AudioEngine, SoundOutput {
     // Lần đầu thì luôn gửi: phần Android có thể còn giữ mức của lần mở trước.
     if (!_isEqualizerSent ||
         !identical(before.filters, profile.filters) ||
-        before.preampDb != profile.preampDb) {
+        before.preampDb != profile.preampDb ||
+        before.boostDb != profile.boostDb) {
       _isEqualizerSent = true;
-      await _format.setEqualizer(profile.filters, preampDb: profile.preampDb);
+      await _format.setEqualizer(
+        profile.filters,
+        preampDb: profile.preampDb,
+        boostDb: profile.boostDb,
+      );
     }
     if (wanted != _isHighResolution) {
       _isHighResolution = wanted;
@@ -302,7 +288,6 @@ class JustAudioEngine implements AudioEngine, SoundOutput {
     } on Object {
       // Máy không chịu thì thôi, nhạc vẫn phát như cũ.
     }
-    await _effects?.boost(profile.boostDb);
   }
 
   @override
