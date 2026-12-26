@@ -42,8 +42,9 @@ class StoredCheckpointRepository implements CheckpointRepository {
     'map': cp.mapIndex,
     'wave': cp.wave,
     'skin': cp.skinNumber,
-    'permHp': cp.loadout.permanentHpLevel,
-    'permDmg': cp.loadout.permanentDamageLevel,
+    'permBonus': {
+      for (final e in cp.loadout.permanentBonus.entries) e.key.name: e.value,
+    },
     'weapons': [
       for (final w in cp.loadout.weapons)
         {'type': w.type.name, 'tier': w.tier.index},
@@ -61,6 +62,7 @@ class StoredCheckpointRepository implements CheckpointRepository {
     'xp': cp.wallet.xp,
     'pending': cp.wallet.pendingUpgrades,
     'remainder': cp.wallet.gemRemainder,
+    'revived': cp.usedRevive,
   };
 
   static Checkpoint? _read(KeyValueStore store) {
@@ -110,13 +112,16 @@ class StoredCheckpointRepository implements CheckpointRepository {
           Tier.values[u['tier'] as int],
         ),
     ];
+    final permBonusRaw = json['permBonus'] as Map<String, dynamic>? ?? const {};
     final loadout = Loadout(
       character: Balance.characters[skin]!,
       weapons: weapons,
       items: items,
       upgrades: upgrades,
-      permanentHpLevel: json['permHp'] as int,
-      permanentDamageLevel: json['permDmg'] as int,
+      permanentBonus: {
+        for (final e in permBonusRaw.entries)
+          StatType.values.byName(e.key): (e.value as num).toDouble(),
+      },
     );
     final wallet = RunWallet(
       gems: json['gems'] as int,
@@ -131,6 +136,7 @@ class StoredCheckpointRepository implements CheckpointRepository {
       skinNumber: skinNumber,
       loadout: loadout,
       wallet: wallet,
+      usedRevive: json['revived'] == true,
     );
   }
 }

@@ -24,8 +24,7 @@ Checkpoint _sample() => Checkpoint(
     ],
     items: [const Item(ItemType.conicalHat, Tier.two)],
     upgrades: [const UpgradeCard(StatType.damage, Tier.two)],
-    permanentHpLevel: 2,
-    permanentDamageLevel: 1,
+    permanentBonus: const {StatType.maxHp: 20.0, StatType.damage: 4.0},
   ),
   wallet: const RunWallet(
     gems: 37,
@@ -54,8 +53,10 @@ void main() {
     expect(loaded.loadout.upgrades, [
       const UpgradeCard(StatType.damage, Tier.two),
     ]);
-    expect(loaded.loadout.permanentHpLevel, 2);
-    expect(loaded.loadout.permanentDamageLevel, 1);
+    expect(loaded.loadout.permanentBonus, {
+      StatType.maxHp: 20.0,
+      StatType.damage: 4.0,
+    });
     expect(loaded.wallet, _sample().wallet);
     // Nhân vật dựng lại đúng điểm mạnh của Mina Áo Dài.
     expect(

@@ -415,17 +415,17 @@ Mở rộng từ chế độ đợt quái: gộp các màn thành bản đồ. T
 
 **Checkpoint (đã code):** qua mỗi màn tự lưu bản đồ, màn, vũ khí, đồ, ngọc và cấp trong ván vào `shared_preferences` (một chuỗi JSON, khóa `run.checkpoint`). Màn Chọn bản đồ hiện nút "Tiếp tục màn N" khi có ván dở; vào lại chơi từ đầu màn đó, máu đầy, giữ nguyên trang bị. Chết không hồi sinh, thắng bản đồ hay bỏ ván thì xoá bản lưu (bắt đầu lại từ màn 1). Code: `gameplay/domain/entities/checkpoint.dart`, `domain/repositories/checkpoint_repository.dart`, `data/repositories/stored_checkpoint_repository.dart`, cờ `resume_request_provider.dart`; lưu ở `RunNotifier.leaveShop`, xoá ở `_finish`.
 
-**Độ khó (mô hình giải tích, `dart run tool/measure_difficulty.dart`):** tính từ số liệu `balance.dart`, loadout tham chiếu 6 vũ khí Bậc II +40% sát thương (DPS ≈ 168/s). Chỉ số khó lấy bản đồ 1 = 1,00:
+**Độ khó (mô hình giải tích, `dart run tool/measure_difficulty.dart`):** tính từ số liệu `balance.dart`, loadout tham chiếu 6 vũ khí Bậc II +40% sát thương trong ván **và mua đủ 6 nâng cấp vĩnh viễn** (+20% sát thương → DPS ≈ 192/s; +5 giáp → giảm 15% sát thương nhận). Chỉ số khó lấy bản đồ 1 = 1,00:
 
 | Bản đồ | Máu quái× | STh× | Máu trùm | Giết trùm (s) | Lề 60s | Chỉ số khó |
 |---|---|---|---|---|---|---|
-| 1 Đồng Lúa | 1,0 | 1,0 | 4.500 | 26,8 | 2,24x | 1,00 |
-| 2 Vườn Sầu Riêng | 1,1 | 1,08 | 5.200 | 30,9 | 1,94x | 1,21 |
-| 3 Phố Cổ Tan Tầm | 1,2 | 1,16 | 6.000 | 35,7 | 1,68x | 1,47 |
-| 4 Vịnh Đảo Đá | 1,3 | 1,24 | 6.800 | 40,4 | 1,48x | 1,74 |
-| 5 Rừng Chằn Tinh | 1,4 | 1,32 | 7.600 | 45,2 | 1,33x | 2,03 |
+| 1 Đồng Lúa | 1,0 | 1,0 | 4.500 | 23,4 | 2,56x | 1,00 |
+| 2 Vườn Sầu Riêng | 1,1 | 1,08 | 5.200 | 27,0 | 2,22x | 1,21 |
+| 3 Phố Cổ Tan Tầm | 1,2 | 1,16 | 6.000 | 31,2 | 1,92x | 1,46 |
+| 4 Vịnh Đảo Đá | 1,3 | 1,24 | 6.800 | 35,4 | 1,70x | 1,73 |
+| 5 Rừng Chằn Tinh | 1,4 | 1,32 | 7.600 | 39,5 | 1,52x | 2,01 |
 
-Mô hình chưa tính chiêu riêng của trùm, kỹ năng 4 quái riêng, né/giáp/hồi máu và kỹ năng người chơi, nên các bản đồ sau thực tế khó hơn. Chưa chỉnh số liệu, chờ chơi thử.
+Khi mua đủ nâng cấp, loadout tham chiếu vẫn hạ được trùm mọi bản đồ trong 60s (lề thấp nhất 1,52x ở bản đồ 5); đường cong độ khó tương đối gần như không đổi so với lúc chưa mua nâng cấp. Mô hình chưa tính chiêu riêng của trùm, kỹ năng 4 quái riêng, né/hồi máu và kỹ năng người chơi, nên các bản đồ sau thực tế khó hơn. Chưa chỉnh số liệu, chờ chơi thử.
 
 ## Ngoài phạm vi
 
