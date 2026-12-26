@@ -150,6 +150,7 @@ Không cho bỏ qua lỗi chứng chỉ ở đợt 1.
 - Android: `LocalMusicPlugin.kt` đọc MediaStore, theo trang 500 bài, ngoài luồng chính. Lấy file có `is_music` và dài từ 30 giây. Cột `album_artist`, `disc_number`, `bitrate`, `generation_modified` cần API 30; `samplerate`, `bits_per_sample` cần API 36.
 - Quyền: `READ_MEDIA_AUDIO`, và `READ_EXTERNAL_STORAGE` với `maxSdkVersion 32`. Không xin quyền ảnh, video hay quản lý mọi file.
 - Ảnh bìa: Android tự lấy ảnh trong file hoặc cạnh file. Không được thì app tìm `cover`, `folder`, `front` trong thư mục bài hát và thư mục con `Artwork`, bỏ qua file `._*` của macOS. Phần app tự tìm chỉ chạy tới Android 12, vì từ Android 13 cần quyền ảnh mà app không xin.
+- Bài, album, ca sĩ, playlist không có ảnh bìa thì hiện logo app (`LogoCover`), cả ở thông báo và màn hình khóa; đang tải ảnh thì vẫn là ô xám (chủ dự án chốt 26/12/2026).
 - iOS chỉ để xem thử: quét thư mục Documents của app, chép nhạc vào bằng app Files.
 - Công tắc `This phone` ở màn Nguồn: chưa có server thì bật sẵn và hỏi quyền **một lần** lúc mở app đầu tiên. Người đã có server khi cập nhật thì tắt sẵn, không hỏi.
 - Quét lại khi mở app và khi quay lại app, chỉ khi dấu của MediaStore đổi; hoặc khi người dùng bấm `Scan again`.

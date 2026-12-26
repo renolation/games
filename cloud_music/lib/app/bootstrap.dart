@@ -25,6 +25,7 @@ import '../features/sources/data/credential_store.dart';
 import '../features/sources/data/drift_account_repository.dart';
 import '../features/sources/data/file_cover_repository.dart';
 import '../features/sources/sources_di.dart';
+import '../shared/widgets/app_logo.dart';
 
 /// Mở mọi thứ cần có trước khi vẽ màn đầu tiên.
 Future<ProviderContainer> bootstrap() async {
@@ -81,9 +82,24 @@ Future<ProviderContainer> bootstrap() async {
     // Báo cho hệ điều hành đây là app nhạc: app khác phát thì nhường nhau.
     final session = await AudioSession.instance;
     await session.configure(const AudioSessionConfiguration.music());
-    (await SystemMediaHandler.open()).attach(controller, covers);
+    Future<Uri?>? logo;
+    (await SystemMediaHandler.open()).attach(
+      controller,
+      covers,
+      defaultArt: () => logo ??= _writeLogo(directory),
+    );
   } on Object catch (error) {
     debugPrint('Lock screen controls unavailable: $error');
   }
   return container;
+}
+
+/// Ghi lại mỗi lần mở app, để bản mới đổi logo thì thông báo đổi theo.
+Future<Uri?> _writeLogo(Directory directory) async {
+  try {
+    return (await LogoCover.writeTo(File('${directory.path}/logo.png'))).uri;
+  } on Object {
+    // Hết dung lượng: thông báo không có ảnh vẫn dùng được.
+    return null;
+  }
 }

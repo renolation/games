@@ -4,8 +4,10 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/covers/cover_ref.dart';
 import '../../core/theme/app_colors.dart';
 import '../covers_di.dart';
+import 'app_logo.dart';
 
-/// Ảnh bìa vuông. Chưa có ảnh thì hiện ô nhạc nền xám.
+/// Ảnh bìa vuông. Đang tải thì hiện ô nhạc nền xám, không có ảnh thì hiện logo
+/// app. Tách hai trạng thái để logo không nháy lên trước ảnh thật.
 class CoverArt extends ConsumerWidget {
   const CoverArt(
     this.cover, {
@@ -25,23 +27,25 @@ class CoverArt extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final cover = this.cover;
-    final file = cover == null
+    final request = cover == null
         ? null
-        : ref.watch(coverFileProvider((cover, size))).value;
+        : ref.watch(coverFileProvider((cover, size)));
+    final file = request?.value;
     // Trong lúc chờ ảnh lớn thì hiện tạm ảnh nhỏ đã có sẵn.
     final preview = cover == null || size == CoverSize.thumb || file != null
         ? null
-        : ref.watch(coverFileProvider((cover, CoverSize.thumb))).value;
-    final shown = file ?? preview;
+        : ref.watch(coverFileProvider((cover, CoverSize.thumb)));
+    final shown = file ?? preview?.value;
+    final isLoading = _isPending(request) || _isPending(preview);
     final image = shown == null
-        ? const _Placeholder()
+        ? (isLoading ? const _Placeholder() : const LogoCover())
         : Image.file(
             shown,
             fit: BoxFit.cover,
             gaplessPlayback: true,
             excludeFromSemantics: true,
             cacheWidth: size.pixels,
-            errorBuilder: (_, _, _) => const _Placeholder(),
+            errorBuilder: (_, _, _) => const LogoCover(),
           );
     return ClipRRect(
       borderRadius: BorderRadius.circular(radius),
@@ -52,6 +56,10 @@ class CoverArt extends ConsumerWidget {
       ),
     );
   }
+
+  /// Lần đầu chưa có câu trả lời. Các lần thử lại sau đó giữ nguyên logo.
+  static bool _isPending(AsyncValue<Object?>? value) =>
+      value != null && !value.hasValue && !value.hasError;
 }
 
 class _Placeholder extends StatelessWidget {

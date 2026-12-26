@@ -1,3 +1,6 @@
+import 'dart:io';
+import 'dart:ui' as ui;
+
 import 'package:material_ui/material_ui.dart';
 
 /// Logo của app, cùng hình và màu với `tool/store/icon.svg`. Màu cố định ở cả
@@ -16,6 +19,28 @@ class AppLogo extends StatelessWidget {
   );
 }
 
+/// Logo phủ kín ô vuông, thay cho ảnh bìa của bài không có ảnh.
+class LogoCover extends StatelessWidget {
+  const LogoCover({super.key});
+
+  /// Màu nền của logo, để nền màn Đang phát đi cùng tông.
+  static const color = _Logo._wall;
+
+  @override
+  Widget build(BuildContext context) => const ExcludeSemantics(
+    child: CustomPaint(size: Size.infinite, painter: _Logo()),
+  );
+
+  /// Ghi logo thành file ảnh, vì thông báo của hệ thống chỉ nhận file.
+  static Future<File> writeTo(File file) async {
+    const pixels = 512;
+    final image = await _Logo._picture.toImage(pixels, pixels);
+    final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
+    image.dispose();
+    return file.writeAsBytes(bytes!.buffer.asUint8List(), flush: true);
+  }
+}
+
 class _Logo extends CustomPainter {
   const _Logo();
 
@@ -27,9 +52,19 @@ class _Logo extends CustomPainter {
   static const _label = Color(0xFFFF7A45);
   static const _center = Offset(288, 210);
 
+  /// Vẽ một lần rồi dùng lại: danh sách dài có thể hiện hàng chục logo.
+  static final _picture = _draw();
+
   @override
-  void paint(Canvas canvas, Size size) {
-    canvas.scale(size.width / 512);
+  void paint(Canvas canvas, Size size) => canvas
+    ..save()
+    ..scale(size.width / 512)
+    ..drawPicture(_picture)
+    ..restore();
+
+  static ui.Picture _draw() {
+    final recorder = ui.PictureRecorder();
+    final canvas = Canvas(recorder);
     Paint fill(Color color) => Paint()..color = color;
     final groove = Paint()
       ..color = _groove
@@ -64,6 +99,7 @@ class _Logo extends CustomPainter {
       ..drawCircle(_center, 50, groove)
       ..drawCircle(_center, 32, fill(_label))
       ..drawCircle(_center, 9, fill(_vinyl));
+    return recorder.endRecording();
   }
 
   @override

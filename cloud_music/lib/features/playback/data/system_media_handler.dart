@@ -15,6 +15,7 @@ class SystemMediaHandler extends BaseAudioHandler {
 
   PlaybackController? _controller;
   CoverRepository? _covers;
+  Future<Uri?> Function()? _defaultArt;
   Track? _shown;
   Timer? _idleTimer;
 
@@ -30,9 +31,15 @@ class SystemMediaHandler extends BaseAudioHandler {
     ),
   );
 
-  void attach(PlaybackController controller, CoverRepository covers) {
+  /// [defaultArt] là ảnh cho bài không có bìa.
+  void attach(
+    PlaybackController controller,
+    CoverRepository covers, {
+    required Future<Uri?> Function() defaultArt,
+  }) {
     _controller = controller;
     _covers = covers;
+    _defaultArt = defaultArt;
     controller.states.listen(_onState);
     controller.positions.listen(_onPosition);
     _onState(controller.state);
@@ -105,10 +112,12 @@ class SystemMediaHandler extends BaseAudioHandler {
 
   Future<void> _addArtwork(Track track) async {
     final cover = track.cover;
-    if (cover == null) return;
-    final file = await _covers?.file(cover, CoverSize.full);
-    if (file == null || _shown?.key != track.key) return;
-    mediaItem.add(_item(track, art: file.uri));
+    final file = cover == null
+        ? null
+        : await _covers?.file(cover, CoverSize.full);
+    final art = file?.uri ?? await _defaultArt?.call();
+    if (art == null || _shown?.key != track.key) return;
+    mediaItem.add(_item(track, art: art));
   }
 
   @override
