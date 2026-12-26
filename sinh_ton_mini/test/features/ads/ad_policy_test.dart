@@ -37,4 +37,37 @@ void main() {
   test('never follows a run that used a rewarded ad', () {
     expect(allowed(usedRewardedAd: true), isFalse);
   });
+
+  group('app open', () {
+    bool canOpen({
+      bool onMenu = true,
+      Duration awayFor = const Duration(seconds: 30),
+      Duration? sinceFullscreen,
+    }) => AdPolicy.canShowAppOpen(
+      onMenu: onMenu,
+      awayFor: awayFor,
+      now: now,
+      lastFullscreenAt: sinceFullscreen == null
+          ? null
+          : now.subtract(sinceFullscreen),
+    );
+
+    test('never shows during a match', () {
+      expect(canOpen(onMenu: false), isFalse);
+    });
+
+    test('needs at least thirty seconds away', () {
+      expect(canOpen(awayFor: const Duration(milliseconds: 29999)), isFalse);
+      expect(canOpen(awayFor: const Duration(seconds: 30)), isTrue);
+    });
+
+    test('needs three minutes since any fullscreen ad', () {
+      expect(canOpen(sinceFullscreen: const Duration(seconds: 179)), isFalse);
+      expect(canOpen(sinceFullscreen: const Duration(minutes: 3)), isTrue);
+    });
+
+    test('shows on the menu when never showed a fullscreen ad', () {
+      expect(canOpen(), isTrue);
+    });
+  });
 }

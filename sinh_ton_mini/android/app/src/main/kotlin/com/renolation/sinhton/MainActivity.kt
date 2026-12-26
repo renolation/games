@@ -17,7 +17,7 @@ class MainActivity : FlutterActivity() {
                 .getApplicationInfo(packageName, PackageManager.GET_META_DATA)
                 .metaData
             result.success(
-                listOf("banner", "interstitial", "rewarded")
+                listOf("banner", "interstitial", "rewarded", "appOpen")
                     .associateWith { metaData.getString("ad_unit.$it") },
             )
         }

@@ -6,9 +6,10 @@ import 'package:flame/experimental.dart';
 import 'package:flame/game.dart';
 import 'package:flame_riverpod/flame_riverpod.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter/widgets.dart' show EdgeInsets;
+import 'package:flutter/widgets.dart' show EdgeInsets, ValueNotifier;
 
 import '../../../../core/constants/app_colors.dart';
+import '../../../../core/constants/app_strings.dart';
 import '../../domain/balance.dart';
 import '../../../../core/audio/game_audio.dart';
 import '../../../progression/domain/entities/skin.dart';
@@ -21,6 +22,8 @@ import '../../domain/entities/loadout.dart';
 import '../../domain/entities/run_state.dart';
 import '../../domain/entities/weapon.dart';
 import '../../domain/regeneration.dart';
+import '../../domain/rig/anim_spec.dart';
+import '../../domain/rig/rig_def.dart';
 import '../../domain/wave.dart';
 import '../../domain/wave_spawner.dart';
 import '../providers/run_notifier.dart';
@@ -28,6 +31,8 @@ import 'components/arena.dart';
 import 'components/attack_effects.dart';
 import 'components/boss.dart';
 import 'components/bullet.dart';
+import 'components/burst_effects.dart';
+import 'components/level_up_burst.dart';
 import 'components/enemy.dart';
 import 'components/gem.dart';
 import 'components/hazard.dart';
@@ -63,6 +68,17 @@ class SurvivalGame extends FlameGame
   late final Image bulletImage;
   late final Map<EnemyType, EnemyImages> enemyImages;
 
+  /// Rig của muỗi (hai cánh tách lớp) và ảnh lớp theo trạng thái idle/shoot/hurt.
+  late final RigDef batRig;
+  late final Map<String, List<Image>> batLayers;
+
+  /// Rig nhiều lớp của nhân vật đang dùng và ảnh của từng lớp, cùng thứ tự.
+  late final RigDef playerRig;
+  late final List<Image> playerLayers;
+
+  /// Độ đậm viền đỏ mép màn khi trúng đòn (0..1); HUD vẽ, tắt dần ở update.
+  final hitVignette = ValueNotifier<double>(0);
+
   /// Ảnh trùm theo thứ tự bản đồ.
   late final List<Image> bossImages;
   final WaveSpawner _spawner;
@@ -85,6 +101,13 @@ class SurvivalGame extends FlameGame
     factory: Hazard.new,
     maxSize: Balance.maxHazards,
   );
+  final _floatPool = ComponentPool<FloatingText>(
+    factory: FloatingText.new,
+    maxSize: AnimSpec.floatCap,
+  );
+
+  /// Chữ nổi đang sống; giữ để giới hạn số lượng và gỡ đúng lúc.
+  final floatTexts = <FloatingText>[];
 
   // Component chỉ rời cây ở frame sau, nên những gì còn hiệu lực trên sân được
   // giữ trong danh sách riêng.
@@ -117,6 +140,15 @@ class SurvivalGame extends FlameGame
   Wave _wave = const Wave(1);
   double _elapsed = 0;
 
+  // Rung màn hình (chỉ dời camera lúc vẽ).
+  double _shakeFor = 0;
+  double _shakeAmp = 0;
+  double _shakeDuration = Balance.shakeDuration;
+
+  // Cú zoom khi trùm xuất hiện.
+  double _bossZoomFor = 0;
+  double _baseZoom = 1;
+
   /// Giá trị đã đẩy sang provider; null để frame đầu của đợt luôn đẩy lại.
   int? _secondsLeft;
 
@@ -135,11 +167,27 @@ class SurvivalGame extends FlameGame
   @override
   Future<void> onLoad() async {
     await super.onLoad();
-    // Dùng thẳng đường dẫn asset của ảnh thay cho `assets/images/` mặc định.
+    // Dùng thẳng đường dẫn asset thay cho tiền tố mặc định.
     images.prefix = '';
+    assets.prefix = '';
     characterImage = await images.load(skin.characterAsset);
     bulletImage = await images.load(skin.bulletAsset);
+    playerRig = RigDef.fromJson(await assets.readJson(skin.rigJson));
+    playerLayers = [
+      for (final layer in playerRig.layers)
+        await images.load('${skin.rigDir}${layer.image}'),
+    ];
     enemyImages = await EnemyImages.loadAll(images);
+    batRig = RigDef.fromJson(
+      await assets.readJson('assets/enemies/rig/bat_idle/rig.json'),
+    );
+    batLayers = {
+      for (final state in const ['idle', 'shoot', 'hurt'])
+        state: [
+          for (final layer in batRig.layers)
+            await images.load('assets/enemies/rig/bat_$state/${layer.image}'),
+        ],
+    };
     bossImages = [
       for (final path in Balance.bossAssets) await images.load(path),
     ];
@@ -151,6 +199,12 @@ class SurvivalGame extends FlameGame
       (_, next) => _applyLoadout(next),
       fireImmediately: true,
     );
+    ref.listenManual(runProvider.select((run) => run.wallet.level), (
+      previous,
+      next,
+    ) {
+      if (previous != null && next > previous) _playLevelUp();
+    });
     // Người chơi vẽ trên địch để luôn nhìn thấy mình trong đám đông.
     player.priority = 1;
     _rig.priority = 2;
@@ -176,6 +230,45 @@ class SurvivalGame extends FlameGame
     joystick.readDirection(player.direction);
     _advanceWave(dt);
     super.update(dt);
+    _applyShake(dt);
+    _applyBossZoom(dt);
+    if (hitVignette.value > 0) {
+      hitVignette.value = max(0, hitVignette.value - dt / AnimSpec.hitVignette);
+    }
+  }
+
+  /// Zoom vào một chút khi trùm hiện rồi giãn về bình thường. Chỉ zoom vào nên
+  /// không lộ ra ngoài biên sân.
+  void _applyBossZoom(double dt) {
+    if (_bossZoomFor <= 0) return;
+    _bossZoomFor -= dt;
+    if (_bossZoomFor <= 0) {
+      camera.viewfinder.zoom = _baseZoom;
+      return;
+    }
+    final t = _bossZoomFor / Balance.bossIntroTime;
+    camera.viewfinder.zoom = _baseZoom * (1 + Balance.bossIntroZoom * t);
+  }
+
+  /// Rung màn hình [amplitude] px, tắt dần trong [duration] giây. Chỉ dời
+  /// camera khi vẽ; không đổi vị trí người chơi hay va chạm.
+  void shake(double amplitude, {double duration = Balance.shakeDuration}) {
+    // Giữ cú rung mạnh hơn đang diễn ra, không để cú nhẹ cắt ngang.
+    if (_shakeFor > 0 && amplitude < _shakeAmp) return;
+    _shakeAmp = amplitude;
+    _shakeDuration = duration;
+    _shakeFor = duration;
+  }
+
+  void _applyShake(double dt) {
+    if (_shakeFor <= 0) return;
+    _shakeFor -= dt;
+    final decay = max(0.0, _shakeFor) / _shakeDuration;
+    final amp = _shakeAmp * decay;
+    camera.viewfinder.position += Vector2(
+      (_random.nextDouble() * 2 - 1) * amp,
+      (_random.nextDouble() * 2 - 1) * amp,
+    );
   }
 
   void _advanceWave(double dt) {
@@ -203,6 +296,7 @@ class SurvivalGame extends FlameGame
         _clearGems();
         _run.clearWave(gemsLeftBehind: gemsLeftBehind);
       case WaveOutcome.won:
+        _feedback.vibrate();
         _run.win();
       case WaveOutcome.lost:
         _run.loseToClock();
@@ -217,10 +311,19 @@ class SurvivalGame extends FlameGame
     gems.clear();
   }
 
+  /// Xoá chữ nổi còn trên sân khi đổi đợt.
+  void _clearFloatTexts() {
+    for (final t in floatTexts) {
+      t.removeFromParent();
+    }
+    floatTexts.clear();
+  }
+
   /// Đưa sân đấu về đầu đợt mà ván đang ở.
   void startWave() {
     _clearDangers();
     _clearGems();
+    _clearFloatTexts();
     final run = ref.read(runProvider);
     _wave = Wave(run.wave, map: run.map);
     _elapsed = 0;
@@ -233,14 +336,32 @@ class SurvivalGame extends FlameGame
   }
 
   void _summonBoss() {
+    final mapIndex = ref.read(runProvider).mapIndex;
     final summoned = boss = Boss()
       ..appear(
         player.position - Vector2(0, Balance.bossSpawnDistance),
         hp: _wave.bossHp.toDouble(),
-        mapIndex: ref.read(runProvider).mapIndex,
+        mapIndex: mapIndex,
       );
     enemies.add(summoned);
     world.add(summoned);
+    _announceBoss(summoned, mapIndex);
+  }
+
+  /// Màn chào trùm: zoom nhẹ, rung, và hiện tên trùm bay lên.
+  void _announceBoss(Boss summoned, int mapIndex) {
+    _baseZoom = camera.viewfinder.zoom;
+    _bossZoomFor = Balance.bossIntroTime;
+    shake(Balance.shakeSlam, duration: 0.35);
+    _feedback.vibrate();
+    floatText(
+      AppStrings.bossNameUpper(mapIndex),
+      summoned.position - Vector2(0, summoned.size.y / 2 + 16),
+      const Color(0xFFFB7185),
+      22,
+      rise: 18,
+      life: 1.6,
+    );
   }
 
   /// Dọn quái và mọi loại đạn khỏi sân.
@@ -387,6 +508,9 @@ class SurvivalGame extends FlameGame
     _feedback
       ..play(SoundEffect.hurt)
       ..vibrate();
+    player.flashHit();
+    shake(Balance.shakeHit);
+    hitVignette.value = 1;
     _run.takeDamage(stats.damageTaken(amount));
   }
 
@@ -436,17 +560,49 @@ class SurvivalGame extends FlameGame
 
   /// Trùm dậm xuống [center]: trúng khi người chơi còn chạm vào vòng báo.
   void slamPlayer(Vector2 center) {
+    // Cú dậm rung đất dù người chơi có trúng hay không.
+    shake(Balance.shakeSlam, duration: 0.3);
     const reach = Balance.bossSlamRadius + Balance.playerRadius;
     if (player.isInvulnerable) return;
     if (player.position.distanceTo(center) >= reach) return;
-    player.takeHit(Balance.bossSlamDamage);
+    player.takeHit(Balance.bossSlamDamage, from: center);
   }
 
   void collectGem(Gem gem) {
     if (!gems.remove(gem)) return;
+    floatText(
+      '+${gem.value}',
+      gem.position,
+      AppColors.xp,
+      AnimSpec.floatGemSize,
+    );
     gem.removeFromParent();
+    player.bulge();
     _feedback.play(SoundEffect.pickup);
     _run.collectGems(gem.value);
+  }
+
+  /// Chữ nổi lấy từ pool; bỏ qua khi đã chạm trần để không ngập màn.
+  void floatText(
+    String text,
+    Vector2 at,
+    Color color,
+    double fontSize, {
+    double rise = AnimSpec.floatRise,
+    double life = AnimSpec.floatLife,
+  }) {
+    if (floatTexts.length >= AnimSpec.floatCap) return;
+    final t = _floatPool.acquire()
+      ..show(
+        text,
+        at: at,
+        color: color,
+        fontSize: fontSize,
+        rise: rise,
+        life: life,
+      );
+    floatTexts.add(t);
+    world.add(t);
   }
 
   void dropGem(Vector2 at, int value) {
@@ -457,16 +613,31 @@ class SurvivalGame extends FlameGame
 
   /// Một lần trúng đòn: xét chí mạng, hút máu rồi trừ máu quái.
   void hitEnemy(Enemy enemy, double damage) {
-    if (!enemy.isAlive) return;
+    if (!enemy.canBeHit) return;
     if (stats.stealsLife(_random)) _run.heal(1);
-    enemy.hp -= stats.isCritical(_random)
-        ? damage * Balance.critMultiplier
-        : damage;
+    final crit = stats.isCritical(_random);
+    final dealt = crit ? damage * Balance.critMultiplier : damage;
+    enemy.hp -= dealt;
+    if (_feedback.showDamageNumbers) {
+      floatText(
+        crit ? '${dealt.round()}!' : dealt.round().toString(),
+        enemy.position - Vector2(0, enemy.stats.radius),
+        Color(crit ? AnimSpec.dmgCritColor : AnimSpec.dmgNormalColor),
+        crit ? AnimSpec.dmgCritSize : AnimSpec.dmgNormalSize,
+      );
+    }
     if (enemy == boss) _run.updateBossHp(enemy.hp);
     if (enemy.hp > 0) return enemy.showHurt();
-    enemy
-      ..isAlive = false
-      ..removeFromParent();
+    world.add(
+      DeathPop(
+        center: enemy.position,
+        radius: enemy.stats.radius,
+        color: const Color(0xFFFFE8C7),
+        random: _random,
+      ),
+    );
+    // Quái hết máu thì ngừng gây hại và bị nhắm ngay; hình chơi nốt cú nén/giãn.
+    enemy.die();
     enemies.remove(enemy);
     if (enemy.stats.gems > 0) dropGem(enemy.position, enemy.stats.gems);
     _feedback.play(SoundEffect.kill);
@@ -498,6 +669,22 @@ class SurvivalGame extends FlameGame
     } else {
       pauseEngine();
     }
+  }
+
+  /// Lên cấp giữa đợt: người chơi nhảy lên, vòng sáng vàng với cánh sen và lá
+  /// toả ra, chữ "LÊN CẤP" và một nhịp rung.
+  void _playLevelUp() {
+    player.jump();
+    world.add(LevelUpBurst(center: player.position.clone()));
+    floatText(
+      AppStrings.levelUpBurst,
+      player.position - Vector2(0, Balance.playerRadius + 12),
+      const Color(0xFFFFD60A),
+      15,
+      rise: 34,
+      life: 0.8,
+    );
+    _feedback.vibrate();
   }
 
   void _applyLoadout(Loadout next) {

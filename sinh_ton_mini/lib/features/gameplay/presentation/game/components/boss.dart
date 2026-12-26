@@ -6,6 +6,8 @@ import 'package:flame/components.dart';
 import '../../../domain/balance.dart';
 import '../../../domain/boss_pattern.dart';
 import '../../../domain/entities/enemy_type.dart';
+import '../../../domain/rig/anim_spec.dart';
+import 'burst_effects.dart';
 import 'charge_warning.dart';
 import 'enemy.dart';
 import 'fire_sweep.dart';
@@ -36,6 +38,11 @@ class Boss extends Enemy {
   int _mapIndex = 0;
   double _specialTimer = 0;
 
+  /// Rơi xuống đáp lúc xuất hiện: đang rơi thì chưa ra đòn và chưa bị đánh;
+  /// [_settleLeft] là cú bẹp nhẹ sau khi chạm đất (chỉ hình).
+  double _dropLeft = 0;
+  double _settleLeft = 0;
+
   // Trạng thái lao của Xe Buýt Số 0.
   final Vector2 _busDir = Vector2.zero();
   _BusPhase _busPhase = _BusPhase.idle;
@@ -53,7 +60,9 @@ class Boss extends Enemy {
       touchDamage: Balance.boss.damage.toDouble(),
     );
     _pattern.reset();
-    _lift = 0;
+    _dropLeft = AnimSpec.bossDropTime;
+    _settleLeft = 0;
+    _lift = AnimSpec.bossDropHeight;
     _specialTimer = Balance.bossSpecialInterval;
     _busPhase = _BusPhase.idle;
     _busTimer = 0;
@@ -61,15 +70,21 @@ class Boss extends Enemy {
     _busDir.setZero();
   }
 
-  /// Đang bay thì không chạm vào ai.
+  /// Đang bay (nhảy dậm hoặc đang rơi lúc đáp) thì không chạm vào ai.
   @override
   bool get canTouch => isAlive && _lift == 0;
+
+  /// Đang rơi lúc xuất hiện thì vũ khí người chơi chưa đánh trúng được.
+  @override
+  bool get canBeHit => isAlive && _dropLeft <= 0;
 
   @override
   void knockBack(Vector2 from) {}
 
   @override
   void act(double dt) {
+    if (_dropLeft > 0) return _drop(dt);
+    if (_settleLeft > 0) _settleLeft = max(0, _settleLeft - dt);
     switch (_mapIndex) {
       case 1:
         _actFruitKing(dt);
@@ -258,6 +273,28 @@ class Boss extends Enemy {
     game.world.add(warning);
   }
 
+  /// Rơi từ trên xuống rồi đáp: bẹp nhẹ, tung bụi vàng và làm rung sân.
+  void _drop(double dt) {
+    _dropLeft -= dt;
+    final t = 1 - (_dropLeft / AnimSpec.bossDropTime).clamp(0.0, 1.0);
+    _lift = AnimSpec.bossDropHeight * (1 - t * t); // rơi nhanh dần
+    if (_dropLeft <= 0) {
+      _dropLeft = 0;
+      _lift = 0;
+      _settleLeft = AnimSpec.bossDropSettle;
+      game.shake(Balance.shakeSlam, duration: AnimSpec.bossDropShake);
+      game.world.add(
+        DeathPop(
+          center: position.clone(),
+          radius: stats.radius * 1.2,
+          color: const Color(0xFFFFD60A),
+          random: game.random,
+          sparks: AnimSpec.bossDropDust,
+        ),
+      );
+    }
+  }
+
   void _leap(double part) {
     position
       ..setFrom(_leapEnd)
@@ -279,6 +316,8 @@ class Boss extends Enemy {
   void cancelLeap() {
     _pattern.cancelJump();
     _lift = 0;
+    _dropLeft = 0;
+    _settleLeft = 0;
     clearWarning();
     _clearChargeWarning();
     _busPhase = _BusPhase.idle;
@@ -308,8 +347,18 @@ class Boss extends Enemy {
       image.height.toDouble(),
     );
     final dst = Rect.fromCenter(center: Offset(0, -_lift), width: w, height: h);
-    canvas
-      ..translate(width / 2, height / 2)
-      ..drawImageRect(image, src, dst, _paint);
+    canvas.translate(width / 2, height / 2);
+    if (_settleLeft > 0) {
+      // Bẹp xuống chân rồi về khi vừa đáp.
+      final k = _settleLeft / AnimSpec.bossDropSettle; // 1 → 0
+      final sx = lerpDouble(1, AnimSpec.bossSquashX, k)!;
+      final sy = lerpDouble(1, AnimSpec.bossSquashY, k)!;
+      final footY = h / 2;
+      canvas
+        ..translate(0, footY)
+        ..scale(sx, sy)
+        ..translate(0, -footY);
+    }
+    canvas.drawImageRect(image, src, dst, _paint);
   }
 }

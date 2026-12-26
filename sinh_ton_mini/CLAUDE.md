@@ -284,7 +284,16 @@ Hiện khi người chơi rời màn Kết quả (bấm Chơi lại hoặc Trang
 - cách quảng cáo toàn màn hình gần nhất (cả hai loại) ít nhất 60 s;
 - ván vừa rồi không xem quảng cáo có thưởng.
 
-"Bỏ ván" không tính là ván hoàn tất. Không hiện lúc mở app, thoát app hay đang chơi. Quảng cáo chưa sẵn sàng thì đi tiếp ngay, không bắt chờ.
+"Bỏ ván" không tính là ván hoàn tất. Không hiện ở lần mở app đầu tiên, lúc thoát app hay đang chơi; quay lại app có thể hiện quảng cáo Mở app (bên dưới). Quảng cáo chưa sẵn sàng thì đi tiếp ngay, không bắt chờ.
+
+### Mở app (app open)
+
+Hiện khi người chơi quay lại app, nếu thỏa **tất cả**:
+- vừa ở ngoài app ít nhất 30 s;
+- đang ở Trang chủ hoặc một màn menu (không trong trận);
+- cách quảng cáo toàn màn hình gần nhất (cả hai loại) ít nhất 3 phút.
+
+Không hiện ở lần mở app đầu tiên (chỉ khi quay lại sau khi đã rời). Rời app vì một quảng cáo che lên thì khi quay lại không hiện (dùng chung mốc "quảng cáo toàn màn hình gần nhất" với interstitial, nên vừa xem quảng cáo xong không bị chen thêm). Không bao giờ hiện trong trận. Luật ở `AdPolicy.canShowAppOpen`; vòng đời app bắt ở `SurvivalApp`, cờ đang-trong-trận ở `inMatchProvider`.
 
 ### Banner
 
@@ -304,6 +313,7 @@ Banner 320x50 ở đáy Trang chủ, giữ chỗ sẵn để không đẩy nút 
 | Rewarded | `ca-app-pub-3940256099942544/5224354917` | `ca-app-pub-3940256099942544/1712485313` |
 | Interstitial | `ca-app-pub-3940256099942544/1033173712` | `ca-app-pub-3940256099942544/4411468910` |
 | Banner | `ca-app-pub-3940256099942544/6300978111` | `ca-app-pub-3940256099942544/2934735716` |
+| Mở app | `ca-app-pub-3940256099942544/9257395921` | `ca-app-pub-3940256099942544/5575463023` |
 
 ID thật nằm trong hai file git bỏ qua: `android/ad_ids.local.properties` và `ios/ad_ids.local.xcconfig` (mẫu là file `ad_ids.example.*` cạnh đó). Bản release dùng ID thật và dừng build nếu thiếu; iOS Simulator cũng dùng ID thật khi có file, vì AdMob luôn coi simulator là thiết bị thử. Debug và profile trên máy thật dùng ID thử nghiệm. ID được chọn ở `android/app/build.gradle.kts` và `ios/Flutter/AdIds.xcconfig`, Dart đọc lại qua `AdUnitIds.load()`. Hiện iOS dùng tạm ID của app Android; cần bộ ID iOS riêng nếu phát hành iOS.
 

@@ -19,10 +19,13 @@ class GoogleAdService implements AdService {
 
   RewardedAd? _rewarded;
   InterstitialAd? _interstitial;
+  AppOpenAd? _appOpen;
   Timer? _rewardedRetry;
   Timer? _interstitialRetry;
+  Timer? _appOpenRetry;
   int _rewardedFailures = 0;
   int _interstitialFailures = 0;
+  int _appOpenFailures = 0;
 
   @override
   AdStatus get status => _status;
@@ -46,6 +49,7 @@ class GoogleAdService implements AdService {
       _update(_status.copyWith(canRequestAds: true, rewardedLoading: true));
       _loadRewarded();
       _loadInterstitial();
+      _loadAppOpen();
     } on Object catch (error) {
       debugPrint('Ads unavailable: $error');
     }
@@ -172,6 +176,33 @@ class GoogleAdService implements AdService {
     );
   }
 
+  void _loadAppOpen() {
+    unawaited(
+      AppOpenAd.load(
+        adUnitId: _unitIds.appOpen,
+        request: const AdRequest(),
+        adLoadCallback: AppOpenAdLoadCallback(
+          onAdLoaded: (ad) {
+            if (_isDisposed) return unawaited(ad.dispose());
+            _appOpenFailures = 0;
+            _appOpen = ad;
+            _update(_status.copyWith(appOpenReady: true));
+          },
+          onAdFailedToLoad: (error) {
+            debugPrint(
+              'App open ad failed to load: ${error.code} ${error.message}',
+            );
+            if (_isDisposed) return;
+            _appOpenRetry = Timer(
+              _retryDelay(_appOpenFailures++),
+              _loadAppOpen,
+            );
+          },
+        ),
+      ),
+    );
+  }
+
   /// 2, 4, 8... giây, tối đa [_maxRetryDelay].
   Duration _retryDelay(int failures) =>
       Duration(seconds: min(_maxRetryDelay.inSeconds, 2 << min(failures, 5)));
@@ -202,6 +233,21 @@ class GoogleAdService implements AdService {
       show: ad.show,
     );
     if (!_isDisposed) _loadInterstitial();
+    return shown;
+  }
+
+  @override
+  Future<bool> showAppOpen() async {
+    final ad = _appOpen;
+    if (ad == null) return false;
+    _appOpen = null;
+    _update(_status.copyWith(appOpenReady: false));
+    final shown = await _present<AppOpenAd>(
+      ad,
+      attach: (callback) => ad.fullScreenContentCallback = callback,
+      show: ad.show,
+    );
+    if (!_isDisposed) _loadAppOpen();
     return shown;
   }
 
@@ -248,8 +294,10 @@ class GoogleAdService implements AdService {
     _isDisposed = true;
     _rewardedRetry?.cancel();
     _interstitialRetry?.cancel();
+    _appOpenRetry?.cancel();
     unawaited(_rewarded?.dispose());
     unawaited(_interstitial?.dispose());
+    unawaited(_appOpen?.dispose());
     unawaited(_changes.close());
   }
 }

@@ -8,6 +8,7 @@ import '../../../progression/progression_di.dart';
 import '../../../settings/settings_di.dart';
 import '../../domain/entities/run_state.dart';
 import '../game/survival_game.dart';
+import '../providers/match_presence.dart';
 import '../providers/run_notifier.dart';
 import '../widgets/hud_overlay.dart';
 import '../widgets/level_cleared_overlay.dart';
@@ -28,10 +29,13 @@ class _GameScreenState extends ConsumerState<GameScreen> {
   final _gameKey = GlobalKey<RiverpodAwareGameWidgetState<SurvivalGame>>();
   late final SurvivalGame _game;
   late final AppLifecycleListener _lifecycle;
+  // Giữ sẵn để dùng trong dispose, nơi không được chạm `ref`.
+  late final MatchPresence _presence;
 
   @override
   void initState() {
     super.initState();
+    _presence = ref.read(matchPresenceProvider);
     final view = WidgetsBinding.instance.platformDispatcher.implicitView;
     _game = SurvivalGame(
       skin: ref.read(progressRepositoryProvider).current.skin,
@@ -42,10 +46,13 @@ class _GameScreenState extends ConsumerState<GameScreen> {
     // onHide chỉ báo lúc rời app. Trạng thái `hidden` còn xuất hiện cả khi quay
     // lại, nên nghe thẳng trạng thái sẽ tạm dừng nhầm sau khi quảng cáo đóng.
     _lifecycle = AppLifecycleListener(onHide: _pauseWhenLeaving);
+    // Báo cho quảng cáo mở app biết đang trong trận để nó không chen vào.
+    _presence.inMatch = true;
   }
 
   @override
   void dispose() {
+    _presence.inMatch = false;
     _lifecycle.dispose();
     super.dispose();
   }
@@ -90,7 +97,7 @@ class _GameScreenState extends ConsumerState<GameScreen> {
           game: _game,
           initialActiveOverlays: [RunPhase.playing.name],
           overlayBuilderMap: {
-            RunPhase.playing.name: (_, _) => const HudOverlay(),
+            RunPhase.playing.name: (_, game) => HudOverlay(game: game),
             RunPhase.levelCleared.name: (_, _) => const LevelClearedOverlay(),
             RunPhase.levelUp.name: (_, _) => const LevelUpOverlay(),
             RunPhase.shop.name: (_, _) => const ShopOverlay(),

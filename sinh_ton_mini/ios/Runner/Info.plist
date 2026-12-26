@@ -63,6 +63,8 @@
 		<string>$(AD_INTERSTITIAL_ID)</string>
 		<key>rewarded</key>
 		<string>$(AD_REWARDED_ID)</string>
+		<key>appOpen</key>
+		<string>$(AD_OPEN_ID)</string>
 	</dict>
 	<key>NSUserTrackingUsageDescription</key>
 	<string>Mã định danh giúp hiển thị quảng cáo phù hợp với bạn hơn.</string>

@@ -1,0 +1,182 @@
+{
+ "viewBox": [
+  -95,
+  -125,
+  190,
+  225
+ ],
+ "layers": [
+  {
+   "image": "0_footL.png",
+   "joints": [
+    {
+     "joint": "footL",
+     "m": [
+      1,
+      0,
+      0,
+      1,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "image": "1_footR.png",
+   "joints": [
+    {
+     "joint": "footR",
+     "m": [
+      1,
+      0,
+      0,
+      1,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "image": "2_body.png",
+   "joints": [
+    {
+     "joint": "body",
+     "m": [
+      1,
+      0,
+      0,
+      1,
+      0,
+      80
+     ]
+    }
+   ]
+  },
+  {
+   "image": "3_body-armL.png",
+   "joints": [
+    {
+     "joint": "body",
+     "m": [
+      1,
+      0,
+      0,
+      1,
+      0,
+      80
+     ]
+    },
+    {
+     "joint": "armL",
+     "m": [
+      1,
+      0,
+      0,
+      1,
+      -32,
+      42
+     ]
+    }
+   ]
+  },
+  {
+   "image": "4_body-armR.png",
+   "joints": [
+    {
+     "joint": "body",
+     "m": [
+      1,
+      0,
+      0,
+      1,
+      0,
+      80
+     ]
+    },
+    {
+     "joint": "armR",
+     "m": [
+      1,
+      0,
+      0,
+      1,
+      32,
+      42
+     ]
+    }
+   ]
+  },
+  {
+   "image": "5_body.png",
+   "joints": [
+    {
+     "joint": "body",
+     "m": [
+      1,
+      0,
+      0,
+      1,
+      0,
+      80
+     ]
+    }
+   ]
+  },
+  {
+   "image": "6_body-hop.png",
+   "joints": [
+    {
+     "joint": "body",
+     "m": [
+      1,
+      0,
+      0,
+      1,
+      0,
+      80
+     ]
+    },
+    {
+     "joint": "hop",
+     "m": [
+      1,
+      0,
+      0,
+      1,
+      0,
+      -40
+     ]
+    }
+   ]
+  },
+  {
+   "image": "7_body-hop2.png",
+   "joints": [
+    {
+     "joint": "body",
+     "m": [
+      1,
+      0,
+      0,
+      1,
+      0,
+      80
+     ]
+    },
+    {
+     "joint": "hop2",
+     "m": [
+      1,
+      0,
+      0,
+      1,
+      0,
+      56
+     ]
+    }
+   ]
+  }
+ ]
+}

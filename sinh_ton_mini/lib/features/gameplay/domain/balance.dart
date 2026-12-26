@@ -32,6 +32,21 @@ abstract final class Balance {
   static const bulletWidth = 45.0;
   static const bulletHeight = 24.0;
 
+  /// Số liệu hoạt ảnh nhân vật (dáng chạy, bụi, bóng) nằm ở
+  /// `domain/rig/anim_spec.dart`; các hiệu ứng khác dưới đây.
+
+  /// Rung màn hình (chỉ hình): biên độ px và thời gian tắt dần.
+  static const shakeHit = 4.0; // người chơi trúng đòn
+  static const shakeSlam = 10.0; // trùm dậm xuống
+  static const shakeBomb = 7.0; // trái nổ lớn
+  static const shakeDuration = 0.22;
+
+  // Hiệu ứng quái chết, ngọc nảy/hút và chữ số sát thương nằm ở anim_spec.dart.
+
+  /// Trùm xuất hiện: cú zoom nhẹ rồi giãn ra (chỉ hình).
+  static const bossIntroZoom = 0.15; // zoom thêm tối đa
+  static const bossIntroTime = 0.7; // giây giãn về bình thường
+
   /// Radian mỗi giây, cho loại đạn tự xoay.
   static const bulletSpinSpeed = 15.0;
 

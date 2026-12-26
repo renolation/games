@@ -29,6 +29,10 @@ enum Skin {
   String get characterAsset => 'assets/skins/${id}_character.png';
   String get bulletAsset => 'assets/skins/${id}_bullet.png';
 
+  /// Thư mục rig nhiều lớp dùng trong trận; ảnh đơn trên vẫn dùng cho menu.
+  String get rigDir => 'assets/skins/rig/$id/';
+  String get rigJson => '${rigDir}rig.json';
+
   bool isUnlockedAt(int level) => level >= unlockLevel;
 
   /// Skin có số [number] nếu tồn tại và đã mở ở [level], không thì Gà Chọi.

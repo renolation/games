@@ -17,5 +17,8 @@ abstract interface class AdService {
   /// Hoàn tất khi quảng cáo đã đóng. Trả về false ngay nếu chưa sẵn sàng.
   Future<bool> showInterstitial();
 
+  /// Hoàn tất khi quảng cáo mở app đã đóng. Trả về false ngay nếu chưa sẵn sàng.
+  Future<bool> showAppOpen();
+
   Future<void> showPrivacyOptions();
 }

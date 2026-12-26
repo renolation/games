@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:flame/extensions.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sinh_ton_mini/features/gameplay/domain/balance.dart';
+import 'package:sinh_ton_mini/features/gameplay/domain/rig/anim_spec.dart';
 import 'package:sinh_ton_mini/features/gameplay/presentation/game/components/boss.dart';
 import 'package:sinh_ton_mini/features/gameplay/presentation/game/components/charge_warning.dart';
 import 'package:sinh_ton_mini/features/gameplay/presentation/game/components/fruit_bomb.dart';
@@ -33,7 +34,12 @@ void main() {
   testWidgets('Vua Sầu Riêng thả trái nổ, nổ ra mùi', (tester) async {
     final (:game, state: _) = await pumpSurvivalGame(tester);
     summon(game, 1);
-    await runGame(tester, game, Balance.bossSpecialInterval + 0.1);
+    // Trùm chỉ ra chiêu sau khi đã rơi xuống đáp.
+    await runGame(
+      tester,
+      game,
+      AnimSpec.bossDropTime + Balance.bossSpecialInterval + 0.1,
+    );
     expect(game.bossAttacks.whereType<FruitBomb>(), isNotEmpty);
 
     await runGame(tester, game, Balance.fruitBombWarn + 0.1);
@@ -47,6 +53,7 @@ void main() {
     var maxStep = 0.0;
     var prev = bus.position.clone();
     final total =
+        AnimSpec.bossDropTime +
         Balance.bossSpecialInterval +
         Balance.busWarn +
         Balance.busChargeDuration +
@@ -70,7 +77,11 @@ void main() {
   testWidgets('Thuồng Luồng phun cầu nước lớn dần', (tester) async {
     final (:game, state: _) = await pumpSurvivalGame(tester);
     summon(game, 3);
-    await runGame(tester, game, Balance.bossSpecialInterval + 0.1);
+    await runGame(
+      tester,
+      game,
+      AnimSpec.bossDropTime + Balance.bossSpecialInterval + 0.1,
+    );
     final orbs = game.bossAttacks.whereType<WaterOrb>().toList();
     expect(orbs.length, Balance.waterOrbCount);
     final radiusBefore = orbs.first.radius;
@@ -84,7 +95,8 @@ void main() {
     await runGame(
       tester,
       game,
-      Balance.bossSpecialInterval +
+      AnimSpec.bossDropTime +
+          Balance.bossSpecialInterval +
           Balance.fireSweepStep * Balance.fireSweepZones +
           0.1,
     );
