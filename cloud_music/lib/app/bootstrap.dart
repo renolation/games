@@ -14,6 +14,8 @@ import '../core/database/app_database.dart';
 import '../core/network/connectivity_network_monitor.dart';
 import '../core/storage/shared_preferences_store.dart';
 import '../features/downloads/downloads_di.dart';
+import '../features/favourites/favourites_di.dart';
+import '../features/home_widget/home_widget_di.dart';
 import '../features/local_music/data/channel_local_music_device.dart';
 import '../features/local_music/domain/local_source.dart';
 import '../features/local_music/local_music_di.dart';
@@ -86,11 +88,17 @@ Future<ProviderContainer> bootstrap() async {
     (await SystemMediaHandler.open()).attach(
       controller,
       covers,
+      container.read(favouriteRepositoryProvider),
       defaultArt: () => logo ??= _writeLogo(directory),
     );
   } on Object catch (error) {
     debugPrint('Lock screen controls unavailable: $error');
   }
+  container.listen(homeWidgetSyncProvider, (_, _) {});
+  // Sau khi có dịch vụ phát nền: nút trên widget có thể là thứ vừa mở app.
+  await container
+      .read(homeWidgetProvider)
+      .listen(container.read(homeWidgetPressProvider));
   return container;
 }
 

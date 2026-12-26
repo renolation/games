@@ -4,6 +4,10 @@ import 'package:audio_service/audio_service.dart';
 
 import '../../../core/covers/cover_ref.dart';
 import '../../../core/covers/cover_repository.dart';
+import '../../../core/constants/app_strings.dart';
+import '../../favourites/domain/favourite_repository.dart';
+import '../../favourites/domain/toggle_favourite.dart';
+import '../../library/domain/entities/media_key.dart';
 import '../../library/domain/entities/track.dart';
 import '../domain/entities/playback_state.dart' as app;
 import '../domain/playback_controller.dart';
@@ -13,7 +17,12 @@ class SystemMediaHandler extends BaseAudioHandler {
   /// Dừng lâu hơn mức này thì gỡ thông báo và cho hệ điều hành đóng app.
   static const _idleTimeout = Duration(minutes: 30);
 
+  static const _favouriteAction = 'favourite';
+  static const _shuffleAction = 'shuffle';
+
   PlaybackController? _controller;
+  FavouriteRepository? _favourites;
+  Set<MediaKey> _favouriteKeys = const {};
   CoverRepository? _covers;
   Future<Uri?> Function()? _defaultArt;
   Track? _shown;
@@ -34,14 +43,22 @@ class SystemMediaHandler extends BaseAudioHandler {
   /// [defaultArt] là ảnh cho bài không có bìa.
   void attach(
     PlaybackController controller,
-    CoverRepository covers, {
+    CoverRepository covers,
+    FavouriteRepository favourites, {
     required Future<Uri?> Function() defaultArt,
   }) {
     _controller = controller;
     _covers = covers;
+    _favourites = favourites;
     _defaultArt = defaultArt;
     controller.states.listen(_onState);
     controller.positions.listen(_onPosition);
+    favourites.watchKeys().listen((keys) {
+      final key = controller.state.track?.key;
+      final isChanged = keys.contains(key) != _favouriteKeys.contains(key);
+      _favouriteKeys = keys;
+      if (isChanged) _broadcast(controller.state);
+    });
     _onState(controller.state);
   }
 
@@ -75,15 +92,35 @@ class SystemMediaHandler extends BaseAudioHandler {
   void _broadcast(app.PlaybackState state) {
     final controller = _controller!;
     final isEmpty = state.track == null;
+    final isFavourite = _favouriteKeys.contains(state.track?.key);
+    final isShuffled = state.queue.isShuffled;
     playbackState.add(
       PlaybackState(
+        // Từ Android 13 hệ thống tự xếp chỗ: ba nút chính trước, tim và trộn
+        // sau.
         controls: [
+          MediaControl.custom(
+            androidIcon: isFavourite
+                ? 'drawable/ic_favourite_on'
+                : 'drawable/ic_favourite',
+            label: isFavourite
+                ? AppStrings.removeFavourite
+                : AppStrings.addFavourite,
+            name: _favouriteAction,
+          ),
           MediaControl.skipToPrevious,
           state.isActive ? MediaControl.pause : MediaControl.play,
           MediaControl.skipToNext,
+          MediaControl.custom(
+            androidIcon: isShuffled
+                ? 'drawable/ic_shuffle_on'
+                : 'drawable/ic_shuffle',
+            label: AppStrings.shuffle,
+            name: _shuffleAction,
+          ),
         ],
         systemActions: const {MediaAction.seek},
-        androidCompactActionIndices: const [0, 1, 2],
+        androidCompactActionIndices: const [1, 2, 3],
         processingState: isEmpty
             ? AudioProcessingState.idle
             : switch (state.phase) {
@@ -130,6 +167,18 @@ class SystemMediaHandler extends BaseAudioHandler {
   Future<void> skipToPrevious() async => _controller?.skipPrevious();
   @override
   Future<void> seek(Duration position) async => _controller?.seek(position);
+
+  @override
+  Future<void> customAction(String name, [Map<String, dynamic>? extras]) async {
+    final track = _controller?.state.track;
+    if (track == null) return;
+    switch (name) {
+      case _favouriteAction:
+        await toggleFavourite(_favourites!, track.key);
+      case _shuffleAction:
+        await _controller!.toggleShuffle();
+    }
+  }
 
   @override
   Future<void> stop() async {

@@ -8,11 +8,6 @@ class MainActivity : AudioServiceActivity() {
         super.configureFlutterEngine(flutterEngine)
         // audio_service giữ engine sống lâu hơn màn hình, nên hàm này có thể
         // chạy lại trên cùng một engine.
-        if (!flutterEngine.plugins.has(LocalMusicPlugin::class.java)) {
-            flutterEngine.plugins.add(LocalMusicPlugin())
-        }
-        if (!flutterEngine.plugins.has(SoundPlugin::class.java)) {
-            flutterEngine.plugins.add(SoundPlugin())
-        }
+        addAppPlugins(flutterEngine)
     }
 }

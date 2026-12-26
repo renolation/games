@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_player">Player</string>
+    <string name="widget_player_description">Cover, song and all playback buttons</string>
+    <string name="widget_cover">Cover</string>
+    <string name="widget_cover_description">The cover with a play button</string>
+    <string name="widget_albums">Play again</string>
+    <string name="widget_albums_description">The four albums you played last</string>
+    <string name="widget_nothing">Nothing playing</string>
+    <string name="widget_play">Play</string>
+    <string name="widget_pause">Pause</string>
+    <string name="widget_previous">Previous song</string>
+    <string name="widget_next">Next song</string>
+    <string name="widget_shuffle">Shuffle</string>
+    <string name="widget_favourite_add">Add to favourites</string>
+    <string name="widget_favourite_remove">Remove from favourites</string>
+</resources>
