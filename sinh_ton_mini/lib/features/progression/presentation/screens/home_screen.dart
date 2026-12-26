@@ -8,9 +8,9 @@ import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/menu_button.dart';
 import '../../../../core/widgets/menu_layout.dart';
 import '../../../../core/widgets/screen_title.dart';
+import '../../../dailies/presentation/providers/dailies_notifier.dart';
 import '../../../gameplay/domain/balance.dart';
 import '../../../gameplay/domain/entities/enemy_type.dart';
-import '../../domain/entities/permanent_upgrade.dart';
 import '../../domain/entities/skin.dart';
 import '../providers/progress_notifier.dart';
 
@@ -46,37 +46,43 @@ class HomeScreen extends ConsumerWidget {
           ),
           const SizedBox(height: 32),
           _Mascots(skin: progress.skin),
-          const SizedBox(height: 32),
+          const SizedBox(height: 28),
           MenuButton(
             label: AppStrings.play,
             isPrimary: true,
             height: 72,
             onPressed: () => Navigator.pushNamed(context, AppRoutes.maps),
           ),
-          const SizedBox(height: 32),
-          const Text(
-            AppStrings.permanentUpgrades,
-            style: TextStyle(color: AppColors.textMuted, fontSize: 14),
+          const SizedBox(height: 16),
+          _DailyCard(
+            pending: ref.watch(
+              dailiesProvider.select((daily) => daily.pendingRewards),
+            ),
           ),
           const SizedBox(height: 12),
           Row(
             children: [
-              const Expanded(
-                child: _UpgradeCard(
-                  AppStrings.permanentHp,
-                  PermanentUpgradeType.hp,
+              Expanded(
+                child: _NavCard(
+                  title: AppStrings.homeUpgradesCard,
+                  subtitle: AppStrings.homeUpgradesCardSub,
+                  onTap: () => Navigator.pushNamed(context, AppRoutes.upgrades),
                 ),
               ),
-              const SizedBox(width: 16),
-              const Expanded(
-                child: _UpgradeCard(
-                  AppStrings.permanentDamage,
-                  PermanentUpgradeType.damage,
+              const SizedBox(width: 12),
+              Expanded(
+                child: _NavCard(
+                  title: AppStrings.homeStarsCard(
+                    progress.totalStars,
+                    Balance.mapCount * Balance.mapStarCount,
+                  ),
+                  subtitle: AppStrings.homeStarsCardSub,
+                  onTap: () => Navigator.pushNamed(context, AppRoutes.maps),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 32),
+          const SizedBox(height: 24),
           const Spacer(flex: 3),
           MenuButton(
             label: AppStrings.settings,
@@ -115,27 +121,122 @@ class _Mascots extends StatelessWidget {
   }
 }
 
-class _UpgradeCard extends ConsumerWidget {
-  const _UpgradeCard(this.title, this.type);
+/// Thẻ "Nhiệm vụ hôm nay" trên Trang chủ, kèm chấm đỏ khi có thưởng chờ nhận.
+class _DailyCard extends StatelessWidget {
+  const _DailyCard({required this.pending});
 
-  final String title;
-  final PermanentUpgradeType type;
+  final int pending;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final progress = ref.watch(progressProvider);
-    final level = progress.levelOf(type);
-    return MenuButton(
-      label: title,
-      subtitle: AppStrings.permanentLevel(
-        level,
-        Balance.permanentMaxLevel,
-        permanentUpgradeCost(type, level),
+  Widget build(BuildContext context) {
+    return _CardShell(
+      onTap: () => Navigator.pushNamed(context, AppRoutes.dailyQuests),
+      child: Row(
+        children: [
+          const Icon(Icons.task_alt_rounded, color: AppColors.primary),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  AppStrings.homeDailyCard,
+                  style: TextStyle(
+                    color: AppColors.text,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  AppStrings.homeDailyCardSub(pending),
+                  style: const TextStyle(
+                    color: AppColors.textMuted,
+                    fontSize: 13,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          if (pending > 0)
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+              decoration: const BoxDecoration(
+                color: AppColors.danger,
+                shape: BoxShape.circle,
+              ),
+              child: Text(
+                '$pending',
+                style: const TextStyle(
+                  color: AppColors.text,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+        ],
       ),
-      height: 88,
-      onPressed: progress.canBuy(type)
-          ? () => ref.read(progressProvider.notifier).buy(type)
-          : null,
+    );
+  }
+}
+
+/// Nửa thẻ điều hướng (Nâng cấp, Sao bản đồ) trên Trang chủ.
+class _NavCard extends StatelessWidget {
+  const _NavCard({
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+  });
+
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return _CardShell(
+      onTap: onTap,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            title,
+            style: const TextStyle(
+              color: AppColors.text,
+              fontSize: 15,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            subtitle,
+            style: const TextStyle(color: AppColors.textMuted, fontSize: 12),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _CardShell extends StatelessWidget {
+  const _CardShell({required this.child, required this.onTap});
+
+  final Widget child;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: AppColors.card,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(14),
+        side: const BorderSide(color: AppColors.border, width: 2),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(padding: const EdgeInsets.all(16), child: child),
+      ),
     );
   }
 }

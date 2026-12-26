@@ -5,9 +5,11 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/constants/app_routes.dart';
 import '../../../../core/constants/app_strings.dart';
+import '../../../../core/constants/app_colors.dart';
 import '../../../../core/widgets/back_title_bar.dart';
 import '../../../../core/widgets/menu_button.dart';
 import '../../../../core/widgets/menu_layout.dart';
+import '../../../../core/widgets/star_row.dart';
 import '../../../progression/presentation/providers/progress_notifier.dart';
 import '../../domain/balance.dart';
 import '../../gameplay_di.dart';
@@ -56,15 +58,37 @@ class _MapsScreenState extends ConsumerState<MapsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final adventure = ref.watch(
-      progressProvider.select((progress) => progress.adventure),
-    );
+    final progress = ref.watch(progressProvider);
+    final adventure = progress.adventure;
     final saved = ref.watch(checkpointRepositoryProvider).current;
     return Scaffold(
       body: MenuLayout(
         padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
         children: [
           const BackTitleBar(AppStrings.mapsTitle),
+          const SizedBox(height: 4),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const Icon(
+                Icons.star_rounded,
+                color: AppColors.primary,
+                size: 18,
+              ),
+              const SizedBox(width: 6),
+              Text(
+                AppStrings.starsTotal(
+                  progress.totalStars,
+                  Balance.mapCount * Balance.mapStarCount,
+                ),
+                style: const TextStyle(
+                  color: AppColors.primary,
+                  fontSize: 15,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ],
+          ),
           const SizedBox(height: 12),
           if (saved != null) ...[
             MenuButton(
@@ -90,16 +114,26 @@ class _MapsScreenState extends ConsumerState<MapsScreen> {
           const SizedBox(height: 14),
           for (var index = 0; index < Balance.mapCount; index++) ...[
             if (index > 0) const SizedBox(height: 10),
-            MenuButton(
-              label: AppStrings.mapName(index),
-              subtitle: adventure.isUnlocked(index)
-                  ? AppStrings.mapCaption(index + 1)
-                  : AppStrings.mapLockedHint(index),
-              isPrimary: _picked == index,
-              height: 72,
-              onPressed: adventure.isUnlocked(index)
-                  ? () => setState(() => _picked = index)
-                  : null,
+            Stack(
+              alignment: Alignment.centerRight,
+              children: [
+                MenuButton(
+                  label: AppStrings.mapName(index),
+                  subtitle: adventure.isUnlocked(index)
+                      ? AppStrings.mapCaption(index + 1)
+                      : AppStrings.mapLockedHint(index),
+                  isPrimary: _picked == index,
+                  height: 72,
+                  onPressed: adventure.isUnlocked(index)
+                      ? () => setState(() => _picked = index)
+                      : null,
+                ),
+                if (adventure.isUnlocked(index))
+                  Padding(
+                    padding: const EdgeInsets.only(right: 14),
+                    child: StarRow(mask: progress.starsMaskOf(index), size: 18),
+                  ),
+              ],
             ),
           ],
           const Spacer(),
