@@ -17,6 +17,9 @@ class SettingsNotifier extends Notifier<GameSettings> {
 
   void toggleVibration() => _save(state.copyWith(vibration: !state.vibration));
 
+  void toggleDamageNumbers() =>
+      _save(state.copyWith(damageNumbers: !state.damageNumbers));
+
   void _save(GameSettings next) {
     ref.read(settingsRepositoryProvider).save(next);
     state = next;

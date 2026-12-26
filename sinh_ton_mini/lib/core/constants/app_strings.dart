@@ -148,6 +148,7 @@ abstract final class AppStrings {
   static const rerollNote = 'Mỗi video đổi cả 4 thẻ một lần';
   static String rerollsWatched(int count) => 'Đã xem $count video ở lượt này';
   static String levelUp(int level) => 'LÊN CẤP $level';
+  static const levelUpBurst = 'LÊN CẤP!';
   static String picksLeft(int wave, int picks) =>
       'Hết đợt $wave · Còn $picks lượt chọn';
 
@@ -339,5 +340,6 @@ abstract final class AppStrings {
   static String music(bool on) => 'Nhạc: ${_onOff(on)}';
   static String sound(bool on) => 'Âm thanh: ${_onOff(on)}';
   static String vibration(bool on) => 'Rung: ${_onOff(on)}';
+  static String damageNumbers(bool on) => 'Số sát thương: ${_onOff(on)}';
   static String _onOff(bool on) => on ? 'Bật' : 'Tắt';
 }

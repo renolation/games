@@ -38,6 +38,11 @@ class SettingsScreen extends ConsumerWidget {
             label: AppStrings.vibration(settings.vibration),
             onPressed: notifier.toggleVibration,
           ),
+          const SizedBox(height: 20),
+          MenuButton(
+            label: AppStrings.damageNumbers(settings.damageNumbers),
+            onPressed: notifier.toggleDamageNumbers,
+          ),
           if (showPrivacy) ...[
             const SizedBox(height: 20),
             MenuButton(

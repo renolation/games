@@ -90,4 +90,70 @@ void main() {
     when(() => store.read(any())).thenReturn('oops');
     expect(StoredAdHistoryRepository(store).lastInterstitialRun, isNull);
   });
+
+  group('app open', () {
+    Future<void> resume({
+      bool onMenu = true,
+      Duration awayFor = const Duration(seconds: 30),
+    }) => coordinator.maybeShowAppOpen(onMenu: onMenu, awayFor: awayFor);
+
+    test('shows on the menu after a long enough absence', () async {
+      final shown = resume();
+      ads.close();
+      await shown;
+      expect(ads.appOpensShown, 1);
+    });
+
+    test('does not show during a match', () async {
+      await resume(onMenu: false);
+      expect(ads.appOpensShown, 0);
+    });
+
+    test('does not show after a short absence', () async {
+      await resume(awayFor: const Duration(seconds: 29));
+      expect(ads.appOpensShown, 0);
+    });
+
+    test('does not show when none is ready', () async {
+      ads = FakeAdService(ready: false);
+      coordinator = AdCoordinator(
+        service: ads,
+        history: history,
+        now: () => now,
+      );
+      await resume();
+      expect(ads.appOpensShown, 0);
+    });
+
+    test(
+      'shown app open blocks an interstitial within three minutes',
+      () async {
+        final opened = resume();
+        ads.close();
+        await opened;
+
+        now = now.add(const Duration(seconds: 59));
+        await leave(5);
+        expect(ads.interstitialsShown, 0);
+      },
+    );
+
+    test('an interstitial blocks an app open within three minutes', () async {
+      final shown = leave(5);
+      now = now.add(const Duration(seconds: 1));
+      ads.close();
+      await shown;
+      expect(ads.interstitialsShown, 1);
+
+      now = now.add(const Duration(minutes: 2));
+      await resume();
+      expect(ads.appOpensShown, 0);
+
+      now = now.add(const Duration(minutes: 1));
+      final opened = resume();
+      ads.close();
+      await opened;
+      expect(ads.appOpensShown, 1);
+    });
+  });
 }

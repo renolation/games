@@ -13,6 +13,7 @@ val testAdIds = mapOf(
     "banner" to "ca-app-pub-3940256099942544/6300978111",
     "interstitial" to "ca-app-pub-3940256099942544/1033173712",
     "rewarded" to "ca-app-pub-3940256099942544/5224354917",
+    "appOpen" to "ca-app-pub-3940256099942544/9257395921",
 )
 val realAdIds = Properties().apply {
     val file = rootProject.file("ad_ids.local.properties")

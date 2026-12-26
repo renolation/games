@@ -2,6 +2,7 @@ import 'package:flame/extensions.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sinh_ton_mini/features/gameplay/domain/balance.dart';
 import 'package:sinh_ton_mini/features/gameplay/domain/entities/run_state.dart';
+import 'package:sinh_ton_mini/features/gameplay/domain/rig/anim_spec.dart';
 import 'package:sinh_ton_mini/features/gameplay/presentation/game/components/boss.dart';
 import 'package:sinh_ton_mini/features/gameplay/presentation/game/components/slam_warning.dart';
 import 'package:sinh_ton_mini/features/gameplay/presentation/providers/run_notifier.dart';
@@ -33,15 +34,26 @@ void main() {
     run.game.boss!.hp = Balance.boss.hp;
   }
 
+  /// Trùm rơi xuống đáp rồi mới ra đòn và bị đánh; chờ qua pha rơi.
+  Future<void> landBoss(WidgetTester tester, TestRun run) => runGame(
+    tester,
+    run.game,
+    AnimSpec.bossDropTime + 0.1,
+    eachFrame: () => keepAlive(run),
+  );
+
   testWidgets('the boss appears with full hp only in the last wave', (
     tester,
   ) async {
     final first = await pumpSurvivalGame(tester);
     expect(first.game.boss, isNull);
-    final (:game, :state) = await enterBossWave(tester);
+    final run = await enterBossWave(tester);
+    final (:game, :state) = run;
     expect(game.boss!.hp, 4500);
     expect(state().bossHp, 4500);
     expect(state().secondsLeft, 60);
+    // Đang rơi thì chưa bị đánh; đáp xong mới trừ máu.
+    await landBoss(tester, run);
     game.hitEnemy(game.boss!, 100);
     expect(state().bossHp, 4400);
   });
@@ -79,7 +91,13 @@ void main() {
   ) async {
     final run = await enterBossWave(tester);
     final fire = run.game.bossFire;
-    await runGame(tester, run.game, 2.9, eachFrame: () => keepAlive(run));
+    // Nhịp bắn tính từ lúc đáp, nên cộng thêm thời gian rơi.
+    await runGame(
+      tester,
+      run.game,
+      AnimSpec.bossDropTime + 2.9,
+      eachFrame: () => keepAlive(run),
+    );
     expect(fire.projectiles, isEmpty);
     await runGame(tester, run.game, 0.2, eachFrame: () => keepAlive(run));
     expect(fire.projectiles, hasLength(8));
@@ -102,7 +120,12 @@ void main() {
   ) async {
     final run = await enterBossWave(tester);
     final game = run.game;
-    await runGame(tester, game, 6.1, eachFrame: () => keepAlive(run));
+    await runGame(
+      tester,
+      game,
+      AnimSpec.bossDropTime + 6.1,
+      eachFrame: () => keepAlive(run),
+    );
     expect(game.world.children.query<SlamWarning>(), hasLength(1));
     final target = game.player.position.clone();
     game.player.position.add(Vector2(400, 0));
@@ -147,7 +170,12 @@ void main() {
   ) async {
     final run = await enterBossWave(tester);
     final (:game, :state) = run;
-    await runGame(tester, game, 6.5, eachFrame: () => keepAlive(run));
+    await runGame(
+      tester,
+      game,
+      AnimSpec.bossDropTime + 6.5,
+      eachFrame: () => keepAlive(run),
+    );
     expect(game.world.children.query<SlamWarning>(), hasLength(1));
     game.ref.read(runProvider.notifier)
       ..die()
@@ -164,10 +192,13 @@ void main() {
   });
 
   testWidgets('the boss is neither knocked back nor slowed', (tester) async {
-    final (:game, state: _) = await enterBossWave(
+    final run = await enterBossWave(
       tester,
       stored: const {'progress.total_xp': 1000000, 'progress.skin': 7},
     );
+    final game = run.game;
+    // Trùm chỉ đi lại sau khi đã đáp đất.
+    await landBoss(tester, run);
     final boss = game.boss!;
     final from = boss.position.clone();
     boss.knockBack(game.player.position);

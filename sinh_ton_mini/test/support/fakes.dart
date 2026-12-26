@@ -13,13 +13,18 @@ import 'package:sinh_ton_mini/features/ads/domain/entities/ad_status.dart';
 import 'package:sinh_ton_mini/features/ads/domain/services/ad_service.dart';
 import 'package:sinh_ton_mini/features/gameplay/domain/balance.dart';
 import 'package:sinh_ton_mini/features/gameplay/domain/entities/enemy_type.dart';
+import 'package:sinh_ton_mini/features/gameplay/domain/rig/rig_def.dart';
 import 'package:sinh_ton_mini/features/progression/domain/entities/skin.dart';
 import 'package:sinh_ton_mini/features/settings/settings_di.dart';
 
 /// Quảng cáo giả: đang hiện cho tới khi test gọi [earn] hoặc [close].
 class FakeAdService implements AdService {
   FakeAdService({bool ready = true})
-    : _status = AdStatus(canRequestAds: ready, rewardedReady: ready);
+    : _status = AdStatus(
+        canRequestAds: ready,
+        rewardedReady: ready,
+        appOpenReady: ready,
+      );
 
   final _changes = StreamController<AdStatus>.broadcast(sync: true);
   AdStatus _status;
@@ -27,6 +32,7 @@ class FakeAdService implements AdService {
   void Function()? _onEarned;
   int rewardedShown = 0;
   int interstitialsShown = 0;
+  int appOpensShown = 0;
 
   @override
   AdStatus get status => _status;
@@ -53,6 +59,13 @@ class FakeAdService implements AdService {
   Future<bool> showInterstitial() {
     if (!status.canRequestAds) return Future.value(false);
     interstitialsShown++;
+    return _show();
+  }
+
+  @override
+  Future<bool> showAppOpen() {
+    if (!status.appOpenReady) return Future.value(false);
+    appOpensShown++;
     return _show();
   }
 
@@ -103,6 +116,24 @@ Future<void> preloadGameImages() async {
     ...Balance.bossAssets,
     ...Balance.groundAssets,
   ]);
+  // Nạp sẵn rig và các lớp của từng nhân vật để onLoad không phải đọc đĩa.
+  Flame.assets.prefix = '';
+  for (final skin in Skin.values) {
+    final rig = RigDef.fromJson(await Flame.assets.readJson(skin.rigJson));
+    await Flame.images.loadAll([
+      for (final layer in rig.layers) '${skin.rigDir}${layer.image}',
+    ]);
+  }
+  // Rig của muỗi (các lớp cánh) cho ba trạng thái.
+  final batRig = RigDef.fromJson(
+    await Flame.assets.readJson('assets/enemies/rig/bat_idle/rig.json'),
+  );
+  for (final state in const ['idle', 'shoot', 'hurt']) {
+    await Flame.images.loadAll([
+      for (final layer in batRig.layers)
+        'assets/enemies/rig/bat_$state/${layer.image}',
+    ]);
+  }
 }
 
 List<Override> testOverrides({
