@@ -49,7 +49,7 @@ void main() {
 
     test('chỉ số không liên quan thì không đổi tiến độ', () {
       var quests = withTypes([DailyQuestType.slayer]);
-      quests = quests.advance({QuestMetric.gems: 999});
+      quests = quests.advance({QuestMetric.runsWon: 999});
       expect(quests.quests.first.progress, 0);
     });
   });

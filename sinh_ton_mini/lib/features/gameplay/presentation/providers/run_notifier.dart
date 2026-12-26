@@ -4,6 +4,10 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/core_di.dart';
+import '../../../dailies/dailies_di.dart';
+import '../../../dailies/domain/daily_quests.dart';
+import '../../../dailies/domain/day_stamp.dart';
+import '../../../dailies/domain/repositories/dailies_repository.dart';
 import '../../../progression/domain/repositories/progress_repository.dart';
 import '../../../progression/progression_di.dart';
 import '../../domain/balance.dart';
@@ -29,12 +33,16 @@ class RunNotifier extends Notifier<RunState> {
   late Random _random;
   late ProgressRepository _progress;
   late CheckpointRepository _checkpoint;
+  late DailiesRepository _dailies;
+  late DateTime Function() _clock;
 
   @override
   RunState build() {
     _random = ref.watch(randomProvider);
     _progress = ref.watch(progressRepositoryProvider);
     _checkpoint = ref.watch(checkpointRepositoryProvider);
+    _dailies = ref.watch(dailiesRepositoryProvider);
+    _clock = ref.watch(clockProvider);
     // Người chơi bấm "Tiếp tục màn N" và vẫn còn ván dở: dựng lại từ đó.
     final saved = _checkpoint.current;
     if (ref.read(resumeRequestProvider) && saved != null) {
@@ -309,6 +317,7 @@ class RunNotifier extends Notifier<RunState> {
     );
     if (won) progress = progress.clearedMap(state.mapIndex);
     _progress.save(progress);
+    _recordDailyQuests(won: won);
     // Ván đã kết thúc (thắng, thua, hết giờ hay bỏ ván): xoá ván dở. Chết không
     // hồi sinh thì lần sau chơi lại từ màn 1 của bản đồ.
     _checkpoint.clear();
@@ -316,6 +325,24 @@ class RunNotifier extends Notifier<RunState> {
       phase: RunPhase.finished,
       ending: ending,
       unlockedNewMap: won && progress.unlockedMaps > before.unlockedMaps,
+    );
+  }
+
+  /// Cộng kết quả ván vào nhiệm vụ hằng ngày. Đợt/màn và điểm lấy giá trị cao
+  /// nhất của một ván; số quái và số ván cộng dồn trong ngày.
+  void _recordDailyQuests({required bool won}) {
+    _dailies.save(
+      _dailies.current.recordRun(
+        {
+          QuestMetric.kills: state.kills,
+          QuestMetric.score: state.score,
+          QuestMetric.waveReached: state.wave,
+          QuestMetric.runsPlayed: 1,
+          if (won) QuestMetric.runsWon: 1,
+        },
+        today: epochDay(_clock()),
+        random: _random,
+      ),
     );
   }
 

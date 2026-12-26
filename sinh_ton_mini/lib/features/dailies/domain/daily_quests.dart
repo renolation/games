@@ -7,9 +7,6 @@ enum QuestMetric {
   /// Số quái hạ được.
   kills,
 
-  /// Số ngọc nhặt trong ván.
-  gems,
-
   /// Số ván đã chơi (mỗi ván tính 1).
   runsPlayed,
 
@@ -38,12 +35,6 @@ enum DailyQuestType {
     metric: QuestMetric.kills,
     aggregate: QuestAggregate.sum,
     target: 150,
-    reward: 40,
-  ),
-  collector(
-    metric: QuestMetric.gems,
-    aggregate: QuestAggregate.sum,
-    target: 250,
     reward: 40,
   ),
   grinder(
