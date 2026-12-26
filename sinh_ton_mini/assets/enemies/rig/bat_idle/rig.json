@@ -1,0 +1,50 @@
+{
+ "viewBox": [
+  -100,
+  -105,
+  200,
+  210
+ ],
+ "layers": [
+  {
+   "image": "0_wingL.png",
+   "joints": [
+    {
+     "joint": "wingL",
+     "m": [
+      0.95,
+      0,
+      0,
+      0.95,
+      -20.9,
+      -3.8
+     ]
+    }
+   ]
+  },
+  {
+   "image": "1_base.png",
+   "joints": []
+  },
+  {
+   "image": "2_wingR.png",
+   "joints": [
+    {
+     "joint": "wingR",
+     "m": [
+      0.95,
+      0,
+      0,
+      0.95,
+      20.9,
+      -3.8
+     ]
+    }
+   ]
+  },
+  {
+   "image": "3_base.png",
+   "joints": []
+  }
+ ]
+}

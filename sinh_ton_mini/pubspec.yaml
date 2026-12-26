@@ -67,7 +67,20 @@ flutter:
   assets:
     - assets/audio/
     - assets/enemies/
+    - assets/enemies/rig/bat_idle/
+    - assets/enemies/rig/bat_shoot/
+    - assets/enemies/rig/bat_hurt/
     - assets/skins/
+    - assets/skins/rig/chicken/
+    - assets/skins/rig/ninja_cat/
+    - assets/skins/rig/robot/
+    - assets/skins/rig/witch/
+    - assets/skins/rig/astronaut/
+    - assets/skins/rig/fire_fox/
+    - assets/skins/rig/penguin/
+    - assets/skins/rig/toxic_frog/
+    - assets/skins/rig/knight/
+    - assets/skins/rig/thunder_bunny/
     - assets/bosses/
     - assets/maps/
 
