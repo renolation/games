@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../core/analytics/analytics.dart';
 import '../core/constants/app_routes.dart';
 import '../core/constants/app_strings.dart';
 import '../features/library/library_di.dart';
@@ -28,6 +29,7 @@ class _MusicAppState extends ConsumerState<MusicApp> {
 
   final _messenger = GlobalKey<ScaffoldMessengerState>();
   StreamSubscription<PlaybackNotice>? _notices;
+  final _observers = Analytics.screenObservers();
   late final AppLifecycleListener _lifecycle;
 
   @override
@@ -88,6 +90,7 @@ class _MusicAppState extends ConsumerState<MusicApp> {
         AppThemeMode.system => ThemeMode.system,
       },
       initialRoute: AppRoutes.shell,
+      navigatorObservers: _observers,
       onGenerateRoute: onGenerateRootRoute,
     );
   }

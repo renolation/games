@@ -1,7 +1,7 @@
 name: cloud_music
 description: "Music player for Navidrome and Subsonic servers."
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
-version: 1.1.1+9
+version: 1.1.2+10
 
 environment:
   sdk: ^3.14.0
@@ -23,6 +23,7 @@ dependencies:
   http: ^1.7.0
   crypto: ^3.0.8
   path_provider: ^2.1.7
+  posthog_flutter: ^6.7.0
 dev_dependencies:
   flutter_test:
     sdk: flutter

@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../core/analytics/analytics.dart';
 import '../core/constants/app_strings.dart';
 import '../core/theme/app_colors.dart';
 import '../features/playback/presentation/widgets/mini_player.dart';
@@ -21,6 +22,19 @@ class Shell extends ConsumerStatefulWidget {
 class _ShellState extends ConsumerState<Shell> {
   /// Tab chưa mở lần nào thì chưa dựng.
   final _opened = {AppTab.library};
+  final _observers = {
+    for (final tab in AppTab.values) tab: Analytics.screenObservers(),
+  };
+
+  @override
+  void initState() {
+    super.initState();
+    ref.listenManual(
+      tabProvider,
+      (_, tab) => Analytics.openedTab(tab.name),
+      fireImmediately: true,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -51,6 +65,7 @@ class _ShellState extends ConsumerState<Shell> {
                   HeroControllerScope.none(
                     child: Navigator(
                       key: notifier.navigators[item],
+                      observers: _observers[item]!,
                       onGenerateRoute: (settings) =>
                           onGenerateTabRoute(item, settings),
                     ),

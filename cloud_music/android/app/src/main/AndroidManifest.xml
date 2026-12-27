@@ -20,7 +20,7 @@
         android:label="Renolation Music"
         android:allowBackup="false"
         android:usesCleartextTraffic="true"
-        android:name="${applicationName}"
+        android:name=".MusicApplication"
         android:icon="@mipmap/ic_launcher">
         <activity
             android:name=".MainActivity"
@@ -99,6 +99,10 @@
         <receiver
             android:name=".WidgetButtonReceiver"
             android:exported="false"/>
+        <!-- Dart khởi động PostHog, xem lib/core/analytics/analytics.dart. -->
+        <meta-data
+            android:name="com.posthog.posthog.AUTO_INIT"
+            android:value="false" />
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
         <meta-data

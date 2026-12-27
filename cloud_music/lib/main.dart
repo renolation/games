@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'app/app.dart';
 import 'app/bootstrap.dart';
+import 'core/analytics/analytics.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -14,6 +15,7 @@ Future<void> main() async {
   unawaited(
     SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]),
   );
+  unawaited(Analytics.start());
   final container = await bootstrap();
   runApp(
     UncontrolledProviderScope(container: container, child: const MusicApp()),

@@ -75,6 +75,11 @@ kotlin {
     }
 }
 
+dependencies {
+    // Chỉ để biên dịch lớp Application; bản dùng lúc chạy do posthog_flutter chọn.
+    compileOnly("com.posthog:posthog-android:4.4.0")
+}
+
 flutter {
     source = "../.."
 }

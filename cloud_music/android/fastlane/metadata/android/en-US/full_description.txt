@@ -32,7 +32,8 @@ PLAYLISTS
 
 PRIVACY
 • The app reads the music on your phone only to list and play it. It does not change your files or send them anywhere.
-• The app talks only to the servers you add. There is no extra account to create.
+• Your music, library and searches are never sent to us. The app sends anonymous usage statistics, such as which screens are opened.
+• There is no extra account to create.
 • Your sign-in is stored only on your phone.
 • Play counts stay on your phone, unless you choose to send them to your server. If you mark a song from your server as a favourite, the app tells that server.
 • You are warned before you connect to an address that is not encrypted.

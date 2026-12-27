@@ -349,7 +349,7 @@ abstract final class AppStrings {
   static const storage = 'Storage';
   static const about = 'About';
   static const privacy = 'Privacy';
-  static const privacyBody = 'What stays on your phone';
+  static const privacyBody = 'What stays on your phone and what is sent';
   static const licenses = 'Open source licenses';
   static const privacyText =
       'This app has no account and no server of its own.\n\n'
@@ -367,8 +367,13 @@ abstract final class AppStrings {
       'If you turn on "Find missing lyrics on LRCLIB", the app sends the '
       'title, artist, album and length of a song to lrclib.net when you open '
       'its lyrics. This is off until you turn it on.\n\n'
-      'Apart from that, the app talks only to the music servers you add. '
-      'Your music, your library and your searches are never sent to us.\n\n'
+      'The app sends anonymous usage statistics to PostHog, an analytics '
+      'service: when you open and leave the app, which of its screens you '
+      'open, the app version, your phone model, Android version, language, '
+      'time zone and mobile network, and a random ID made for this app. '
+      'Your music, your library, your searches and your servers are never '
+      'part of it.\n\n'
+      'Apart from that, the app talks only to the music servers you add.\n\n'
       'Removing a server also deletes its library, downloads and sign-in from '
       'this phone.';
 

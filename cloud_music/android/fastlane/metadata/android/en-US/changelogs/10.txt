@@ -1,0 +1,1 @@
+- Anonymous usage statistics help us improve the app. No song, album or server details are sent. See Privacy in Settings.
