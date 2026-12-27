@@ -27,6 +27,7 @@ Quy ước kiến trúc và code (Flame, Riverpod, Clean Architecture) nằm ở
 | Engine | `flame: ^1.38.2` (không dùng bản 2.0.0-dev) |
 | Âm thanh | `flame_audio` |
 | Quảng cáo | `google_mobile_ads: ^9.3.0` |
+| Thống kê ẩn danh | `posthog_flutter: ^6.7.0`, thuộc tính `app` = `survival`, xem `core/analytics` |
 | Lưu dữ liệu | `shared_preferences` |
 | State, DI | `flutter_riverpod: ^3.5.0`, `flame_riverpod: ^5.5.5` |
 

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../core/analytics/analytics.dart';
 import '../core/constants/app_routes.dart';
 import '../core/constants/app_strings.dart';
 import '../core/core_di.dart';
@@ -21,6 +22,7 @@ class SurvivalApp extends ConsumerStatefulWidget {
 }
 
 class _SurvivalAppState extends ConsumerState<SurvivalApp> {
+  final _observers = Analytics.screenObservers();
   late final AppLifecycleListener _lifecycle;
 
   /// Lúc rời app gần nhất, để đo thời gian ở ngoài khi quay lại. Null khi vừa mở
@@ -89,6 +91,7 @@ class _SurvivalAppState extends ConsumerState<SurvivalApp> {
       debugShowCheckedModeBanner: false,
       theme: buildAppTheme(),
       initialRoute: AppRoutes.home,
+      navigatorObservers: _observers,
       onGenerateRoute: onGenerateRoute,
     );
   }
