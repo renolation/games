@@ -1,0 +1,1 @@
+Convert whole batches of HEIC, TIFF, WebP and PSD photos to JPG, PNG and more.

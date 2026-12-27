@@ -1,0 +1,36 @@
+Chọn vài ảnh hay vài trăm ảnh, chọn định dạng rồi đổi cả loạt trong một lần. Mọi việc diễn ra ngay trên điện thoại, ảnh của bạn không bị tải lên đâu cả.
+
+Photo Converter hữu ích khi trang web, máy in hoặc máy tính cũ không mở được ảnh HEIC, hoặc khi bạn có cả thư mục TIFF, PSD cần đổi thành JPG thông thường.
+
+Ứng dụng hiện có giao diện tiếng Anh.
+
+CHỌN ẢNH THEO CÁCH BẠN MUỐN
+• Xem thư viện và lọc theo một định dạng, ví dụ HEIC
+• Đổi cả một thư mục
+• Chọn từng file, hoặc dùng bộ chọn ảnh của Android mà không cần cấp quyền xem thư viện
+
+ĐỌC ĐƯỢC
+JPG, PNG, WebP, HEIC và HEIF (trên máy có hỗ trợ), AVIF (Android 12 trở lên), TIFF, GIF, BMP, ICO, TGA, PSD, PNM và EXR. Không hỗ trợ file RAW của máy ảnh.
+
+LƯU THÀNH
+JPG, PNG, WebP, HEIC, TIFF, GIF, BMP, ICO và TGA. Lưu HEIC tùy vào điện thoại, máy không hỗ trợ thì ứng dụng ẩn lựa chọn này.
+
+BỐN MỨC CHẤT LƯỢNG
+• Ultra: gần ảnh gốc nhất, file lớn hơn
+• High: hợp với phần lớn ảnh
+• Medium và Small: file nhỏ hơn để chia sẻ
+
+GIỮ LẠI THÔNG TIN QUAN TRỌNG
+• Giữ ngày chụp và vị trí khi lưu thành JPG, PNG, WebP, HEIC hoặc TIFF
+• Giữ tên file khi Android cho ứng dụng biết tên. Tên và vị trí có thể cần quyền xem ảnh.
+• Ảnh gốc không bị sửa. Đổi xong, bạn có thể đưa ảnh gốc vào thùng rác, Android sẽ hỏi lại trước khi làm (Android 11 trở lên).
+
+LÀM ĐƯỢC LÔ LỚN
+• Tiếp tục đổi khi bạn chuyển sang ứng dụng khác
+• Dừng lúc nào cũng được, ảnh đã đổi xong vẫn còn
+• Có file hỏng thì các ảnh khác vẫn đổi bình thường, và bạn biết file nào bị lỗi
+
+CÁCH TÍNH ĐIỂM
+Lô tối đa 5 ảnh không tốn điểm. Với lô lớn hơn, mỗi ảnh đổi xong dùng 1 điểm. Bạn có sẵn 10 điểm, và nhận thêm 1 điểm mỗi lần tự chọn xem một quảng cáo.
+
+Ứng dụng có quảng cáo. Đổi ảnh không cần mạng, chỉ cần mạng cho quảng cáo và Google Play. Không cần tài khoản.

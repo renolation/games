@@ -1,0 +1,35 @@
+name: photo_converter
+description: "Batch photo format converter that runs entirely on the phone."
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.14.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_riverpod: ^3.5.0
+  google_mobile_ads: ^9.3.0
+  image: ^4.12.0
+  in_app_purchase: ^3.3.2
+  material_ui: ^1.1.0
+  shared_preferences: ^2.5.6
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  # Only this project: CocoaPods is not needed to look at the screens on an
+  # iPhone simulator.
+  config:
+    enable-swift-package-manager: true
+  uses-material-design: true
+  assets:
+    - assets/fonts/OFL.txt
+  fonts:
+    - family: Archivo
+      fonts:
+        - asset: assets/fonts/Archivo.ttf

@@ -1,0 +1,1 @@
+First test version. Converts photos in batches between HEIC, JPG, PNG, WebP and more, on your phone. The ads are test ads.

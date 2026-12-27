@@ -1,0 +1,34 @@
+Pick a few photos or a few hundred, choose a format, and convert the whole batch in one go. All the work happens on your phone, so your photos are not uploaded anywhere.
+
+Photo Converter helps when a website, a printer or an older computer won't open your HEIC photos, or when a folder of TIFF or PSD files needs to become ordinary JPGs.
+
+CHOOSE PHOTOS YOUR WAY
+• Browse your library and show only one format, such as HEIC
+• Convert a whole folder
+• Pick single files, or use the Android photo picker without giving access to your library
+
+OPENS
+JPG, PNG, WebP, HEIC and HEIF (on phones that support them), AVIF (Android 12 and later), TIFF, GIF, BMP, ICO, TGA, PSD, PNM and EXR. RAW camera files are not supported.
+
+SAVES AS
+JPG, PNG, WebP, HEIC, TIFF, GIF, BMP, ICO and TGA. Saving as HEIC depends on your phone, and the app hides it when the phone can't do it.
+
+FOUR QUALITY LEVELS
+• Ultra: stays closest to the original, with larger files
+• High: a good choice for most photos
+• Medium and Small: smaller files for sharing
+
+KEEPS WHAT MATTERS
+• Dates and locations are kept when you save as JPG, PNG, WebP, HEIC or TIFF
+• File names are kept when Android shares them with the app. Location and names may need photo access.
+• Your originals are never edited. You can move them to the trash after converting, and Android asks you to confirm first (Android 11 and later).
+
+MADE FOR BIG BATCHES
+• Keeps converting while you use other apps
+• Stop at any time and keep the photos already done
+• If a file is damaged, the rest still convert and you see which one failed
+
+HOW POINTS WORK
+Batches of up to 5 photos don't use points. In larger batches, each converted photo uses 1 point. You start with 10 points, and you can earn 1 more each time you choose to watch an ad.
+
+The app contains ads. Converting works offline, and an internet connection is only needed for ads and Google Play. No account needed.

@@ -1,0 +1,1 @@
+Đổi cả loạt ảnh HEIC, TIFF, WebP, PSD sang JPG, PNG và định dạng khác.
