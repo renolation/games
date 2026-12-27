@@ -82,6 +82,8 @@ flutter {
 }
 
 dependencies {
+    // Only to compile the Application class; posthog_flutter picks the version that runs.
+    compileOnly("com.posthog:posthog-android:4.4.0")
     implementation("androidx.exifinterface:exifinterface:1.4.2")
     implementation("androidx.heifwriter:heifwriter:1.2.0")
 }

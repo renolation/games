@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../core/analytics/analytics.dart';
 import '../core/app_routes.dart';
 import '../core/app_strings.dart';
 import '../features/conversion/domain/entities/source_photo.dart';
@@ -25,6 +26,7 @@ class PhotoConverterApp extends StatelessWidget {
     debugShowCheckedModeBanner: false,
     theme: buildAppTheme(),
     builder: builder,
+    navigatorObservers: Analytics.screenObservers(),
     onGenerateRoute: buildRoute,
   );
 }

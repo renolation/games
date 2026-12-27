@@ -100,7 +100,7 @@ Ba đường vào, đường nào cũng đổi được ảnh:
 - Chỉ xin quyền sau khi người dùng bấm `Choose photos` và đọc màn `Access`. Không xin lúc mở app.
 - Android 14 trở lên cho phép chỉ cấp một số ảnh: hiện các ảnh đó và nút để chọn thêm.
 - Không chọn được gốc bộ nhớ và thư mục `Download` qua hộp chọn thư mục (Android 11 trở lên). Với file ở đó thì mở hộp chọn từng file.
-- Chữ nói về riêng tư là `Your photos are not uploaded`. Không viết "không thu thập dữ liệu", vì AdMob có thu thập.
+- Chữ nói về riêng tư là `Your photos are not uploaded`. Không viết "không thu thập dữ liệu", vì AdMob và PostHog có thu thập.
 
 ## 5. Luật đổi ảnh
 
@@ -172,6 +172,7 @@ Viết bằng Dart thuần trong `domain`, có unit test.
 | TIFF, PSD, TGA, ICO, BMP, GIF | `image ^4.12.0` (MIT) | Đã duyệt 25/12/2026 |
 | Ghi HEIC | `androidx.heifwriter` | Đã duyệt 25/12/2026 |
 | Đọc và ghi EXIF | `androidx.exifinterface` | Đã duyệt 25/12/2026 |
+| Thống kê ẩn danh | `posthog_flutter ^6.7.0` | Chủ dự án yêu cầu 27/12/2026; `app` = `converter`, xem `core/analytics` |
 | Mua trọn đời và gói tháng, năm | `in_app_purchase` | Đã duyệt 25/12/2026 |
 
 Build bản release cần Java 21 trở lên, đã đặt Java 25 trong `android/gradle/gradle-daemon-jvm.properties`: bước lint của AGP 9.3.1 hỏng với Java 17.

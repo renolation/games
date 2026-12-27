@@ -62,7 +62,7 @@ Thư viện trong app (lọc theo định dạng, chọn tất cả), cả một
 - **Google Mobile Ads** (`google_mobile_ads` 9.3.0): có gửi dữ liệu cho Google, gồm mã quảng cáo. Chỉ có quảng cáo có thưởng, tải khi mở màn Limit. Hiện dùng ID thử nghiệm.
 - **Google Play Billing** (`in_app_purchase`): hỏi giá, mua, khôi phục. Chưa có sản phẩm nên màn mua gói chưa có giá.
 - **Hỏi đồng ý (UMP): đã có trong code**, chạy trước lần tải quảng cáo đầu; Options hiện `Ad privacy choices` khi luật yêu cầu. Chưa thử được với hộp hỏi thật, vì cần tin nhắn đồng ý tạo trong AdMob và ID thật.
-- Không có Firebase, phân tích sử dụng hay báo lỗi tự động do app thêm vào.
+- **PostHog** (`posthog_flutter`, từ bản 1.0.1 (2)): gửi thống kê ẩn danh gồm mở app, rời app, tên màn hình, đời máy, phiên bản, mã ngẫu nhiên của app. Không gửi ảnh, tên file hay thư mục. Không có Firebase hay báo lỗi tự động.
 - Mẫu Data safety phải khai theo tài liệu của Google cho hai SDK trên. **Không viết "không thu thập dữ liệu".** Câu dùng được: `Your photos are not uploaded`.
 
 ## Point và quảng cáo (`limit_config.dart`)

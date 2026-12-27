@@ -14,7 +14,7 @@
     <uses-permission android:name="android.permission.WAKE_LOCK"/>
     <application
         android:label="Photo Converter"
-        android:name="${applicationName}"
+        android:name=".ConverterApplication"
         android:icon="@mipmap/ic_launcher">
         <activity
             android:name=".MainActivity"
@@ -49,6 +49,10 @@
             android:name=".ConversionService"
             android:exported="false"
             android:foregroundServiceType="mediaProcessing|dataSync"/>
+        <!-- Dart starts PostHog, see lib/core/analytics/analytics.dart. -->
+        <meta-data
+            android:name="com.posthog.posthog.AUTO_INIT"
+            android:value="false" />
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
         <meta-data

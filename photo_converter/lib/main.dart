@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app/app.dart';
+import 'core/analytics/analytics.dart';
 import 'core/platform/platform_providers.dart';
 import 'dev/sample_app.dart';
 import 'features/conversion/conversion_di.dart';
@@ -31,6 +32,7 @@ Future<void> main() async {
     runApp(SampleApp(preferences));
     return;
   }
+  unawaited(Analytics.start());
   final container = ProviderContainer(
     overrides: [preferencesProvider.overrideWithValue(preferences)],
   );
