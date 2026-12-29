@@ -630,5 +630,94 @@
     ]
    ]
   }
+ },
+ "welfare": {
+  "signDays": 30,
+  "signRewards": [
+   {
+    "exp": 1000
+   },
+   {
+    "breakthroughPill": 2
+   },
+   {
+    "recruitOrder": 1
+   },
+   {
+    "jade": 30
+   },
+   {
+    "gold": 2000
+   }
+  ],
+  "signBonusEvery": 10,
+  "signBonus": {
+   "recruitOrder": 5,
+   "jade": 200
+  },
+  "login": [
+   {
+    "recruitOrder": 5
+   },
+   {
+    "heroes": [
+     "cam_ninh"
+    ]
+   },
+   {
+    "breakthroughPill": 10
+   },
+   {
+    "gold": 20000
+   },
+   {
+    "recruitOrder": 10
+   },
+   {
+    "jade": 300
+   },
+   {
+    "gear": [
+     "weapon_7"
+    ]
+   },
+   {
+    "heroes": [
+     "chu_du"
+    ]
+   }
+  ],
+  "online": [
+   {
+    "minutes": 5,
+    "reward": {
+     "gold": 2000
+    }
+   },
+   {
+    "minutes": 10,
+    "reward": {
+     "breakthroughPill": 5
+    }
+   },
+   {
+    "minutes": 20,
+    "reward": {
+     "recruitOrder": 1
+    }
+   },
+   {
+    "minutes": 40,
+    "reward": {
+     "jade": 60
+    }
+   },
+   {
+    "minutes": 60,
+    "reward": {
+     "gearChest": 1
+    }
+   }
+  ]
  }
 }

@@ -9,6 +9,7 @@ import '../core/core_di.dart';
 import '../core/widgets/game_stage.dart';
 import '../core/widgets/route_watcher.dart';
 import '../features/tutorial/presentation/tutorial_layer.dart';
+import '../features/welfare/welfare_di.dart';
 import 'app_router.dart';
 import 'app_theme.dart';
 import 'day_change.dart';
@@ -28,15 +29,22 @@ class _TamQuocAppState extends ConsumerState<TamQuocApp> {
     super.initState();
     // Hệ điều hành có thể tắt app bất cứ lúc nào sau khi app bị ẩn.
     _lifecycle = AppLifecycleListener(
-      onHide: () => unawaited(ref.read(keyValueStoreProvider).flush()),
+      onHide: () {
+        ref.read(onlineSessionProvider.notifier).stop();
+        unawaited(ref.read(keyValueStoreProvider).flush());
+      },
       // Hẹn giờ không chạy khi app ngủ, nên mở lại thì xem đã sang ngày chưa.
-      onShow: () => ref.invalidate(todayProvider),
+      onShow: () {
+        ref.invalidate(todayProvider);
+        ref.read(onlineSessionProvider.notifier).start();
+      },
     );
     // Chờ màn đầu tiên hiện ra rồi mới tải, để mở app không bị chậm.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       unawaited(ref.read(gameAudioProvider).load());
       ref.read(dayChangeProvider)();
+      ref.read(onlineSessionProvider.notifier).start();
     });
   }
 

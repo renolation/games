@@ -30,6 +30,9 @@ import '../features/recruit/recruit_di.dart';
 import '../features/story/presentation/opening_screen.dart';
 import '../features/story/presentation/prologue_screen.dart';
 import '../features/tower/presentation/tower_screen.dart';
+import '../features/welfare/presentation/login_screen.dart';
+import '../features/welfare/presentation/online_screen.dart';
+import '../features/welfare/presentation/welfare_screen.dart';
 import 'fade_route.dart';
 import 'home_screen.dart';
 
@@ -54,6 +57,9 @@ Route<void> onGenerateRoute(RouteSettings settings) {
     (AppRoutes.arena, _) => const ArenaScreen(),
     (AppRoutes.mail, _) => const MailScreen(),
     (AppRoutes.quests, _) => const QuestsScreen(),
+    (AppRoutes.welfare, _) => const WelfareScreen(),
+    (AppRoutes.login, _) => const LoginScreen(),
+    (AppRoutes.online, _) => const OnlineScreen(),
     (AppRoutes.building, final Building building) => BuildingScreen(building),
     (AppRoutes.forge, _) => const ForgeScreen(),
     (AppRoutes.shop, _) => const ShopScreen(),

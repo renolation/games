@@ -41,6 +41,8 @@ import '../features/tower/data/tower_codecs.dart';
 import '../features/tower/tower_di.dart' hide towerSlice;
 import '../features/tutorial/data/tutorial_codecs.dart' hide tutorialSlice;
 import '../features/tutorial/tutorial_di.dart';
+import '../features/welfare/data/welfare_codecs.dart';
+import '../features/welfare/welfare_di.dart';
 
 /// Nạp mọi dữ liệu cố định trước khi vẽ màn đầu tiên, để cả game đọc đồng bộ.
 /// Dữ liệu này đi kèm app nên lỗi ở đây là lỗi bản dựng.
@@ -92,6 +94,7 @@ Future<List<Override>> loadGame(
     towerRulesProvider.overrideWithValue(parseTowerRules(town)),
     arenaRulesProvider.overrideWithValue(parseArenaRules(town)),
     questBookProvider.overrideWithValue(parseQuestBook(town)),
+    welfareRulesProvider.overrideWithValue(parseWelfareRules(town)),
     campRulesProvider.overrideWithValue(parseCampRules(town)),
     shopStockProvider.overrideWithValue(parseShopStock(town)),
     // Nối các feature không được biết tới nhau.

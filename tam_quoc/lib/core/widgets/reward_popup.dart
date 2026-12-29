@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../audio/game_audio.dart';
 import '../constants/app_strings.dart';
 import '../core_di.dart';
+import 'coach_target.dart';
 import 'game_button.dart';
 import 'game_popup.dart';
 import 'item_tile.dart';
@@ -34,7 +35,14 @@ Future<void> showRewards(
       ],
     ),
     actions: (context) => [
-      GameButton(button, width: 180, onPressed: () => Navigator.pop(context)),
+      CoachTarget(
+        'rewards.done',
+        child: GameButton(
+          button,
+          width: 180,
+          onPressed: () => Navigator.pop(context),
+        ),
+      ),
     ],
   );
 }

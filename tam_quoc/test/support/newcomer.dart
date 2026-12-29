@@ -74,6 +74,7 @@ class Newcomer {
         await wait(8);
         continue;
       }
+      final back = find.bySemanticsLabel(AppStrings.back).hitTestable();
       final next = [
         AppStrings.claim,
         AppStrings.keep,
@@ -81,14 +82,19 @@ class Newcomer {
         AppStrings.done,
         AppStrings.battleSkip,
         AppStrings.battleLeave,
-        AppStrings.challengeButton,
+        AppStrings.leaveTower,
+        AppStrings.leaveArena,
+        if (back.evaluate().isEmpty) AppStrings.challengeButton,
         // Trên bản đồ thì đợi xem có mục mới không rồi mới đánh trống.
-        if (idle > 4) AppStrings.challenge,
+        if (idle > 4 && back.evaluate().isEmpty) AppStrings.challenge,
         if (idle > 8) AppStrings.tabCampaign,
       ].map(find.text).where((f) => f.hitTestable().evaluate().isNotEmpty);
       if (next.isNotEmpty) {
         idle = 0;
         await tester.tap(next.first.hitTestable().last);
+      } else if (idle > 8 && back.evaluate().isNotEmpty) {
+        idle = 0;
+        await tester.tap(back.last);
       } else if (idle++ > 25) {
         fail('Kẹt sau $spots: $visibleTexts');
       }

@@ -122,6 +122,8 @@ class _TutorialLayerState extends ConsumerState<TutorialLayer>
   }
 
   Future<void> _begin(TutorialSection section) async {
+    final done = ref.read(tutorialProvider.notifier).finishIfDone(section);
+    if (done != null) return _handle(done);
     _isBusy = true;
     final navigator = ref.read(navigatorKeyProvider).currentState!;
     if (section.feature case final feature?) {
@@ -183,6 +185,7 @@ class _TutorialLayerState extends ConsumerState<TutorialLayer>
   /// làm lại từ đầu mục.
   void _recover() {
     final run = _run!;
+    if (run.step.isOptional) return _advance(run);
     if (run.step.tab == null && run.step.route == null) {
       ref.read(tutorialProvider.notifier).start(run.section);
       if (_run == null) return _handle(null);
@@ -210,6 +213,10 @@ class _TutorialLayerState extends ConsumerState<TutorialLayer>
   void _afterTap() {
     final run = _run;
     if (!mounted || run == null) return;
+    _advance(run);
+  }
+
+  void _advance(TutorialRun run) {
     final controller = ref.read(tutorialProvider.notifier);
     ref.read(coachHoldProvider.notifier).set(isHeld: false);
     final repeats = run.step.untilDone || run.step.trainTo != null;

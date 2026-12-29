@@ -21,6 +21,7 @@ import '../../mail/mail_di.dart';
 import '../../profile/profile_di.dart';
 import '../../quests/quests_di.dart';
 import '../../recruit/recruit_di.dart';
+import '../../welfare/welfare_di.dart';
 import '../city_di.dart';
 import 'widgets/city_sign.dart';
 
@@ -135,6 +136,30 @@ class CityScreen extends ConsumerWidget {
                         hasNews: ref.watch(hasQuestNewsProvider),
                       ),
                     ),
+                    Positioned(
+                      left: 4,
+                      top: 8,
+                      child: RoundIconButton(
+                        icon: GameIcon.gift,
+                        label: AppStrings.welfare,
+                        hasNews: ref.watch(hasWelfareNewsProvider),
+                        onPressed: () => go(AppRoutes.welfare),
+                      ),
+                    ),
+                    if (!ref.watch(welfareProvider).hasAllLogins)
+                      Positioned(
+                        left: 4,
+                        top: 84,
+                        child: CoachTarget(
+                          'city.login',
+                          child: RoundIconButton(
+                            icon: GameIcon.calendar,
+                            label: AppStrings.login,
+                            hasNews: ref.watch(hasLoginGiftProvider),
+                            onPressed: () => go(AppRoutes.login),
+                          ),
+                        ),
+                      ),
                     Positioned(
                       right: 4,
                       bottom: 8,

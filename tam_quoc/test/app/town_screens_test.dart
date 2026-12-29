@@ -122,6 +122,9 @@ void main() {
           AppRoutes.tower,
           AppRoutes.arena,
           AppRoutes.mail,
+          AppRoutes.welfare,
+          AppRoutes.login,
+          AppRoutes.online,
         ]) {
           await open(tester, route);
           await goBack(tester);

@@ -640,4 +640,33 @@ abstract final class AppStrings {
   static String goalTower(int floor) => 'Leo tới tầng $floor';
   static String goalBuilding(String place, int level) =>
       'Nâng $place lên cấp $level';
+
+  // Phúc Lợi
+  static const welfare = 'Phúc Lợi';
+  static const signIn = 'Điểm Danh';
+  static const login = 'Đăng Nhập';
+  static const online = 'Online';
+  static const signInDays = 'Điểm Danh 30 Ngày';
+  static const signedToday = 'Đã xong';
+  static const loginGifts = 'Quà Đăng Nhập';
+  static const loginHint = 'Đăng nhập đủ 8 ngày, không cần liền nhau.';
+  static const loginTomorrow = 'Mai quay lại nhận tiếp';
+  static const today = 'Hôm nay';
+  static const playedToday = 'Hôm nay đã chơi';
+  static const openChest = 'Mở';
+  static const onlineHint =
+      'Chỉ tính lúc đang mở game. Rương chưa nhận sẽ gửi vào thư lúc nửa đêm.';
+  static const onlineMailTitle = 'Rương online chưa nhận';
+  static const onlineMailText =
+      'Hôm trước chúa công chưa kịp mở mấy rương này. Quà gửi kèm trong thư.';
+  static String signedDays(int days) => 'Đã điểm danh $days ngày';
+  static String signBonus(int days) => 'Đủ $days ngày thì nhận thêm:';
+  static String signBonusGot(int days) =>
+      'Điểm danh đủ $days ngày, có thêm quà lớn.';
+  static String day(int day) => 'Ngày $day';
+  static String loginClaim(int day) => 'Nhận Quà Ngày $day';
+  static String loginPrize(String name) => 'Tặng\n$name';
+  static String minutes(int minutes) => '$minutes phút';
+  static String playMinutes(int minutes) => 'Chơi $minutes phút';
+  static String minutesLeft(int minutes) => 'còn $minutes phút';
 }

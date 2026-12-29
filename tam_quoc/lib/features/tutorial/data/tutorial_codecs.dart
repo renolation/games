@@ -77,6 +77,7 @@ TutorialStep _step(Map<String, Object?> json, String label) {
     isInfo: json.readBool('info', fallback: false),
     isPatient: json.readBool('patient', fallback: false),
     untilDone: json.readBool('until', fallback: false),
+    isOptional: json.readBool('optional', fallback: false),
     trainTo: json['trainTo'] as int?,
   );
 }

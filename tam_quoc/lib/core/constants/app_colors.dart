@@ -12,6 +12,8 @@ abstract final class AppColors {
   static const paperDark = Color(0xFFE6DABA);
   static const paperEdge = Color(0xFFCDB988);
   static const paperOrnament = Color(0xFF8A6A35);
+  static const paperBright = Color(0xFFF6DC9C);
+  static const paperDone = Color(0xFFCFC19A);
   static const paperLine = Color(0xFFBFA871);
   static const gold = Color(0xFFDDB45C);
   static const red = Color(0xFFA5332A);

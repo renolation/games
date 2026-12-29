@@ -74,6 +74,7 @@ class TutorialStep {
     this.isInfo = false,
     this.isPatient = false,
     this.untilDone = false,
+    this.isOptional = false,
     this.trainTo,
   });
 
@@ -110,6 +111,9 @@ class TutorialStep {
   /// Bấm nhiều lần cho tới khi [done] đúng.
   final bool untilDone;
 
+  /// Nút không hiện thì đi tiếp, như cửa sổ người chơi đã tự đóng.
+  final bool isOptional;
+
   /// Nâng cả đội lên cấp này; nút và màn được tính theo tướng còn thiếu.
   /// [nextEnemy] là bằng cấp địch của ải kế.
   final int? trainTo;
@@ -134,6 +138,7 @@ class TutorialStep {
     isInfo: isInfo,
     isPatient: isPatient,
     untilDone: untilDone,
+    isOptional: isOptional,
     trainTo: trainTo,
   );
 }
@@ -173,4 +178,9 @@ class TutorialSection {
 
   /// Xong thì sang mục kế ngay, không đợi người chơi tự về bản đồ.
   final bool leadsOn;
+
+  /// Người chơi đã tự làm hết trước khi được chỉ.
+  bool isDone(TutorialFacts facts) => steps.every(
+    (step) => step.isOptional || (step.done?.isMet(facts) ?? false),
+  );
 }

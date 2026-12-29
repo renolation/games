@@ -138,6 +138,10 @@ class TutorialController extends Notifier<TutorialRun?> {
       )
       .firstOrNull;
 
+  /// Đánh dấu xong mục người chơi đã tự làm hết; null khi vẫn cần chỉ.
+  TutorialGift? finishIfDone(TutorialSection section) =>
+      section.isDone(_facts) ? _finish(section, isSkipped: false) : null;
+
   /// Quà đầu mục chỉ phát một lần, dù mục bị làm lại từ đầu.
   void start(TutorialSection section) {
     final progress = ref.read(gameSaveProvider).read(tutorialSlice);

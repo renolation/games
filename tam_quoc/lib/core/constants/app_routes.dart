@@ -20,6 +20,9 @@ abstract final class AppRoutes {
   static const arena = '/arena';
   static const mail = '/mail';
   static const quests = '/quests';
+  static const welfare = '/welfare';
+  static const login = '/login';
+  static const online = '/online';
   static const building = '/building';
   static const forge = '/forge';
   static const shop = '/shop';
