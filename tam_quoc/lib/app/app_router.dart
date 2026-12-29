@@ -13,6 +13,8 @@ import '../features/camp/presentation/forge_screen.dart';
 import '../features/camp/presentation/shop_screen.dart';
 import '../features/campaign/presentation/chapters_screen.dart';
 import '../features/campaign/presentation/milestones_screen.dart';
+import '../features/codex/presentation/codex_hero_screen.dart';
+import '../features/codex/presentation/codex_screen.dart';
 import '../features/daily_boss/domain/entities/daily_boss.dart';
 import '../features/daily_boss/presentation/daily_boss_result_screen.dart';
 import '../features/daily_boss/presentation/daily_boss_screen.dart';
@@ -77,6 +79,8 @@ Route<void> onGenerateRoute(RouteSettings settings) {
     (AppRoutes.dailyBoss, _) => const DailyBossScreen(),
     (AppRoutes.dailyBossResult, final DailyBossResult result) =>
       DailyBossResultScreen(result),
+    (AppRoutes.codex, _) => const CodexScreen(),
+    (AppRoutes.codexHero, final String heroId) => CodexHeroScreen(heroId),
     (AppRoutes.pass, _) => const PassScreen(),
     (AppRoutes.passBuff, _) => const PassBuffScreen(),
     (AppRoutes.passStop, final int index) => PassStopScreen(index),

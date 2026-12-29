@@ -611,6 +611,49 @@
     ]
   },
   {
+    "id": "codex",
+    "label": "Đồ Giám",
+    "when": {
+      "cleared": 12,
+      "after": "road1"
+    },
+    "feature": {
+      "icon": "scroll",
+      "name": "Đồ Giám",
+      "text": "Mỗi tướng mới gặp có một chuyện và một phần ngọc. Đủ nhóm có duyên thì cả đội mạnh thêm."
+    },
+    "steps": [
+      {
+        "tab": "heroes",
+        "open": true,
+        "spot": "heroes.codex",
+        "text": "Mở Đồ Giám xem những người bạn đã gặp.",
+        "done": {
+          "did": "codex"
+        }
+      },
+      {
+        "route": "/codex",
+        "spot": "codex.claim",
+        "text": "Mỗi tướng gặp lần đầu được ngọc. Nhận hết một lượt.",
+        "done": {
+          "did": "codex"
+        }
+      },
+      {
+        "spot": "rewards.done",
+        "text": "Từ giờ gặp ai mới, chủ công nhớ ghé đây nhận ngọc.",
+        "optional": true
+      },
+      {
+        "route": "/codex",
+        "spot": "codex.tab.1",
+        "info": true,
+        "text": "Duyên Tướng nằm ở thẻ này. Đủ nhóm là được cộng, không cần đưa vào trận."
+      }
+    ]
+  },
+  {
     "id": "boss1",
     "label": "Trùm",
     "when": {

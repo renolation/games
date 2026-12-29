@@ -173,6 +173,12 @@
         ]
       },
       {
+        "id": "codex",
+        "title": "Đồ Giám và Duyên",
+        "text": "Gặp tướng mới được ngọc. Có đủ nhóm có duyên hoặc đủ mốc một phe thì cả đội được cộng công, máu, thủ, tướng ở nhà cũng tính.",
+        "go": "codex"
+      },
+      {
         "id": "forge",
         "title": "Lò Rèn",
         "text": "Rèn đồ bằng tinh hỏa, bản vẽ và vàng. Nâng Lò Rèn để mở phẩm Lam, Tím, Cam.",

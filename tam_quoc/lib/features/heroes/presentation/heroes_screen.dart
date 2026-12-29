@@ -10,6 +10,7 @@ import '../../../core/constants/app_strings.dart';
 import '../../../core/constants/app_text_styles.dart';
 import '../../../core/entities/hero_traits.dart';
 import '../../../core/widgets/back_footer.dart';
+import '../../../core/widgets/coach_target.dart';
 import '../../../core/widgets/faction_filter.dart';
 import '../../../core/widgets/game_button.dart';
 import '../../../core/widgets/game_scaffold.dart';
@@ -17,13 +18,14 @@ import '../../../core/widgets/game_tap.dart';
 import '../../../core/widgets/hero_figure.dart';
 import '../../../core/widgets/home_tab_bar.dart';
 import '../../../core/widgets/money_chips.dart';
+import '../../../core/widgets/news_dot.dart';
 import '../../../core/widgets/paper_panel.dart';
 import '../../../core/widgets/screen_title_bar.dart';
 import '../../battle/battle_di.dart';
 import '../../battle/domain/entities/lineup.dart';
 import '../heroes_di.dart';
 
-/// Danh sách tướng: đang có, hoặc còn thiếu.
+/// Danh sách tướng đang có. Tướng còn thiếu nằm trong Đồ Giám.
 class HeroesScreen extends ConsumerStatefulWidget {
   const HeroesScreen({this.isTab = false, super.key});
 
@@ -36,7 +38,6 @@ class HeroesScreen extends ConsumerStatefulWidget {
 
 class _HeroesScreenState extends ConsumerState<HeroesScreen> {
   Faction? _faction;
-  bool _showsMissing = false;
 
   void _open(String heroId) => unawaited(
     Navigator.pushNamed(context, AppRoutes.hero, arguments: heroId),
@@ -46,47 +47,27 @@ class _HeroesScreenState extends ConsumerState<HeroesScreen> {
   Widget build(BuildContext context) {
     final profiles = ref.watch(heroesProvider);
     final owned = ref.watch(rosterHeroesProvider);
-    final roster = ref.watch(rosterProvider);
     final lineup = ref.watch(lineupsProvider).of(LineupKind.campaign);
     bool matches(Faction faction) => _faction == null || _faction == faction;
 
     final cards = <Widget>[
-      if (_showsMissing)
-        for (final hero
-            in profiles.values
-                .where((hero) => !roster.owns(hero.id) && matches(hero.faction))
-                .toList()
-              ..sort((a, b) => a.rarity.index.compareTo(b.rarity.index)))
+      for (final hero in owned)
+        if (matches(hero.profile.faction))
           GameTap(
             onTap: () => _open(hero.id),
-            label: '${hero.name}, ${AppStrings.notOwned}',
+            label:
+                '${hero.profile.name}, ${AppStrings.level(hero.owned.level)}',
             child: HeroCard(
               heroId: hero.id,
-              name: hero.name,
-              faction: hero.faction,
-              role: hero.role,
-              rarity: hero.rarity,
-              isDimmed: true,
+              name: hero.profile.name,
+              faction: hero.profile.faction,
+              role: hero.profile.role,
+              rarity: hero.profile.rarity,
+              level: hero.owned.level,
+              stars: hero.owned.stars,
+              isInTeam: lineup.contains(hero.id),
             ),
-          )
-      else
-        for (final hero in owned)
-          if (matches(hero.profile.faction))
-            GameTap(
-              onTap: () => _open(hero.id),
-              label:
-                  '${hero.profile.name}, ${AppStrings.level(hero.owned.level)}',
-              child: HeroCard(
-                heroId: hero.id,
-                name: hero.profile.name,
-                faction: hero.profile.faction,
-                role: hero.profile.role,
-                rarity: hero.profile.rarity,
-                level: hero.owned.level,
-                stars: hero.owned.stars,
-                isInTeam: lineup.contains(hero.id),
-              ),
-            ),
+          ),
     ];
 
     return GameScaffold(
@@ -109,17 +90,24 @@ class _HeroesScreenState extends ConsumerState<HeroesScreen> {
                       color: AppColors.textOnDark,
                     ).copyWith(shadows: AppTextStyles.inkOutline),
                   ),
-                  GameButton(
-                    _showsMissing
-                        ? AppStrings.ownedCount(owned.length, profiles.length)
-                        : AppStrings.missingCount(
-                            profiles.length - owned.length,
+                  Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      CoachTarget(
+                        'heroes.codex',
+                        child: GameButton(
+                          AppStrings.codex,
+                          style: GameButtonStyle.teal,
+                          isSmall: true,
+                          width: 130,
+                          onPressed: () => unawaited(
+                            Navigator.pushNamed(context, AppRoutes.codex),
                           ),
-                    style: GameButtonStyle.teal,
-                    isSmall: true,
-                    width: 130,
-                    onPressed: () =>
-                        setState(() => _showsMissing = !_showsMissing),
+                        ),
+                      ),
+                      if (ref.watch(codexNewsProvider))
+                        const Positioned(right: -4, top: -4, child: NewsDot()),
+                    ],
                   ),
                 ],
               ),

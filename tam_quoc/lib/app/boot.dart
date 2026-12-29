@@ -27,6 +27,8 @@ import '../features/campaign/campaign_di.dart';
 import '../features/campaign/data/campaign_codecs.dart';
 import '../features/campaign/domain/entities/stage.dart';
 import '../features/city/city_di.dart';
+import '../features/codex/codex_di.dart' hide codexSlice;
+import '../features/codex/data/codex_codecs.dart' hide codexSlice;
 import '../features/daily_boss/daily_boss_di.dart' hide dailyBossSlice;
 import '../features/daily_boss/data/daily_boss_codecs.dart';
 import '../features/guide/data/guide_codec.dart';
@@ -86,6 +88,7 @@ Future<List<Override>> loadGame(
     AssetManifest.loadFromAssetBundle(bundle),
   ).wait;
   final passJson = await read('pass');
+  final codexJson = await read('codex');
   final heroes = HeroCatalogParser.parse(heroesJson);
   final economy = jsonDecode(economyJson) as Map<String, Object?>;
   final town = jsonDecode(townJson) as Map<String, Object?>;
@@ -122,6 +125,9 @@ Future<List<Override>> loadGame(
     passRulesProvider.overrideWithValue(
       parsePassRules(jsonDecode(passJson) as Map<String, Object?>),
     ),
+    codexRulesProvider.overrideWithValue(
+      parseCodexRules(jsonDecode(codexJson) as Map<String, Object?>),
+    ),
     arenaRulesProvider.overrideWithValue(parseArenaRules(town)),
     questBookProvider.overrideWithValue(parseQuestBook(town)),
     lordRewardsProvider.overrideWithValue(parseLordRewards(town)),
@@ -143,6 +149,12 @@ Future<List<Override>> loadGame(
           ..read(dayChangeProvider)()
           ..read(onlineSessionProvider.notifier).start();
       },
+    ),
+    codexNewsProvider.overrideWith(
+      (ref) => ref.watch(waitingGiftsProvider).isNotEmpty,
+    ),
+    heroBoostProvider.overrideWith(
+      (ref, role) => ref.watch(codexBoostProvider(role)),
     ),
     troopsProvider.overrideWith(
       (ref, kind) => ref.watch(
@@ -181,7 +193,8 @@ Future<List<Override>> loadGame(
     homeNewsProvider.overrideWith(
       (ref) => {
         if (ref.watch(hasMilestoneRewardProvider)) GameTab.campaign,
-        if (ref.watch(hasHeroTodoProvider)) GameTab.heroes,
+        if (ref.watch(hasHeroTodoProvider) || ref.watch(codexNewsProvider))
+          GameTab.heroes,
         if (ref.watch(hasBagTodoProvider)) GameTab.bag,
         if (ref.watch(hasCampNewsProvider)) GameTab.camp,
         if (ref.watch(hasCityNewsProvider) ||

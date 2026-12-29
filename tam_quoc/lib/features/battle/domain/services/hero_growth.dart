@@ -40,11 +40,13 @@ abstract final class HeroGrowth {
         (1 + _perStar * (member.stars - 1)) *
         (1 + _perBreakthrough * breakthrough);
     final gear = member.gear;
-    return HeroStats(
-      health: (base.health * factor).round() + gear.health,
-      attack: (base.attack * factor).round() + gear.attack,
-      defense: (base.defense * factor).round() + gear.defense,
-      speed: base.speed + gear.speed,
+    return member.boost.applyTo(
+      HeroStats(
+        health: (base.health * factor).round() + gear.health,
+        attack: (base.attack * factor).round() + gear.attack,
+        defense: (base.defense * factor).round() + gear.defense,
+        speed: base.speed + gear.speed,
+      ),
     );
   }
 

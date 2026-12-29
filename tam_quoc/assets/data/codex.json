@@ -1,0 +1,360 @@
+{
+ "gifts": {
+  "n": 10,
+  "r": 10,
+  "sr": 20,
+  "ssr": 30
+ },
+ "cap": 20,
+ "bondPercents": [
+  1,
+  2,
+  3
+ ],
+ "bondStars": [
+  1,
+  3,
+  5
+ ],
+ "milestones": {
+  "counts": [
+   5,
+   8,
+   12
+  ],
+  "percent": 1,
+  "stats": {
+   "wei": "defense",
+   "shu": "attack",
+   "wu": "health",
+   "divine": "health",
+   "demon": "defense"
+  }
+ },
+ "bonds": [
+  {
+   "id": "peach",
+   "name": "Vườn Đào",
+   "heroes": [
+    "quan_vu",
+    "truong_phi",
+    "luu_bi"
+   ],
+   "stat": "health"
+  },
+  {
+   "id": "river",
+   "name": "Hai Chàng Bên Sông",
+   "heroes": [
+    "chu_du",
+    "ton_sach"
+   ],
+   "stat": "attack"
+  },
+  {
+   "id": "sisters",
+   "name": "Hai Nàng Họ Kiều",
+   "heroes": [
+    "dai_kieu",
+    "tieu_kieu"
+   ],
+   "stat": "health",
+   "role": "support"
+  },
+  {
+   "id": "gate",
+   "name": "Người Giữ Cửa",
+   "heroes": [
+    "tao_nhan",
+    "dien_vi",
+    "hua_chu"
+   ],
+   "stat": "defense",
+   "role": "guardian"
+  },
+  {
+   "id": "arrows",
+   "name": "Tên Bay Xuyên Lá",
+   "heroes": [
+    "hoang_trung",
+    "ha_hau_uyen",
+    "thai_su_tu"
+   ],
+   "stat": "attack",
+   "role": "attacker"
+  },
+  {
+   "id": "lamp",
+   "name": "Đèn Phòng Quân Sư",
+   "heroes": [
+    "gia_cat_luong",
+    "hoang_nguyet_anh",
+    "khuong_duy"
+   ],
+   "stat": "attack",
+   "role": "strategist"
+  },
+  {
+   "id": "blade",
+   "name": "Người Vác Đao",
+   "heroes": [
+    "quan_binh",
+    "chu_thuong",
+    "lieu_hoa"
+   ],
+   "stat": "defense"
+  },
+  {
+   "id": "white",
+   "name": "Áo Trắng Ngựa Nhanh",
+   "heroes": [
+    "trieu_van",
+    "ma_sieu"
+   ],
+   "stat": "attack"
+  },
+  {
+   "id": "road",
+   "name": "Đường Vào Đất Thục",
+   "heroes": [
+    "bang_thong",
+    "phap_chinh",
+    "nguy_dien"
+   ],
+   "stat": "health",
+   "role": "strategist"
+  },
+  {
+   "id": "stove",
+   "name": "Bàn Cờ Bên Lò Sưởi",
+   "heroes": [
+    "tao_thao",
+    "quach_gia",
+    "tuan_uc"
+   ],
+   "stat": "defense",
+   "role": "strategist"
+  },
+  {
+   "id": "hooves",
+   "name": "Vó Ngựa Phương Bắc",
+   "heroes": [
+    "truong_lieu",
+    "ha_hau_don",
+    "ha_hau_uyen"
+   ],
+   "stat": "attack",
+   "role": "guardian"
+  },
+  {
+   "id": "banners",
+   "name": "Bốn Ngọn Cờ",
+   "heroes": [
+    "truong_cap",
+    "tu_hoang",
+    "nhac_tien",
+    "vu_cam"
+   ],
+   "stat": "defense"
+  },
+  {
+   "id": "unfinished",
+   "name": "Ván Cờ Chưa Tàn",
+   "heroes": [
+    "tu_ma_y",
+    "gia_hu",
+    "gia_cat_luong"
+   ],
+   "stat": "attack"
+  },
+  {
+   "id": "helm",
+   "name": "Ba Đời Cầm Lái",
+   "heroes": [
+    "hoang_cai",
+    "trinh_pho",
+    "han_duong"
+   ],
+   "stat": "health"
+  },
+  {
+   "id": "books",
+   "name": "Sách Dưới Đèn Khuya",
+   "heroes": [
+    "lu_mong",
+    "luc_ton",
+    "lo_tuc"
+   ],
+   "stat": "defense"
+  },
+  {
+   "id": "boats",
+   "name": "Thuyền Nhà Họ Tôn",
+   "heroes": [
+    "ton_quyen",
+    "ton_thuong_huong",
+    "chu_thai",
+    "cam_ninh"
+   ],
+   "stat": "health",
+   "role": "attacker"
+  },
+  {
+   "id": "clouds",
+   "name": "Người Đọc Mây",
+   "heroes": [
+    "ta_tu",
+    "vu_cat",
+    "quan_lo"
+   ],
+   "stat": "attack"
+  },
+  {
+   "id": "healers",
+   "name": "Thầy Và Thuốc",
+   "heroes": [
+    "hoa_da",
+    "tu_ma_huy",
+    "nam_hoa_lao_tien"
+   ],
+   "stat": "health"
+  },
+  {
+   "id": "song",
+   "name": "Khúc Đàn Xa Nhà",
+   "heroes": [
+    "dieu_thuyen",
+    "thai_van_co",
+    "chan_mat"
+   ],
+   "stat": "attack",
+   "role": "support"
+  },
+  {
+   "id": "scarves",
+   "name": "Ba Chiếc Khăn Vàng",
+   "heroes": [
+    "truong_giac",
+    "truong_bao",
+    "truong_luong"
+   ],
+   "stat": "defense",
+   "role": "support"
+  },
+  {
+   "id": "capital",
+   "name": "Cổng Thành Lạc Dương",
+   "heroes": [
+    "dong_trac",
+    "lu_bo",
+    "ly_nho",
+    "hoa_hung"
+   ],
+   "stat": "defense",
+   "role": "attacker"
+  },
+  {
+   "id": "yuan",
+   "name": "Cờ Nhà Họ Viên",
+   "heroes": [
+    "vien_thieu",
+    "nhan_luong",
+    "van_xu"
+   ],
+   "stat": "health"
+  },
+  {
+   "id": "south",
+   "name": "Vợ Chồng Phương Nam",
+   "heroes": [
+    "manh_hoach",
+    "chuc_dung"
+   ],
+   "stat": "health",
+   "role": "guardian"
+  },
+  {
+   "id": "soldiers",
+   "name": "Lính Cũ Đổi Cờ",
+   "heroes": [
+    "giao_binh",
+    "cung_thu",
+    "phu_thuy",
+    "giao_uy"
+   ],
+   "stat": "defense"
+  }
+ ],
+ "stories": {
+  "tao_thao": "Ông nói thẳng rằng mình muốn cả thiên hạ, và nói câu đó ngay giữa bữa cơm. Người An Thành sợ ông, nhưng hỏi đường đắp đê thì ông chỉ rất tường tận. Đêm khuya ông làm thơ, sáng ra đốt đi quá nửa.",
+  "tu_ma_y": "Ông có thể ngồi chờ một nước cờ suốt ba ngày. Hỏi ông đang nghĩ gì, ông khen trà ngon. Trẻ con trong thành rủ ông chơi trốn tìm, tới tối vẫn chưa ai tìm ra.",
+  "truong_lieu": "Tám trăm người theo ông xông vào giữa mười vạn quân, rồi theo ông trở ra. Ông không kể chuyện ấy, người ngựa của ông mới kể. Ông kể chuyện con ngựa già của mình nhiều hơn.",
+  "dien_vi": "Ông ngủ ngồi, lưng tựa cánh cửa. Trộm vào An Thành thường bỏ đi khi nghe tiếng ngáy của ông. Hai cây kích của ông nặng tới mức phải có riêng một cái giá bằng đá.",
+  "ha_hau_don": "Mất một con mắt, ông vẫn bắn cung, chỉ là đứng gần hơn. Lương của mình ông chia cho lính, rồi sang nhà bếp ăn chực. Không ai trong thành nỡ tính tiền ông.",
+  "tao_nhan": "Ông xây tường như người ta viết chữ, sai một viên là gỡ ra làm lại. Thành nào có ông giữ thì người bên trong ngủ ngon. Người bên ngoài thì không.",
+  "quach_gia": "Ông uống rượu ban ngày, bày mưu ban đêm, và ho vào lúc chẳng ai để ý. Mưu của ông ngắn, thường chỉ một câu. Câu đó hay đúng tới mức làm người ta khó chịu.",
+  "hua_chu": "Có lần ông nắm đuôi trâu kéo ngược hơn trăm bước để trả lại cho chủ. Ông ít nói, vì mở miệng là lỡ hứa giúp. Mùa gặt, An Thành cất áo giáp của ông đi để ông ra đồng cho tiện.",
+  "ha_hau_uyen": "Tin báo ông tới thường đến sau ông nửa ngày. Ông ăn cơm trên lưng ngựa và ngủ cũng trên lưng ngựa. Vó ngựa của ông thay nhiều tới mức thợ rèn An Thành nhớ tên từng con.",
+  "chan_mat": "Năm đói, nàng khuyên nhà mình mở kho chia thóc cho xóm giềng. Nàng thổi sáo rất khẽ, nhưng thương binh ở cuối dãy vẫn nghe thấy. Có người bảo vết thương lành nhanh hơn trong lúc nàng thổi.",
+  "tuan_uc": "Áo ông thơm mùi hương trầm, ông đi rồi ghế vẫn còn thơm. Ông ghi nhớ tên từng người mình tiến cử, và nhớ cả chuyện nhà của họ. Sổ kho của An Thành từ khi có ông thì không lệch một đấu.",
+  "truong_cap": "Ông xem đất trước, xem địch sau. Con suối nào ngựa lội được, quả đồi nào có gió, ông đều ghi vào một cuộn da. Cuộn da ấy bây giờ dài hơn cả ông.",
+  "tu_hoang": "Ông tập đội hình cả những ngày không có giặc. Lính than mệt, rồi tới trận lại cảm ơn. Cây rìu của ông dùng bổ củi cũng tốt, bếp ăn An Thành làm chứng.",
+  "nhac_tien": "Người thấp nhất hàng, và luôn là người trèo lên tường đầu tiên. Ông bảo người thấp thì tên khó trúng. Vết sẹo trên người ông thì nói khác.",
+  "vu_cam": "Quân lệnh của ông treo ở cổng trại, viết chữ to cho người mắt kém. Ông phạt mình trước, phạt lính sau. Ai cũng ngại ở dưới quyền ông, nhưng ai cũng muốn đóng quân cạnh ông.",
+  "quan_vu": "Ông tới An Thành với một thanh đao và một cuốn sách. Đao để ngoài cổng, sách mang vào nhà. Người trong thành ít khi nghe ông nói, nhưng đêm nào có tuần cũng thấy đèn phòng ông còn sáng.",
+  "gia_cat_luong": "Ông biết ngày nào có gió, và biết nhà nào sắp hết gạo. Chiếc quạt của ông không để quạt mát, ông cầm cho tay khỏi vẽ lung tung trong lúc nghĩ. Ông thức khuya nhất thành, và luôn dặn người khác ngủ sớm.",
+  "trieu_van": "Ông đi vào chỗ đông giặc nhất vì nghe có tiếng trẻ con khóc. Lúc trở ra, áo trắng không còn trắng, đứa trẻ vẫn ngủ. Từ đó trẻ con An Thành chơi trò gì cũng giành làm Triệu Vân.",
+  "luu_bi": "Ông từng đan giày cỏ, bây giờ vẫn đan, để tặng người đi xa. Ông khóc thật và cười cũng thật, nên người ta theo ông. Quán trọ nào ông ghé cũng có thêm một đôi giày bên cửa.",
+  "truong_phi": "Giọng ông to tới mức chim trên mái thành bay đi rồi quay lại nghe tiếp. Ông vẽ người đẹp rất khéo, nhưng cấm ai kể ra. Vườn đào sau thành là đất nhà ông, ai vào ăn đào cũng được.",
+  "hoang_trung": "Ông bắn rụng chiếc lá ở cành cao nhất, rồi than dạo này mắt kém. Ai gọi ông là lão tướng thì được nghe kể chuyện, ai bảo ông già thì được mời so cung. Chưa ai so lần thứ hai.",
+  "ma_sieu": "Mũ bạc, giáp bạc, ngựa phi nhanh như muốn bỏ lại cả nỗi buồn phía sau. Nhà ông ở phía tây, giờ không còn ai. Ở An Thành, bữa cơm nào cũng có người gọi ông vào ngồi cùng.",
+  "khuong_duy": "Ông chép lại bài giảng của thầy bằng ba màu mực: hiểu rồi, chưa hiểu, và không đồng ý. Phần màu thứ ba mỗi năm một ít đi. Ông còn giữ một chiếc đèn cũ, dầu luôn đầy.",
+  "bang_thong": "Người ta nhìn mặt ông rồi giao cho ông một huyện nhỏ xíu. Ông uống rượu trăm ngày, xử xong việc trăm ngày trong một buổi sáng, rồi lại rót rượu. Từ đó An Thành không chọn người bằng cách nhìn mặt.",
+  "nguy_dien": "Ông luôn biết một con đường tắt, và luôn là người muốn đi đường đó. Có người ngại tính ông nóng. Chúa công giao cho ông cánh cổng khó giữ nhất, và chưa bao giờ hỏi lại.",
+  "hoang_nguyet_anh": "Nàng làm được con trâu gỗ biết đi, rồi sửa để nó biết dừng. Xưởng của nàng lúc nào cũng có trẻ con và mạt cưa. Quân sư muốn tìm quạt thì sang xưởng hỏi, thường nó đang được dùng làm mẫu.",
+  "phap_chinh": "Ai giúp ông một bữa cơm ông nhớ, ai mắng ông một câu ông cũng nhớ. Ông trả đủ cả hai. Nhờ trí nhớ đó mà đường núi vào đất Thục được vẽ lại không sót một khúc quanh.",
+  "quan_binh": "Chàng đi sau cha nửa bước, không bao giờ một bước. Hỏi chàng giỏi gì, chàng bảo giỏi đứng vững. Cha chàng nghe được, không nói gì, chỉ rót thêm cho chàng một chén trà.",
+  "lieu_hoa": "Ông làm lính từ hồi tóc còn xanh, tới lúc tóc bạc vẫn xin đi đầu. Trận nào ông cũng có mặt, sổ công nào cũng ghi tên ông ở dòng cuối. Ông bảo dòng cuối dễ tìm.",
+  "chu_thuong": "Ông vác thanh đao nặng tám mươi hai cân đi theo một người, quanh năm, không đổi vai. Có lần chúa công ngỏ ý cho mượn xe. Ông giận cả buổi chiều.",
+  "chu_du": "Đàn sai một nốt, ông ngoái đầu lại, dù đang say. Ông đánh trận cũng như nghe đàn, chờ đúng một nhịp gió. Người trong quân bảo ông khó tính, và ai cũng tập đàn chăm hơn từ khi có ông.",
+  "ton_quyen": "Ông nhận cả một vùng sông nước khi còn chưa kịp để râu. Việc đầu tiên ông học là nghe hết câu rồi mới gật. Có chuyện khó, ông ra bến xem thuyền về, đếm đủ mới đi ngủ.",
+  "ton_sach": "Chàng cười trước khi đánh và cười to hơn sau khi thắng. Có người mới hôm trước còn là địch, hôm sau đã ngồi ăn chung mâm với chàng. Chàng bảo thêm bạn thì đỡ phải canh cổng.",
+  "lu_mong": "Hồi trẻ ông chỉ biết đánh nhau, ai chê thì đánh thêm. Rồi có người đưa ông một cuốn sách. Ba ngày sau gặp lại, ông hỏi mượn cuốn thứ hai.",
+  "luc_ton": "Chàng trẻ tới mức lính gác hỏi tìm ai. Chàng trả lời lễ phép, rồi vào ngồi ghế chủ tướng. Chàng chờ giỏi hơn đánh, và ai vội thường thua chàng.",
+  "cam_ninh": "Xưa ông làm cướp sông, thuyền treo chuông để người ta biết mà chạy. Nay chuông vẫn treo, nhưng nghe chuông thì trẻ con chạy ra bến đón. Ông hay cho quá tay, nên lúc nào cũng hết tiền.",
+  "thai_su_tu": "Đã hứa thì ông tới, dù trời mưa, dù cổng thành đã đóng. Có lần ông hẹn giữa trưa quay lại, hai bên cùng cắm sào đo bóng nắng để chờ. Bóng vừa đứng thì ông tới.",
+  "ton_thuong_huong": "Phòng của nàng treo cung thay cho rèm. Nàng dạy các cô gái An Thành bắn tên vào mỗi sáng rằm, ai cũng được học. Lớp đông dần, giờ có cả mấy ông lão đứng cuối hàng.",
+  "chu_thai": "Mỗi vết sẹo trên người ông là một lần ông đứng chắn cho người khác. Có bữa tiệc, chúa của ông chỉ từng vết, hỏi chuyện, rồi rót một chén. Đêm đó ông say, lần duy nhất.",
+  "tieu_kieu": "Nàng nhớ khúc đàn nào ru được ai ngủ. Trại thương binh mỗi tối đều mở cửa sổ về phía nhà nàng. Nàng cười bảo mình chỉ tập đàn thôi, nhưng đêm nào cũng tập đúng giờ ấy.",
+  "dai_kieu": "Nàng trồng hoa quanh giếng để người đi gánh nước có cái mà nhìn. Ai buồn thì nàng không hỏi, chỉ đưa cho một cái gáo tưới. Tưới xong một luống, phần lớn người ta tự kể.",
+  "hoang_cai": "Ông chịu đòn trước mặt ba quân để cả một dòng sông tin rằng ông đã đổi lòng. Lưng còn đau, ông đã xuống bến đếm thuyền cỏ. Ông bảo đau thì mùa sau hết, thuyền cháy hụt thì không có mùa sau.",
+  "lo_tuc": "Nhà có hai kho thóc, bạn hỏi vay, ông chỉ tay cho luôn một kho. Người ta tưởng ông dễ dãi. Tới lúc ông trải bản đồ ra bàn thì không ai nghĩ thế nữa.",
+  "trinh_pho": "Ông theo ba đời chủ, ông nào cũng từng bị ông mắng. Lưỡi mâu của ông cũ, cán đã thay bốn lần. Ông không nhận mâu mới, bảo cái này quen đường.",
+  "han_duong": "Ông nhìn mặt nước là biết chiều nay có gió hay không. Thuyền nào ông cầm lái thì lính dám ngủ. Ông dạy lính trẻ bơi trước, dạy đánh sau.",
+  "dieu_thuyen": "Người ta kể trăng thấy nàng thì trốn vào mây. Nàng nghe, cười, rồi hỏi có ai cần may áo không. Chuyện nàng đã làm giữa hai kẻ mạnh nhất kinh thành, nàng chỉ kể cho chiếc đèn.",
+  "ta_tu": "Ông câu được cá trong chậu nước rửa tay. Ông mời cả thành uống rượu từ một cái bình, rót mãi không cạn. Sáng ra, bình vẫn đầy, còn ông thì đã đi từ hôm trước.",
+  "nam_hoa_lao_tien": "Ông cho một người ba cuốn sách và dặn chỉ được dùng để cứu người. Người đó không nghe hết câu. Từ ấy ông đi khắp nơi, gặp ai cũng nói nửa sau của câu trước.",
+  "hoa_da": "Ông chữa bệnh không hỏi phe nào, chỉ hỏi đau ở đâu. Ông dạy cả thành tập theo dáng hổ, nai, gấu, vượn, chim. Buổi sáng ở sân An Thành vì thế rất khó giữ mặt nghiêm.",
+  "vu_cat": "Mùa hạn, ông ngồi giữa nắng xin mưa, và mưa tới. Có người bảo ông gọi được mưa, ông bảo ông chỉ chịu ngồi lâu. Bùa ông phát ra phần nhiều là đơn thuốc viết khó đọc.",
+  "tu_ma_huy": "Hỏi gì ông cũng bảo “tốt, tốt”. Vợ ông mắng, ông cũng bảo tốt. Nhưng ông đã nhắc tên ai, thì chúa công ba lần đội tuyết cũng đi tìm người đó.",
+  "thai_van_co": "Nàng xa nhà mười hai năm, trong đầu mang theo bốn trăm cuốn sách đã cháy. Về tới nơi, nàng ngồi viết lại từng cuốn. An Thành dành cho nàng căn phòng nhiều nắng nhất.",
+  "quan_lo": "Ông đoán trúng nhiều chuyện, nhưng chuyện buồn thì ông chỉ dặn nhớ mặc ấm. Trẻ con hỏi bao giờ mình lớn, ông bảo sau bữa cơm. Quẻ đó lần nào cũng đúng.",
+  "lu_bo": "Cả thiên hạ dồn lại chưa chắc đánh nổi ông, và ông biết điều đó hơi quá rõ. Ông đổi chủ mấy lần, chỉ có con ngựa đỏ là không đổi. Những đêm không có trận nào, ông ngồi cạnh nó tới sáng.",
+  "dong_trac": "Ông dời cả một kinh đô chỉ vì ngủ không yên. Kho của ông chứa đủ gạo cho ba mươi năm, và ông vẫn sợ đói. Người An Thành bảo đó là người nghèo nhất họ từng gặp.",
+  "truong_giac": "Ông từng đi chữa bệnh cho người nghèo, mười năm, không lấy tiền. Rồi người theo ông đông quá, và ông bắt đầu tin những điều họ nói về mình. Dưới chiếc khăn vàng, vẫn là bàn tay biết bốc thuốc.",
+  "vien_thieu": "Nhà ông bốn đời làm quan lớn, bàn tiệc lúc nào cũng đủ người khuyên. Ông nghe hết, gật hết, rồi hỏi lại từ đầu. Tới lúc ông quyết xong thì mùa đã khác.",
+  "gia_hu": "Ông chưa từng bày sai một mưu, và chưa từng ngủ ngon một đêm. Ông ít giao du, cửa nhà đóng sớm. Con mèo trong thành thì ông cho ăn đều, dặn nó đừng nói với ai.",
+  "hoa_hung": "Ông chém liền mấy tướng rồi ngồi xuống đợi người tiếp theo. Người tiếp theo tới khi chén rượu còn nóng. Bây giờ ông không uống rượu nóng nữa, chờ nguội mới uống.",
+  "manh_hoach": "Bị bắt bảy lần, được thả bảy lần, lần nào ông cũng có một lý do chưa phục. Tới lần thứ bảy thì ông hết lý do. Ông mang voi tới An Thành làm quà, cả thành đi đắp chuồng.",
+  "chuc_dung": "Phi đao của nàng bay đi năm lưỡi, trở về đủ năm. Chồng nàng cãi thắng cả ba quân nhưng chưa thắng nàng lần nào. Nàng nướng thịt bằng lửa rừng, mùi thơm qua ba con phố.",
+  "truong_bao": "Ông gọi được gió và cát, nhưng không gọi được cơn mưa cho ruộng nhà mình. Ông theo anh vì tin anh. Áo phép của ông vá nhiều chỗ, đường kim là của mẹ.",
+  "truong_luong": "Em út trong ba anh em, người luôn đi cuối để đếm quân. Ông nhớ mặt từng nông dân đã đổi cái cuốc lấy cây giáo. Ông hứa sẽ đưa họ về kịp mùa gặt.",
+  "nhan_luong": "Ông đánh trận sòng phẳng, hô tên trước khi đâm. Trong quân ai cũng nghe tiếng hô ấy mà vững dạ. Ông có một người anh em kết nghĩa, và một phần lương luôn để dành cho người đó.",
+  "van_xu": "Người ta hay gọi tên ông liền sau tên Nhan Lương, riết rồi ông quen. Ông cưỡi ngựa giỏi hơn, uống rượu kém hơn. Mỗi lần thắng trận, ông rót hai chén.",
+  "ly_nho": "Ông có mưu cho mọi việc, trừ việc rời khỏi người chủ mình. Chữ ông đẹp, lệnh ông viết thì không ai muốn đọc. Sau này ông dạy trẻ con tập viết, chỉ dạy những chữ hiền.",
+  "giao_binh": "Anh ta tên thật là gì, trong quân không ai kịp hỏi. Anh biết trồng lúa, biết sửa mái tranh, và đang học cầm giáo. Anh đứng hàng đầu vì người đứng đó hôm qua không về.",
+  "cung_thu": "Cô học bắn cung để đuổi chim ngoài ruộng. Bia tập đầu tiên của cô là quả bí. Bây giờ cô bắn xa hơn, nhưng thỉnh thoảng vẫn mang bí tới cho nhà bếp.",
+  "phu_thuy": "Bà thuộc ba bài thuốc và một câu thần chú. Câu thần chú để người bệnh yên lòng, ba bài thuốc để người ta khỏi. Bà dặn đừng nói cho ai biết cái nào là cái nào.",
+  "giao_uy": "Ông từng gọi An Thành là cái chuồng gà. Bây giờ ông gác cổng chuồng gà ấy, và không cho ai chê. Ông đếm người ra buổi sáng, đếm lại buổi tối, thiếu một là chưa đóng cổng."
+ }
+}

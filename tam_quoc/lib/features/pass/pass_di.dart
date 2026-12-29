@@ -99,6 +99,7 @@ final passTroopsProvider = Provider<List<RosterHero>>((ref) {
         level: run.level,
         breakthrough: HeroGrowth.breakthroughFor(run.level),
       ),
+      boost: ref.watch(heroBoostProvider(guest.role)),
     ),
   ]..sort((a, b) => b.power.compareTo(a.power));
 });

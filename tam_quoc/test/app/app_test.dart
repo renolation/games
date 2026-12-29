@@ -78,11 +78,17 @@ void main() {
       await goBack(tester);
 
       await tap(tester, tab(AppStrings.tabHeroes));
-      await tap(tester, find.text(AppStrings.missingCount(65)));
-      await tap(tester, find.text('Quan Vũ').first);
+      await tap(tester, find.text(AppStrings.codex).last);
+      await tap(tester, find.text(AppStrings.claimAll));
+      await tap(tester, find.text(AppStrings.done).last);
+      await tap(tester, find.text(AppStrings.bonds).last);
+      await tap(tester, find.bySemanticsLabel(RegExp('^Quan Vũ')).first);
+      expect(find.text(AppStrings.notMet), findsOneWidget);
+      await tap(tester, find.text(AppStrings.codexSkills));
       expect(find.text(AppStrings.train), findsNothing);
       await goBack(tester);
-      await tap(tester, find.text(AppStrings.ownedCount(5, 70)).last);
+      await goBack(tester);
+      await goBack(tester);
       await tap(tester, find.text('Hoàng Trung'));
       await tap(tester, find.text(AppStrings.basicAttack));
       await tap(tester, find.bySemanticsLabel(AppStrings.close).last);

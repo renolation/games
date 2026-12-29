@@ -1,10 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/core_di.dart';
+import '../../core/entities/hero_traits.dart';
 import '../battle/battle_di.dart';
 import '../battle/domain/entities/battle_mission.dart';
 import '../battle/domain/entities/hero_stats.dart';
 import '../battle/domain/entities/lineup.dart';
+import '../battle/domain/entities/stat_boost.dart';
 import 'data/hero_codecs.dart' as codecs;
 import 'domain/entities/gear.dart';
 import 'domain/entities/hero_economy.dart';
@@ -82,6 +84,14 @@ final armoryProvider = Provider<Armory>(
   (ref) => ref.watch(gameSaveProvider.select((save) => save.read(armorySlice))),
 );
 
+/// Đồ Giám có quà chưa nhận. App nối vì tướng không biết tới Đồ Giám.
+final codexNewsProvider = Provider<bool>((ref) => false);
+
+/// Phần trăm cộng thêm cho mọi tướng của một vai. App nối với Đồ Giám.
+final heroBoostProvider = Provider.family<StatBoost, HeroRole>(
+  (ref, role) => StatBoost.none,
+);
+
 /// Tướng đang có kèm chỉ số, mạnh nhất đứng đầu.
 final rosterHeroesProvider = Provider<List<RosterHero>>((ref) {
   final profiles = ref.watch(heroesProvider);
@@ -96,6 +106,7 @@ final rosterHeroesProvider = Provider<List<RosterHero>>((ref) {
           profile: profile,
           owned: owned,
           gear: _gearStats(owned, armory, types),
+          boost: ref.watch(heroBoostProvider(profile.role)),
         ),
   ];
   return heroes..sort((a, b) {

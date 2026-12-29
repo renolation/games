@@ -11,6 +11,7 @@ enum GuidePlace {
   tower,
   dailyBoss,
   pass,
+  codex,
   arena,
   backup,
 }

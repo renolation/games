@@ -11,6 +11,7 @@ import 'package:tam_quoc/core/entities/game_resource.dart';
 import 'package:tam_quoc/core/entities/resource_bag.dart';
 import 'package:tam_quoc/core/entities/reward.dart';
 import 'package:tam_quoc/core/random/game_random.dart';
+import 'package:tam_quoc/features/battle/battle_di.dart';
 import 'package:tam_quoc/features/battle/domain/entities/lineup.dart';
 import 'package:tam_quoc/features/camp/camp_di.dart';
 import 'package:tam_quoc/features/camp/domain/entities/camp.dart';
@@ -125,6 +126,7 @@ void main() {
         for (final route in [
           AppRoutes.trials,
           AppRoutes.dailyBoss,
+          AppRoutes.codex,
           AppRoutes.pass,
           AppRoutes.passShop,
           AppRoutes.tower,
@@ -143,6 +145,34 @@ void main() {
       }
     });
   }
+
+  testWidgets('chuyện của 70 tướng và 24 duyên không tràn chữ', (tester) async {
+    setScreen(
+      tester,
+      const Size(360, 640),
+      padding: const EdgeInsets.only(top: 24),
+    );
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    final game = await start(tester);
+    final heroes = game.read(heroesProvider).keys.toList();
+    game
+        .read(gameSaveProvider.notifier)
+        .commit(
+          (draft) => draft.update(rosterSlice, (it) => it.recruit(heroes)),
+        );
+    for (final id in heroes) {
+      await open(tester, AppRoutes.codexHero, id);
+      await goBack(tester);
+    }
+    await open(tester, AppRoutes.codex);
+    await tap(tester, find.text(AppStrings.bonds));
+    for (var i = 0; i < 12; i++) {
+      await tester.drag(find.byType(ListView).last, const Offset(0, -300));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+    }
+  });
 
   testWidgets('các màn Vượt Quan không tràn chữ', (tester) async {
     setScreen(

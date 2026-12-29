@@ -22,6 +22,7 @@ abstract final class AppStrings {
   static const goTo = 'Tới';
   static const claim = 'Nhận';
   static const claimed = 'Đã nhận';
+  static const claimAll = 'Nhận Hết';
   static const inTeam = 'Chiến';
   static const profile = 'Thông tin nhân vật';
   static const locked = 'Chưa Mở';
@@ -246,7 +247,6 @@ abstract final class AppStrings {
   static const notOwned = 'chưa có';
   static const noHeroes = 'Chưa có tướng phe này.';
   static String ownedCount(int owned, int total) => 'Đã có $owned / $total';
-  static String missingCount(int count) => 'Chưa Có $count';
   static String levelOf(int level, int cap) => 'Cấp $level / $cap';
   static String unlockedAt(int breakthrough) => 'Đột phá $breakthrough';
   static String heroKind(String faction, String role) => '$faction · $role';
@@ -485,6 +485,45 @@ abstract final class AppStrings {
   static const dailyBoss = 'Trùm Mỗi Ngày';
   static String bossToday(String name, String rule) => 'Hôm nay: $name. $rule';
   static const enterFight = 'Vào Đánh';
+
+  // Đồ Giám
+  static const codex = 'Đồ Giám';
+  static const bonds = 'Duyên Tướng';
+  static const bond = 'Duyên';
+  static String codexCollection(int owned, int total) =>
+      'Sưu Tập $owned/$total';
+  static const codexHint = 'Đủ 5, 8, 12 tướng một phe thì cả đội mạnh thêm.';
+  static const codexNoBoost = 'chưa cộng gì';
+  static const codexSkills = 'Xem Chiêu';
+  static const wholeTeam = 'Cả đội';
+  static String heroesOfRole(HeroRole role) => 'Tướng ${AppStrings.role(role)}';
+  static String boost(int stat, int percent) =>
+      '+$percent% ${const ['công', 'máu', 'thủ'][stat]}';
+  static String factionCount(String faction, int owned, int total) =>
+      '$faction: $owned/$total tướng';
+  static String factionNext(int count, String faction, String boost) =>
+      'Đủ $count tướng $faction: cả đội $boost';
+  static const factionDone = 'Đã đủ cả phe.';
+  static String bondCount(int active, int total) =>
+      'Đang có $active/$total duyên';
+  static const bondHint =
+      'Có đủ tướng là bật, không cần đưa vào trận. Cả nhóm cùng lên sao thì '
+      'duyên lên cấp.';
+  static String bondMissing(int count) => 'Thiếu $count';
+  static String bondLevel(int level) => 'Cấp $level · đang bật';
+  static String bondNext(int stars) => 'Cả nhóm $stars sao: cấp kế';
+  static String storyOf(String name) => 'Chuyện của $name';
+  static const notMet = 'Chưa Gặp';
+  static String howToMeet(Rarity rarity) => switch (rarity) {
+    Rarity.ssr =>
+      'Chiêu mộ ở Điểm Tướng Đài, 50 lượt chắc chắn có một tướng SSR. '
+          'Hoặc ghép mảnh trong Túi Đồ.',
+    Rarity.sr ||
+    Rarity.r => 'Chiêu mộ ở Điểm Tướng Đài, hoặc ghép mảnh trong Túi Đồ.',
+    Rarity.n => 'Chiêu mộ ở Điểm Tướng Đài, gặp rất thường.',
+  };
+  static const firstMeetGift = 'Quà lần đầu gặp';
+  static String gotJade(int jade) => 'Nhận $jade ngọc';
 
   // Vượt Quan
   static const pass = 'Vượt Quan';
