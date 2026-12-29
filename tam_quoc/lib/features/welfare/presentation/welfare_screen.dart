@@ -94,6 +94,11 @@ class WelfareScreen extends ConsumerWidget {
                       hasNews: ref.watch(hasMilestoneRewardProvider),
                       onTap: () => go(AppRoutes.milestones),
                     ),
+                    _RailButton(
+                      GameIcon.video,
+                      AppStrings.video,
+                      onTap: () => go(AppRoutes.videos),
+                    ),
                   ],
                 ),
               ),

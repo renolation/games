@@ -359,6 +359,11 @@
      "need": 2,
      "points": 10,
      "feature": "arena"
+    },
+    {
+     "activity": "video",
+     "need": 1,
+     "points": 10
     }
    ],
    "chests": [
@@ -726,5 +731,11 @@
    "recruitOrder": 1
   },
   "goldPerLevel": 200
+ },
+ "videos": {
+  "gold": {"gold": 5000, "limit": 2},
+  "order": {"recruitOrder": 1, "limit": 1},
+  "idle": {"minutes": 120, "limit": 2},
+  "jade": {"jade": 40, "limit": 2}
  }
 }

@@ -50,11 +50,14 @@ void main() {
     }
   }
 
-  test('bảng nào cũng cộng đủ 100 điểm và có 5 rương', () {
+  test('không cần xem video cũng đủ 100 điểm, có 5 rương', () {
     final book = game.read(questBookProvider);
     for (final period in QuestPeriod.values) {
       final tasks = book.tasks[period]!;
-      expect(tasks.fold(0, (sum, task) => sum + task.points), 100);
+      final points = tasks
+          .where((task) => task.activity != Activity.video)
+          .fold(0, (sum, task) => sum + task.points);
+      expect(points, 100);
       expect(tasks.map((task) => task.key).toSet(), hasLength(tasks.length));
       expect(book.chests[period], hasLength(5));
     }
@@ -82,7 +85,7 @@ void main() {
     for (final row in board(QuestBoardKind.daily).rows) {
       quests().claim(QuestBoardKind.daily, row.key);
     }
-    expect(board(QuestBoardKind.daily).points, 100);
+    expect(board(QuestBoardKind.daily).points, 110);
     final jade = game.read(walletProvider)[GameResource.jade];
     for (var chest = 0; chest < 5; chest++) {
       expect(quests().openChest(QuestBoardKind.daily, chest), isNotNull);

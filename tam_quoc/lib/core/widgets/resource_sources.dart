@@ -28,6 +28,12 @@ List<ResourceSource> resourceSources(BuildContext context, WidgetRef ref) => [
     onGo: () => unawaited(Navigator.pushNamed(context, AppRoutes.milestones)),
   ),
   (
+    icon: GameIcon.video,
+    name: AppStrings.sourceVideo,
+    hint: AppStrings.sourceVideoHint,
+    onGo: () => unawaited(Navigator.pushNamed(context, AppRoutes.videos)),
+  ),
+  (
     icon: GameIcon.weapon,
     name: AppStrings.sourceSell,
     hint: AppStrings.sourceSellHint,

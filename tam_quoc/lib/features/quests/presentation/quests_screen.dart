@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math';
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -126,7 +127,7 @@ class _QuestsScreenState extends ConsumerState<QuestsScreen> {
                           }),
                         ),
                         Text(
-                          '${board.points} / 100',
+                          '${min(board.points, 100)} / 100',
                           style: AppTextStyles.body.copyWith(
                             color: AppColors.red,
                           ),
@@ -190,6 +191,7 @@ class _QuestTile extends ConsumerWidget {
         (_, GoalKind.heroes) => (route: AppRoutes.recruit, tab: null),
         (Activity.tower, _) ||
         (_, GoalKind.tower) => (route: AppRoutes.tower, tab: null),
+        (Activity.video, _) => (route: AppRoutes.videos, tab: null),
         (Activity.arena, _) => (route: AppRoutes.arena, tab: null),
         (Activity.forge, _) => (route: AppRoutes.forge, tab: null),
         (Activity.heroLevel || Activity.enhance, _) ||

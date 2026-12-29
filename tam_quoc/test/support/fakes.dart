@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -8,6 +10,8 @@ import 'package:tam_quoc/core/audio/game_audio.dart';
 import 'package:tam_quoc/core/constants/app_text_styles.dart';
 import 'package:tam_quoc/core/core_di.dart';
 import 'package:tam_quoc/core/storage/key_value_store.dart';
+import 'package:tam_quoc/features/ads/ads_di.dart';
+import 'package:tam_quoc/features/ads/domain/services/rewarded_video.dart';
 import 'package:tam_quoc/features/battle/battle_di.dart';
 import 'package:tam_quoc/features/battle/domain/entities/lineup.dart';
 import 'package:tam_quoc/features/heroes/heroes_di.dart';
@@ -41,6 +45,32 @@ class FakeAudio implements GameAudio {
   void setEffectsEnabled({required bool enabled}) {}
 }
 
+/// Video giả: kết quả do test chọn, không đụng tới SDK quảng cáo.
+class FakeVideo implements RewardedVideo {
+  VideoResult next = VideoResult.earned;
+  int shown = 0;
+
+  /// Đặt vào để giữ video ở trạng thái đang tải.
+  Completer<void>? loading;
+
+  @override
+  bool needsPrivacyOptions = false;
+
+  @override
+  Future<void> prepare() async {}
+
+  @override
+  Future<VideoResult> show({required void Function() onEarned}) async {
+    await loading?.future;
+    shown++;
+    if (next == VideoResult.earned) onEarned();
+    return next;
+  }
+
+  @override
+  Future<void> showPrivacyOptions() async {}
+}
+
 /// Kho đếm số lần được yêu cầu ghi hết xuống đĩa.
 class FlushCountingStore extends MemoryStore {
   FlushCountingStore([super.initial]);
@@ -64,6 +94,7 @@ List<Override> widgetOverrides({GameAudio? audio}) => [
 /// vào. [isNewcomer] cho lần đầu mở app.
 Future<List<Override>> testOverrides({
   GameAudio? audio,
+  RewardedVideo? video,
   KeyValueStore? store,
   bool isNewcomer = false,
 }) async {
@@ -71,6 +102,7 @@ Future<List<Override>> testOverrides({
   final overrides = [
     ...await loadGame(rootBundle, store: kept),
     gameAudioProvider.overrideWithValue(audio ?? FakeAudio()),
+    rewardedVideoProvider.overrideWithValue(video ?? FakeVideo()),
   ];
   if (isNewcomer) return overrides;
   final game = ProviderContainer(overrides: overrides);
@@ -106,6 +138,7 @@ Future<List<Override>> testOverrides({
   return [
     ...await loadGame(rootBundle, store: kept),
     gameAudioProvider.overrideWithValue(audio ?? FakeAudio()),
+    rewardedVideoProvider.overrideWithValue(video ?? FakeVideo()),
   ];
 }
 

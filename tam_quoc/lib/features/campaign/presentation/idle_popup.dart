@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/constants/app_colors.dart';
+import '../../../core/constants/app_routes.dart';
 import '../../../core/constants/app_strings.dart';
 import '../../../core/constants/app_text_styles.dart';
 import '../../../core/utils/formatters.dart';
@@ -100,13 +101,26 @@ class _IdleStoreViewState extends ConsumerState<_IdleStoreView> {
           textAlign: TextAlign.center,
         ),
         const SizedBox(height: 18),
-        CoachTarget(
-          'idle.claim',
-          child: GameButton(
-            AppStrings.claim,
-            width: 170,
-            onPressed: reward.isEmpty ? null : _claim,
-          ),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          spacing: 12,
+          children: [
+            GameButton(
+              AppStrings.watchVideo,
+              style: GameButtonStyle.teal,
+              width: 140,
+              onPressed: () =>
+                  unawaited(Navigator.pushNamed(context, AppRoutes.videos)),
+            ),
+            CoachTarget(
+              'idle.claim',
+              child: GameButton(
+                AppStrings.claim,
+                width: 140,
+                onPressed: reward.isEmpty ? null : _claim,
+              ),
+            ),
+          ],
         ),
       ],
     );

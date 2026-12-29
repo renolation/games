@@ -12,6 +12,8 @@ import '../core/storage/key_value_store.dart';
 import '../core/storage/save_document.dart';
 import '../core/widgets/game_tab_bar.dart';
 import '../core/widgets/home_tab_bar.dart';
+import '../features/ads/ads_di.dart';
+import '../features/ads/data/video_codecs.dart';
 import '../features/arena/arena_di.dart' hide arenaSlice;
 import '../features/arena/data/arena_codecs.dart';
 import '../features/battle/battle_di.dart';
@@ -112,6 +114,7 @@ Future<List<Override>> loadGame(
     questBookProvider.overrideWithValue(parseQuestBook(town)),
     lordRewardsProvider.overrideWithValue(parseLordRewards(town)),
     welfareRulesProvider.overrideWithValue(parseWelfareRules(town)),
+    videoOffersProvider.overrideWithValue(parseVideoOffers(town)),
     campRulesProvider.overrideWithValue(parseCampRules(town)),
     shopStockProvider.overrideWithValue(parseShopStock(town)),
     // Nối các feature không được biết tới nhau.

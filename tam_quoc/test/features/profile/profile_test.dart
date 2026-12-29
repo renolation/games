@@ -31,12 +31,16 @@ void main() {
       final game = ProviderContainer.test(overrides: overrides);
       expect(game.read(settingsProvider), {
         GameSetting.sound,
+        GameSetting.music,
         GameSetting.film,
       });
       game.read(settingsProvider.notifier).toggle(GameSetting.sound);
       game.read(profileControllerProvider).startOver();
       final reopened = ProviderContainer.test(overrides: overrides);
-      expect(reopened.read(settingsProvider), {GameSetting.film});
+      expect(reopened.read(settingsProvider), {
+        GameSetting.music,
+        GameSetting.film,
+      });
     });
 
     test('mã sao lưu đưa tiến trình về đúng lúc chép', () {

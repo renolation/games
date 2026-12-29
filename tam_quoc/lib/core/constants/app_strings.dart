@@ -631,6 +631,7 @@ abstract final class AppStrings {
     Activity.tower => 'Leo tháp $need lượt',
     Activity.arena => 'Đấu võ đài $need trận',
     Activity.forge => 'Rèn $need món',
+    Activity.video => 'Xem $need video, điểm cộng thêm',
     Activity.enhance => 'Cường hóa trang bị $need lần',
     _ => throw ArgumentError.value(activity),
   };
@@ -670,6 +671,33 @@ abstract final class AppStrings {
   static String playMinutes(int minutes) => 'Chơi $minutes phút';
   static String minutesLeft(int minutes) => 'còn $minutes phút';
 
+  // Quà Video
+  static const video = 'Video';
+  static const watchVideo = 'Xem Video';
+  static const videoGifts = 'Quà Video';
+  static const videoHow = 'Tự bấm xem, xem hết thì nhận quà.';
+  static String videosLeft(int left) => 'Hôm nay còn $left lượt';
+  static const videoGold = 'Túi vàng';
+  static const videoOrder = 'Lệnh chiêu mộ';
+  static const videoIdle = 'Kho treo máy';
+  static const videoJade = 'Ngọc';
+  static String amountOf(String amount, String name) => '$amount $name';
+  static String addHours(int hours) => 'Thêm $hours giờ';
+  static String videoAmount(String amount, int left) => '$amount · còn $left';
+  static const noTurns = 'Hết lượt';
+  static const videoLoading = 'Đang tải';
+  static const videoFinePrint =
+      'Phần thưởng chỉ dùng trong game. Không xem cũng không mất gì.';
+  static const adPrivacy = 'Quyền riêng tư quảng cáo';
+  static const later = 'Để Sau';
+  static const tryAgain = 'Thử Lại';
+  static const noVideo = 'Chưa Có Video';
+  static const videoFailed = 'Không tải được video';
+  static const videoFailedHint =
+      'Kiểm tra mạng rồi thử lại. Lượt xem hôm nay vẫn còn nguyên.';
+  static const sourceVideo = 'Quà video';
+  static const sourceVideoHint = 'Xem video nhận vàng, ngọc, lệnh';
+
   // Cá Nhân
   static const personal = 'Cá Nhân';
   static const showcase = 'Đội Trưng Bày';
@@ -703,7 +731,9 @@ abstract final class AppStrings {
   static const privacyHint = 'Dữ liệu của chúa công nằm ở đâu';
   static const privacyText =
       'Tiến trình chỉ nằm trên máy này. Game không có tài khoản, không có máy '
-      'chủ và không gửi dữ liệu chơi đi đâu.\n\nXóa app thì tiến trình mất '
+      'chủ và không gửi dữ liệu chơi đi đâu.\n\nKhi vào Quà Video, game tải '
+      'quảng cáo của Google AdMob, và Google có thể nhận thông tin về thiết '
+      'bị. Không vào đó thì game không dùng mạng.\n\nXóa app thì tiến trình mất '
       'theo, nên hãy chép mã sao lưu nếu muốn giữ.';
   static const licenses = 'Giấy phép';
   static const licensesHint = 'Phông chữ và phần mềm dùng trong game';

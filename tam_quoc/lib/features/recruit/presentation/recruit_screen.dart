@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/constants/app_assets.dart';
 import '../../../core/constants/app_colors.dart';
+import '../../../core/constants/app_routes.dart';
 import '../../../core/constants/app_strings.dart';
 import '../../../core/constants/app_text_styles.dart';
 import '../../../core/drawing/game_icon.dart';
@@ -101,6 +102,14 @@ class _RecruitScreenState extends ConsumerState<RecruitScreen> {
                         icon: GameIcon.scroll,
                         label: AppStrings.recruitRates,
                         onPressed: () => unawaited(showRecruitRates(context)),
+                      ),
+                      const SizedBox(height: 8),
+                      RoundIconButton(
+                        icon: GameIcon.video,
+                        label: AppStrings.watchVideo,
+                        onPressed: () => unawaited(
+                          Navigator.pushNamed(context, AppRoutes.videos),
+                        ),
                       ),
                     ],
                   ),

@@ -26,6 +26,7 @@ abstract final class AppRoutes {
   static const quests = '/quests';
   static const welfare = '/welfare';
   static const login = '/login';
+  static const videos = '/videos';
   static const online = '/online';
   static const guide = '/guide';
   static const profile = '/profile';

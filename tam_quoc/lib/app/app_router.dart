@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../core/constants/app_routes.dart';
+import '../features/ads/presentation/videos_screen.dart';
 import '../features/arena/presentation/arena_screen.dart';
 import '../features/battle/domain/entities/battle_mission.dart';
 import '../features/battle/domain/entities/lineup.dart';
@@ -67,6 +68,7 @@ Route<void> onGenerateRoute(RouteSettings settings) {
     (AppRoutes.quests, _) => const QuestsScreen(),
     (AppRoutes.welfare, _) => const WelfareScreen(),
     (AppRoutes.login, _) => const LoginScreen(),
+    (AppRoutes.videos, _) => const VideosScreen(),
     (AppRoutes.online, _) => const OnlineScreen(),
     (AppRoutes.guide, final Object? topic) => GuideScreen(
       openTopic: topic is String ? topic : null,
