@@ -16,5 +16,8 @@ abstract final class AppRoutes {
   static const heroGear = '/hero/gear';
   static const chest = '/bag/chest';
   static const sellGear = '/bag/sell';
+  static const tower = '/tower';
+  static const arena = '/arena';
+  static const mail = '/mail';
   static const heroTraining = '/hero/training';
 }

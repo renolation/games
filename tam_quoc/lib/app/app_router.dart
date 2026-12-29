@@ -1,7 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../core/constants/app_routes.dart';
+import '../features/arena/presentation/arena_screen.dart';
 import '../features/battle/domain/entities/battle_mission.dart';
+import '../features/battle/domain/entities/lineup.dart';
 import '../features/battle/presentation/battle_screen.dart';
 import '../features/battle/presentation/formation_screen.dart';
 import '../features/campaign/presentation/chapters_screen.dart';
@@ -15,12 +17,14 @@ import '../features/heroes/presentation/heroes_screen.dart';
 import '../features/heroes/presentation/sell_gear_screen.dart';
 import '../features/inventory/presentation/chest_screen.dart';
 import '../features/inventory/presentation/widgets/use_popups.dart';
+import '../features/mail/presentation/mail_screen.dart';
 import '../features/profile/presentation/naming_screen.dart';
 import '../features/recruit/presentation/draw_screen.dart';
 import '../features/recruit/presentation/recruit_screen.dart';
 import '../features/recruit/recruit_di.dart';
 import '../features/story/presentation/opening_screen.dart';
 import '../features/story/presentation/prologue_screen.dart';
+import '../features/tower/presentation/tower_screen.dart';
 import 'fade_route.dart';
 import 'home_screen.dart';
 
@@ -39,7 +43,11 @@ Route<void> onGenerateRoute(RouteSettings settings) {
     (AppRoutes.chest, final OpenedChests opened) => ChestScreen(opened),
     (AppRoutes.sellGear, _) => const SellGearScreen(),
     (AppRoutes.heroes, _) => const HeroesScreen(),
+    (AppRoutes.formation, final LineupKind kind) => FormationScreen(kind: kind),
     (AppRoutes.formation, _) => const FormationScreen(),
+    (AppRoutes.tower, _) => const TowerScreen(),
+    (AppRoutes.arena, _) => const ArenaScreen(),
+    (AppRoutes.mail, _) => const MailScreen(),
     (AppRoutes.chapters, _) => const ChaptersScreen(),
     (AppRoutes.milestones, _) => const MilestonesScreen(),
     (AppRoutes.opening, _) => const OpeningScreen(),

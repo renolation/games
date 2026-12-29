@@ -5,6 +5,7 @@ import '../../core/entities/activity.dart';
 import '../../core/entities/game_resource.dart';
 import '../../core/entities/resource_bag.dart';
 import '../../core/random/game_random.dart';
+import '../../core/time/game_day.dart';
 import '../battle/battle_di.dart';
 import '../heroes/heroes_di.dart';
 import '../inventory/inventory_di.dart';
@@ -33,7 +34,9 @@ final recruitProvider = Provider<RecruitState>(
 
 /// Còn lượt miễn phí của hôm nay.
 final hasFreeDrawProvider = Provider<bool>(
-  (ref) => ref.watch(todayProvider).number > ref.watch(recruitProvider).freeDay,
+  (ref) => ref
+      .watch(todayProvider)
+      .startsAfter(GameDay(ref.watch(recruitProvider).freeDay)),
 );
 
 /// Tướng tâm điểm của kỳ này và số ngày còn lại.

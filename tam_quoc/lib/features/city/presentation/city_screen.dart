@@ -4,22 +4,24 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/constants/app_assets.dart';
-import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_routes.dart';
 import '../../../core/constants/app_strings.dart';
-import '../../../core/constants/app_text_styles.dart';
+import '../../../core/drawing/game_icon.dart';
+import '../../../core/entities/game_feature.dart';
 import '../../../core/widgets/coach_target.dart';
 import '../../../core/widgets/game_scaffold.dart';
-import '../../../core/widgets/game_tap.dart';
 import '../../../core/widgets/game_toast.dart';
 import '../../../core/widgets/goal_strip.dart';
 import '../../../core/widgets/home_tab_bar.dart';
-import '../../../core/widgets/lock_icon.dart';
-import '../../../core/widgets/news_dot.dart';
 import '../../../core/widgets/player_header.dart';
+import '../../../core/widgets/round_icon_button.dart';
 import '../../campaign/campaign_di.dart';
+import '../../campaign/domain/entities/stage.dart';
+import '../../mail/mail_di.dart';
 import '../../profile/profile_di.dart';
 import '../../recruit/recruit_di.dart';
+import '../city_di.dart';
+import 'widgets/city_sign.dart';
 
 /// Thành Chính: chạm biển tên để vào từng nơi.
 class CityScreen extends ConsumerWidget {
@@ -29,6 +31,35 @@ class CityScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final next = ref.watch(nextStageProvider);
     void go(String route) => unawaited(Navigator.pushNamed(context, route));
+
+    /// Biển của một tính năng mở dần: chưa tới thì báo ải nào mở.
+    Widget sign(
+      String spot,
+      String name,
+      String route,
+      GameFeature feature, {
+      required bool hasNews,
+    }) {
+      final isOpen = ref.watch(featureOpenProvider(feature));
+      return CoachTarget(
+        spot,
+        child: CitySign(
+          name,
+          isLocked: !isOpen,
+          hasNews: hasNews,
+          onTap: () => isOpen
+              ? go(route)
+              : showGameToast(
+                  context,
+                  AppStrings.lockedFeature(
+                    name,
+                    Stage.labelOf(feature.unlockStage),
+                  ),
+                ),
+        ),
+      );
+    }
+
     return GameScaffold(
       background: GameBackground.city,
       header: PlayerHeader(ref.watch(playerSummaryProvider)),
@@ -70,6 +101,38 @@ class CityScreen extends ConsumerWidget {
                             showGameToast(context, AppStrings.comingSoon),
                       ),
                     ),
+                    at(
+                      0.67,
+                      0.46,
+                      sign(
+                        'city.arena',
+                        AppStrings.arena,
+                        AppRoutes.arena,
+                        GameFeature.arena,
+                        hasNews: ref.watch(hasArenaNewsProvider),
+                      ),
+                    ),
+                    at(
+                      0.27,
+                      0.68,
+                      sign(
+                        'city.tower',
+                        AppStrings.tower,
+                        AppRoutes.tower,
+                        GameFeature.tower,
+                        hasNews: ref.watch(hasTowerNewsProvider),
+                      ),
+                    ),
+                    Positioned(
+                      right: 4,
+                      bottom: 8,
+                      child: RoundIconButton(
+                        icon: GameIcon.mail,
+                        label: AppStrings.mail,
+                        hasNews: ref.watch(hasMailProvider),
+                        onPressed: () => go(AppRoutes.mail),
+                      ),
+                    ),
                   ],
                 );
               },
@@ -80,58 +143,4 @@ class CityScreen extends ConsumerWidget {
       ),
     );
   }
-}
-
-/// Biển gỗ dựng trước một công trình, mỗi tiếng một dòng.
-class CitySign extends StatelessWidget {
-  const CitySign(
-    this.name, {
-    required this.onTap,
-    this.isLocked = false,
-    this.hasNews = false,
-    super.key,
-  });
-
-  final String name;
-  final VoidCallback onTap;
-  final bool isLocked;
-  final bool hasNews;
-
-  @override
-  Widget build(BuildContext context) => GameTap(
-    onTap: onTap,
-    label: isLocked ? '$name, ${AppStrings.locked}' : name,
-    child: Stack(
-      clipBehavior: Clip.none,
-      children: [
-        Container(
-          constraints: const BoxConstraints(minWidth: 52, minHeight: 44),
-          padding: const EdgeInsets.fromLTRB(9, 8, 9, 7),
-          decoration: BoxDecoration(
-            color: isLocked ? const Color(0xFF4B4B45) : const Color(0xFF7D2A20),
-            border: Border.all(color: AppColors.ink, width: 2),
-          ),
-          foregroundDecoration: BoxDecoration(
-            border: Border.all(
-              color: AppColors.gold,
-              width: 1.5,
-              strokeAlign: -3,
-            ),
-          ),
-          child: Text(
-            name.split(' ').join('\n'),
-            textAlign: TextAlign.center,
-            style: AppTextStyles.display(
-              18,
-              color: isLocked ? AppColors.paperEdge : AppColors.textOnDark,
-            ).copyWith(height: 1.12),
-          ),
-        ),
-        if (isLocked)
-          const Positioned(right: -8, bottom: -6, child: LockIcon(size: 22)),
-        if (hasNews && !isLocked)
-          const Positioned(right: -6, top: -6, child: NewsDot()),
-      ],
-    ),
-  );
 }

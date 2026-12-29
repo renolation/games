@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/constants/app_strings.dart';
 import '../../core/core_di.dart';
 import '../../core/entities/activity.dart';
+import '../../core/entities/bounty.dart';
 import '../../core/entities/game_feature.dart';
 import '../../core/entities/reward.dart';
 import '../../core/storage/game_save.dart';
@@ -52,6 +53,17 @@ final featureOpenProvider = Provider.family<bool, GameFeature>(
 final idleBoostProvider = Provider<({double gold, double exp})>(
   (ref) => (gold: 1, exp: 1),
 );
+
+/// Đổi quà tính theo phút treo máy thành quà thật ở tiến độ hiện tại.
+final bountyRewardProvider = Provider<Reward Function(Bounty)>((ref) {
+  final progress = ref.watch(campaignProvider);
+  final rules = ref.watch(idleRulesProvider);
+  return (bounty) =>
+      rules
+          .earned(progress, Duration(minutes: bounty.idleMinutes))
+          .resourcesOnly +
+      bounty.fixed;
+});
 
 /// Kho treo máy tối đa. App nối với quyền VIP.
 final idleCapacityProvider = Provider<Duration>(

@@ -51,7 +51,7 @@ abstract final class AppStrings {
   static const naming = 'Đặt Tên';
   static const namingHint = 'Chúa công xưng hô thế nào?';
   static const suggestedNames = [
-    'Minh Chủ',
+    'Chúa công',
     'Trường Phong',
     'Hàn Sơn',
     'Bạch Vân',
@@ -120,7 +120,7 @@ abstract final class AppStrings {
   static const arena = 'Võ Đài';
 
   // Xếp trận
-  static const formationTabs = ['Chinh Chiến', 'Phòng Thủ Võ Đài'];
+  static const formationTabs = ['Chinh Chiến', 'Võ Đài'];
   static const formationShape = 'Trận Hình';
   static const chooseShape = 'Chọn Trận Hình';
   static const quickFill = 'Ra Trận\nNhanh';
@@ -437,4 +437,116 @@ abstract final class AppStrings {
   };
 
   static String rarity(Rarity rarity) => rarity.name.toUpperCase();
+
+  // Leo Tháp.
+  static const tower = 'Leo Tháp';
+  static const towerHighest = 'Cao nhất';
+  static const leaveTower = 'Về Tháp';
+  static const towerDone = 'Đã lên tới đỉnh tháp';
+  static const towerNoFloor = 'Chưa qua\ntầng nào';
+  static const noTurnsLeft = 'Hôm nay hết lượt rồi, mai quay lại nhé.';
+  static String towerFloor(int floor) => 'Tầng $floor';
+  static String towerGuard(int floor, String name) => 'Tầng $floor: $name';
+  static String towerEnemy(int percent, String power) =>
+      'Địch +$percent% máu, công · lực chiến $power';
+  static String towerSweep(int highest) =>
+      highest == 1 ? 'Quét Tầng 1' : 'Quét Tầng 1-$highest';
+  static String towerChest(int floor) => 'Tầng $floor tặng\nRương trang bị';
+  static String turnsLeft(int left, int total) => 'Còn $left/$total lượt';
+
+  // Võ Đài.
+  static const arenaTabs = ['Đối thủ', 'Xếp hạng', 'Thưởng mùa'];
+  static const arenaTeam = 'Xếp Đội';
+  static const arenaShuffle = 'Đổi Đối Thủ';
+  static const arenaRule =
+      'Đối thủ do máy điều khiển.\nThắng người trên thì đổi hạng.';
+  static const arenaPrizeRule =
+      'Hết mùa thì thưởng gửi vào thư.\nCần đấu ít nhất một trận.';
+  static const arenaPrizeTitle = 'Thưởng Võ Đài';
+  static const leaveArena = 'Về Võ Đài';
+  static const fight = 'Đấu';
+  static const arenaOthers = 'Còn lại';
+  static String arenaPrizeText(int rank) =>
+      'Mùa vừa rồi Chúa công đứng hạng $rank. Mùa mới đã mở.';
+  static String arenaRank(int rank) => 'Hạng $rank';
+  static String arenaRanks(int from, int to) =>
+      from == to ? 'Hạng $from' : 'Hạng $from-$to';
+  static String arenaTurns(int left, int total) =>
+      'Còn $left/$total lượt hôm nay';
+  static String arenaDays(int days) =>
+      days == 1 ? 'Mùa này hết vào nửa đêm' : 'Mùa này còn $days ngày';
+  static String arenaYou(String name) => '$name (bạn)';
+
+  /// Danh xưng của đối thủ máy, cố ý không giống tên người thật.
+  static const arenaNames = [
+    'Tiểu Bá Vương',
+    'Lão Tướng',
+    'Bạch Mã',
+    'Giang Đông Hổ',
+    'Áo Vải',
+    'Đại Đô Đốc',
+    'Quỷ Tài',
+    'Ngọa Long',
+    'Phượng Sồ',
+    'Lạc Thần',
+    'Thiết Kỵ',
+    'Mãnh Hổ',
+    'Hắc Phong',
+    'Thanh Long',
+    'Chu Tước',
+    'Huyền Vũ',
+    'Bạch Hổ',
+    'Song Đao',
+    'Trường Mâu',
+    'Cung Thần',
+    'Phi Tướng',
+    'Hoành Đao',
+    'Ngân Thương',
+    'Kim Giáp',
+    'Thủy Quân',
+    'Sơn Tặc Vương',
+    'Độc Hành',
+    'Túy Tướng',
+    'Mưu Sĩ Áo Trắng',
+    'Tiểu Tốt',
+    'Vệ Binh Già',
+    'Trấn Quan',
+    'Trống Trận',
+    'Kỵ Sĩ Đêm',
+    'Lửa Xích Bích',
+    'Gió Đông',
+    'Mây Ngũ Trượng',
+    'Sóng Trường Giang',
+    'Đá Hổ Lao',
+    'Kiếm Cổ',
+    'Mặt Sắt',
+    'Râu Dài',
+    'Mắt Ưng',
+    'Chân Mây',
+    'Tay Sấm',
+    'Người Giữ Cầu',
+    'Lính Tiên Phong',
+    'Đầu Bếp Trại',
+    'Ngựa Đỏ',
+  ];
+
+  // Thư.
+  static const mailbox = 'Hộp Thư';
+  static const mail = 'Thư';
+  static const mailTabs = ['Tất cả', 'Quà', 'Thông báo'];
+  static const mailEmpty = 'Không có thư nào.';
+  static const mailRead = 'Đọc Thư';
+  static const mailSender = 'Ban quân nhu';
+  static const mailGift = 'Quà kèm';
+  static const mailClaim = 'Nhận Quà';
+  static const mailClaimAll = 'Nhận Tất Cả';
+  static const mailClear = 'Xóa Đã Đọc';
+  static String mailClaimed(int count) => 'Đã nhận quà từ $count thư';
+  static String mailKeep(int days) =>
+      'Thư đã đọc giữ $days ngày. Thư còn quà không tự mất.';
+  static String daysAgo(int days) => switch (days) {
+    <= 0 => 'Hôm nay',
+    1 => 'Hôm qua',
+    _ => '$days ngày',
+  };
 }

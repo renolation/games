@@ -1,0 +1,64 @@
+import '../../../../core/entities/bounty.dart';
+import '../../../../core/entities/game_resource.dart';
+import '../../../../core/entities/resource_bag.dart';
+import '../../../../core/entities/reward.dart';
+
+/// Mức đầu, rồi thêm một sau mỗi chừng này tầng.
+typedef FloorGift = ({int base, int every});
+
+/// Luật Leo Tháp. Tầng n là đội địch của ải n mạnh thêm [scale] lần.
+class TowerRules {
+  const TowerRules({
+    required this.turns,
+    required this.scale,
+    required this.ember,
+    required this.pill,
+    required this.jade,
+    required this.jadeAtTen,
+    required this.sweepMinutes,
+    required this.sweepEmber,
+    required this.sweepPill,
+  });
+
+  static const floors = 100;
+
+  /// Cứ chừng này tầng thì có thêm rương trang bị.
+  static const chestEvery = 20;
+
+  final int turns;
+  final double scale;
+  final FloorGift ember;
+  final FloorGift pill;
+  final int jade;
+  final int jadeAtTen;
+  final int sweepMinutes;
+  final FloorGift sweepEmber;
+  final FloorGift sweepPill;
+
+  /// Thưởng lần đầu qua tầng.
+  Reward rewardFor(int floor) => Reward(
+    resources: ResourceBag({
+      GameResource.jade: floor % 10 == 0 ? jadeAtTen : jade,
+      GameResource.breakthroughPill: _at(pill, floor),
+      GameResource.ember: _at(ember, floor),
+    }),
+    items: {if (floor % chestEvery == 0) ItemKind.gearChest: 1},
+  );
+
+  /// Thưởng một lượt quét lại các tầng tới [highest].
+  Bounty sweepFor(int highest) => Bounty(
+    idleMinutes: sweepMinutes,
+    fixed: Reward(
+      resources: ResourceBag({
+        GameResource.breakthroughPill: _at(sweepPill, highest),
+        GameResource.ember: _at(sweepEmber, highest),
+      }),
+    ),
+  );
+
+  /// Tầng tặng rương kế tiếp, tính cả [floor].
+  static int nextChestFloor(int floor) =>
+      (floor + chestEvery - 1) ~/ chestEvery * chestEvery;
+
+  static int _at(FloorGift gift, int floor) => gift.base + floor ~/ gift.every;
+}

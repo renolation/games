@@ -21,6 +21,12 @@ class GameDay implements Comparable<GameDay> {
 
   bool isAfter(GameDay other) => number > other.number;
 
+  /// Các lượt ghi ngày [saved] đã hết hạn chưa. Lùi giờ một ngày, như khi bay
+  /// sang múi giờ khác, thì chưa. Ngày đã ghi nằm xa trong tương lai là do giờ
+  /// máy từng bị chỉnh sai: đặt lại, để người chơi không bị khóa tới ngày đó.
+  bool startsAfter(GameDay saved) =>
+      isAfter(saved) || saved.number - number > 1;
+
   @override
   int compareTo(GameDay other) => number.compareTo(other.number);
 

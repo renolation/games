@@ -40,6 +40,7 @@ class BattleOutcome {
     this.nextLabel,
     this.retry,
     this.leaveRoute,
+    this.leaveLabel,
   });
 
   final Reward reward;
@@ -53,4 +54,7 @@ class BattleOutcome {
 
   /// Màn mở ra sau khi rời trận, như lời kết chương.
   final String? leaveRoute;
+
+  /// Tên nút rời trận khi không quay về bản đồ.
+  final String? leaveLabel;
 }

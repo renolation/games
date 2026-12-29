@@ -1,0 +1,18 @@
+{
+  "tower": {
+    "turns": 3, "scale": 1.1,
+    "ember": [2, 3], "pill": [2, 4], "jade": 40, "jadeAtTen": 100,
+    "sweep": {"minutes": 60, "ember": [1, 10], "pill": [1, 8]}
+  },
+  "arena": {
+    "turns": 5, "seasonDays": 7, "size": 50, "strongest": 1.4, "weakest": 0.65,
+    "win": {"jade": 10, "minutes": 20},
+    "prizes": [
+      {"top": 1, "reward": {"jade": 500, "gold": 50000, "recruitOrder": 5}},
+      {"top": 3, "reward": {"jade": 350, "gold": 40000, "recruitOrder": 4}},
+      {"top": 10, "reward": {"jade": 250, "gold": 30000, "recruitOrder": 3}},
+      {"top": 20, "reward": {"jade": 150, "gold": 20000, "recruitOrder": 2}},
+      {"top": 50, "reward": {"jade": 80, "gold": 10000, "recruitOrder": 1}}
+    ]
+  }
+}

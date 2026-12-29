@@ -17,6 +17,7 @@ enum Activity {
   video,
   login,
   chest,
+  forge,
 }
 
 /// Số lần đã làm từng việc: hôm nay, tuần này và từ trước tới giờ.
@@ -36,7 +37,7 @@ class ActivityLog {
 
   /// Bản đã bỏ số của ngày và tuần cũ. Giờ máy chạy lùi thì giữ nguyên, để
   /// không làm lại được việc của hôm nay.
-  ActivityLog at(GameDay now) => now.isAfter(day)
+  ActivityLog at(GameDay now) => now.startsAfter(day)
       ? ActivityLog(
           day: now,
           thisWeek: now.week == day.week ? thisWeek : const {},

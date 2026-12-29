@@ -80,7 +80,7 @@ class BattleResult extends ConsumerWidget {
                   CoachTarget(
                     'battle.leave',
                     child: GameButton(
-                      AppStrings.battleLeave,
+                      outcome.leaveLabel ?? AppStrings.battleLeave,
                       style: GameButtonStyle.teal,
                       width: 160,
                       onPressed: onLeave,

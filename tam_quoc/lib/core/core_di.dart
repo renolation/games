@@ -6,6 +6,7 @@ import 'audio/flame_game_audio.dart';
 import 'audio/game_audio.dart';
 import 'drawing/hero_art.dart';
 import 'entities/activity.dart';
+import 'entities/daily_use.dart';
 import 'entities/resource_bag.dart';
 import 'random/game_random.dart';
 import 'storage/game_save.dart';
@@ -65,6 +66,32 @@ final activityTrackerProvider = Provider<ActivityTracker>(
         activitySlice,
         (log) =>
             log.add(activity, count, GameDay.of(ref.read(clockProvider)())),
+      ),
+);
+
+/// Các lượt trong ngày của mọi feature.
+const dailySlice = SaveSlice<DailyUse>(
+  'daily',
+  decode: DailyUse.fromJson,
+  encode: _encodeDaily,
+);
+
+Map<String, Object?> _encodeDaily(DailyUse use) => use.toJson();
+
+final dailyProvider = Provider<DailyUse>(
+  (ref) => ref
+      .watch(gameSaveProvider.select((save) => save.read(dailySlice)))
+      .at(ref.watch(todayProvider)),
+);
+
+/// Ghi thêm một lượt trong ngày vào [SaveDraft] đang mở.
+typedef DailyMarker = void Function(SaveDraft draft, String key, [int count]);
+
+final dailyMarkerProvider = Provider<DailyMarker>(
+  (ref) =>
+      (draft, key, [count = 1]) => draft.update(
+        dailySlice,
+        (use) => use.add(key, GameDay.of(ref.read(clockProvider)()), count),
       ),
 );
 

@@ -11,6 +11,7 @@ import '../core/widgets/route_watcher.dart';
 import '../features/tutorial/presentation/tutorial_layer.dart';
 import 'app_router.dart';
 import 'app_theme.dart';
+import 'day_change.dart';
 
 class TamQuocApp extends ConsumerStatefulWidget {
   const TamQuocApp({super.key});
@@ -33,7 +34,9 @@ class _TamQuocAppState extends ConsumerState<TamQuocApp> {
     );
     // Chờ màn đầu tiên hiện ra rồi mới tải, để mở app không bị chậm.
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) unawaited(ref.read(gameAudioProvider).load());
+      if (!mounted) return;
+      unawaited(ref.read(gameAudioProvider).load());
+      ref.read(dayChangeProvider)();
     });
   }
 
@@ -44,14 +47,17 @@ class _TamQuocAppState extends ConsumerState<TamQuocApp> {
   }
 
   @override
-  Widget build(BuildContext context) => MaterialApp(
-    title: AppStrings.appName,
-    debugShowCheckedModeBanner: false,
-    theme: buildAppTheme(),
-    initialRoute: AppRoutes.opening,
-    navigatorKey: ref.watch(navigatorKeyProvider),
-    navigatorObservers: [ref.watch(routeWatcherProvider)],
-    onGenerateRoute: onGenerateRoute,
-    builder: (_, child) => GameStage(child: TutorialLayer(child: child!)),
-  );
+  Widget build(BuildContext context) {
+    ref.listen(todayProvider, (_, _) => ref.read(dayChangeProvider)());
+    return MaterialApp(
+      title: AppStrings.appName,
+      debugShowCheckedModeBanner: false,
+      theme: buildAppTheme(),
+      initialRoute: AppRoutes.opening,
+      navigatorKey: ref.watch(navigatorKeyProvider),
+      navigatorObservers: [ref.watch(routeWatcherProvider)],
+      onGenerateRoute: onGenerateRoute,
+      builder: (_, child) => GameStage(child: TutorialLayer(child: child!)),
+    );
+  }
 }

@@ -37,14 +37,17 @@ import 'widgets/formation_picker.dart';
 /// Xếp trận, dàn hàng ngang: hàng trước ở bên phải, gần địch nhất. Mọi thay đổi
 /// được lưu ngay nên thoát ra lúc nào cũng không mất.
 class FormationScreen extends ConsumerStatefulWidget {
-  const FormationScreen({super.key});
+  const FormationScreen({this.kind = LineupKind.campaign, super.key});
+
+  /// Đội mở ra trước.
+  final LineupKind kind;
 
   @override
   ConsumerState<FormationScreen> createState() => _FormationScreenState();
 }
 
 class _FormationScreenState extends ConsumerState<FormationScreen> {
-  LineupKind _kind = LineupKind.campaign;
+  late LineupKind _kind = widget.kind;
   Faction? _faction;
 
   /// Tướng đang chờ chọn ô.
