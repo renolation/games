@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -130,12 +132,14 @@ class _DrawScreenState extends ConsumerState<DrawScreen> {
                             : AppStrings.recruitTen,
                         subtitle: AppStrings.recruitOrders(count),
                         width: 160,
-                        onPressed: () => drawHeroes(
-                          context,
-                          ref,
-                          widget.drawn.stand,
-                          count,
-                          replacesScreen: true,
+                        onPressed: () => unawaited(
+                          drawHeroes(
+                            context,
+                            ref,
+                            widget.drawn.stand,
+                            count,
+                            replacesScreen: true,
+                          ),
                         ),
                       ),
                       const SizedBox(width: 14),

@@ -18,6 +18,15 @@ abstract interface class TutorialFacts {
 
   /// Có tướng chạm trần và đủ đồ để đột phá.
   bool get canBreakThrough;
+
+  /// Có tướng đủ bản trùng để tăng sao.
+  bool get canStarUp;
+
+  /// Đủ đồ để rèn món rẻ nhất.
+  bool get canForge;
+
+  /// Số ải Khó đã qua.
+  int get clearedHard;
 }
 
 /// Các điều kiện phải cùng đúng; rỗng là luôn đúng.
@@ -39,9 +48,16 @@ class TutorialCondition {
       switch ((key, value)) {
         ('named', final bool want) => (facts) => facts.isNamed == want,
         ('lost', final bool want) => (facts) => facts.hasLost == want,
-        ('canBreakThrough', final bool want) => (
+        // Người tự đột phá trước cũng tính, không thì mục này và mọi mục đợi nó
+        // không bao giờ tới lượt.
+        ('canBreakThrough', true) => (
           facts,
-        ) => facts.canBreakThrough == want,
+        ) => facts.canBreakThrough || facts.breakthroughs > 0,
+        ('canStarUp', final bool want) => (facts) => facts.canStarUp == want,
+        ('canForge', final bool want) => (facts) => facts.canForge == want,
+        ('clearedHard', final int count) => (
+          facts,
+        ) => facts.clearedHard >= count,
         ('cleared', final int count) => (facts) => facts.cleared >= count,
         ('teamSize', final int count) => (facts) => facts.teamSize >= count,
         ('wornGear', final int count) => (facts) => facts.wornGear >= count,
@@ -80,6 +96,9 @@ class TutorialStep {
 
   /// Viết ở `argument`: tướng trong đội đang chạm trần cấp.
   static const cappedHero = '@capped';
+
+  /// Viết ở `argument`: tướng đủ bản trùng để tăng sao.
+  static const starHero = '@star';
 
   /// Viết ở `argument`: tướng mạnh nhất trong đội.
   static const strongestHero = '@strongest';

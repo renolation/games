@@ -6,6 +6,7 @@ class RecruitRules {
   const RecruitRules({
     required this.rates,
     required this.pity,
+    required this.orderJade,
     required this.focusShare,
     required this.focusDays,
     required this.focusHeroes,
@@ -20,6 +21,9 @@ class RecruitRules {
 
   /// Số lượt chắc chắn có một SSR.
   final int pity;
+
+  /// Giá ngọc của một lệnh khi đổi cho đủ lượt rút.
+  final int orderJade;
 
   /// Phần trăm SSR là tướng tâm điểm, ở đài Tâm Điểm.
   final double focusShare;

@@ -79,49 +79,52 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
               onSelected: (tab) => setState(() => _tab = tab),
             ),
             Expanded(
-              child: PaperPanel(
-                width: double.infinity,
-                padding: const EdgeInsets.fromLTRB(15, 14, 15, 12),
-                child: Column(
-                  children: [
-                    Row(
-                      children: [
-                        Expanded(
-                          child: EverySecond(
-                            (_) => Text(
-                              AppStrings.shopRefresh(
-                                formatCountdown(GameDay.untilNext(clock())),
+              child: CoachTarget(
+                'shop.shelf',
+                child: PaperPanel(
+                  width: double.infinity,
+                  padding: const EdgeInsets.fromLTRB(15, 14, 15, 12),
+                  child: Column(
+                    children: [
+                      Row(
+                        children: [
+                          Expanded(
+                            child: EverySecond(
+                              (_) => Text(
+                                AppStrings.shopRefresh(
+                                  formatCountdown(GameDay.untilNext(clock())),
+                                ),
                               ),
                             ),
                           ),
-                        ),
-                        Text(
-                          AppStrings.shopOnce,
-                          style: AppTextStyles.body.copyWith(
-                            color: AppColors.textMuted,
+                          Text(
+                            AppStrings.shopOnce,
+                            style: AppTextStyles.body.copyWith(
+                              color: AppColors.textMuted,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 10),
+                      Expanded(
+                        child: GridView.builder(
+                          padding: EdgeInsets.zero,
+                          gridDelegate:
+                              const SliverGridDelegateWithFixedCrossAxisCount(
+                                crossAxisCount: 3,
+                                mainAxisSpacing: 10,
+                                crossAxisSpacing: 10,
+                                mainAxisExtent: 152,
+                              ),
+                          itemCount: offers.length,
+                          itemBuilder: (_, index) => CoachTarget(
+                            'shop.$_tab.$index',
+                            child: _OfferCard(offers[index]),
                           ),
                         ),
-                      ],
-                    ),
-                    const SizedBox(height: 10),
-                    Expanded(
-                      child: GridView.builder(
-                        padding: EdgeInsets.zero,
-                        gridDelegate:
-                            const SliverGridDelegateWithFixedCrossAxisCount(
-                              crossAxisCount: 3,
-                              mainAxisSpacing: 10,
-                              crossAxisSpacing: 10,
-                              mainAxisExtent: 152,
-                            ),
-                        itemCount: offers.length,
-                        itemBuilder: (_, index) => CoachTarget(
-                          'shop.$_tab.$index',
-                          child: _OfferCard(offers[index]),
-                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),

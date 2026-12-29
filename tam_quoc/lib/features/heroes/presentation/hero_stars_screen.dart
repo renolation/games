@@ -9,6 +9,7 @@ import '../../../core/constants/app_routes.dart';
 import '../../../core/constants/app_strings.dart';
 import '../../../core/constants/app_text_styles.dart';
 import '../../../core/core_di.dart';
+import '../../../core/widgets/coach_target.dart';
 import '../../../core/widgets/game_button.dart';
 import '../../../core/widgets/hero_figure.dart';
 import '../../../core/widgets/paper_panel.dart';
@@ -131,15 +132,18 @@ class _Details extends ConsumerWidget {
               ),
               const SizedBox(width: 12),
             ],
-            GameButton(
-              AppStrings.starProgress(owned.copies, need),
-              width: 170,
-              onPressed: isReady
-                  ? () {
-                      ref.read(heroesControllerProvider).starUp(hero.id);
-                      ref.read(gameAudioProvider).play(SoundEffect.levelUp);
-                    }
-                  : null,
+            CoachTarget(
+              'stars.go',
+              child: GameButton(
+                AppStrings.starProgress(owned.copies, need),
+                width: 170,
+                onPressed: isReady
+                    ? () {
+                        ref.read(heroesControllerProvider).starUp(hero.id);
+                        ref.read(gameAudioProvider).play(SoundEffect.levelUp);
+                      }
+                    : null,
+              ),
             ),
           ],
         ),

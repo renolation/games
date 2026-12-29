@@ -9,7 +9,9 @@ import '../../core/entities/game_resource.dart';
 import '../../core/entities/reward.dart';
 import '../battle/battle_di.dart';
 import '../battle/domain/entities/lineup.dart';
+import '../camp/camp_di.dart';
 import '../campaign/campaign_di.dart';
+import '../campaign/domain/entities/stage.dart';
 import '../heroes/domain/entities/roster_hero.dart';
 import '../heroes/domain/services/hero_training.dart';
 import '../heroes/heroes_di.dart';
@@ -69,6 +71,34 @@ class SaveTutorialFacts implements TutorialFacts {
       0;
   @override
   bool get canBreakThrough => cappedHero != null;
+  @override
+  bool get canStarUp => starHero != null;
+  @override
+  int get clearedHard => _ref.read(campaignProvider).clearedIn(Difficulty.hard);
+  @override
+  bool get canForge {
+    final wallet = _ref.read(walletProvider);
+    final blueprints = _ref.read(bagProvider).countOf(ItemKind.blueprint);
+    return _ref
+        .read(heroEconomyProvider)
+        .gearTypes
+        .values
+        .any(
+          (type) =>
+              _ref.read(campControllerProvider).canForge(type) &&
+              wallet.covers(CampController.costOf(type)) &&
+              blueprints >= type.blueprints,
+        );
+  }
+
+  /// Tướng tăng sao được ngay, ưu tiên người trong đội.
+  RosterHero? get starHero {
+    final ready = _ref
+        .read(rosterHeroesProvider)
+        .where((hero) => _ref.read(heroTodoProvider(hero.id)).star);
+    return ready.where((hero) => _team.contains(hero.id)).firstOrNull ??
+        ready.firstOrNull;
+  }
 
   /// Tướng mạnh nhất trong đội đang chạm trần và đủ vàng để đột phá.
   RosterHero? get cappedHero {
@@ -151,8 +181,9 @@ class TutorialController extends Notifier<TutorialRun?> {
   TutorialGift? finishIfDone(TutorialSection section) =>
       section.isDone(_facts) ? _finish(section, isSkipped: false) : null;
 
-  /// Quà đầu mục chỉ phát một lần, dù mục bị làm lại từ đầu.
-  void start(TutorialSection section) {
+  /// Quà đầu mục chỉ phát một lần, dù mục bị làm lại từ đầu. Không còn bước nào
+  /// để chỉ thì mục xong luôn, không thì nó chặn mọi mục đợi phía sau.
+  TutorialGift? start(TutorialSection section) {
     final progress = ref.read(gameSaveProvider).read(tutorialSlice);
     if (!progress.started.contains(section.id)) {
       ref.read(gameSaveProvider.notifier).commit((draft) {
@@ -164,6 +195,7 @@ class TutorialController extends Notifier<TutorialRun?> {
       });
     }
     state = _runFrom(section, 0);
+    return state == null ? _finish(section, isSkipped: false) : null;
   }
 
   /// Có gì để chỉ không, như đột phá thì phải có tướng chạm trần.
@@ -219,9 +251,17 @@ class TutorialController extends Notifier<TutorialRun?> {
         );
       }
       if (step.done?.isMet(_facts) ?? false) continue;
-      final isCapped = step.argument == TutorialStep.cappedHero;
-      if (isCapped || step.argument == TutorialStep.strongestHero) {
-        final hero = isCapped ? _facts.cappedHero : _facts.strongestHero;
+      const picks = {
+        TutorialStep.cappedHero,
+        TutorialStep.strongestHero,
+        TutorialStep.starHero,
+      };
+      if (picks.contains(step.argument)) {
+        final hero = switch (step.argument) {
+          TutorialStep.cappedHero => _facts.cappedHero,
+          TutorialStep.starHero => _facts.starHero,
+          _ => _facts.strongestHero,
+        };
         if (hero == null) continue;
         return TutorialRun(section, i, step.copyWith(argument: hero.id));
       }
@@ -232,12 +272,19 @@ class TutorialController extends Notifier<TutorialRun?> {
 
   TutorialGift _finish(TutorialSection section, {required bool isSkipped}) {
     if (section.isReplay) return (section: section, reward: Reward.none);
+    // Người đã tự làm hết thì mục không chạy, nhưng quà đầu mục vẫn phải có.
+    final started = ref.read(gameSaveProvider).read(tutorialSlice).started;
+    final reward = started.contains(section.id)
+        ? section.gift
+        : section.startGift + section.gift;
     final heroes = ref.read(heroesProvider);
     ref.read(gameSaveProvider.notifier).commit((draft) {
       draft.update(
         tutorialSlice,
-        (progress) =>
-            progress.copyWith(finished: {...progress.finished, section.id}),
+        (progress) => progress.copyWith(
+          started: {...progress.started, section.id},
+          finished: {...progress.finished, section.id},
+        ),
       );
       final granter = ref.read(rewardGranterProvider);
       if (isSkipped) {
@@ -258,8 +305,8 @@ class TutorialController extends Notifier<TutorialRun?> {
           });
         }
       }
-      granter.grant(draft, section.gift);
+      granter.grant(draft, reward);
     });
-    return (section: section, reward: section.gift);
+    return (section: section, reward: reward);
   }
 }

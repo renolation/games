@@ -24,7 +24,14 @@ abstract final class AppStrings {
   static const inTeam = 'Chiến';
   static const profile = 'Thông tin nhân vật';
   static const locked = 'Chưa Mở';
-  static const comingSoon = 'Khu này đang xây, bản sau sẽ mở.';
+  static const comingSoon = 'Công trình này sẽ mở trong bản cập nhật sau.';
+  static const exchangeTitle = 'Đổi Ngọc Lấy Lệnh';
+  static const exchangeAndDraw = 'Đổi Và Rút';
+  static String exchangeOrders(int count, int have, int missing, String jade) =>
+      'Rút $count lần cần $count lệnh, bạn có $have. '
+      'Đổi $jade ngọc lấy $missing lệnh còn thiếu?';
+  static String jadeAfter(String jade) => 'Sau khi đổi còn $jade ngọc.';
+  static const cancel = 'Hủy';
   static const allFactions = 'Toàn';
   static const attack = 'Công';
   static const health = 'Máu';
@@ -371,6 +378,15 @@ abstract final class AppStrings {
   // Trận đấu
   static const damageDealt = 'Sát thương gây ra';
   static const getStronger = 'Cách mạnh lên';
+  static const tipRecruit = 'Chiêu mộ thêm tướng';
+  static String tipRecruitHint(int orders) => 'Bạn có $orders lệnh chưa dùng';
+  static const tipChests = 'Mở rương';
+  static String tipChestsHint(int chests) =>
+      'Còn $chests rương, có thể ra trang bị';
+  static const tipStars = 'Tăng bậc tướng';
+  static String tipStarsHint(String hero) => '$hero đủ bản trùng để thêm sao';
+  static const tipMilestones = 'Thưởng tiến độ';
+  static const tipMilestonesHint = 'Có quà qua ải chưa nhận';
   static const tipTrain = 'Bồi dưỡng tướng';
   static const tipTrainHint = 'Lên cấp cho tướng yếu nhất trước';
   static const tipFormation = 'Đổi trận hình';

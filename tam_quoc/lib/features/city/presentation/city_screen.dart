@@ -9,6 +9,7 @@ import '../../../core/constants/app_strings.dart';
 import '../../../core/drawing/game_icon.dart';
 import '../../../core/entities/game_feature.dart';
 import '../../../core/widgets/coach_target.dart';
+import '../../../core/widgets/coming_soon_popup.dart';
 import '../../../core/widgets/game_scaffold.dart';
 import '../../../core/widgets/game_toast.dart';
 import '../../../core/widgets/goal_strip.dart';
@@ -100,7 +101,7 @@ class CityScreen extends ConsumerWidget {
                         AppStrings.cityLibrary,
                         isLocked: true,
                         onTap: () =>
-                            showGameToast(context, AppStrings.comingSoon),
+                            showComingSoon(context, AppStrings.cityLibrary),
                       ),
                     ),
                     at(

@@ -126,7 +126,7 @@ write('economy.json', {
   enhanceRefund: 50,
   // Tỉ lệ theo phần trăm. Mốc 100 lượt và thời hạn tâm điểm là số tự đặt.
   recruit: {
-    rates: { ssr: 2, sr: 10, r: 33, n: 55 }, pity: 50, focusShare: 50, focusDays: 10,
+    rates: { ssr: 2, sr: 10, r: 33, n: 55 }, pity: 50, orderJade: 150, focusShare: 50, focusDays: 10,
     firstSingle: ['truong_phi'], firstTen: ['trieu_van', 'quach_gia'],
     focus: ['chu_du', 'trieu_van', 'tao_thao', 'gia_cat_luong', 'dieu_thuyen', 'quan_vu'],
     milestone: { draws: 100, reward: { ssrShard: 20, recruitOrder: 5 } },

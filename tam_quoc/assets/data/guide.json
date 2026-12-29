@@ -11,7 +11,7 @@
    {
     "id": "recruit",
     "title": "Chiêu mộ tướng",
-    "text": "Dùng Chiêu Mộ Lệnh để rút tướng. Rút 10 lần có ít nhất 1 tướng R trở lên. Đủ 50 lượt chắc chắn có SSR.",
+    "text": "Dùng Chiêu Mộ Lệnh để rút tướng. Rút 10 lần có ít nhất 1 tướng R trở lên. Đủ 50 lượt chắc chắn có SSR. Thiếu lệnh thì đổi bằng ngọc, 150 ngọc một lệnh.",
     "go": "recruit",
     "show": [
      {
@@ -51,8 +51,25 @@
    {
     "id": "stuck",
     "title": "Bị kẹt ở một ải",
-    "text": "Nâng cả 5 tướng, mặc đồ mới, rồi thử đổi đội cho khắc phe địch. Nếu vẫn thua, nhận quà treo máy rồi nâng thêm.",
+    "text": "Nâng cả 5 tướng, rèn đồ tốt hơn, rồi bấm Ra Trận Nhanh để đổi đội. Vẫn thua thì nhận quà treo máy, hoặc sang mức Khó đánh lấy thêm đồ.",
     "go": "heroes"
+   },
+   {
+    "id": "difficulty",
+    "title": "Ba độ khó",
+    "text": "Qua ải 3-10 thì mở mức Khó, qua ải 5-10 Khó thì mở Ác Mộng. Trùm ở hai mức này rơi mảnh SSR tự chọn.",
+    "go": "campaign",
+    "unlock": "3-10",
+    "show": [
+     {
+      "route": "/chapters",
+      "spot": "chapters.1",
+      "text": "Chọn độ khó ở hàng thẻ này.",
+      "info": true,
+      "open": true,
+      "optional": true
+     }
+    ]
    }
   ]
  },
@@ -142,7 +159,35 @@
     "id": "stars",
     "title": "Tăng bậc",
     "text": "Rút trùng tướng thì dùng bản trùng để tăng sao, tối đa 5 sao. Mảnh tướng trong Túi Đồ ghép được thành tướng.",
-    "go": "heroes"
+    "go": "heroes",
+    "show": [
+     {
+      "route": "/hero/stars",
+      "argument": "@star",
+      "spot": "stars.go",
+      "text": "Đủ bản trùng thì bấm đây để thêm sao.",
+      "info": true,
+      "open": true,
+      "optional": true
+     }
+    ]
+   },
+   {
+    "id": "forge",
+    "title": "Lò Rèn",
+    "text": "Rèn đồ bằng tinh hỏa, bản vẽ và vàng. Nâng Lò Rèn để mở phẩm Lam, Tím, Cam.",
+    "go": "camp",
+    "unlock": "2-1",
+    "show": [
+     {
+      "route": "/forge",
+      "spot": "forge.go",
+      "text": "Chọn món, đủ đồ thì bấm Rèn.",
+      "info": true,
+      "open": true,
+      "optional": true
+     }
+    ]
    }
   ]
  },
@@ -193,6 +238,23 @@
     "text": "Mỗi ngày có 5 lượt. Đối thủ do máy điều khiển. Mùa giải kéo dài 7 ngày, hết mùa nhận thưởng theo hạng.",
     "go": "arena",
     "unlock": "2-5"
+   },
+   {
+    "id": "shop",
+    "title": "Cửa Hàng",
+    "text": "Hàng đổi mỗi ngày, mỗi món mua một lần. Thiếu đan hay tinh hỏa để đột phá thì mua ở đây.",
+    "go": "camp",
+    "unlock": "2-1",
+    "show": [
+     {
+      "route": "/shop",
+      "spot": "shop.shelf",
+      "text": "Hàng hôm nay. Hết ngày sẽ có hàng mới.",
+      "info": true,
+      "open": true,
+      "optional": true
+     }
+    ]
    },
    {
     "id": "backup",

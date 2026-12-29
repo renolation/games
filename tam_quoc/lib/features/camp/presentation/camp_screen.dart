@@ -12,10 +12,10 @@ import '../../../core/core_di.dart';
 import '../../../core/drawing/game_icon.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/coach_target.dart';
+import '../../../core/widgets/coming_soon_popup.dart';
 import '../../../core/widgets/every_second.dart';
 import '../../../core/widgets/game_scaffold.dart';
 import '../../../core/widgets/game_tap.dart';
-import '../../../core/widgets/game_toast.dart';
 import '../../../core/widgets/home_tab_bar.dart';
 import '../../../core/widgets/player_header.dart';
 import '../../campaign/campaign_di.dart';
@@ -66,10 +66,8 @@ class CampScreen extends ConsumerWidget {
             );
           }
 
-          Widget locked(String name) => _Plate(
-            name,
-            onTap: () => showGameToast(context, AppStrings.comingSoon),
-          );
+          Widget locked(String name) =>
+              _Plate(name, onTap: () => showComingSoon(context, name));
 
           return Stack(
             children: [

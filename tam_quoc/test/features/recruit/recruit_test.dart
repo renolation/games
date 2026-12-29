@@ -136,4 +136,36 @@ void main() {
     expect(controller.claimMilestone(), isTrue);
     expect(controller.claimMilestone(), isFalse);
   });
+
+  test('thiếu lệnh thì đổi ngọc cho đủ, chỉ khi người chơi đồng ý', () {
+    final controller = game.read(recruitControllerProvider);
+    void setWallet(int orders, int jade) => game
+        .read(gameSaveProvider.notifier)
+        .commit(
+          (draft) => draft.write(
+            walletSlice,
+            ResourceBag({
+              GameResource.recruitOrder: orders,
+              GameResource.jade: jade,
+            }),
+          ),
+        );
+    const stand = RecruitStand.premium;
+    setWallet(4, 1130);
+    expect(controller.exchangeFor(stand, 10), (orders: 6, jade: 900));
+    expect(controller.draw(stand, 10), isNull);
+    expect(controller.draw(stand, 10, usesJade: true)!.heroes, hasLength(10));
+    expect(game.read(walletProvider)[GameResource.jade], 230);
+    expect(game.read(walletProvider)[GameResource.recruitOrder], 0);
+    // Thiếu một ngọc cũng không đổi, và không mất gì.
+    setWallet(4, 899);
+    expect(controller.exchangeFor(stand, 10), isNull);
+    expect(controller.draw(stand, 10, usesJade: true), isNull);
+    expect(game.read(walletProvider)[GameResource.jade], 899);
+    // Đủ lệnh hay còn lượt miễn phí thì không hỏi đổi.
+    setWallet(10, 5000);
+    expect(controller.exchangeFor(stand, 10), isNull);
+    setWallet(0, 5000);
+    expect(controller.exchangeFor(stand, 1), isNull);
+  });
 }

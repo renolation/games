@@ -164,7 +164,8 @@ class _RecruitScreenState extends ConsumerState<RecruitScreen> {
                         : AppStrings.recruitOrders(1),
                     style: GameButtonStyle.blue,
                     width: 164,
-                    onPressed: () => drawHeroes(context, ref, _stand, 1),
+                    onPressed: () =>
+                        unawaited(drawHeroes(context, ref, _stand, 1)),
                   ),
                 ),
                 const SizedBox(width: 14),
@@ -174,7 +175,8 @@ class _RecruitScreenState extends ConsumerState<RecruitScreen> {
                     AppStrings.recruitTen,
                     subtitle: AppStrings.recruitOrders(10),
                     width: 164,
-                    onPressed: () => drawHeroes(context, ref, _stand, 10),
+                    onPressed: () =>
+                        unawaited(drawHeroes(context, ref, _stand, 10)),
                   ),
                 ),
               ],

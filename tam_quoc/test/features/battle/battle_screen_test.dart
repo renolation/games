@@ -10,13 +10,18 @@ import 'package:tam_quoc/app/app.dart';
 import 'package:tam_quoc/core/audio/game_audio.dart';
 import 'package:tam_quoc/core/constants/app_routes.dart';
 import 'package:tam_quoc/core/constants/app_strings.dart';
+import 'package:tam_quoc/core/core_di.dart';
+import 'package:tam_quoc/core/entities/reward.dart';
 import 'package:tam_quoc/core/settings/game_settings.dart';
+import 'package:tam_quoc/core/widgets/game_tab_bar.dart';
+import 'package:tam_quoc/core/widgets/home_tab_bar.dart';
 import 'package:tam_quoc/features/battle/battle_di.dart';
 import 'package:tam_quoc/features/battle/domain/entities/battle_member.dart';
 import 'package:tam_quoc/features/battle/domain/entities/battle_mission.dart';
 import 'package:tam_quoc/features/battle/presentation/game/battle_game.dart';
 import 'package:tam_quoc/features/campaign/campaign_di.dart';
 import 'package:tam_quoc/features/campaign/domain/entities/stage.dart';
+import 'package:tam_quoc/features/inventory/inventory_di.dart';
 
 import '../../support/fakes.dart';
 
@@ -154,6 +159,72 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  testWidgets('thua thì chỉ đúng thứ đang để không, tối đa hai việc', (
+    tester,
+  ) async {
+    await enter(tester);
+    final app = ProviderScope.containerOf(
+      tester.element(find.byType(Navigator)),
+    );
+    app
+        .read(gameSaveProvider.notifier)
+        .commit(
+          (draft) => app
+              .read(rewardGranterProvider)
+              .grant(
+                draft,
+                Reward.fromJson(const {'recruitOrder': 28, 'gearChest': 2}),
+              ),
+        );
+    final navigator = tester.state<NavigatorState>(find.byType(Navigator))
+      ..popUntil((route) => route.isFirst);
+    await tester.pumpAndSettle();
+    final mission = missionWith(tester);
+    unawaited(
+      navigator.pushNamed(
+        AppRoutes.battle,
+        arguments: BattleMission(
+          title: mission.title,
+          ally: BattleSide(
+            name: 'Ta',
+            power: 1,
+            members: [
+              BattleMember(
+                hero: mission.ally.members.first.hero,
+                slot: 2,
+                level: 1,
+                stars: 1,
+              ),
+            ],
+          ),
+          enemy: mission.enemy,
+          settle: (_) => const BattleOutcome(),
+        ),
+      ),
+    );
+    await waitForGame(tester);
+    await tester.tap(find.text(AppStrings.battleSkip));
+    await tester.pump(const Duration(milliseconds: 50));
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(find.text(AppStrings.battleLose), findsOneWidget);
+    expect(find.text(AppStrings.tipRecruit), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    final open = find.descendant(
+      of: find
+          .ancestor(
+            of: find.text(AppStrings.tipChests),
+            matching: find.byType(Row),
+          )
+          .first,
+      matching: find.text(AppStrings.goTo),
+    );
+    await tester.ensureVisible(open);
+    await tester.tap(open);
+    await tester.pumpAndSettle();
+    expect(app.read(homeTabProvider), GameTab.bag);
+    expect(find.byType(GameWidget<BattleGame>), findsNothing);
+  });
 
   testWidgets('chạm khi đang diễn ultimate thì vào thẳng phần đánh', (
     tester,

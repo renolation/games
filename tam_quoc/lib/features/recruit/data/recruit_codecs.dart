@@ -40,6 +40,7 @@ RecruitRules parseRecruitRules(Map<String, Object?> economy) {
         rarity: (rates[rarity.name]! as num).toDouble(),
     },
     pity: json['pity']! as int,
+    orderJade: json['orderJade']! as int,
     focusShare: (json['focusShare']! as num).toDouble(),
     focusDays: json['focusDays']! as int,
     focusHeroes: ids('focus'),

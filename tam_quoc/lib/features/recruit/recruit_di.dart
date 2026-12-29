@@ -85,9 +85,28 @@ class RecruitController {
       ? ResourceBag.empty
       : ResourceBag({GameResource.recruitOrder: count});
 
+  /// Số lệnh còn thiếu và số ngọc để đổi cho đủ. Null khi không thiếu hoặc
+  /// không đủ ngọc.
+  ({int orders, int jade})? exchangeFor(RecruitStand stand, int count) {
+    final wallet = _ref.read(walletProvider);
+    final orders = wallet.missingFor(
+      costOf(stand, count),
+    )[GameResource.recruitOrder];
+    final jade = orders * _ref.read(recruitRulesProvider).orderJade;
+    if (orders <= 0 || wallet[GameResource.jade] < jade) return null;
+    return (orders: orders, jade: jade);
+  }
+
   /// Trừ lệnh, rút và nhận tướng trong cùng một lần lưu. Null khi thiếu lệnh.
-  DrawnHeroes? draw(RecruitStand stand, int count) {
-    final cost = costOf(stand, count);
+  /// [usesJade] là người chơi đã đồng ý đổi ngọc lấy phần lệnh còn thiếu.
+  DrawnHeroes? draw(RecruitStand stand, int count, {bool usesJade = false}) {
+    final exchange = usesJade ? exchangeFor(stand, count) : null;
+    final cost = exchange == null
+        ? costOf(stand, count)
+        : ResourceBag({
+            GameResource.recruitOrder: count - exchange.orders,
+            GameResource.jade: exchange.jade,
+          });
     final isFreeDraw = isFree(stand, count);
     return _ref.read(gameSaveProvider.notifier).commit((draft) {
       final wallet = draft.read(walletSlice);

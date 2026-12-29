@@ -175,11 +175,14 @@ void main() {
       tester,
     ) async {
       final game = await start(tester);
-      clearStages(game, 16);
+      clearStages(game, 30);
       setWallet(game, everything);
       game.read(gameSaveProvider.notifier).commit((draft) {
         draft.update(rosterSlice, (roster) {
-          return roster.update('trieu_van', (hero) => hero.copyWith(level: 20));
+          return roster.update(
+            'trieu_van',
+            (hero) => hero.copyWith(level: 20, copies: 1),
+          );
         });
       });
       final finished = game.read(gameSaveProvider).read(tutorialSlice).finished;

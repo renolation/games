@@ -717,6 +717,151 @@
   ]
  },
  {
+  "id": "stars",
+  "label": "Tăng Bậc",
+  "when": {
+   "canStarUp": true,
+   "after": "chapter2"
+  },
+  "feature": {
+   "icon": "helmet",
+   "name": "Tăng Bậc",
+   "text": "Rút trùng tướng thì dùng bản trùng để thêm sao, chỉ số tăng hẳn."
+  },
+  "steps": [
+   {
+    "route": "/hero/stars",
+    "argument": "@star",
+    "open": true,
+    "spot": "stars.go",
+    "text": "Bạn có tướng trùng. Bấm đây để thêm một sao."
+   }
+  ]
+ },
+ {
+  "id": "forge",
+  "label": "Lò Rèn",
+  "when": {
+   "cleared": 16,
+   "canForge": true,
+   "after": "arena"
+  },
+  "feature": {
+   "icon": "gear",
+   "name": "Lò Rèn",
+   "text": "Dùng tinh hỏa, bản vẽ và vàng để rèn món đồ mình cần."
+  },
+  "steps": [
+   {
+    "tab": "camp",
+    "open": true,
+    "spot": "camp.forge",
+    "text": "Lò Rèn nằm trong Trú Địa. Vào xem rèn được gì."
+   },
+   {
+    "route": "/forge",
+    "spot": "forge.go",
+    "info": true,
+    "optional": true,
+    "text": "Chọn món, đủ đồ thì bấm Rèn. Lò lên cấp thì rèn được phẩm cao hơn."
+   }
+  ]
+ },
+ {
+  "id": "squad",
+  "label": "Xếp trận",
+  "when": {
+   "cleared": 18,
+   "after": "arena"
+  },
+  "steps": [
+   {
+    "route": "/formation",
+    "open": true,
+    "spot": "formation.quick",
+    "text": "Tướng đông hơn rồi. Bấm đây để chọn năm người hợp nhất."
+   },
+   {
+    "route": "/formation",
+    "spot": "formation.save",
+    "text": "Lưu đội lại. Có tướng mới thì nhớ bấm thử lần nữa."
+   }
+  ]
+ },
+ {
+  "id": "shop",
+  "label": "Cửa Hàng",
+  "when": {
+   "cleared": 21,
+   "after": "squad"
+  },
+  "steps": [
+   {
+    "tab": "camp",
+    "open": true,
+    "spot": "camp.shop",
+    "text": "Thiếu đồ đột phá thì ghé Cửa Hàng trong Trú Địa."
+   },
+   {
+    "route": "/shop",
+    "spot": "shop.shelf",
+    "info": true,
+    "text": "Hàng đổi mỗi ngày. Mua đan, tinh hỏa bằng vàng hoặc ngọc."
+   }
+  ]
+ },
+ {
+  "id": "hard",
+  "label": "Độ khó",
+  "when": {
+   "cleared": 30
+  },
+  "feature": {
+   "icon": "swords",
+   "name": "Mức Khó",
+   "text": "Địch mạnh hơn, trùm rơi 8 mảnh SSR tự chọn."
+  },
+  "steps": [
+   {
+    "tab": "campaign",
+    "open": true,
+    "spot": "map.difficulty",
+    "text": "Mở Các Chương ở đây để đổi độ khó."
+   },
+   {
+    "route": "/chapters",
+    "spot": "chapters.1",
+    "text": "Kẹt ở mức Thường thì sang đây. Đổi qua lại lúc nào cũng được."
+   }
+  ]
+ },
+ {
+  "id": "nightmare",
+  "label": "Độ khó",
+  "when": {
+   "clearedHard": 50,
+   "after": "hard"
+  },
+  "feature": {
+   "icon": "swords",
+   "name": "Mức Ác Mộng",
+   "text": "Cả đội địch có khiên. Trùm rơi 16 mảnh SSR tự chọn."
+  },
+  "steps": [
+   {
+    "tab": "campaign",
+    "open": true,
+    "spot": "map.difficulty",
+    "text": "Mức mới nằm trong Các Chương."
+   },
+   {
+    "route": "/chapters",
+    "spot": "chapters.2",
+    "text": "Đội đủ khỏe thì thử sức ở đây. Trùm cho gấp đôi mảnh SSR."
+   }
+  ]
+ },
+ {
   "id": "defeat",
   "label": "Mạnh lên",
   "when": {

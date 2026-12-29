@@ -76,6 +76,7 @@ class _ChaptersScreenState extends ConsumerState<ChaptersScreen> {
         child: Column(
           children: [
             PaperTabs(
+              spot: 'chapters',
               labels: [
                 for (final difficulty in Difficulty.values)
                   AppStrings.difficulty(difficulty),

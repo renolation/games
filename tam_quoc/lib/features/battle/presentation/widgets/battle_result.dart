@@ -11,11 +11,14 @@ import '../../../../core/drawing/game_icon.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/coach_target.dart';
 import '../../../../core/widgets/game_button.dart';
+import '../../../../core/widgets/game_tab_bar.dart';
+import '../../../../core/widgets/home_tab_bar.dart';
 import '../../../../core/widgets/ink_progress_bar.dart';
 import '../../../../core/widgets/item_tile.dart';
 import '../../../../core/widgets/paper_panel.dart';
 import '../../../../core/widgets/reward_tiles.dart';
 import '../../../../core/widgets/ribbon_banner.dart';
+import '../../../guide/guide_di.dart';
 import '../../../inventory/inventory_di.dart';
 import '../../domain/entities/battle_mission.dart';
 import '../../domain/entities/battle_report.dart';
@@ -68,7 +71,7 @@ class BattleResult extends ConsumerWidget {
                           ref.watch(rewardTilesProvider)(outcome.reward),
                         )
                       else
-                        ..._defeat(),
+                        ..._defeat(ref.watch(sparePowerProvider)),
                     ],
                   ),
                 ),
@@ -161,7 +164,7 @@ class BattleResult extends ConsumerWidget {
     ];
   }
 
-  List<Widget> _defeat() {
+  List<Widget> _defeat(List<SpareItem> spare) {
     final damage = BattleStats.damageDealt(report);
     final allies = [
       for (final (index, unit) in report.units.indexed)
@@ -227,6 +230,8 @@ class BattleResult extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(AppStrings.getStronger, style: AppTextStyles.display(21)),
+              // Nhiều hơn thì người chơi không đọc.
+              for (final item in spare.take(2)) _SpareTip(item),
               const _Tip(
                 icon: GameIcon.exp,
                 title: AppStrings.tipTrain,
@@ -256,20 +261,63 @@ class BattleResult extends ConsumerWidget {
   static final _row = AppTextStyles.body.copyWith(fontSize: 16, height: 1.2);
 }
 
+/// Lời khuyên theo đúng thứ người chơi đang có.
+class _SpareTip extends ConsumerWidget {
+  const _SpareTip(this.item);
+
+  final SpareItem item;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => switch (item.kind) {
+    SparePower.recruit => _Tip(
+      icon: GameIcon.recruitOrder,
+      title: AppStrings.tipRecruit,
+      subtitle: AppStrings.tipRecruitHint(item.count),
+      route: AppRoutes.recruit,
+    ),
+    SparePower.stars => _Tip(
+      icon: GameIcon.helmet,
+      title: AppStrings.tipStars,
+      subtitle: AppStrings.tipStarsHint(item.hero!.profile.name),
+      route: AppRoutes.heroStars,
+      argument: item.hero!.id,
+    ),
+    SparePower.milestones => const _Tip(
+      icon: GameIcon.scroll,
+      title: AppStrings.tipMilestones,
+      subtitle: AppStrings.tipMilestonesHint,
+      route: AppRoutes.milestones,
+    ),
+    SparePower.chests => _Tip(
+      icon: GameIcon.chest,
+      title: AppStrings.tipChests,
+      subtitle: AppStrings.tipChestsHint(item.count),
+      onGo: () {
+        ref.read(homeTabProvider.notifier).open(GameTab.bag);
+        Navigator.popUntil(context, (route) => route.isFirst);
+      },
+    ),
+  };
+}
+
 class _Tip extends StatelessWidget {
   const _Tip({
     required this.icon,
     required this.title,
     required this.subtitle,
-    required this.route,
+    this.route,
     this.argument,
+    this.onGo,
   });
 
   final GameIcon icon;
   final String title;
   final String subtitle;
-  final String route;
+  final String? route;
   final Object? argument;
+
+  /// Thay cho [route] khi chỗ cần tới là một khu ở màn chính.
+  final VoidCallback? onGo;
 
   @override
   Widget build(BuildContext context) => Padding(
@@ -302,8 +350,9 @@ class _Tip extends StatelessWidget {
           style: GameButtonStyle.teal,
           isSmall: true,
           width: 80,
-          onPressed: () =>
-              Navigator.pushNamed(context, route, arguments: argument),
+          onPressed:
+              onGo ??
+              () => Navigator.pushNamed(context, route!, arguments: argument),
         ),
       ],
     ),

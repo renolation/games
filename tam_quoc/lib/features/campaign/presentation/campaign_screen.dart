@@ -81,10 +81,13 @@ class CampaignScreen extends ConsumerWidget {
                 Positioned(
                   right: 4,
                   top: 8,
-                  child: RoundIconButton(
-                    icon: GameIcon.swords,
-                    label: AppStrings.difficultyLabel,
-                    onPressed: () => go(AppRoutes.chapters),
+                  child: CoachTarget(
+                    'map.difficulty',
+                    child: RoundIconButton(
+                      icon: GameIcon.swords,
+                      label: AppStrings.difficultyLabel,
+                      onPressed: () => go(AppRoutes.chapters),
+                    ),
                   ),
                 ),
               ],

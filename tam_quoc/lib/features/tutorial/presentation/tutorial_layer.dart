@@ -94,8 +94,8 @@ class _TutorialLayerState extends ConsumerState<TutorialLayer>
     if (_run case final run?) {
       // Thua trận rồi về nhà: bước đang chờ không tới nữa, chỉ lại từ đầu mục.
       if (watcher.isAtHome && run.step.isPatient) {
-        ref.read(tutorialProvider.notifier).start(run.section);
-        _run == null ? _handle(null) : _enterStep();
+        final gift = ref.read(tutorialProvider.notifier).start(run.section);
+        _run == null ? _handle(gift) : _enterStep();
       }
       return;
     }
@@ -134,9 +134,9 @@ class _TutorialLayerState extends ConsumerState<TutorialLayer>
       await showFeatureIntro(navigator.context, feature);
     }
     if (!mounted) return;
-    ref.read(tutorialProvider.notifier).start(section);
+    final gift = ref.read(tutorialProvider.notifier).start(section);
     _isBusy = false;
-    if (_run != null) _startPointing();
+    _run == null ? _handle(gift) : _startPointing();
   }
 
   void _startPointing() {
@@ -193,8 +193,8 @@ class _TutorialLayerState extends ConsumerState<TutorialLayer>
     final run = _run!;
     if (run.step.isOptional) return _advance(run);
     if (run.step.tab == null && run.step.route == null) {
-      ref.read(tutorialProvider.notifier).start(run.section);
-      if (_run == null) return _handle(null);
+      final gift = ref.read(tutorialProvider.notifier).start(run.section);
+      if (_run == null) return _handle(gift);
     }
     _openPlace(_run!.step);
   }

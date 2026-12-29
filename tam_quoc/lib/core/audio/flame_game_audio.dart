@@ -67,6 +67,9 @@ class FlameGameAudio implements GameAudio {
           audioContext: context,
         );
       }
+      // Mặc định gói hỏi vị trí bài nhạc ở mỗi khung hình, làm máy phải vẽ liên
+      // tục cả khi màn hình đứng yên.
+      FlameAudio.bgm.audioPlayer.positionUpdater = null;
       // Tự tạm dừng khi app bị ẩn và phát tiếp khi mở lại.
       await FlameAudio.bgm.initialize(audioContext: context);
       _isReady = true;

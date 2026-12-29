@@ -4,11 +4,13 @@ import '../../core/constants/app_strings.dart';
 import '../../core/core_di.dart';
 import '../../core/entities/game_feature.dart';
 import '../../core/entities/game_resource.dart';
+import '../../core/entities/reward.dart';
 import '../battle/domain/entities/lineup.dart';
 import '../campaign/campaign_di.dart';
 import '../heroes/domain/entities/roster_hero.dart';
 import '../heroes/domain/services/hero_training.dart';
 import '../heroes/heroes_di.dart';
+import '../inventory/inventory_di.dart';
 import 'domain/entities/guide_book.dart';
 
 /// `main` nạp dữ liệu rồi override trước khi vẽ màn đầu tiên.
@@ -87,4 +89,29 @@ final adviceProvider = Provider.autoDispose<Advice>((ref) {
     kind: AdviceKind.fight,
     hero: null,
   );
+});
+
+/// Thứ làm đội mạnh lên ngay mà người chơi đang để không.
+enum SparePower { recruit, chests, stars, milestones }
+
+typedef SpareItem = ({SparePower kind, int count, RosterHero? hero});
+
+final sparePowerProvider = Provider.autoDispose<List<SpareItem>>((ref) {
+  final orders = ref.watch(walletProvider)[GameResource.recruitOrder];
+  final bag = ref.watch(bagProvider);
+  final chests =
+      bag.countOf(ItemKind.stageChest) + bag.countOf(ItemKind.gearChest);
+  final star = ref
+      .watch(squadProvider(LineupKind.campaign))
+      .heroes
+      .values
+      .where((hero) => ref.watch(heroTodoProvider(hero.id)).star)
+      .firstOrNull;
+  return [
+    if (star != null) (kind: SparePower.stars, count: 1, hero: star),
+    if (chests > 0) (kind: SparePower.chests, count: chests, hero: null),
+    if (orders >= 10) (kind: SparePower.recruit, count: orders, hero: null),
+    if (ref.watch(hasMilestoneRewardProvider))
+      (kind: SparePower.milestones, count: 1, hero: null),
+  ];
 });
