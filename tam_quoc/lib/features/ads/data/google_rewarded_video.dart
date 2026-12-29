@@ -100,7 +100,9 @@ class GoogleRewardedVideo implements RewardedVideo {
 
   @override
   Future<VideoResult> show({required void Function() onEarned}) async {
-    await prepare();
+    // Người chơi vừa bấm Xem nên không có bảng hỏi nào đang che; Google không
+    // trả lời thì coi như chưa có video.
+    await prepare().timeout(_patience, onTimeout: () {});
     if (!_hasStarted) return VideoResult.unavailable;
     final ad = await _load().timeout(_patience, onTimeout: () => null);
     if (ad == null) return VideoResult.unavailable;
