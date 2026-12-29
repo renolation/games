@@ -1,0 +1,108 @@
+import 'dart:convert';
+
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/misc.dart';
+
+import '../core/constants/app_strings.dart';
+import '../core/core_di.dart';
+import '../core/drawing/hero_art.dart';
+import '../core/entities/reward.dart';
+import '../core/storage/key_value_store.dart';
+import '../core/storage/save_document.dart';
+import '../core/widgets/game_tab_bar.dart';
+import '../core/widgets/home_tab_bar.dart';
+import '../features/battle/battle_di.dart';
+import '../features/battle/data/hero_catalog_parser.dart';
+import '../features/battle/domain/entities/hero_profile.dart';
+import '../features/battle/domain/entities/lineup.dart';
+import '../features/campaign/campaign_di.dart';
+import '../features/campaign/data/campaign_codecs.dart';
+import '../features/campaign/domain/entities/stage.dart';
+import '../features/heroes/data/hero_codecs.dart';
+import '../features/heroes/domain/entities/roster.dart';
+import '../features/heroes/domain/services/hero_training.dart';
+import '../features/heroes/heroes_di.dart' hide rosterSlice;
+import '../features/inventory/data/chest_codec.dart';
+import '../features/inventory/inventory_controller.dart';
+import '../features/profile/domain/entities/profile.dart';
+import '../features/profile/profile_di.dart';
+import '../features/recruit/data/recruit_codecs.dart' hide recruitSlice;
+import '../features/recruit/recruit_di.dart';
+import '../features/tutorial/data/tutorial_codecs.dart' hide tutorialSlice;
+import '../features/tutorial/tutorial_di.dart';
+
+/// Nạp mọi dữ liệu cố định trước khi vẽ màn đầu tiên, để cả game đọc đồng bộ.
+/// Dữ liệu này đi kèm app nên lỗi ở đây là lỗi bản dựng.
+Future<List<Override>> loadGame(
+  AssetBundle bundle, {
+  required KeyValueStore store,
+}) async {
+  Future<String> read(String name) =>
+      bundle.loadString('assets/data/$name.json');
+  final (heroesJson, stagesJson, economyJson, tutorialJson, manifest) = await (
+    read('heroes'),
+    read('stages'),
+    read('economy'),
+    read('tutorial'),
+    AssetManifest.loadFromAssetBundle(bundle),
+  ).wait;
+  final heroes = HeroCatalogParser.parse(heroesJson);
+  final economy = jsonDecode(economyJson) as Map<String, Object?>;
+  final start = Reward.fromJson(economy['start']! as Map<String, Object?>);
+
+  final document = SaveDocument(store);
+  if (document.isEmpty) document.write(newGame(start, heroes));
+
+  return [
+    keyValueStoreProvider.overrideWithValue(store),
+    saveDocumentProvider.overrideWithValue(document),
+    heroArtProvider.overrideWithValue(HeroArt(manifest.listAssets().toSet())),
+    heroesProvider.overrideWithValue(heroes),
+    heroEconomyProvider.overrideWithValue(parseHeroEconomy(economy)),
+    campaignMapProvider.overrideWithValue(
+      parseCampaignMap(jsonDecode(stagesJson) as Map<String, Object?>),
+    ),
+    tutorialScriptProvider.overrideWithValue(
+      parseTutorial(jsonDecode(tutorialJson) as List<Object?>),
+    ),
+    recruitRulesProvider.overrideWithValue(parseRecruitRules(economy)),
+    milestonesProvider.overrideWithValue(parseMilestones(economy)),
+    idleRulesProvider.overrideWithValue(parseIdleRules(economy)),
+    chestRulesProvider.overrideWithValue(parseChestRules(economy)),
+    // Nối các feature không được biết tới nhau.
+    maxHeroLevelProvider.overrideWith(
+      (ref) => HeroTraining.maxLevel(
+        isUnlocked: ref.watch(campaignProvider).normalCleared >= Stage.count,
+      ),
+    ),
+    homeLocksProvider.overrideWithValue(const {
+      GameTab.camp: AppStrings.comingSoon,
+    }),
+    homeNewsProvider.overrideWith(
+      (ref) => {
+        if (ref.watch(hasMilestoneRewardProvider)) GameTab.campaign,
+        if (ref.watch(hasHeroTodoProvider)) GameTab.heroes,
+        if (ref.watch(hasBagTodoProvider)) GameTab.bag,
+        if (ref.watch(hasFreeDrawProvider) ||
+            ref.watch(hasRecruitMilestoneProvider))
+          GameTab.city,
+      },
+    ),
+  ];
+}
+
+/// Tiến trình ban đầu: đội sẵn sàng ra trận với các tướng khởi đầu.
+Map<String, Map<String, Object?>> newGame(
+  Reward start,
+  Map<String, HeroProfile> heroes,
+) => {
+  walletSlice.name: walletSlice.encode(start.resources),
+  rosterSlice.name: rosterSlice.encode(Roster.empty.recruit(start.heroes)),
+  lineupsSlice.name: lineupsSlice.encode(
+    const Lineups().withLineup(
+      LineupKind.campaign,
+      const Lineup().fill([for (final id in start.heroes) heroes[id]!]),
+    ),
+  ),
+  profileSlice.name: profileSlice.encode(Profile(faceId: start.heroes.first)),
+};

@@ -1,0 +1,176 @@
+import 'dart:async';
+
+import 'package:flame/game.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:tam_quoc/app/app.dart';
+import 'package:tam_quoc/core/audio/game_audio.dart';
+import 'package:tam_quoc/core/constants/app_routes.dart';
+import 'package:tam_quoc/core/constants/app_strings.dart';
+import 'package:tam_quoc/features/battle/battle_di.dart';
+import 'package:tam_quoc/features/battle/domain/entities/battle_member.dart';
+import 'package:tam_quoc/features/battle/domain/entities/battle_mission.dart';
+import 'package:tam_quoc/features/battle/presentation/game/battle_game.dart';
+
+import '../../support/fakes.dart';
+
+void main() {
+  late FakeAudio audio;
+  late List<Override> overrides;
+
+  setUpAll(loadGameFonts);
+
+  setUp(() async {
+    // Kho đệm của rootBundle giữ Future thuộc đồng hồ giả của test trước.
+    rootBundle.clear();
+    audio = FakeAudio();
+    overrides = await testOverrides(audio: audio);
+  });
+
+  Future<void> waitForGame(WidgetTester tester) async {
+    for (var i = 0; i < 60; i++) {
+      // Giải nén ảnh chạy ngoài đồng hồ giả của test.
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 20)),
+      );
+      await tester.pump(const Duration(milliseconds: 20));
+      if (find.byType(GameWidget<BattleGame>).evaluate().isNotEmpty && i > 20) {
+        break;
+      }
+    }
+  }
+
+  /// Quan Vũ dẫn đội, để có cả phim ultimate.
+  BattleMission missionWith(WidgetTester tester) {
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(Navigator).first),
+    );
+    final heroes = container.read(heroesProvider);
+    BattleSide side(String name, Map<int, String> slots) => BattleSide(
+      name: name,
+      power: 1000,
+      members: [
+        for (final MapEntry(key: slot, value: id) in slots.entries)
+          BattleMember(hero: heroes[id]!, slot: slot, level: 30, stars: 1),
+      ],
+    );
+    late final BattleMission mission;
+    return mission = BattleMission(
+      title: 'Trận thử',
+      ally: side('Ta', const {
+        2: 'quan_vu',
+        4: 'truong_phi',
+        6: 'trieu_van',
+        8: 'tieu_kieu',
+      }),
+      enemy: side('Địch', const {2: 'dien_vi', 5: 'hua_chu', 8: 'quach_gia'}),
+      settle: (_) => BattleOutcome(retry: () => mission),
+    );
+  }
+
+  Future<void> enter(
+    WidgetTester tester, {
+    Size size = const Size(390, 844),
+  }) async {
+    setScreen(tester, size);
+    await tester.pumpWidget(
+      ProviderScope(overrides: overrides, child: const TamQuocApp()),
+    );
+    await tester.pump();
+    await tester.tap(find.text(AppStrings.tapToStart));
+    await tester.pumpAndSettle();
+    unawaited(
+      tester
+          .state<NavigatorState>(find.byType(Navigator).first)
+          .pushNamed(AppRoutes.battle, arguments: missionWith(tester)),
+    );
+    await waitForGame(tester);
+  }
+
+  BattleGame gameOf(WidgetTester tester) => tester
+      .widget<GameWidget<BattleGame>>(find.byType(GameWidget<BattleGame>))
+      .game!;
+
+  void expectSettled(BattleGame game) {
+    for (final (index, view) in game.views.indexed) {
+      final last = game.report.units[index].last;
+      expect(view.vitals, last);
+      expect(view.presence, last.health > 0 ? 1 : 0);
+      expect(view.offset, Offset.zero);
+    }
+  }
+
+  testWidgets('diễn trọn trận rồi báo kết quả', (tester) async {
+    await enter(tester);
+    await tester.tap(find.text(AppStrings.battleSpeed(1)));
+    final game = gameOf(tester);
+    final result = find.text(
+      game.report.isWin ? AppStrings.battleWin : AppStrings.battleLose,
+    );
+    for (var i = 0; i < 4000 && result.evaluate().isEmpty; i++) {
+      await tester.pump(const Duration(milliseconds: 60));
+      if (game.isFilmPlaying.value && i.isEven) {
+        await tester.tapAt(const Offset(195, 400));
+      }
+    }
+    expect(result, findsOneWidget);
+    expect(
+      audio.played,
+      containsAll([
+        SoundEffect.quanVuSlash,
+        SoundEffect.quanVuFilm,
+        SoundEffect.quanVuUltimate,
+      ]),
+    );
+    expectSettled(game);
+  });
+
+  for (final size in const [Size(360, 640), Size(412, 915), Size(800, 1280)]) {
+    testWidgets('bỏ qua, đánh lại, rời trận trên $size', (tester) async {
+      await enter(tester, size: size);
+      expect(tester.takeException(), isNull);
+      await tester.tap(find.text(AppStrings.battleSkip));
+      await tester.pump(const Duration(milliseconds: 50));
+      await tester.pump(const Duration(milliseconds: 50));
+      expectSettled(gameOf(tester));
+
+      final first = gameOf(tester);
+      await tester.tap(find.text(AppStrings.battleAgain));
+      await waitForGame(tester);
+      expect(gameOf(tester), isNot(same(first)));
+      await tester.tap(find.text(AppStrings.battleSkip));
+      await tester.pump(const Duration(milliseconds: 50));
+      await tester.pump(const Duration(milliseconds: 50));
+      await tester.tap(find.text(AppStrings.battleLeave));
+      await tester.pumpAndSettle();
+      expect(find.byType(GameWidget<BattleGame>), findsNothing);
+      expect(find.text(AppStrings.challenge), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  testWidgets('chạm khi đang diễn ultimate thì vào thẳng phần đánh', (
+    tester,
+  ) async {
+    await enter(tester);
+    final game = gameOf(tester);
+    for (var i = 0; i < 1500 && !game.isFilmPlaying.value; i++) {
+      await tester.pump(const Duration(milliseconds: 40));
+    }
+    expect(find.text(AppStrings.battleSkipFilm), findsOneWidget);
+    expect(audio.played, isNot(contains(SoundEffect.quanVuUltimate)));
+    // Lớp phim cần vài khung hình để vào cây và nhận chạm.
+    for (var i = 0; i < 5; i++) {
+      await tester.pump(const Duration(milliseconds: 40));
+    }
+    await tester.tapAt(const Offset(195, 400));
+    await tester.pump(const Duration(milliseconds: 40));
+    await tester.pump(const Duration(milliseconds: 40));
+    expect(game.isFilmPlaying.value, isFalse);
+    expect(audio.stopped, contains(SoundEffect.quanVuFilm));
+    expect(audio.played, contains(SoundEffect.quanVuUltimate));
+  });
+}

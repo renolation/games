@@ -1,0 +1,439 @@
+import '../entities/difficulty.dart';
+import '../entities/formation_shape.dart';
+import '../entities/game_resource.dart';
+import '../entities/gear_traits.dart';
+import '../entities/hero_traits.dart';
+import '../entities/reward.dart';
+
+/// Toàn bộ chữ hiển thị cho người chơi.
+abstract final class AppStrings {
+  static const appName = 'Tam Quốc';
+
+  // Dùng chung
+  static const back = 'Quay lại';
+  static const close = 'Đóng';
+  static const hasNews = 'có việc mới';
+  static const power = 'Lực chiến';
+  static String stars(int count) => '$count sao';
+  static String tenThousands(String amount) => '$amount vạn';
+
+  static const goTo = 'Tới';
+  static const claim = 'Nhận';
+  static const claimed = 'Đã nhận';
+  static const inTeam = 'Chiến';
+  static const profile = 'Thông tin nhân vật';
+  static const locked = 'Chưa Mở';
+  static const comingSoon = 'Khu này đang xây, bản sau sẽ mở.';
+  static const allFactions = 'Toàn';
+  static const attack = 'Công';
+  static const health = 'Máu';
+  static const defense = 'Thủ';
+  static const speed = 'Tốc độ';
+  static String level(int level) => 'Cấp $level';
+  static String filterBy(String name) => 'Lọc phe $name';
+
+  static const skip = 'Bỏ qua';
+  static const next = 'Tiếp';
+  static const change = 'Đổi';
+  static const rewards = 'Phần Thưởng';
+
+  // Mở game
+  static const tapToStart = 'Chạm để bắt đầu';
+  static const playsOffline = 'Chơi không cần mạng';
+  static const prologue = [
+    'Cuối đời Hán, trời hạn liền ba năm. Quân Khăn Vàng nổi lên khắp nơi, '
+        'làng mạc bỏ hoang.',
+    'Triều đình rối loạn, chư hầu mỗi người giữ một vùng. Ai cũng xưng là vì '
+        'dân.',
+    'Ở một thành nhỏ, có người mở cổng cho dân vào. Tướng giỏi bốn phương '
+        'nghe tin tìm đến.',
+  ];
+  static const naming = 'Đặt Tên';
+  static const namingHint = 'Chúa công xưng hô thế nào?';
+  static const suggestedNames = [
+    'Minh Chủ',
+    'Trường Phong',
+    'Hàn Sơn',
+    'Bạch Vân',
+    'Lạc Dương',
+    'Thiên Lý',
+  ];
+  static const nameValid = 'Tên dùng được';
+  static const nameTooShort = 'Cần ít nhất 2 chữ cái';
+  static const pickFace = 'Chọn ảnh đại diện';
+  static const changeLater = 'Đổi lại được trong Cá Nhân.';
+  static const enterCity = 'Vào Thành';
+  static const guideName = 'Gia Cát Lượng';
+  static const newFeature = 'Mở Tính Năng Mới';
+  static const goSee = 'Đi Tới';
+
+  // Thành Chính
+  static const cityRecruit = 'Điểm Tướng Đài';
+  static const cityLibrary = 'Tụ Hiền Sảnh';
+
+  // Bản đồ và ải
+  static const allySide = 'Chúa công';
+  static const challenge = 'Khiêu\nChiến';
+  static const challengeButton = 'Khiêu Chiến';
+  static const formation = 'Xếp Trận';
+  static const chapters = 'Chương';
+  static const difficultyLabel = 'Độ Khó';
+  static const milestones = 'Tiến Độ';
+  static const milestonesIcon = 'Thưởng Tiến Độ';
+  static const firstReward = 'Thưởng lần đầu';
+  static const versus = 'Đấu';
+  static const campaignDone = 'Đã qua hết các ải ở độ khó này.';
+  static const teamEmpty = 'Đội chưa có tướng. Vào Xếp Trận trước nhé.';
+  static const milestoneWaiting = 'Chưa tới';
+  static String difficulty(Difficulty difficulty) => switch (difficulty) {
+    Difficulty.normal => 'Thường',
+    Difficulty.hard => 'Khó',
+    Difficulty.nightmare => 'Ác Mộng',
+  };
+  static String stageEnemy(String leader) => 'Quân $leader';
+  static String stage(String label) => 'Ải $label';
+  static String goToStage(String label) => 'Tới Ải $label';
+  static String nextStage(String label) => 'Ải Kế $label';
+  static String goalStage(String label) => 'Nhiệm vụ: qua ải $label';
+  static String challengeStage(String label) => 'Khiêu chiến ải $label';
+  static String chapterLevels(int chapter, int from, int to) =>
+      'Chương $chapter · địch cấp $from-$to';
+  static String chapterProgress(int cleared, int count) => '$cleared/$count ải';
+  static String openAfterStage(String label) => 'Qua ải $label để mở';
+  static String openAfterHardStage(String label, String difficulty) =>
+      'Qua ải $label $difficulty để mở';
+  static String lockedFeature(String name, String label) =>
+      '$name: qua ải $label để mở.';
+  static String bossHint(String name, String skill) =>
+      'Trùm $name có chiêu $skill, nhớ giữ hàng trước.';
+  static String healerHint(String name) =>
+      'Địch có $name hồi máu, nên hạ trước.';
+  static String enemyHint(int count, int level) =>
+      'Địch có $count tướng, cấp $level.';
+  static String allyPower(String power) => 'Ta: $power';
+  static String enemyPower(String power) => 'Địch: $power';
+  static String idleGain(String gold, String exp) =>
+      'Qua ải: mỗi phút thêm $gold vàng, $exp kinh nghiệm.';
+  static String currentStage(String label) => 'Đang ở ải $label';
+  static String stagesLeft(int count) => 'còn $count ải';
+
+  static const arena = 'Võ Đài';
+
+  // Xếp trận
+  static const formationTabs = ['Chinh Chiến', 'Phòng Thủ Võ Đài'];
+  static const formationShape = 'Trận Hình';
+  static const chooseShape = 'Chọn Trận Hình';
+  static const quickFill = 'Ra Trận\nNhanh';
+  static const save = 'Lưu';
+  static const saved = 'Đã lưu đội hình';
+  static const emptySlot = 'Trống';
+  static const noHeroInTeam = 'Chưa có tướng';
+  static const teamFull = 'Đội đã đủ 5 tướng. Chạm tướng rồi chạm ô để đổi.';
+  static String shape(FormationShape shape) => switch (shape) {
+    FormationShape.gale => 'Tật Phong',
+    FormationShape.bastion => 'Kiên Bích',
+    FormationShape.thunder => 'Lôi Đình',
+    FormationShape.crane => 'Hạc Dực',
+    FormationShape.guard => 'Ngự Thủ',
+    FormationShape.arrow => 'Phong Thỉ',
+  };
+  static String slot(int slot) => 'Ô $slot';
+  static String heroAt(String name, int slot) => '$name, ô $slot';
+  static String pickSlotFor(String name) => '$name: chọn ô để đặt';
+  static String sameFaction(int count, String faction, int bonus) =>
+      bonus > 0 ? '$count tướng $faction, +$bonus%' : '$count tướng $faction';
+
+  // Võ Tướng
+  static const heroes = 'Võ Tướng';
+  static const train = 'Bồi Dưỡng';
+  static const starUp = 'Tăng Bậc';
+  static const gear = 'Trang Bị';
+  static const breakthroughReady = 'đã đủ cấp';
+  static const goBreakthroughNow = 'Đi Đột Phá';
+  static String levelNow(int level) => 'Cấp $level';
+  static String levelCap(int cap) => 'Trần $cap';
+  static String unlocksPassive(String name) => 'Mở $name';
+  static String breakthroughAt(int level) => 'Đột phá khi đạt cấp $level.';
+  static const starHint = 'Tăng sao bằng tướng trùng';
+  static const starMax = 'Đã đủ 5 sao.';
+  static const starSource =
+      'Tướng trùng có khi Chiêu Mộ trúng tướng đã có, hoặc ghép mảnh.';
+  static String starCopies(String name, int have, int need) =>
+      'Tướng $name trùng: có $have, cần $need';
+  static String starProgress(int have, int need) => 'Tăng Bậc $have/$need';
+
+  // Trang bị
+  static String gearSlot(GearSlot slot) => switch (slot) {
+    GearSlot.weapon => 'Vũ Khí',
+    GearSlot.headgear => 'Mũ',
+    GearSlot.armor => 'Giáp',
+    GearSlot.boots => 'Giày',
+  };
+  static String gearQuality(GearQuality quality) => switch (quality) {
+    GearQuality.green => 'Phẩm Lục',
+    GearQuality.blue => 'Phẩm Lam',
+    GearQuality.purple => 'Phẩm Tím',
+    GearQuality.orange => 'Phẩm Cam',
+  };
+  static String gearPower(GearSlot slot, int value) => switch (slot) {
+    GearSlot.weapon => 'Công +$value',
+    GearSlot.headgear => 'Máu +$value',
+    GearSlot.armor => 'Thủ +$value',
+    GearSlot.boots => 'Tốc độ +$value',
+  };
+  static String chooseGear(GearSlot slot) => 'Chọn ${gearSlot(slot)}';
+  static String gearLevel(int level) => '+$level';
+  static String enhanced(int level) => 'cường hóa +$level';
+  static String wornCount(int count) => 'Đang mặc $count/4 món';
+  static String gearFor(String name) => '$name đang mặc';
+  static String gearDiff(int diff) => diff >= 0 ? '(+$diff)' : '($diff)';
+  static const wear = 'Mặc';
+  static const wearing = 'Đang mặc';
+  static const swapGear = 'Đổi';
+  static const takeOff = 'Cởi';
+  static const enhance = 'Cường Hóa';
+  static const enhanceMax = 'Đã cường hóa tối đa';
+  static const wearBest = 'Mặc Nhanh Đồ Tốt Nhất';
+  static const wearNothing = 'Chưa mặc món nào';
+  static const wearBestAlready = 'Đang mặc đồ tốt nhất rồi.';
+  static const noGearForSlot = 'Chưa có món nào cho ô này.';
+  static const gearSource = 'Trang bị rơi từ rương khi qua ải và treo máy.';
+  static const bootsNote = 'Giày không tăng tốc độ khi cường hóa.';
+  static String goldCost(String gold) => '$gold vàng';
+
+  // Treo máy
+  static const idle = 'Treo Máy';
+  static const idleBanner = 'Treo máy';
+  static String idleCapacity(int hours, String label) =>
+      'Tích tối đa $hours giờ · đang ở ải $label';
+  static String idleRate(String gold, String exp) =>
+      'Mỗi phút $gold vàng, $exp kinh nghiệm.';
+  static const idleFull = 'Kho đã đầy, nhận để tích tiếp.';
+  static const idleEmpty = 'Chờ một phút nữa là có quà.';
+  static const factionRules = 'Khắc Phe';
+  static const factionRulesIntro = 'Đánh phe bị khắc: +25% sát thương';
+  static const sameFactionTitle = 'Cùng phe trong đội';
+  static const sameFactionRows = [
+    ('3 tướng cùng phe', '+10%'),
+    ('3 cùng phe, 2 cùng phe khác', '+15%'),
+    ('4 tướng cùng phe', '+20%'),
+    ('5 tướng cùng phe', '+25%'),
+  ];
+  static const factionCycle = 'Ngụy → Thục → Ngô → Ngụy';
+  static const factionPair = 'Thần và Ma khắc nhau';
+  static const attackAndHealth = 'Công và Máu';
+  static const skill = 'Kỹ Năng';
+  static const ultimate = 'Ultimate · cần 100 nộ';
+  static const passive = 'Nội tại';
+  static const basicAttack = 'Đánh Thường';
+  static const levelUp = 'Lên Cấp';
+  static const levelUpDisc = 'Lên\nCấp';
+  static const breakthroughDisc = 'Đột\nPhá';
+  static const levelOne = 'Lên 1 Cấp';
+  static const levelFive = 'Lên 5 Cấp';
+  static const nextLevelCost = 'Cần cho cấp kế tiếp';
+  static const goBreakthrough = 'Đột Phá';
+  static const maxLevelReached = 'Đã tới cấp cao nhất hiện có.';
+  static const notOwned = 'chưa có';
+  static const noHeroes = 'Chưa có tướng phe này.';
+  static String ownedCount(int owned, int total) => 'Đã có $owned / $total';
+  static String missingCount(int count) => 'Chưa Có $count';
+  static String levelOf(int level, int cap) => 'Cấp $level / $cap';
+  static String unlockedAt(int breakthrough) => 'Đột phá $breakthrough';
+  static String heroKind(String faction, String role) => '$faction · $role';
+  static String levelCapReached(int level) =>
+      'Đã chạm trần cấp $level. Đột phá để lên tiếp.';
+
+  // Chiêu mộ
+  static const recruit = 'Chiêu Mộ';
+  static const recruitRates = 'Tỉ Lệ';
+  static const recruitRatesTitle = 'Tỉ Lệ Chiêu Mộ';
+  static const recruitPremium = 'Cao Cấp';
+  static const recruitFocus = 'Tâm Điểm';
+  static const recruitResult = 'Kết Quả';
+  static const recruitOne = 'Rút 1 Lần';
+  static const recruitTen = 'Rút 10 Lần';
+  static const recruitFree = 'Miễn phí hôm nay';
+  static const recruitFlipAll = 'Mở Hết';
+  static const recruitTapToFlip = 'Chạm để lật';
+  static const recruitCard = 'Thẻ chưa lật';
+  static const recruitDuplicates = 'Tướng trùng dùng để tăng bậc';
+  static const recruitSameOdds = 'Các tướng cùng bậc có tỉ lệ bằng nhau.';
+  static const recruitTenOdds = 'Rút 10 lần có ít nhất 1 tướng R trở lên.';
+  static const recruitMilestone = 'Thưởng Chiêu Mộ';
+  static const seeRates = 'Xem Tỉ Lệ';
+  static const done = 'Xong';
+  static String recruitOrders(int count) => '$count lệnh';
+  static String recruitMilestoneIcon(int draws, int target) =>
+      'Mốc $draws/$target';
+  static String recruitMilestoneHint(int draws, int target) =>
+      'Rút đủ $target lượt thì nhận quà. Đang có $draws.';
+  static String recruitPity(int left) =>
+      'Chắc chắn có tướng SSR trong $left lượt nữa';
+  static String recruitPityRule(int pity, int left) =>
+      'Mỗi $pity lượt chắc chắn có 1 tướng SSR. Bạn còn $left lượt.';
+  static String recruitGot(String name) => 'Có $name';
+  static String rarityCount(int count) => '$count tướng.';
+  static String andOthers(String names) => '$names và các tướng khác';
+  static String daysLeft(int days) => 'Còn $days ngày';
+  static String percent(String value) => '$value%';
+  static String recruitFocusRule(String rate, String share, String name) =>
+      'SSR $rate%, trong đó $share% là $name.';
+  static String recruitFocusSure(String name) =>
+      'SSR kế tiếp chắc chắn là $name.';
+  static String recruitFocusMiss(String name) =>
+      'Nếu trượt, SSR kế tiếp chắc chắn là $name.';
+
+  // Túi đồ
+  static const bag = 'Túi Đồ';
+  static const bagTabs = ['Tất cả', 'Vật phẩm', 'Mảnh', 'Trang bị'];
+  static const bagEmpty = 'Chưa có món nào ở đây.';
+  static const bagPick = 'Chạm một món để xem.';
+  static const use = 'Sử Dụng';
+  static const useItem = 'Dùng Vật Phẩm';
+  static const sell = 'Bán';
+  static const sellGear = 'Bán Đồ';
+  static const sellPick = 'Chọn đồ thừa';
+  static const sellRule =
+      'Đồ đang mặc và đồ phẩm Tím trở lên không hiện ở đây.';
+  static const sellNothing = 'Không có đồ thừa để bán.';
+  static const pickAll = 'Chọn hết';
+  static const pickNone = 'Bỏ chọn';
+  static const merge = 'Ghép';
+  static const find = 'Tìm';
+  static const got = 'Nhận Được';
+  static const keep = 'Cất Vào Túi';
+  static const pickSsr = 'Chọn Tướng SSR';
+  static const pickSsrHint =
+      'Mảnh tự chọn đổi thành mảnh của tướng này, vừa đủ để ghép.';
+  static const sourceLabel = 'Nơi kiếm: ';
+  static const more = 'thêm';
+  static const less = 'bớt';
+  static String sellCount(int count) => 'Đã chọn $count món';
+  static String shardCount(int count, int need) => '$count/$need mảnh';
+  static String mergeDone(String name) => '$name về đội!';
+  static String useAll(int count) => 'Dùng hết $count cái';
+  static String openChests(int count) => 'Mở $count Rương';
+  static String openMore(int count) => 'Mở Tiếp $count';
+  static String itemText(ItemKind kind, {int gearChance = 0}) => switch (kind) {
+    ItemKind.stageChest =>
+      'Mở ra vàng, kinh nghiệm, nguyên liệu và $gearChance% có trang bị.',
+    ItemKind.gearChest => 'Mở ra chắc chắn có một món trang bị.',
+    ItemKind.blueprint => 'Dùng để rèn trang bị ở Lò Rèn.',
+    ItemKind.ssrShard => 'Đổi thành mảnh của một tướng SSR tùy chọn.',
+  };
+  static String itemSource(ItemKind kind) => switch (kind) {
+    ItemKind.stageChest => 'qua ải, treo máy.',
+    ItemKind.gearChest => 'qua ải thứ 5 và ải trùm mỗi chương.',
+    ItemKind.blueprint => 'mở rương.',
+    ItemKind.ssrShard => 'trùm Khó và Ác Mộng, thưởng Chiêu Mộ.',
+  };
+  static String resourceText(GameResource resource) => switch (resource) {
+    GameResource.gold => 'Dùng để lên cấp, cường hóa và rèn đồ.',
+    GameResource.jade => 'Tiền quý, dùng ở Cửa Hàng.',
+    GameResource.exp => 'Dùng để lên cấp cho tướng.',
+    GameResource.breakthroughPill => 'Dùng để đột phá khi tướng chạm trần cấp.',
+    GameResource.recruitOrder => 'Mỗi lệnh rút được một tướng.',
+    GameResource.ember => 'Dùng để đột phá và rèn trang bị.',
+  };
+  static String resourceSource(GameResource resource) => switch (resource) {
+    GameResource.gold || GameResource.exp => 'qua ải, treo máy, mở rương.',
+    GameResource.jade => 'qua ải, thưởng tiến độ.',
+    GameResource.breakthroughPill => 'qua ải, treo máy, mở rương.',
+    GameResource.recruitOrder => 'qua ải, thưởng tiến độ.',
+    GameResource.ember => 'qua ải số chẵn, mở rương.',
+  };
+  static String shardOf(String name) => 'Mảnh $name';
+  static String item(ItemKind kind) => switch (kind) {
+    ItemKind.stageChest => 'Rương ải',
+    ItemKind.gearChest => 'Rương trang bị',
+    ItemKind.blueprint => 'Bản vẽ',
+    ItemKind.ssrShard => 'Mảnh SSR tự chọn',
+  };
+
+  // Thiếu đồ
+  static String notEnough(String name) => 'Thiếu $name';
+  static String needAndHave(String need, String have) =>
+      'Cần $need, đang có $have';
+  static String stillMissing(String amount) => 'Còn thiếu $amount';
+  static const whereToGet = 'Kiếm ở đâu';
+  static const sourceStage = 'Đánh ải';
+  static const sourceStageHint = 'Mỗi ải mới đều có thưởng';
+  static const sourceShop = 'Cửa hàng';
+  static const sourceShopHint = 'Đổi bằng ngọc';
+  static const sourceSell = 'Bán đồ thừa';
+  static const sourceSellHint = 'Đổi trang bị thừa lấy vàng';
+  static const sourceMilestones = 'Thưởng tiến độ';
+  static const sourceMilestonesHint = 'Nhận khi qua các ải mốc';
+
+  // Trận đấu
+  static const damageDealt = 'Sát thương gây ra';
+  static const getStronger = 'Cách mạnh lên';
+  static const tipTrain = 'Bồi dưỡng tướng';
+  static const tipTrainHint = 'Lên cấp cho tướng yếu nhất trước';
+  static const tipFormation = 'Đổi trận hình';
+  static const tipFormationHint = 'Tướng Thủ nên đứng hàng trước';
+  static const battleNextFight = 'Trận Kế';
+  static String battleSummary(String title, int rounds) =>
+      '$title · $rounds vòng';
+  static String battleHeld(String title, int rounds) =>
+      '$title · trụ được $rounds vòng';
+  static const battle = 'Chiến';
+  static const battleSkip = 'Bỏ Qua';
+  static const battleWin = 'Thắng Lợi';
+  static const battleLose = 'Thất Bại';
+  static const battleAgain = 'Đánh Lại';
+  static const battleLeave = 'Về Bản Đồ';
+  static const battleDodge = 'Né';
+  static const battleStunned = 'Choáng';
+  static const battleFull = 'Đủ nộ';
+  static const battleBasic = 'Đánh thường';
+  static const battleSkipFilm = 'Chạm để bỏ qua';
+  static const battleNext = 'Sắp đánh';
+  static const battleLoadError = 'Không mở được trận. Bấm để thử lại.';
+  static String battleSpeed(int speed) => 'Tốc độ x$speed';
+  static String battleRound(int round, int max) => 'Vòng $round/$max';
+  static String battleRage(int rage) => 'Nộ $rage';
+  static String battleStatus(String status) => switch (status) {
+    'stunned' => battleStunned,
+    'burning' => 'Bỏng',
+    'attackUp' => 'Tăng công',
+    'attackDown' => 'Giảm công',
+    'defenseUp' => 'Tăng thủ',
+    'defenseDown' => 'Giảm thủ',
+    _ => status,
+  };
+
+  // Thanh dưới
+  static const tabCity = 'Thành Chính';
+  static const tabCamp = 'Trú Địa';
+  static const tabBag = 'Túi Đồ';
+  static const tabHeroes = 'Võ Tướng';
+  static const tabCampaign = 'Chinh Chiến';
+
+  static String resource(GameResource resource) => switch (resource) {
+    GameResource.gold => 'Vàng',
+    GameResource.jade => 'Ngọc',
+    GameResource.exp => 'Kinh nghiệm',
+    GameResource.breakthroughPill => 'Đột phá đan',
+    GameResource.recruitOrder => 'Lệnh chiêu mộ',
+    GameResource.ember => 'Tinh hỏa',
+  };
+
+  static String faction(Faction faction) => switch (faction) {
+    Faction.wei => 'Ngụy',
+    Faction.shu => 'Thục',
+    Faction.wu => 'Ngô',
+    Faction.divine => 'Thần',
+    Faction.demon => 'Ma',
+  };
+
+  static String role(HeroRole role) => switch (role) {
+    HeroRole.attacker => 'Công',
+    HeroRole.guardian => 'Thủ',
+    HeroRole.strategist => 'Mưu',
+    HeroRole.support => 'Trợ',
+  };
+
+  static String rarity(Rarity rarity) => rarity.name.toUpperCase();
+}

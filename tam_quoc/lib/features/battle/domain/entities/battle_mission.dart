@@ -1,0 +1,56 @@
+import '../../../../core/entities/reward.dart';
+import 'battle_member.dart';
+import 'battle_report.dart';
+
+/// Một bên của trận: tên hiện trên màn và đội hình.
+class BattleSide {
+  const BattleSide({
+    required this.name,
+    required this.power,
+    required this.members,
+  });
+
+  final String name;
+  final int power;
+  final List<BattleMember> members;
+}
+
+/// Một trận cần đánh, do ải, tháp hoặc võ đài tạo ra. Màn trận không biết trận
+/// thuộc về đâu, chỉ diễn rồi gọi [settle].
+class BattleMission {
+  const BattleMission({
+    required this.title,
+    required this.ally,
+    required this.enemy,
+    required this.settle,
+  });
+
+  final String title;
+  final BattleSide ally;
+  final BattleSide enemy;
+
+  /// Ghi kết quả vào tiến trình. Màn trận gọi đúng một lần cho mỗi trận.
+  final BattleOutcome Function(BattleReport report) settle;
+}
+
+class BattleOutcome {
+  const BattleOutcome({
+    this.reward = Reward.none,
+    this.next,
+    this.nextLabel,
+    this.retry,
+    this.leaveRoute,
+  });
+
+  final Reward reward;
+
+  /// Trận kế tiếp khi thắng; null thì chỉ có nút quay về.
+  final BattleMission Function()? next;
+  final String? nextLabel;
+
+  /// Đánh lại với đội hình mới nhất; null thì hết lượt.
+  final BattleMission Function()? retry;
+
+  /// Màn mở ra sau khi rời trận, như lời kết chương.
+  final String? leaveRoute;
+}

@@ -1,0 +1,53 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../core/constants/app_routes.dart';
+import '../features/battle/domain/entities/battle_mission.dart';
+import '../features/battle/presentation/battle_screen.dart';
+import '../features/battle/presentation/formation_screen.dart';
+import '../features/campaign/presentation/chapters_screen.dart';
+import '../features/campaign/presentation/milestones_screen.dart';
+import '../features/heroes/presentation/hero_breakthrough_screen.dart';
+import '../features/heroes/presentation/hero_gear_screen.dart';
+import '../features/heroes/presentation/hero_screen.dart';
+import '../features/heroes/presentation/hero_stars_screen.dart';
+import '../features/heroes/presentation/hero_training_screen.dart';
+import '../features/heroes/presentation/heroes_screen.dart';
+import '../features/heroes/presentation/sell_gear_screen.dart';
+import '../features/inventory/presentation/chest_screen.dart';
+import '../features/inventory/presentation/widgets/use_popups.dart';
+import '../features/profile/presentation/naming_screen.dart';
+import '../features/recruit/presentation/draw_screen.dart';
+import '../features/recruit/presentation/recruit_screen.dart';
+import '../features/recruit/recruit_di.dart';
+import '../features/story/presentation/opening_screen.dart';
+import '../features/story/presentation/prologue_screen.dart';
+import 'fade_route.dart';
+import 'home_screen.dart';
+
+/// Nơi duy nhất biết màn hình của mọi feature, để các feature không phải
+/// import presentation của nhau.
+Route<void> onGenerateRoute(RouteSettings settings) {
+  final Widget screen = switch ((settings.name, settings.arguments)) {
+    (AppRoutes.battle, final BattleMission mission) => BattleScreen(mission),
+    (AppRoutes.hero, final String heroId) => HeroScreen(heroId),
+    (AppRoutes.heroTraining, final String heroId) => HeroTrainingScreen(heroId),
+    (AppRoutes.heroBreakthrough, final String heroId) => HeroBreakthroughScreen(
+      heroId,
+    ),
+    (AppRoutes.heroStars, final String heroId) => HeroStarsScreen(heroId),
+    (AppRoutes.heroGear, final String heroId) => HeroGearScreen(heroId),
+    (AppRoutes.chest, final OpenedChests opened) => ChestScreen(opened),
+    (AppRoutes.sellGear, _) => const SellGearScreen(),
+    (AppRoutes.heroes, _) => const HeroesScreen(),
+    (AppRoutes.formation, _) => const FormationScreen(),
+    (AppRoutes.chapters, _) => const ChaptersScreen(),
+    (AppRoutes.milestones, _) => const MilestonesScreen(),
+    (AppRoutes.opening, _) => const OpeningScreen(),
+    (AppRoutes.prologue, _) => const PrologueScreen(),
+    (AppRoutes.naming, _) => const NamingScreen(),
+    (AppRoutes.recruit, _) => const RecruitScreen(),
+    (AppRoutes.recruitResult, final DrawnHeroes drawn) => DrawScreen(drawn),
+    _ => const HomeScreen(),
+  };
+  return FadePageRoute<void>(settings: settings, builder: (_) => screen);
+}

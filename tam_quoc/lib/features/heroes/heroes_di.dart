@@ -1,0 +1,161 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../core/core_di.dart';
+import '../battle/battle_di.dart';
+import '../battle/domain/entities/battle_mission.dart';
+import '../battle/domain/entities/hero_stats.dart';
+import '../battle/domain/entities/lineup.dart';
+import 'data/hero_codecs.dart' as codecs;
+import 'domain/entities/gear.dart';
+import 'domain/entities/hero_economy.dart';
+import 'domain/entities/roster.dart';
+import 'domain/entities/roster_hero.dart';
+import 'domain/services/hero_training.dart';
+import 'domain/services/outfitter.dart';
+
+/// Cho feature khác ghi tướng và trang bị chung một lần với phần của mình.
+const rosterSlice = codecs.rosterSlice;
+const armorySlice = codecs.armorySlice;
+
+/// `main` nạp dữ liệu rồi override trước khi vẽ màn đầu tiên.
+final heroEconomyProvider = Provider<HeroEconomy>(
+  (ref) => throw StateError('heroEconomyProvider must be overridden'),
+);
+
+final heroTrainingProvider = Provider<HeroTraining>(
+  (ref) => HeroTraining(ref.watch(heroEconomyProvider)),
+);
+
+final outfitterProvider = Provider<Outfitter>(
+  (ref) => Outfitter(ref.watch(heroEconomyProvider).gearTypes),
+);
+
+/// Các ô của một tướng đang có món rảnh tốt hơn.
+final gearUpgradesProvider = Provider.family<Set<GearSlot>, String>(
+  (ref, heroId) => ref
+      .watch(outfitterProvider)
+      .upgradesFor(heroId, ref.watch(armoryProvider), ref.watch(rosterProvider))
+      .keys
+      .toSet(),
+);
+
+/// Việc nên làm ngay cho một tướng.
+typedef HeroTodo = ({bool breakthrough, bool star, bool gear});
+
+final heroTodoProvider = Provider.family<HeroTodo, String>((ref, heroId) {
+  final hero = ref.watch(rosterProvider)[heroId]!;
+  final training = ref.watch(heroTrainingProvider);
+  final next = training.nextBreakthrough(
+    hero,
+    maxLevel: ref.watch(maxHeroLevelProvider),
+  );
+  final copies = training.nextStarCopies(hero);
+  return (
+    breakthrough:
+        next != null &&
+        hero.isAtCap &&
+        ref.watch(walletProvider).covers(next.cost),
+    star: copies != null && hero.copies >= copies,
+    gear: ref.watch(gearUpgradesProvider(heroId)).isNotEmpty,
+  );
+});
+
+/// Có tướng trong đội cần chăm.
+final hasHeroTodoProvider = Provider<bool>(
+  (ref) => ref
+      .watch(lineupsProvider)
+      .of(LineupKind.campaign)
+      .slots
+      .values
+      .where(ref.watch(rosterProvider).owns)
+      .any((id) {
+        final todo = ref.watch(heroTodoProvider(id));
+        return todo.breakthrough || todo.star || todo.gear;
+      }),
+);
+
+final rosterProvider = Provider<Roster>(
+  (ref) => ref.watch(gameSaveProvider.select((save) => save.read(rosterSlice))),
+);
+
+final armoryProvider = Provider<Armory>(
+  (ref) => ref.watch(gameSaveProvider.select((save) => save.read(armorySlice))),
+);
+
+/// Tướng đang có kèm chỉ số, mạnh nhất đứng đầu.
+final rosterHeroesProvider = Provider<List<RosterHero>>((ref) {
+  final profiles = ref.watch(heroesProvider);
+  final armory = ref.watch(armoryProvider);
+  final types = ref.watch(heroEconomyProvider).gearTypes;
+  final heroes = [
+    for (final MapEntry(key: id, value: owned)
+        in ref.watch(rosterProvider).heroes.entries)
+      // Tướng lạ do bản app mới hơn ghi thì giữ trong file nhưng không hiện.
+      if (profiles[id] case final profile?)
+        RosterHero(
+          profile: profile,
+          owned: owned,
+          gear: _gearStats(owned, armory, types),
+        ),
+  ];
+  return heroes..sort((a, b) {
+    final byPower = b.power.compareTo(a.power);
+    return byPower != 0 ? byPower : a.id.compareTo(b.id);
+  });
+});
+
+final rosterHeroProvider = Provider.family<RosterHero?, String>(
+  (ref, id) => ref
+      .watch(rosterHeroesProvider)
+      .where((hero) => hero.id == id)
+      .firstOrNull,
+);
+
+HeroStats _gearStats(
+  OwnedHero hero,
+  Armory armory,
+  Map<String, GearType> types,
+) {
+  var total = HeroStats.zero;
+  for (final id in hero.gear.values) {
+    final item = armory.items[id];
+    final type = types[item?.typeId];
+    if (item != null && type != null) total += type.statsAt(item.level);
+  }
+  return total;
+}
+
+/// Đội ra trận, theo ô.
+class Squad {
+  const Squad(this.heroes);
+
+  final Map<int, RosterHero> heroes;
+
+  int get power => heroes.values.fold(0, (sum, hero) => sum + hero.power);
+  bool get isEmpty => heroes.isEmpty;
+
+  BattleSide sideNamed(String name) => BattleSide(
+    name: name,
+    power: power,
+    members: [
+      for (final MapEntry(key: slot, value: hero) in heroes.entries)
+        hero.memberAt(slot),
+    ],
+  );
+}
+
+final squadProvider = Provider.family<Squad, LineupKind>((ref, kind) {
+  final lineup = ref.watch(lineupsProvider).of(kind);
+  final heroes = {
+    for (final hero in ref.watch(rosterHeroesProvider)) hero.id: hero,
+  };
+  return Squad({
+    for (final MapEntry(key: slot, value: id) in lineup.slots.entries)
+      slot: ?heroes[id],
+  });
+});
+
+/// Trần cấp chung. App nối với tiến độ ải, vì tướng không biết tới bản đồ.
+final maxHeroLevelProvider = Provider<int>(
+  (ref) => HeroTraining.maxLevel(isUnlocked: false),
+);

@@ -1,0 +1,20 @@
+abstract final class AppRoutes {
+  static const home = '/';
+  static const opening = '/opening';
+  static const prologue = '/prologue';
+  static const naming = '/naming';
+  static const battle = '/battle';
+  static const chapters = '/chapters';
+  static const milestones = '/milestones';
+  static const formation = '/formation';
+  static const heroes = '/heroes';
+  static const hero = '/hero';
+  static const recruit = '/recruit';
+  static const recruitResult = '/recruit/result';
+  static const heroBreakthrough = '/hero/breakthrough';
+  static const heroStars = '/hero/stars';
+  static const heroGear = '/hero/gear';
+  static const chest = '/bag/chest';
+  static const sellGear = '/bag/sell';
+  static const heroTraining = '/hero/training';
+}

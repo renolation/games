@@ -1,0 +1,32 @@
+import 'hero_profile.dart';
+import 'hero_stats.dart';
+import 'skill.dart';
+
+/// Một tướng được xếp vào trận.
+class BattleMember {
+  const BattleMember({
+    required this.hero,
+    required this.slot,
+    this.level = 1,
+    this.stars = 1,
+    this.breakthrough,
+    this.gear = HeroStats.zero,
+    this.scale = 1,
+    this.extraPassives = const [],
+  }) : assert(slot >= 1 && slot <= 9, 'slot must be 1..9');
+
+  final HeroProfile hero;
+
+  /// Ô đứng 1-9: 1, 2, 3 là hàng trước tính từ trên xuống, rồi tới giữa và sau.
+  final int slot;
+  final int level;
+  final int stars;
+
+  /// `null` thì lấy mức đột phá tối thiểu để đạt [level].
+  final int? breakthrough;
+  final HeroStats gear;
+
+  /// Hệ số máu và công, dùng cho trùm và leo tháp.
+  final double scale;
+  final List<Passive> extraPassives;
+}

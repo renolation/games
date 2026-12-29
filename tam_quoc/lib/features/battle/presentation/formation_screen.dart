@@ -1,0 +1,391 @@
+import 'dart:async';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../core/constants/app_assets.dart';
+import '../../../core/constants/app_colors.dart';
+import '../../../core/constants/app_strings.dart';
+import '../../../core/constants/app_text_styles.dart';
+import '../../../core/entities/game_feature.dart';
+import '../../../core/entities/hero_traits.dart';
+import '../../../core/widgets/back_footer.dart';
+import '../../../core/widgets/coach_target.dart';
+import '../../../core/widgets/faction_filter.dart';
+import '../../../core/widgets/game_button.dart';
+import '../../../core/widgets/game_scaffold.dart';
+import '../../../core/widgets/game_tap.dart';
+import '../../../core/widgets/game_toast.dart';
+import '../../../core/widgets/hero_figure.dart';
+import '../../../core/widgets/paper_panel.dart';
+import '../../../core/widgets/paper_tabs.dart';
+import '../../../core/widgets/power_tag.dart';
+import '../../../core/widgets/screen_title_bar.dart';
+import '../../../core/widgets/star_row.dart';
+import '../../../core/widgets/trait_tag.dart';
+import '../../campaign/campaign_di.dart';
+import '../../campaign/domain/entities/stage.dart';
+import '../../heroes/domain/entities/roster_hero.dart';
+import '../../heroes/heroes_di.dart';
+import '../battle_di.dart';
+import '../domain/entities/lineup.dart';
+import '../domain/services/battle_engine.dart';
+import '../domain/services/faction_bonus.dart';
+import 'widgets/formation_board.dart';
+import 'widgets/formation_picker.dart';
+
+/// Xếp trận, dàn hàng ngang: hàng trước ở bên phải, gần địch nhất. Mọi thay đổi
+/// được lưu ngay nên thoát ra lúc nào cũng không mất.
+class FormationScreen extends ConsumerStatefulWidget {
+  const FormationScreen({super.key});
+
+  @override
+  ConsumerState<FormationScreen> createState() => _FormationScreenState();
+}
+
+class _FormationScreenState extends ConsumerState<FormationScreen> {
+  LineupKind _kind = LineupKind.campaign;
+  Faction? _faction;
+
+  /// Tướng đang chờ chọn ô.
+  String? _picked;
+
+  Lineup get _lineup => ref.read(lineupsProvider).of(_kind);
+
+  void _save(Lineup lineup) {
+    ref.read(lineupControllerProvider).save(_kind, lineup);
+    setState(() => _picked = null);
+  }
+
+  void _tapSlot(int slot) {
+    final lineup = _lineup;
+    final picked = _picked;
+    final standing = lineup.slots[slot];
+    if (picked == null) {
+      if (standing != null) setState(() => _picked = standing);
+    } else if (picked == standing) {
+      setState(() => _picked = null);
+    } else {
+      _save(lineup.place(picked, slot));
+    }
+  }
+
+  void _tapHero(RosterHero hero) {
+    final lineup = _lineup;
+    if (lineup.contains(hero.id)) return _save(lineup.remove(hero.id));
+    if (lineup.freeSlotFor(hero.profile.role) case final slot?) {
+      return _save(lineup.place(hero.id, slot));
+    }
+    setState(() => _picked = _picked == hero.id ? null : hero.id);
+    if (_picked != null) showGameToast(context, AppStrings.teamFull);
+  }
+
+  void _quickFill() => _save(
+    _lineup.fill([
+      for (final hero in ref.read(rosterHeroesProvider)) hero.profile,
+    ]),
+  );
+
+  Future<void> _chooseShape() async {
+    final shape = await showFormationPicker(context, _lineup.shape);
+    if (shape != null && mounted) _save(_lineup.withShape(shape));
+  }
+
+  void _selectTab(int index) {
+    if (index == LineupKind.arena.index &&
+        !ref.read(featureOpenProvider(GameFeature.arena))) {
+      return showGameToast(
+        context,
+        AppStrings.lockedFeature(
+          AppStrings.arena,
+          Stage.labelOf(GameFeature.arena.unlockStage),
+        ),
+      );
+    }
+    setState(() {
+      _kind = LineupKind.values[index];
+      _picked = null;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final lineup = ref.watch(lineupsProvider).of(_kind);
+    final squad = ref.watch(squadProvider(_kind));
+    final heroes = ref.watch(rosterHeroesProvider);
+    final shown = [
+      for (final hero in heroes)
+        if (_faction == null || hero.profile.faction == _faction) hero,
+    ];
+    return GameScaffold(
+      background: GameBackground.courtyard,
+      header: const ScreenTitleBar(AppStrings.formation),
+      bottom: BackFooter(
+        actions: [
+          CoachTarget(
+            'formation.save',
+            child: GameButton(
+              AppStrings.save,
+              style: GameButtonStyle.teal,
+              width: 130,
+              onPressed: () {
+                showGameToast(context, AppStrings.saved);
+                Navigator.pop(context);
+              },
+            ),
+          ),
+        ],
+      ),
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 0),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                PowerTag(squad.power),
+                Flexible(
+                  child: Text(
+                    _statusOf(squad),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTextStyles.body.copyWith(
+                      color: AppColors.textOnDark,
+                      shadows: AppTextStyles.inkOutline,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Expanded(
+            child: FormationBoard(
+              lineup: lineup,
+              squad: squad,
+              picked: _picked,
+              onSlot: _tapSlot,
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            child: PaperTabs(
+              labels: AppStrings.formationTabs,
+              current: _kind.index,
+              onSelected: _selectTab,
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            child: SizedBox(
+              height: 204,
+              child: PaperPanel(
+                padding: const EdgeInsets.all(10),
+                child: shown.isEmpty
+                    ? const Center(child: Text(AppStrings.noHeroes))
+                    : GridView.builder(
+                        padding: EdgeInsets.zero,
+                        gridDelegate:
+                            const SliverGridDelegateWithFixedCrossAxisCount(
+                              crossAxisCount: 5,
+                              crossAxisSpacing: 6,
+                              mainAxisSpacing: 7,
+                              mainAxisExtent: 82,
+                            ),
+                        itemCount: shown.length,
+                        itemBuilder: (_, index) => CoachTarget(
+                          'formation.hero.${shown[index].id}',
+                          child: _RosterTile(
+                            hero: shown[index],
+                            isInTeam: lineup.contains(shown[index].id),
+                            isPicked: _picked == shown[index].id,
+                            onTap: () => _tapHero(shown[index]),
+                          ),
+                        ),
+                      ),
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(6, 2, 6, 0),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                _DiamondButton(
+                  '${AppStrings.formationShape}\n'
+                  '${AppStrings.shape(lineup.shape)}',
+                  onTap: () => unawaited(_chooseShape()),
+                ),
+                FactionFilter(
+                  selected: _faction,
+                  onSelected: (faction) => setState(() => _faction = faction),
+                ),
+                CoachTarget(
+                  'formation.quick',
+                  child: _DiamondButton(
+                    AppStrings.quickFill,
+                    onTap: _quickFill,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  String _statusOf(Squad squad) {
+    final picked = ref.read(heroesProvider)[_picked];
+    if (picked != null) return AppStrings.pickSlotFor(picked.name);
+    final factions = [
+      for (final hero in squad.heroes.values) hero.profile.faction,
+    ];
+    return switch (largestFaction(factions)) {
+      null => AppStrings.noHeroInTeam,
+      (final faction, final count) => AppStrings.sameFaction(
+        count,
+        AppStrings.faction(faction),
+        BattleEngine.factionBonus(factions),
+      ),
+    };
+  }
+}
+
+class _RosterTile extends StatelessWidget {
+  const _RosterTile({
+    required this.hero,
+    required this.isInTeam,
+    required this.isPicked,
+    required this.onTap,
+  });
+
+  final RosterHero hero;
+  final bool isInTeam;
+  final bool isPicked;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final profile = hero.profile;
+    return GameTap(
+      onTap: onTap,
+      selected: isInTeam,
+      label: '${profile.name}, ${AppStrings.level(hero.owned.level)}',
+      child: Container(
+        clipBehavior: Clip.hardEdge,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(3),
+          border: Border.all(color: AppColors.ink, width: 2),
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              AppColors.faction(profile.faction),
+              const Color(0xFF1B2423),
+            ],
+          ),
+        ),
+        foregroundDecoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(3),
+          color: isInTeam ? const Color(0x8C0C1010) : null,
+          border: Border.all(
+            color: isPicked ? const Color(0xFFFFFFFF) : AppColors.gold,
+            width: isPicked ? 3 : 2,
+            strokeAlign: -2,
+          ),
+        ),
+        child: Stack(
+          children: [
+            Positioned(
+              left: 6,
+              right: 6,
+              top: 12,
+              child: HeroFace(profile.id, profile.role, profile.faction),
+            ),
+            Positioned(
+              left: 0,
+              top: 0,
+              child: TraitTag.faction(profile.faction),
+            ),
+            Positioned(right: 2, top: 2, child: LevelBadge(hero.owned.level)),
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: 2,
+              child: ColoredBox(
+                color: const Color(0xB3141210),
+                child: Column(
+                  children: [
+                    StarRow(hero.owned.stars, size: 9),
+                    FittedBox(
+                      child: Text(
+                        profile.name,
+                        maxLines: 1,
+                        style: AppTextStyles.body.copyWith(
+                          color: const Color(0xFFFFFFFF),
+                          fontSize: 12,
+                          height: 1.1,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            if (isInTeam)
+              const Center(
+                child: Icon(
+                  Icons.check_rounded,
+                  size: 44,
+                  color: Color(0xFFE8F1F0),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _DiamondButton extends StatelessWidget {
+  const _DiamondButton(this.label, {required this.onTap});
+
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => GameTap(
+    onTap: onTap,
+    child: SizedBox(
+      width: 68,
+      height: 58,
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          Transform.rotate(
+            angle: 0.785398,
+            child: Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(
+                color: AppColors.teal,
+                border: Border.all(color: AppColors.gold, width: 2),
+              ),
+            ),
+          ),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              label,
+              textAlign: TextAlign.center,
+              style: AppTextStyles.display(
+                15,
+                color: AppColors.textOnDark,
+              ).copyWith(shadows: AppTextStyles.inkOutline, height: 1.1),
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+}
