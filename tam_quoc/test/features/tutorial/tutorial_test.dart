@@ -7,6 +7,7 @@ import 'package:tam_quoc/app/app.dart';
 import 'package:tam_quoc/core/constants/app_strings.dart';
 import 'package:tam_quoc/core/core_di.dart';
 import 'package:tam_quoc/core/entities/game_resource.dart';
+import 'package:tam_quoc/core/random/game_random.dart';
 import 'package:tam_quoc/features/battle/battle_di.dart';
 import 'package:tam_quoc/features/battle/domain/entities/lineup.dart';
 import 'package:tam_quoc/features/campaign/campaign_di.dart';
@@ -24,7 +25,10 @@ void main() {
 
   setUp(() async {
     rootBundle.clear();
-    overrides = await testOverrides(isNewcomer: true);
+    overrides = [
+      ...await testOverrides(isNewcomer: true),
+      randomProvider.overrideWithValue(GameRandom(4)),
+    ];
   });
 
   ProviderContainer gameOf(WidgetTester tester) => Newcomer(tester).game;

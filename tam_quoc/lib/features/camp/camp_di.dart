@@ -104,6 +104,7 @@ class CampController {
       draft
         ..write(walletSlice, wallet.spend(cost))
         ..write(campSlice, next);
+      _ref.read(activityTrackerProvider)(draft, Activity.build);
       return next.work == null ? BuildResult.finished : BuildResult.started;
     });
   }

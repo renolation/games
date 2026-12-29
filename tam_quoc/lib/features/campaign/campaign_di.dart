@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/constants/app_strings.dart';
@@ -8,6 +10,7 @@ import '../../core/entities/game_feature.dart';
 import '../../core/entities/reward.dart';
 import '../../core/storage/game_save.dart';
 import '../battle/battle_di.dart';
+import '../battle/domain/entities/battle_member.dart';
 import '../battle/domain/entities/battle_mission.dart';
 import '../battle/domain/entities/lineup.dart';
 import '../heroes/heroes_di.dart';
@@ -53,6 +56,19 @@ final featureOpenProvider = Provider.family<bool, GameFeature>(
 final idleBoostProvider = Provider<({double gold, double exp})>(
   (ref) => (gold: 1, exp: 1),
 );
+
+/// Đội địch ở tám ải Thường kế tiếp, để Ra Trận Nhanh đánh thử.
+final upcomingRivalsProvider = Provider<List<List<BattleMember>>>((ref) {
+  final heroes = ref.watch(heroesProvider);
+  final map = ref.watch(campaignMapProvider);
+  final cleared = ref.watch(campaignProvider).normalCleared;
+  // Gần hết bản đồ thì lấy tám ải cuối.
+  final first = min(cleared, Stage.count - 8) + 1;
+  return [
+    for (var number = first; number < first + 8; number++)
+      StageEnemies.membersOf(map.stage(Difficulty.normal, number), heroes),
+  ];
+});
 
 /// Đổi quà tính theo phút treo máy thành quà thật ở tiến độ hiện tại.
 final bountyRewardProvider = Provider<Reward Function(Bounty)>((ref) {

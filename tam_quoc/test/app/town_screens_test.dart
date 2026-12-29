@@ -113,6 +113,11 @@ void main() {
           await tap(tester, find.text(label).last);
         }
         await goBack(tester);
+        await open(tester, AppRoutes.quests);
+        for (final label in AppStrings.questTabs) {
+          await tap(tester, find.text(label).last);
+        }
+        await goBack(tester);
         for (final route in [
           AppRoutes.tower,
           AppRoutes.arena,

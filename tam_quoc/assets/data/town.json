@@ -324,5 +324,311 @@
     }
    }
   ]
+ },
+ "quests": {
+  "daily": {
+   "tasks": [
+    {
+     "activity": "battle",
+     "need": 1,
+     "points": 20
+    },
+    {
+     "activity": "idleClaim",
+     "need": 2,
+     "points": 20
+    },
+    {
+     "activity": "heroLevel",
+     "need": 3,
+     "points": 20
+    },
+    {
+     "activity": "recruit",
+     "need": 1,
+     "points": 15
+    },
+    {
+     "activity": "tower",
+     "need": 1,
+     "points": 15,
+     "feature": "tower"
+    },
+    {
+     "activity": "arena",
+     "need": 2,
+     "points": 10,
+     "feature": "arena"
+    }
+   ],
+   "chests": [
+    {
+     "minutes": 20,
+     "breakthroughPill": 2
+    },
+    {
+     "recruitOrder": 1
+    },
+    {
+     "minutes": 30,
+     "ember": 3
+    },
+    {
+     "jade": 40
+    },
+    {
+     "minutes": 60,
+     "jade": 60,
+     "recruitOrder": 2
+    }
+   ]
+  },
+  "weekly": {
+   "tasks": [
+    {
+     "activity": "battle",
+     "need": 20,
+     "points": 25
+    },
+    {
+     "activity": "recruit",
+     "need": 20,
+     "points": 25
+    },
+    {
+     "activity": "arena",
+     "need": 15,
+     "points": 20,
+     "feature": "arena"
+    },
+    {
+     "activity": "forge",
+     "need": 5,
+     "points": 20,
+     "feature": "camp"
+    },
+    {
+     "activity": "enhance",
+     "need": 10,
+     "points": 10,
+     "feature": "equipment"
+    }
+   ],
+   "chests": [
+    {
+     "minutes": 60
+    },
+    {
+     "ember": 10,
+     "breakthroughPill": 10
+    },
+    {
+     "recruitOrder": 3
+    },
+    {
+     "jade": 150
+    },
+    {
+     "minutes": 120,
+     "recruitOrder": 5,
+     "gearChest": 1
+    }
+   ]
+  },
+  "story": {
+   "goalReward": {
+    "recruitOrder": 2
+   },
+   "chests": [
+    {
+     "minutes": 60
+    },
+    {
+     "breakthroughPill": 10
+    },
+    {
+     "recruitOrder": 3
+    },
+    {
+     "jade": 100
+    },
+    {
+     "minutes": 120,
+     "ssrShard": 5
+    }
+   ],
+   "chapters": [
+    [
+     {
+      "stage": 5
+     },
+     {
+      "gear": 5
+     },
+     {
+      "breakthrough": 1
+     },
+     {
+      "heroes": 8
+     },
+     {
+      "stage": 10
+     }
+    ],
+    [
+     {
+      "stage": 15
+     },
+     {
+      "forge": 3
+     },
+     {
+      "heroes": 14
+     },
+     {
+      "breakthrough": 5
+     },
+     {
+      "stage": 20
+     }
+    ],
+    [
+     {
+      "stage": 25
+     },
+     {
+      "tower": 10
+     },
+     {
+      "barracks": 5
+     },
+     {
+      "breakthrough": 10
+     },
+     {
+      "stage": 30
+     }
+    ],
+    [
+     {
+      "stage": 35
+     },
+     {
+      "forge": 5
+     },
+     {
+      "heroes": 22
+     },
+     {
+      "tower": 20
+     },
+     {
+      "stage": 40
+     }
+    ],
+    [
+     {
+      "stage": 45
+     },
+     {
+      "hall": 7
+     },
+     {
+      "breakthrough": 20
+     },
+     {
+      "tower": 30
+     },
+     {
+      "stage": 50
+     }
+    ],
+    [
+     {
+      "stage": 55
+     },
+     {
+      "forge": 7
+     },
+     {
+      "heroes": 30
+     },
+     {
+      "tower": 40
+     },
+     {
+      "stage": 60
+     }
+    ],
+    [
+     {
+      "stage": 65
+     },
+     {
+      "hall": 8
+     },
+     {
+      "breakthrough": 30
+     },
+     {
+      "tower": 50
+     },
+     {
+      "stage": 70
+     }
+    ],
+    [
+     {
+      "stage": 75
+     },
+     {
+      "barracks": 9
+     },
+     {
+      "heroes": 38
+     },
+     {
+      "tower": 60
+     },
+     {
+      "stage": 80
+     }
+    ],
+    [
+     {
+      "stage": 85
+     },
+     {
+      "hall": 10
+     },
+     {
+      "breakthrough": 40
+     },
+     {
+      "tower": 70
+     },
+     {
+      "stage": 90
+     }
+    ],
+    [
+     {
+      "stage": 95
+     },
+     {
+      "forge": 10
+     },
+     {
+      "heroes": 45
+     },
+     {
+      "tower": 80
+     },
+     {
+      "stage": 100
+     }
+    ]
+   ]
+  }
  }
 }

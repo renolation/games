@@ -1,3 +1,4 @@
+import '../entities/activity.dart';
 import '../entities/difficulty.dart';
 import '../entities/formation_shape.dart';
 import '../entities/game_resource.dart';
@@ -608,4 +609,35 @@ abstract final class AppStrings {
   static String shopRefresh(String time) => 'Hàng mới sau $time';
   static String bought(String name, String quantity) =>
       quantity.isEmpty ? 'Đã mua $name' : 'Đã mua $name x$quantity';
+
+  // Nhiệm Vụ.
+  static const quests = 'Nhiệm Vụ';
+  static const questTabs = ['Hằng ngày', 'Hằng tuần', 'Cốt truyện'];
+  static const dailyPoints = 'Điểm hoạt động hôm nay';
+  static const weeklyPoints = 'Điểm hoạt động tuần này';
+  static const questGo = 'Đi Tới';
+  static const storyDone = 'Đã xong hết mục tiêu của 10 chương';
+  static String storyPoints(int chapter) => 'Tiến độ chương $chapter';
+  static String points(int points) => '+$points điểm';
+  static String gotPoints(int points) => 'Nhận $points điểm hoạt động';
+  static String questChest(int points) => 'Rương mốc $points';
+  static String questChestAt(int points) =>
+      'Đủ $points điểm thì mở được rương này.';
+  static String task(Activity activity, int need) => switch (activity) {
+    Activity.battle => 'Đánh $need trận ải',
+    Activity.idleClaim => 'Nhận kho treo máy $need lần',
+    Activity.heroLevel => 'Lên cấp tướng $need lần',
+    Activity.recruit => 'Chiêu mộ $need lần',
+    Activity.tower => 'Leo tháp $need lượt',
+    Activity.arena => 'Đấu võ đài $need trận',
+    Activity.forge => 'Rèn $need món',
+    Activity.enhance => 'Cường hóa trang bị $need lần',
+    _ => throw ArgumentError.value(activity),
+  };
+  static String goalGear(int count) => 'Mặc $count món trang bị';
+  static String goalBreakthrough(int count) => 'Đột phá $count lần';
+  static String goalHeroes(int count) => 'Có $count tướng';
+  static String goalTower(int floor) => 'Leo tới tầng $floor';
+  static String goalBuilding(String place, int level) =>
+      'Nâng $place lên cấp $level';
 }

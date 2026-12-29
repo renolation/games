@@ -19,6 +19,7 @@ import '../../campaign/campaign_di.dart';
 import '../../campaign/domain/entities/stage.dart';
 import '../../mail/mail_di.dart';
 import '../../profile/profile_di.dart';
+import '../../quests/quests_di.dart';
 import '../../recruit/recruit_di.dart';
 import '../city_di.dart';
 import 'widgets/city_sign.dart';
@@ -121,6 +122,17 @@ class CityScreen extends ConsumerWidget {
                         AppRoutes.tower,
                         GameFeature.tower,
                         hasNews: ref.watch(hasTowerNewsProvider),
+                      ),
+                    ),
+                    at(
+                      0.69,
+                      0.69,
+                      sign(
+                        'city.quests',
+                        AppStrings.quests,
+                        AppRoutes.quests,
+                        GameFeature.quests,
+                        hasNews: ref.watch(hasQuestNewsProvider),
                       ),
                     ),
                     Positioned(

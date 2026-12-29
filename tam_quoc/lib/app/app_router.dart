@@ -23,6 +23,7 @@ import '../features/inventory/presentation/chest_screen.dart';
 import '../features/inventory/presentation/widgets/use_popups.dart';
 import '../features/mail/presentation/mail_screen.dart';
 import '../features/profile/presentation/naming_screen.dart';
+import '../features/quests/presentation/quests_screen.dart';
 import '../features/recruit/presentation/draw_screen.dart';
 import '../features/recruit/presentation/recruit_screen.dart';
 import '../features/recruit/recruit_di.dart';
@@ -52,6 +53,7 @@ Route<void> onGenerateRoute(RouteSettings settings) {
     (AppRoutes.tower, _) => const TowerScreen(),
     (AppRoutes.arena, _) => const ArenaScreen(),
     (AppRoutes.mail, _) => const MailScreen(),
+    (AppRoutes.quests, _) => const QuestsScreen(),
     (AppRoutes.building, final Building building) => BuildingScreen(building),
     (AppRoutes.forge, _) => const ForgeScreen(),
     (AppRoutes.shop, _) => const ShopScreen(),

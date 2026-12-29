@@ -18,6 +18,8 @@ enum Activity {
   login,
   chest,
   forge,
+  build,
+  quest,
 }
 
 /// Số lần đã làm từng việc: hôm nay, tuần này và từ trước tới giờ.

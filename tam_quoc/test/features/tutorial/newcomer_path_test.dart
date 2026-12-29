@@ -126,7 +126,7 @@ void main() {
     final script = game.read(tutorialScriptProvider);
     final rest = script
         .skipWhile((section) => section.id != 'chests')
-        .takeWhile((section) => section.id != 'defeat');
+        .takeWhile((section) => section.id != 'camp');
     for (final section in rest) {
       game.read(gameSaveProvider.notifier).commit((draft) {
         draft.update(
@@ -158,6 +158,12 @@ void main() {
         }
         if (step.spot == 'map.drum') clearStage(0.95);
       }
+      game
+          .read(gameSaveProvider.notifier)
+          .commit(
+            (draft) =>
+                game.read(rewardGranterProvider).grant(draft, section.gift),
+          );
     }
     expect(game.read(campaignProvider).normalCleared, 11);
   }

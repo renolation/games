@@ -33,6 +33,8 @@ import '../features/inventory/data/chest_codec.dart';
 import '../features/inventory/inventory_controller.dart';
 import '../features/profile/domain/entities/profile.dart';
 import '../features/profile/profile_di.dart';
+import '../features/quests/data/quest_codecs.dart' hide questSlice;
+import '../features/quests/quests_di.dart';
 import '../features/recruit/data/recruit_codecs.dart' hide recruitSlice;
 import '../features/recruit/recruit_di.dart';
 import '../features/tower/data/tower_codecs.dart';
@@ -89,6 +91,7 @@ Future<List<Override>> loadGame(
     chestRulesProvider.overrideWithValue(parseChestRules(economy)),
     towerRulesProvider.overrideWithValue(parseTowerRules(town)),
     arenaRulesProvider.overrideWithValue(parseArenaRules(town)),
+    questBookProvider.overrideWithValue(parseQuestBook(town)),
     campRulesProvider.overrideWithValue(parseCampRules(town)),
     shopStockProvider.overrideWithValue(parseShopStock(town)),
     // Nối các feature không được biết tới nhau.

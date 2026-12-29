@@ -31,6 +31,7 @@ import '../battle_di.dart';
 import '../domain/entities/lineup.dart';
 import '../domain/services/battle_engine.dart';
 import '../domain/services/faction_bonus.dart';
+import '../domain/services/team_picker.dart';
 import 'widgets/formation_board.dart';
 import 'widgets/formation_picker.dart';
 
@@ -83,11 +84,17 @@ class _FormationScreenState extends ConsumerState<FormationScreen> {
     if (_picked != null) showGameToast(context, AppStrings.teamFull);
   }
 
-  void _quickFill() => _save(
-    _lineup.fill([
-      for (final hero in ref.read(rosterHeroesProvider)) hero.profile,
-    ]),
-  );
+  void _quickFill() {
+    final heroes = {
+      for (final hero in ref.read(rosterHeroesProvider)) hero.id: hero,
+    };
+    final picker = TeamPicker(
+      shape: _lineup.shape,
+      memberAt: (hero, slot) => heroes[hero.id]!.memberAt(slot),
+      rivals: ref.read(upcomingRivalsProvider),
+    );
+    _save(picker.pick([for (final hero in heroes.values) hero.profile]));
+  }
 
   Future<void> _chooseShape() async {
     final shape = await showFormationPicker(context, _lineup.shape);

@@ -4,6 +4,7 @@ import '../../core/entities/game_feature.dart';
 import '../arena/arena_di.dart';
 import '../campaign/campaign_di.dart';
 import '../mail/mail_di.dart';
+import '../quests/quests_di.dart';
 import '../tower/domain/entities/tower.dart';
 import '../tower/tower_di.dart';
 
@@ -27,5 +28,6 @@ final hasCityNewsProvider = Provider<bool>(
   (ref) =>
       ref.watch(hasTowerNewsProvider) ||
       ref.watch(hasArenaNewsProvider) ||
+      ref.watch(hasQuestNewsProvider) ||
       ref.watch(hasMailProvider),
 );
