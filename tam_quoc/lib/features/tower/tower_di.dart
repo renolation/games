@@ -6,6 +6,7 @@ import '../../core/entities/activity.dart';
 import '../../core/entities/reward.dart';
 import '../battle/battle_di.dart';
 import '../battle/domain/entities/battle_mission.dart';
+import '../battle/domain/entities/battle_rules.dart';
 import '../battle/domain/entities/lineup.dart';
 import '../campaign/campaign_di.dart';
 import '../campaign/domain/entities/stage.dart';
@@ -72,6 +73,9 @@ class TowerController {
   }
 
   BattleMission _missionFor(int floor) => BattleMission(
+    rules:
+        _ref.read(towerRulesProvider).ruleOf(floor)?.rules ?? BattleRules.none,
+    ruleText: _ref.read(towerRulesProvider).ruleOf(floor)?.text,
     title: AppStrings.towerFloor(floor),
     ally: _ref
         .read(squadProvider(LineupKind.campaign))

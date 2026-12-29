@@ -2,9 +2,12 @@ import '../../../../core/entities/bounty.dart';
 import '../../../../core/entities/game_resource.dart';
 import '../../../../core/entities/resource_bag.dart';
 import '../../../../core/entities/reward.dart';
+import '../../../battle/domain/entities/battle_rules.dart';
 
 /// Mức đầu, rồi thêm một sau mỗi chừng này tầng.
 typedef FloorGift = ({int base, int every});
+
+typedef FloorRule = ({String name, String text, BattleRules rules});
 
 /// Luật Leo Tháp. Tầng n là đội địch của ải n mạnh thêm [scale] lần.
 class TowerRules {
@@ -18,12 +21,16 @@ class TowerRules {
     required this.sweepMinutes,
     required this.sweepEmber,
     required this.sweepPill,
+    required this.floorRules,
   });
 
   static const floors = 300;
 
   /// Cứ chừng này tầng thì có thêm rương trang bị.
   static const chestEvery = 20;
+
+  /// Cứ chừng này tầng thì có một luật riêng.
+  static const ruleEvery = 5;
 
   final int turns;
   final double scale;
@@ -34,6 +41,12 @@ class TowerRules {
   final int sweepMinutes;
   final FloorGift sweepEmber;
   final FloorGift sweepPill;
+  final List<FloorRule> floorRules;
+
+  /// Luật riêng của tầng; null là đánh như thường.
+  FloorRule? ruleOf(int floor) => floor % ruleEvery != 0
+      ? null
+      : floorRules[(floor ~/ ruleEvery - 1) % floorRules.length];
 
   /// Thưởng lần đầu qua tầng.
   Reward rewardFor(int floor) => Reward(

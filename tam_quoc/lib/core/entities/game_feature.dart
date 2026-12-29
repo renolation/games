@@ -3,6 +3,7 @@ enum GameFeature {
   equipment(4),
   idle(5),
   quests(7),
+  dailyBoss(15),
   camp(16),
   tower(18),
   arena(20);

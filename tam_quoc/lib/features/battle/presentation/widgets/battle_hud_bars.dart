@@ -36,6 +36,7 @@ class BattleHudBars extends StatelessWidget {
       builder: (_, hud, _) => Column(
         children: [
           IgnorePointer(child: _TopBar(game, mission, hud, padding.top)),
+          if (mission.ruleText case final text?) _RuleLine(text),
           const Spacer(),
           DecoratedBox(
             decoration: const BoxDecoration(
@@ -133,13 +134,32 @@ class _TopBar extends StatelessWidget {
                 ).copyWith(shadows: AppTextStyles.inkOutline),
               ),
               Text(
-                AppStrings.battleRound(hud.round, BattleEngine.maxRounds),
+                AppStrings.battleRound(hud.round, game.report.maxRounds),
                 style: _text,
               ),
             ],
           ),
           Expanded(child: _Side(game, mission.enemy, isEnemy: true)),
         ],
+      ),
+    ),
+  );
+}
+
+class _RuleLine extends StatelessWidget {
+  const _RuleLine(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => IgnorePointer(
+    child: Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 24),
+      child: Text(
+        text,
+        maxLines: 2,
+        textAlign: TextAlign.center,
+        style: _text.copyWith(color: AppColors.textSelected, height: 1.2),
       ),
     ),
   );

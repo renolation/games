@@ -27,6 +27,8 @@ import '../features/campaign/campaign_di.dart';
 import '../features/campaign/data/campaign_codecs.dart';
 import '../features/campaign/domain/entities/stage.dart';
 import '../features/city/city_di.dart';
+import '../features/daily_boss/daily_boss_di.dart' hide dailyBossSlice;
+import '../features/daily_boss/data/daily_boss_codecs.dart';
 import '../features/guide/data/guide_codec.dart';
 import '../features/guide/guide_di.dart';
 import '../features/heroes/data/hero_codecs.dart';
@@ -68,6 +70,7 @@ Future<List<Override>> loadGame(
     tutorialJson,
     guideJson,
     storyJson,
+    trialsJson,
     manifest,
   ) = await (
     read('heroes'),
@@ -77,11 +80,13 @@ Future<List<Override>> loadGame(
     read('tutorial'),
     read('guide'),
     read('story'),
+    read('trials'),
     AssetManifest.loadFromAssetBundle(bundle),
   ).wait;
   final heroes = HeroCatalogParser.parse(heroesJson);
   final economy = jsonDecode(economyJson) as Map<String, Object?>;
   final town = jsonDecode(townJson) as Map<String, Object?>;
+  final trials = jsonDecode(trialsJson) as Map<String, Object?>;
   final start = Reward.fromJson(economy['start']! as Map<String, Object?>);
 
   final document = SaveDocument(store);
@@ -110,6 +115,7 @@ Future<List<Override>> loadGame(
     idleRulesProvider.overrideWithValue(parseIdleRules(economy)),
     chestRulesProvider.overrideWithValue(parseChestRules(economy)),
     towerRulesProvider.overrideWithValue(parseTowerRules(town)),
+    dailyBossRulesProvider.overrideWithValue(parseDailyBossRules(trials)),
     arenaRulesProvider.overrideWithValue(parseArenaRules(town)),
     questBookProvider.overrideWithValue(parseQuestBook(town)),
     lordRewardsProvider.overrideWithValue(parseLordRewards(town)),

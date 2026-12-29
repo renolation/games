@@ -60,7 +60,8 @@ class _BattleScreenState extends ConsumerState<BattleScreen> {
       final report = BattleEngine.run(
         allies: mission.ally.members,
         enemies: mission.enemy.members,
-        seed: ref.read(randomProvider).nextInt(0x7FFFFFFF),
+        seed: mission.seed ?? ref.read(randomProvider).nextInt(0x7FFFFFFF),
+        rules: mission.rules,
       );
       final art = await BattleArt.load(
         DefaultAssetBundle.of(context),
@@ -90,7 +91,18 @@ class _BattleScreenState extends ConsumerState<BattleScreen> {
     audio: ref.read(gameAudioProvider),
     onFinished: () {
       if (!mounted || _outcome != null) return;
-      setState(() => _outcome = mission.settle(report));
+      final outcome = mission.settle(report);
+      if (outcome.reportRoute case final route?) {
+        unawaited(
+          Navigator.pushReplacementNamed(
+            context,
+            route,
+            arguments: outcome.reportArgument,
+          ),
+        );
+        return;
+      }
+      setState(() => _outcome = outcome);
     },
     playsFilm: ref.read(settingsProvider).contains(GameSetting.film),
     onHeavyHit: ref.read(hapticsProvider),

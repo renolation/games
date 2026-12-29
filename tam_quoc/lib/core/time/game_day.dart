@@ -23,6 +23,9 @@ class GameDay implements Comparable<GameDay> {
   /// Số thứ tự tuần, bắt đầu từ thứ Hai. 1/1/1970 là thứ Năm.
   int get week => (number + 3) ~/ 7;
 
+  /// 0 là thứ Hai, 6 là Chủ nhật.
+  int get weekday => (number + 3) % 7;
+
   int daysSince(GameDay earlier) => number - earlier.number;
 
   bool isAfter(GameDay other) => number > other.number;

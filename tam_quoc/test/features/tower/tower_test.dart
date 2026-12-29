@@ -114,4 +114,23 @@ void main() {
     expect(guard.members, isNotEmpty);
     expect(guard.members.every((member) => member.scale >= 1.1), isTrue);
   });
+
+  test('mỗi tầng thứ năm có một luật, xoay vòng đủ các luật', () {
+    final rules = game.read(towerRulesProvider);
+    expect([for (var i = 1; i < 5; i++) ?rules.ruleOf(i)], isEmpty);
+    final names = {for (var i = 5; i <= 25; i += 5) rules.ruleOf(i)!.name};
+    expect(names, hasLength(5));
+    expect(rules.ruleOf(30), rules.ruleOf(5));
+
+    for (var i = 0; i < 4; i++) {
+      game
+          .read(gameSaveProvider.notifier)
+          .commit((d) => d.write(towerSlice, i));
+      expect(tower().nextMission()!.ruleText, isNull);
+    }
+    game.read(gameSaveProvider.notifier).commit((d) => d.write(towerSlice, 4));
+    final mission = tower().nextMission()!;
+    expect(mission.ruleText, rules.ruleOf(5)!.text);
+    expect(mission.rules, rules.ruleOf(5)!.rules);
+  });
 }

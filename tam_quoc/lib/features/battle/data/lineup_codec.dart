@@ -11,6 +11,7 @@ const lineupsSlice = SaveSlice<Lineups>(
 Lineups _decode(Map<String, Object?> json) {
   var lineups = const Lineups();
   for (final kind in LineupKind.values) {
+    if (!json.containsKey(kind.name)) continue;
     final saved = json.readObject(kind.name);
     final slots = saved.readObject('slots');
     var lineup = Lineup(
@@ -31,12 +32,13 @@ Lineups _decode(Map<String, Object?> json) {
 
 Map<String, Object?> _encode(Lineups lineups) => {
   for (final kind in LineupKind.values)
-    kind.name: {
-      'shape': lineups.of(kind).shape.name,
-      'slots': {
-        for (final MapEntry(key: slot, value: heroId)
-            in lineups.of(kind).slots.entries)
-          '$slot': heroId,
+    if (lineups.isSaved(kind))
+      kind.name: {
+        'shape': lineups.of(kind).shape.name,
+        'slots': {
+          for (final MapEntry(key: slot, value: heroId)
+              in lineups.of(kind).slots.entries)
+            '$slot': heroId,
+        },
       },
-    },
 };

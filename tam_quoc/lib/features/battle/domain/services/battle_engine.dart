@@ -5,6 +5,7 @@ import '../../../../core/random/game_random.dart';
 import '../entities/battle_event.dart';
 import '../entities/battle_member.dart';
 import '../entities/battle_report.dart';
+import '../entities/battle_rules.dart';
 import '../entities/skill.dart';
 import 'hero_growth.dart';
 
@@ -19,11 +20,18 @@ class BattleEngine {
     List<BattleMember> allies,
     List<BattleMember> enemies,
     int seed,
+    this._rules,
   ) : _random = GameRandom(seed) {
-    _teams = [_buildTeam(allies, 0), _buildTeam(enemies, 1)];
+    _teams = [
+      _buildTeam(allies, 0, _rules.ally),
+      _buildTeam(enemies, 1, _rules.enemy),
+    ];
     _units = [..._teams[0], ..._teams[1]];
     for (final (index, unit) in _units.indexed) {
       unit.index = index;
+    }
+    if (_rules.boss case final boss?) {
+      _boss = _teams[1].first..cannotFall = boss.cannotFall;
     }
   }
 
@@ -49,6 +57,13 @@ class BattleEngine {
   };
 
   final GameRandom _random;
+  final BattleRules _rules;
+  _Unit? _boss;
+
+  /// Sát thương cộng dồn lên trùm vì trúng đòn thường.
+  double _bossMark = 0;
+  bool _isBossBroken = false;
+  bool _areMinionsCleared = false;
   final _events = <BattleEvent>[];
   late final List<List<_Unit>> _teams;
   late final List<_Unit> _units;
@@ -57,7 +72,8 @@ class BattleEngine {
     required List<BattleMember> allies,
     required List<BattleMember> enemies,
     required int seed,
-  }) => BattleEngine._(allies, enemies, seed)._run();
+    BattleRules rules = BattleRules.none,
+  }) => BattleEngine._(allies, enemies, seed, rules)._run();
 
   /// Phần trăm công và máu cộng cho đội có nhiều tướng cùng phe.
   static int factionBonus(Iterable<Faction> factions) {
@@ -88,11 +104,13 @@ class BattleEngine {
             isEnemy: unit.side == 1,
             initial: initial[index],
             last: unit.vitals,
+            isBoss: unit == _boss,
           ),
       ],
       events: List.unmodifiable(_events),
       isWin: isWin,
       rounds: rounds,
+      maxRounds: _rules.maxRounds,
     );
   }
 
@@ -104,27 +122,135 @@ class BattleEngine {
         final bySide = a.side - b.side;
         return bySide != 0 ? bySide : a.slot - b.slot;
       });
-    for (var round = 1; round <= maxRounds; round++) {
+    for (var round = 1; round <= _rules.maxRounds; round++) {
       _events.add(RoundStarted(round));
+      _startRound(round);
       // Tốc độ chỉ đổi trước trận nên thứ tự này đúng cho mọi vòng.
       for (final unit in order) {
         if (!unit.isAlive) continue;
         final team = _teams[unit.side];
         final foes = _teams[1 - unit.side];
         _takeTurn(unit, team, foes);
+        if (unit == _boss) _isBossBroken = false;
+        _checkMinions();
+        if (_rules.mustAllSurvive && _teams[0].any((ally) => !ally.isAlive)) {
+          return (false, round);
+        }
         if (!foes.any((foe) => foe.isAlive)) return (unit.side == 0, round);
         if (!team.any((ally) => ally.isAlive)) return (unit.side == 1, round);
       }
     }
     // Hết vòng thì bên thủ thắng.
-    return (false, maxRounds);
+    return (_rules.isWinAtLimit, _rules.maxRounds);
+  }
+
+  SideRules _rulesOf(_Unit unit) => unit.side == 0 ? _rules.ally : _rules.enemy;
+
+  /// Các luật tính ở đầu vòng.
+  void _startRound(int round) {
+    if (round > 1) {
+      for (final unit in _units) {
+        if (!unit.isAlive) continue;
+        final rules = _rulesOf(unit);
+        if (rules.roundRage != 0) {
+          unit.rage = (unit.rage + rules.roundRage).clamp(0, maxRage);
+          _report(unit);
+        }
+        if (rules.roundHealing > 0) {
+          _heal(unit, unit.maxHealth * rules.roundHealing / 100);
+        }
+      }
+    }
+    final boss = _boss;
+    final rules = _rules.boss;
+    if (boss == null || rules == null || !boss.isAlive) return;
+    if (rules.shieldEvery > 0 && (round - 1) % rules.shieldEvery == 0) {
+      final attack = _teams[0].fold(0.0, (sum, ally) => sum + ally.attack);
+      boss.shield = attack * rules.shieldPower / 100;
+      _isBossBroken = false;
+      _events.add(RuleTriggered(boss.index, BattleNotice.shield));
+      _report(boss);
+    }
+    if (round == rules.enrageRound) {
+      boss.bonusAttack += rules.enrageAttack;
+      _events.add(RuleTriggered(boss.index, BattleNotice.enraged));
+    }
+    if (rules.minionsEvery > 0 &&
+        round > 1 &&
+        (round - 1) % rules.minionsEvery == 0) {
+      _areMinionsCleared = false;
+      for (final minion in _teams[1].skip(1)) {
+        if (minion.isAlive) continue;
+        minion
+          ..revive()
+          ..isDefeatReported = false;
+        _events.add(UnitRevived(minion.index));
+        _report(minion);
+      }
+    }
+  }
+
+  void _checkMinions() {
+    final boss = _boss;
+    if (boss == null || _areMinionsCleared || !boss.isAlive) return;
+    if ((_rules.boss?.minionsEvery ?? 0) == 0) return;
+    if (_teams[1].skip(1).any((minion) => minion.isAlive)) return;
+    _areMinionsCleared = true;
+    boss.isStunned = true;
+    _events.add(StatusApplied(boss.index, BattleStatus.stunned));
+  }
+
+  /// Hệ số sát thương và hiệu ứng kèm theo của luật riêng.
+  double _ruleFactor(_Unit unit, _Unit target, {required bool isUltimate}) {
+    var percent = 0.0;
+    for (final rule in _rulesOf(unit).strikes) {
+      if (rule.matches(unit.member, target.member, isUltimate: isUltimate)) {
+        percent += rule.percent;
+      }
+    }
+    if (target == _boss) {
+      final rules = _rules.boss!;
+      percent += _bossMark;
+      if (_isBossBroken) percent += rules.brokenBonus;
+      if (rules.intactFrontBonus != 0) {
+        final front = _teams[0].where((ally) => ally.column == 0);
+        if (front.isNotEmpty && front.every((ally) => ally.isAlive)) {
+          percent += rules.intactFrontBonus;
+        }
+      }
+    }
+    return max(0.1, 1 + percent / 100);
+  }
+
+  void _applyStrikeRules(_Unit unit, _Unit target, {required bool isUltimate}) {
+    if (target == _boss && !isUltimate) {
+      final rules = _rules.boss!;
+      _bossMark = min(rules.maxMark, _bossMark + rules.basicMark);
+    }
+    for (final rule in _rulesOf(unit).strikes) {
+      if (rule.burn == 0 && rule.stunChance == 0) continue;
+      if (!rule.matches(unit.member, target.member, isUltimate: isUltimate)) {
+        continue;
+      }
+      if (rule.burn > 0) {
+        final burn = unit.power * rule.burn / 100;
+        target
+          ..burn = target.burnTurns > 0 ? max(target.burn, burn) : burn
+          ..burnTurns = 2;
+        _events.add(StatusApplied(target.index, BattleStatus.burning));
+      }
+      if (rule.stunChance > 0 && _random.nextDouble() * 100 < rule.stunChance) {
+        target.isStunned = true;
+        _events.add(StatusApplied(target.index, BattleStatus.stunned));
+      }
+    }
   }
 
   void _takeTurn(_Unit unit, List<_Unit> team, List<_Unit> foes) {
     _events.add(TurnStarted(unit.index));
     if (unit.burnTurns > 0) {
       unit.burnTurns--;
-      unit.health -= unit.burn;
+      unit.absorb(unit.burn, ignoresShield: true);
       _events.add(
         DamageDealt(unit.index, unit.burn, source: DamageSource.burn),
       );
@@ -153,10 +279,13 @@ class BattleEngine {
   }
 
   void _attack(_Unit unit, List<_Unit> foes) {
-    final rule = unit.member.hero.basicTarget;
+    final boss = unit == _boss ? _rules.boss : null;
+    final rule = boss?.basicTarget ?? unit.member.hero.basicTarget;
     final targets = _select(unit, foes, rule);
     _startAction(unit, targets, isUltimate: false);
-    final power = rule == TargetRule.frontColumn ? _basicColumnPower : 100.0;
+    final power =
+        boss?.basicPower ??
+        (rule == TargetRule.frontColumn ? _basicColumnPower : 100.0);
     for (final target in targets) {
       _strike(unit, target, power);
     }
@@ -167,7 +296,8 @@ class BattleEngine {
   void _useUltimate(_Unit unit, List<_Unit> team, List<_Unit> foes) {
     final skill = unit.member.hero.ultimate;
     unit.rage = 0;
-    final rule = skill.target;
+    final rule =
+        (unit == _boss ? _rules.boss?.ultimateTarget : null) ?? skill.target;
     final targets = rule == null ? <_Unit>[] : _select(unit, foes, rule);
     _startAction(unit, targets, isUltimate: true);
     _report(unit);
@@ -289,8 +419,20 @@ class BattleEngine {
       damage *= 1 + skill.execute / 100;
     }
 
+    damage *= _ruleFactor(unit, target, isUltimate: skill != null);
+
+    final hadShield = target.shield > 0;
     target.absorb(damage);
     _events.add(DamageDealt(target.index, damage, isCritical: isCritical));
+    if (target == _boss && hadShield && target.shield <= 0) {
+      if (_rules.boss!.brokenBonus > 0) {
+        _isBossBroken = true;
+        _events.add(RuleTriggered(target.index, BattleNotice.broken));
+      }
+    }
+    if (target.isAlive) {
+      _applyStrikeRules(unit, target, isUltimate: skill != null);
+    }
     final lifesteal = unit.lifesteal + (skill?.lifesteal ?? 0);
     if (lifesteal > 0) _heal(unit, damage * lifesteal / 100);
 
@@ -350,7 +492,12 @@ class BattleEngine {
 
   void _heal(_Unit unit, double amount) {
     final before = unit.health;
-    unit.health = min(unit.maxHealth, unit.health + amount);
+    var percent = _rulesOf(unit).healing;
+    if (unit == _boss && unit.burnTurns > 0) {
+      percent += _rules.boss!.burnedHealing;
+    }
+    final healed = percent == 0 ? amount : amount * max(0, 1 + percent / 100);
+    unit.health = min(unit.maxHealth, unit.health + healed);
     if (unit.health > before) {
       _events.add(Healed(unit.index, unit.health - before));
     }
@@ -469,10 +616,16 @@ class BattleEngine {
     }
   }
 
-  static List<_Unit> _buildTeam(List<BattleMember> members, int side) {
+  static List<_Unit> _buildTeam(
+    List<BattleMember> members,
+    int side,
+    SideRules rules,
+  ) {
     final bonus =
         1 + factionBonus(members.map((member) => member.hero.faction)) / 100;
-    final team = [for (final member in members) _Unit(member, side, bonus)];
+    final team = [
+      for (final member in members) _Unit(member, side, bonus, rules),
+    ];
 
     void each(void Function(_Unit unit, Passive passive) apply) {
       for (final unit in team) {
@@ -528,7 +681,10 @@ class BattleEngine {
     });
 
     for (final unit in team) {
-      unit.health = unit.maxHealth;
+      unit.health =
+          unit.maxHealth * (rules.healthRatios[unit.slot] ?? 1).clamp(0, 1);
+      if (rules.startRage != 0) unit.addRage(rules.startRage);
+      if (unit.slot == rules.openerSlot) unit.rage = maxRage;
     }
     each((source, passive) {
       final effect = passive.onStart;
@@ -564,7 +720,12 @@ class _TimedEffect {
 }
 
 class _Unit {
-  factory _Unit(BattleMember member, int side, double factionBonus) {
+  factory _Unit(
+    BattleMember member,
+    int side,
+    double factionBonus,
+    SideRules rules,
+  ) {
     final stats = HeroGrowth.statsOf(member);
     final breakthrough =
         member.breakthrough ?? HeroGrowth.breakthroughFor(member.level);
@@ -580,6 +741,8 @@ class _Unit {
         if (passives.isNotEmpty && breakthrough >= 1) passives[0],
         if (passives.length > 1 && breakthrough >= 3) passives[1],
         ...member.extraPassives,
+        for (final (who, passive) in rules.passives)
+          if (who.matches(member)) passive,
       ],
     );
   }
@@ -619,6 +782,7 @@ class _Unit {
   int burnTurns = 0;
   bool isStunned = false;
   bool hasUsedHalfHealth = false;
+  bool cannotFall = false;
   final attackUp = _TimedEffect();
   final attackDown = _TimedEffect();
   final defenseUp = _TimedEffect();
@@ -641,12 +805,20 @@ class _Unit {
       Vitals(health: health, maxHealth: maxHealth, shield: shield, rage: rage);
 
   void addRage(double amount) =>
-      rage = min(BattleEngine.maxRage, rage + amount);
+      rage = (rage + amount).clamp(0, BattleEngine.maxRage);
 
-  void absorb(double damage) {
-    final blocked = min(shield, damage);
+  void absorb(double damage, {bool ignoresShield = false}) {
+    final blocked = ignoresShield ? 0.0 : min(shield, damage);
     shield -= blocked;
     health -= damage - blocked;
+    if (cannotFall && health < 1) health = 1;
+  }
+
+  void revive() {
+    health = maxHealth;
+    shield = 0;
+    rage = BattleEngine._startRage;
+    cleanse();
   }
 
   void cleanse() {

@@ -386,6 +386,11 @@ class BattleDirector extends Component with HasGameReference<BattleGame> {
         case TurnSkipped(:final unit):
           game.views[unit].isStunned = false;
           text(unit, AppStrings.battleStunned, _TextKind.status);
+        case RuleTriggered(:final unit, :final notice):
+          text(unit, AppStrings.battleNotice(notice.name), _TextKind.status);
+        case UnitRevived(:final unit):
+          final view = game.views[unit];
+          tween(_time, 0.4, (k) => view.presence = k);
         case UnitDefeated(:final unit):
           _fall(game.views[unit]);
         case RoundStarted() || TurnStarted() || ActionStarted():

@@ -102,14 +102,16 @@ class _FormationScreenState extends ConsumerState<FormationScreen> {
   }
 
   void _selectTab(int index) {
-    if (index == LineupKind.arena.index &&
-        !ref.read(featureOpenProvider(GameFeature.arena))) {
+    final needed = switch (LineupKind.values[index]) {
+      LineupKind.campaign => null,
+      LineupKind.arena => (GameFeature.arena, AppStrings.arena),
+      LineupKind.trial => (GameFeature.dailyBoss, AppStrings.trials),
+    };
+    if (needed case (final feature, final name)
+        when !ref.read(featureOpenProvider(feature))) {
       return showGameToast(
         context,
-        AppStrings.lockedFeature(
-          AppStrings.arena,
-          Stage.labelOf(GameFeature.arena.unlockStage),
-        ),
+        AppStrings.lockedFeature(name, Stage.labelOf(feature.unlockStage)),
       );
     }
     setState(() {

@@ -77,7 +77,7 @@ abstract final class AppStrings {
 
   // Thành Chính
   static const cityRecruit = 'Điểm Tướng Đài';
-  static const cityLibrary = 'Tụ Hiền Sảnh';
+  static const trials = 'Thí Luyện';
 
   // Bản đồ và ải
   static const allySide = 'Chúa công';
@@ -128,7 +128,7 @@ abstract final class AppStrings {
   static const arena = 'Võ Đài';
 
   // Xếp trận
-  static const formationTabs = ['Chinh Chiến', 'Võ Đài'];
+  static const formationTabs = ['Chinh Chiến', 'Võ Đài', 'Thí Luyện'];
   static const formationShape = 'Trận Hình';
   static const chooseShape = 'Chọn Trận Hình';
   static const quickFill = 'Ra Trận\nNhanh';
@@ -412,6 +412,11 @@ abstract final class AppStrings {
   static String battleSpeed(int speed) => 'Tốc độ x$speed';
   static String battleRound(int round, int max) => 'Vòng $round/$max';
   static String battleRage(int rage) => 'Nộ $rage';
+  static String battleNotice(String notice) => switch (notice) {
+    'shield' => 'Dựng khiên',
+    'broken' => 'Vỡ khiên',
+    _ => 'Nổi giận',
+  };
   static String battleStatus(String status) => switch (status) {
     'stunned' => battleStunned,
     'burning' => 'Bỏng',
@@ -470,6 +475,41 @@ abstract final class AppStrings {
       highest == 1 ? 'Quét Tầng 1' : 'Quét Tầng 1-$highest';
   static String towerChest(int floor) => 'Tầng $floor tặng\nRương trang bị';
   static String turnsLeft(int left, int total) => 'Còn $left/$total lượt';
+
+  // Thí Luyện và Trùm Mỗi Ngày.
+  static String unlockAt(String label) => 'Qua ải $label để mở';
+  static const dailyBoss = 'Trùm Mỗi Ngày';
+  static String bossToday(String name, String rule) => 'Hôm nay: $name. $rule';
+  static const enterFight = 'Vào Đánh';
+  static const weekdays = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
+  static const bossBestToday = 'Điểm cao nhất hôm nay';
+  static const bossRecord = 'Kỷ lục của bạn';
+  static const bossNoRecord = 'Chưa đánh lần nào';
+  static String bossTier(int tier, int total) => 'Mốc $tier/$total';
+  static String bossNextTier(int tier, String damage) => 'Mốc $tier: $damage';
+  static String bossTierGift(int tier) => 'Quà mốc $tier';
+  static const bossGiftHint = 'nhận ngay khi đạt';
+  static const bossAllTiers = 'Đã nhận hết quà hôm nay';
+  static const bossPractice = 'Đánh Nháp';
+  static const bossScore = 'Tính Điểm';
+  static const bossOtherDay = 'Hôm nay chỉ đánh nháp được trùm này';
+  static const bossNoTurns = 'Hết lượt tính điểm, vẫn đánh nháp được.';
+  static const opener = 'Mở màn: ';
+  static const openerHint = ', vào trận đủ 100 nộ';
+  static const chooseOpener = 'Ai mở màn?';
+  static const arrangeTeam = 'Xếp Đội';
+  static const newRecord = 'Kỷ Lục Mới';
+  static const bossDone = 'Hết Trận';
+  static const totalDamage = 'Tổng sát thương';
+  static String previousBest(String damage) => 'Kỷ lục cũ $damage';
+  static const topDamage = 'Ai đánh nhiều nhất';
+  static String reachedTier(int tier) => 'Lên mốc $tier';
+  static String damageToTier(String damage, int tier) =>
+      'Còn thiếu $damage để tới mốc $tier.';
+  static const practiceNote = 'Đánh nháp nên không tính điểm, không có quà.';
+  static const sameTier = 'Chưa lên mốc mới';
+  static const topTier = 'Đã lên mốc cao nhất.';
+  static const rearrange = 'Xếp Lại Đội';
 
   // Võ Đài.
   static const arenaTabs = ['Đối thủ', 'Xếp hạng', 'Thưởng mùa'];

@@ -1,5 +1,17 @@
 {
  "tower": {
+    "rules": [
+      { "name": "Lặng Trống", "text": "Hai bên vào trận không có nộ.",
+        "rules": { "ally": { "startRage": -50 }, "enemy": { "startRage": -50 } } },
+      { "name": "Đất Độc", "text": "Hồi máu của hai bên giảm một nửa.",
+        "rules": { "ally": { "healing": -50 }, "enemy": { "healing": -50 } } },
+      { "name": "Gươm Sắc", "text": "Đòn đánh thường của hai bên mạnh thêm 40%.",
+        "rules": { "ally": { "strikes": [{ "kind": "basic", "percent": 40 }] }, "enemy": { "strikes": [{ "kind": "basic", "percent": 40 }] } } },
+      { "name": "Trống Thúc", "text": "Mỗi vòng hai bên thêm 10 nộ.",
+        "rules": { "ally": { "roundRage": 10 }, "enemy": { "roundRage": 10 } } },
+      { "name": "Kỳ Mưu", "text": "Đòn của tướng Mưu hai bên mạnh thêm 30%.",
+        "rules": { "ally": { "strikes": [{ "from": { "roles": ["strategist"] }, "percent": 30 }] }, "enemy": { "strikes": [{ "from": { "roles": ["strategist"] }, "percent": 30 }] } } }
+    ],
   "turns": 3,
   "scale": 1.1,
   "ember": [

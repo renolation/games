@@ -13,6 +13,9 @@ import '../features/camp/presentation/forge_screen.dart';
 import '../features/camp/presentation/shop_screen.dart';
 import '../features/campaign/presentation/chapters_screen.dart';
 import '../features/campaign/presentation/milestones_screen.dart';
+import '../features/daily_boss/domain/entities/daily_boss.dart';
+import '../features/daily_boss/presentation/daily_boss_result_screen.dart';
+import '../features/daily_boss/presentation/daily_boss_screen.dart';
 import '../features/guide/presentation/guide_screen.dart';
 import '../features/heroes/presentation/hero_breakthrough_screen.dart';
 import '../features/heroes/presentation/hero_gear_screen.dart';
@@ -39,6 +42,7 @@ import '../features/story/presentation/opening_screen.dart';
 import '../features/story/presentation/prologue_screen.dart';
 import '../features/story/presentation/story_screen.dart';
 import '../features/tower/presentation/tower_screen.dart';
+import '../features/trials/presentation/trials_screen.dart';
 import '../features/welfare/presentation/login_screen.dart';
 import '../features/welfare/presentation/online_screen.dart';
 import '../features/welfare/presentation/welfare_screen.dart';
@@ -64,6 +68,10 @@ Route<void> onGenerateRoute(RouteSettings settings) {
     (AppRoutes.formation, _) => const FormationScreen(),
     (AppRoutes.tower, _) => const TowerScreen(),
     (AppRoutes.arena, _) => const ArenaScreen(),
+    (AppRoutes.trials, _) => const TrialsScreen(),
+    (AppRoutes.dailyBoss, _) => const DailyBossScreen(),
+    (AppRoutes.dailyBossResult, final DailyBossResult result) =>
+      DailyBossResultScreen(result),
     (AppRoutes.mail, _) => const MailScreen(),
     (AppRoutes.quests, _) => const QuestsScreen(),
     (AppRoutes.welfare, _) => const WelfareScreen(),

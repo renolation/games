@@ -28,17 +28,28 @@ class BattleTurn {
   static List<BattleTurn> split(List<BattleEvent> events) {
     final turns = <BattleTurn>[];
     var round = 1;
+    // Luật đầu vòng xảy ra trước lượt nào thì diễn cùng lượt đó.
+    var pending = <BattleEvent>[];
     for (var i = 0; i < events.length; i++) {
       final event = events[i];
-      if (event is RoundStarted) round = event.round;
-      if (event is! TurnStarted) continue;
+      if (event is RoundStarted) {
+        round = event.round;
+        continue;
+      }
+      if (event is! TurnStarted) {
+        pending.add(event);
+        continue;
+      }
       var end = i + 1;
       while (end < events.length &&
           events[end] is! TurnStarted &&
           events[end] is! RoundStarted) {
         end++;
       }
-      turns.add(_turn(round, event.unit, events.sublist(i + 1, end)));
+      turns.add(
+        _turn(round, event.unit, [...pending, ...events.sublist(i + 1, end)]),
+      );
+      pending = [];
       i = end - 1;
     }
     return turns;

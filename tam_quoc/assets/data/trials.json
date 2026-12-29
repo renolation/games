@@ -1,0 +1,249 @@
+{
+ "dailyBoss": {
+  "turns": 3,
+  "health": 2.2,
+  "bosses": [
+   {
+    "hero": "dong_trac",
+    "short": "Trác",
+    "rule": "Hút Máu",
+    "text": "Đòn đánh của ông hồi máu, máu hồi bị trừ vào điểm. Thiêu ông thì chỉ hồi được một nửa.",
+    "hint": "Đòn đánh hồi máu, thiêu thì hồi ít đi.",
+    "attack": 2.5,
+    "rules": {
+     "maxRounds": 10,
+     "winAtLimit": true,
+     "enemy": {
+      "passives": [
+       {
+        "lifesteal": 15
+       }
+      ]
+     },
+     "boss": {
+      "cannotFall": true,
+      "basicTarget": "all",
+      "basicPower": 45,
+      "burnedHealing": -50
+     }
+    },
+    "par": 0.43
+   },
+   {
+    "hero": "truong_giac",
+    "short": "Giác",
+    "rule": "Gọi Lính",
+    "text": "Đánh lan cả đội. Mỗi 3 vòng gọi 2 lính. Dọn hết lính thì ông choáng một lượt.",
+    "hint": "Dọn lính thì trùm choáng.",
+    "attack": 3.5,
+    "minions": [
+     "giao_binh",
+     "giao_binh"
+    ],
+    "rules": {
+     "maxRounds": 10,
+     "winAtLimit": true,
+     "boss": {
+      "cannotFall": true,
+      "basicTarget": "all",
+      "basicPower": 50,
+      "minionsEvery": 3
+     }
+    },
+    "par": 0.56
+   },
+   {
+    "hero": "hoa_hung",
+    "short": "Hùng",
+    "rule": "Khinh Địch",
+    "text": "Luôn đánh hàng trước. Hàng trước chưa ai gục thì đòn của bạn lên ông mạnh thêm 25%.",
+    "hint": "Giữ hàng trước thì đòn mạnh thêm 25%.",
+    "attack": 3.8,
+    "rules": {
+     "maxRounds": 10,
+     "winAtLimit": true,
+     "boss": {
+      "cannotFall": true,
+      "basicTarget": "frontColumn",
+      "ultimateTarget": "frontColumn",
+      "basicPower": 100,
+      "intactFrontBonus": 25
+     }
+    },
+    "par": 0.44
+   },
+   {
+    "hero": "vien_thieu",
+    "short": "Thiệu",
+    "rule": "Khiên Lớn",
+    "text": "Dựng khiên mỗi 3 vòng. Phá khiên thì ông nhận gấp đôi đòn tới hết lượt sau của ông.",
+    "hint": "Phá khiên thì đòn mạnh gấp đôi.",
+    "attack": 5.0,
+    "rules": {
+     "maxRounds": 10,
+     "winAtLimit": true,
+     "boss": {
+      "cannotFall": true,
+      "shieldEvery": 3,
+      "shieldPower": 200,
+      "brokenBonus": 100
+     }
+    },
+    "par": 0.67
+   },
+   {
+    "hero": "manh_hoach",
+    "short": "Hoạch",
+    "rule": "Da Voi",
+    "text": "Đòn của tướng Công chỉ còn một nửa, đòn của tướng Mưu mạnh gấp rưỡi.",
+    "hint": "Đòn của tướng Mưu mạnh gấp rưỡi.",
+    "attack": 5.0,
+    "rules": {
+     "maxRounds": 10,
+     "winAtLimit": true,
+     "ally": {
+      "strikes": [
+       {
+        "from": {
+         "roles": [
+          "attacker"
+         ]
+        },
+        "percent": -50
+       },
+       {
+        "from": {
+         "roles": [
+          "strategist"
+         ]
+        },
+        "percent": 50
+       }
+      ]
+     },
+     "boss": {
+      "cannotFall": true
+     }
+    },
+    "par": 0.64
+   },
+   {
+    "hero": "lu_bo",
+    "short": "Bố",
+    "rule": "Diệt Mạnh",
+    "text": "Luôn nhắm người có công cao nhất. Từ vòng 8 ông nổi giận, công tăng gấp đôi.",
+    "hint": "Nhắm người công cao nhất.",
+    "attack": 4.5,
+    "rules": {
+     "maxRounds": 10,
+     "winAtLimit": true,
+     "boss": {
+      "cannotFall": true,
+      "basicTarget": "strongest",
+      "ultimateTarget": "strongest",
+      "enrageRound": 8,
+      "enrageAttack": 100
+     }
+    },
+    "par": 0.53
+   },
+   {
+    "hero": "tu_ma_y",
+    "short": "Ý",
+    "rule": "Bào Mòn",
+    "text": "Mỗi vòng cả đội bạn mất 15 nộ. Mỗi đòn đánh thường làm ông nhận thêm 4% sát thương, tối đa 80%.",
+    "hint": "Đánh thường làm ông yếu đi.",
+    "attack": 4.5,
+    "rules": {
+     "maxRounds": 10,
+     "winAtLimit": true,
+     "ally": {
+      "roundRage": -15
+     },
+     "boss": {
+      "cannotFall": true,
+      "basicMark": 4,
+      "maxMark": 80
+     }
+    },
+    "par": 0.95
+   }
+  ],
+  "tiers": [
+   {
+    "ratio": 0.3,
+    "reward": {
+     "jade": 4,
+     "breakthroughPill": 3,
+     "minutes": 15
+    }
+   },
+   {
+    "ratio": 0.5,
+    "reward": {
+     "jade": 4,
+     "ember": 2
+    }
+   },
+   {
+    "ratio": 0.7,
+    "reward": {
+     "jade": 4,
+     "breakthroughPill": 3
+    }
+   },
+   {
+    "ratio": 0.9,
+    "reward": {
+     "jade": 6,
+     "ember": 2,
+     "minutes": 15
+    }
+   },
+   {
+    "ratio": 1.0,
+    "reward": {
+     "jade": 6,
+     "breakthroughPill": 3
+    }
+   },
+   {
+    "ratio": 1.35,
+    "reward": {
+     "jade": 6,
+     "ember": 2
+    }
+   },
+   {
+    "ratio": 1.65,
+    "reward": {
+     "jade": 6,
+     "breakthroughPill": 3,
+     "minutes": 15
+    }
+   },
+   {
+    "ratio": 2.0,
+    "reward": {
+     "jade": 8,
+     "ember": 2
+    }
+   },
+   {
+    "ratio": 2.4,
+    "reward": {
+     "jade": 8,
+     "breakthroughPill": 3
+    }
+   },
+   {
+    "ratio": 2.9,
+    "reward": {
+     "jade": 8,
+     "ember": 2,
+     "minutes": 15
+    }
+   }
+  ]
+ }
+}

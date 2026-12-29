@@ -224,7 +224,10 @@ class SpriteUnitView extends BattleUnitView {
 
   final Image _image;
 
-  static const _height = 97.0;
+  double get _height => unit.isBoss ? 128 : 97;
+
+  @override
+  double get tagHeight => unit.isBoss ? 145 : 114;
 
   @override
   void paintBody(InkCanvas c) {

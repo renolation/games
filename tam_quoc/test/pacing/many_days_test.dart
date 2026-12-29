@@ -21,6 +21,7 @@ import 'package:tam_quoc/features/camp/camp_di.dart';
 import 'package:tam_quoc/features/camp/domain/entities/camp.dart';
 import 'package:tam_quoc/features/campaign/campaign_di.dart';
 import 'package:tam_quoc/features/campaign/domain/entities/stage.dart';
+import 'package:tam_quoc/features/daily_boss/daily_boss_di.dart';
 import 'package:tam_quoc/features/heroes/domain/entities/gear.dart';
 import 'package:tam_quoc/features/heroes/heroes_controller.dart';
 import 'package:tam_quoc/features/heroes/heroes_di.dart';
@@ -227,6 +228,7 @@ void main() {
         allies: mission.ally.members,
         enemies: mission.enemy.members,
         seed: random.nextInt(1 << 30),
+        rules: mission.rules,
       );
       mission.settle(report);
       return report.isWin;
@@ -298,6 +300,9 @@ void main() {
       if (isOpen(GameFeature.tower)) {
         while (fight(game.read(towerControllerProvider).nextMission())) {}
         while (game.read(towerControllerProvider).sweep() != null) {}
+      }
+      if (isOpen(GameFeature.dailyBoss)) {
+        while (fight(game.read(dailyBossControllerProvider).scoredMission())) {}
       }
       if (isOpen(GameFeature.arena)) {
         final arena = game.read(arenaControllerProvider)..enter();
@@ -407,7 +412,11 @@ void main() {
     test('chơi đều mỗi ngày thì không kẹt, may rủi $luck', () async {
       final log = await live(luck: luck, hours: const [8, 12, 18, 22]);
       expect(log.first, greaterThanOrEqualTo(10), reason: '$log');
-      expect(longestStop(log), lessThanOrEqualTo(days > 30 ? 10 : 3), reason: '$log');
+      expect(
+        longestStop(log),
+        lessThanOrEqualTo(days > 30 ? 10 : 3),
+        reason: '$log',
+      );
     });
 
     test('chỉ vào hai lần, bỏ việc phụ vẫn tiến được, $luck', () async {

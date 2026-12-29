@@ -30,7 +30,7 @@ void main() {
         ProviderScope(overrides: overrides, child: const TamQuocApp()),
       );
       final player = Newcomer(tester);
-      const last = ['login', 'quests', 'camp', 'tower', 'arena'];
+      const last = ['login', 'quests', 'camp', 'dailyBoss', 'tower', 'arena'];
       final game = player.game;
       clearStages(game, 21);
       game.read(gameSaveProvider.notifier).commit((draft) {
@@ -39,6 +39,7 @@ void main() {
             Activity.login,
             Activity.quest,
             Activity.build,
+            Activity.dailyBoss,
             Activity.tower,
             Activity.arena,
           ]) {

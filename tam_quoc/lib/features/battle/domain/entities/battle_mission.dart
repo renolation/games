@@ -1,6 +1,7 @@
 import '../../../../core/entities/reward.dart';
 import 'battle_member.dart';
 import 'battle_report.dart';
+import 'battle_rules.dart';
 
 /// Một bên của trận: tên hiện trên màn và đội hình.
 class BattleSide {
@@ -24,6 +25,9 @@ class BattleMission {
     required this.enemy,
     required this.settle,
     this.storyChapter,
+    this.rules = BattleRules.none,
+    this.ruleText,
+    this.seed,
   });
 
   final String title;
@@ -32,6 +36,14 @@ class BattleMission {
 
   /// Chương có hội thoại trước trận này; null thì vào đánh ngay.
   final int? storyChapter;
+
+  final BattleRules rules;
+
+  /// Một câu nhắc luật riêng, hiện trong trận.
+  final String? ruleText;
+
+  /// Hạt giống cố định khi cùng cách xếp phải ra cùng kết quả.
+  final int? seed;
 
   /// Ghi kết quả vào tiến trình. Màn trận gọi đúng một lần cho mỗi trận.
   final BattleOutcome Function(BattleReport report) settle;
@@ -46,6 +58,8 @@ class BattleOutcome {
     this.leaveRoute,
     this.leaveArgument,
     this.leaveLabel,
+    this.reportRoute,
+    this.reportArgument,
   });
 
   final Reward reward;
@@ -63,4 +77,8 @@ class BattleOutcome {
 
   /// Tên nút rời trận khi không quay về bản đồ.
   final String? leaveLabel;
+
+  /// Màn kết quả riêng, thay cho bảng thắng thua chung.
+  final String? reportRoute;
+  final Object? reportArgument;
 }

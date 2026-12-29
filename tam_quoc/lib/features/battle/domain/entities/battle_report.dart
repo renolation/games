@@ -9,12 +9,16 @@ class BattleUnit {
     required this.isEnemy,
     required this.initial,
     required this.last,
+    this.isBoss = false,
   });
 
   final BattleMember member;
   final bool isEnemy;
   final Vitals initial;
   final Vitals last;
+
+  /// Trùm có luật riêng, vẽ to hơn.
+  final bool isBoss;
 }
 
 class BattleReport {
@@ -23,10 +27,12 @@ class BattleReport {
     required this.events,
     required this.isWin,
     required this.rounds,
+    this.maxRounds = 20,
   });
 
   final List<BattleUnit> units;
   final List<BattleEvent> events;
   final bool isWin;
   final int rounds;
+  final int maxRounds;
 }

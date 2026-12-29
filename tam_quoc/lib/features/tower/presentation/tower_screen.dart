@@ -167,6 +167,19 @@ class _NextFloor extends ConsumerWidget {
                       color: AppColors.textMuted,
                     ),
                   ),
+                  if (rules.ruleOf(floor) case final rule?)
+                    Text.rich(
+                      TextSpan(
+                        text: '${rule.name}: ',
+                        style: const TextStyle(color: AppColors.red),
+                        children: [
+                          TextSpan(
+                            text: rule.text,
+                            style: const TextStyle(color: AppColors.ink),
+                          ),
+                        ],
+                      ),
+                    ),
                 ],
               ),
             ),

@@ -93,6 +93,23 @@ class VitalsChanged extends BattleEvent {
   final Vitals vitals;
 }
 
+/// Lính của trùm đứng dậy trở lại.
+class UnitRevived extends BattleEvent {
+  const UnitRevived(this.unit);
+
+  final int unit;
+}
+
+enum BattleNotice { shield, broken, enraged }
+
+/// Luật riêng của trận vừa có tác dụng lên một tướng.
+class RuleTriggered extends BattleEvent {
+  const RuleTriggered(this.unit, this.notice);
+
+  final int unit;
+  final BattleNotice notice;
+}
+
 class UnitDefeated extends BattleEvent {
   const UnitDefeated(this.unit);
 

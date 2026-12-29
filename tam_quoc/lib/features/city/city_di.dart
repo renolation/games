@@ -7,6 +7,7 @@ import '../mail/mail_di.dart';
 import '../quests/quests_di.dart';
 import '../tower/domain/entities/tower.dart';
 import '../tower/tower_di.dart';
+import '../trials/trials_di.dart';
 import '../welfare/welfare_di.dart';
 
 /// Còn lượt leo tháp hôm nay.
@@ -29,6 +30,7 @@ final hasCityNewsProvider = Provider<bool>(
   (ref) =>
       ref.watch(hasTowerNewsProvider) ||
       ref.watch(hasArenaNewsProvider) ||
+      ref.watch(hasTrialsNewsProvider) ||
       ref.watch(hasQuestNewsProvider) ||
       ref.watch(hasWelfareNewsProvider) ||
       ref.watch(hasLoginGiftProvider) ||

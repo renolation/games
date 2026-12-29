@@ -119,6 +119,8 @@ void main() {
         }
         await goBack(tester);
         for (final route in [
+          AppRoutes.trials,
+          AppRoutes.dailyBoss,
           AppRoutes.tower,
           AppRoutes.arena,
           AppRoutes.mail,

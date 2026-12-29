@@ -1,267 +1,274 @@
 [
- {
-  "title": "Bắt đầu",
-  "topics": [
-   {
-    "id": "loop",
-    "title": "Chơi thế nào",
-    "text": "Đánh ải để lấy vàng và kinh nghiệm, dùng chúng nâng tướng rồi đánh ải kế. Mỗi chương có 15 ải. Ải 5 và 10 có tướng canh, ải 15 là trùm.",
-    "go": "campaign"
-   },
-   {
-    "id": "recruit",
-    "title": "Chiêu mộ tướng",
-    "text": "Dùng Chiêu Mộ Lệnh để rút tướng. Rút 10 lần có ít nhất 1 tướng R trở lên. Đủ 50 lượt chắc chắn có SSR. Thiếu lệnh thì đổi bằng ngọc, 150 ngọc một lệnh.",
-    "go": "recruit",
-    "show": [
-     {
-      "tab": "city",
-      "spot": "city.recruit",
-      "text": "Vào Điểm Tướng Đài để chiêu mộ.",
-      "info": true,
-      "open": true,
-      "optional": true
-     },
-     {
-      "route": "/recruit",
-      "spot": "recruit.ten",
-      "text": "Có 10 lệnh thì rút một lượt mười, chắc chắn có tướng R trở lên.",
-      "info": true,
-      "open": true,
-      "optional": true
-     }
+  {
+    "title": "Bắt đầu",
+    "topics": [
+      {
+        "id": "loop",
+        "title": "Chơi thế nào",
+        "text": "Đánh ải để lấy vàng và kinh nghiệm, dùng chúng nâng tướng rồi đánh ải kế. Mỗi chương có 15 ải. Ải 5 và 10 có tướng canh, ải 15 là trùm.",
+        "go": "campaign"
+      },
+      {
+        "id": "recruit",
+        "title": "Chiêu mộ tướng",
+        "text": "Dùng Chiêu Mộ Lệnh để rút tướng. Rút 10 lần có ít nhất 1 tướng R trở lên. Đủ 50 lượt chắc chắn có SSR. Thiếu lệnh thì đổi bằng ngọc, 150 ngọc một lệnh.",
+        "go": "recruit",
+        "show": [
+          {
+            "tab": "city",
+            "spot": "city.recruit",
+            "text": "Vào Điểm Tướng Đài để chiêu mộ.",
+            "info": true,
+            "open": true,
+            "optional": true
+          },
+          {
+            "route": "/recruit",
+            "spot": "recruit.ten",
+            "text": "Có 10 lệnh thì rút một lượt mười, chắc chắn có tướng R trở lên.",
+            "info": true,
+            "open": true,
+            "optional": true
+          }
+        ]
+      },
+      {
+        "id": "formation",
+        "title": "Xếp trận",
+        "text": "Đội có tối đa 5 tướng. Tướng Thủ đứng hàng trước để đỡ đòn, tướng Công và Mưu đứng sau. Chạm tướng rồi chạm ô để đổi chỗ.",
+        "go": "formation",
+        "show": [
+          {
+            "route": "/formation",
+            "spot": "formation.quick",
+            "text": "Ra Trận Nhanh tự chọn đội hợp nhất cho mấy ải tới. Muốn tự xếp thì chạm tướng, rồi chạm ô.",
+            "info": true,
+            "open": true,
+            "optional": true
+          }
+        ]
+      },
+      {
+        "id": "stuck",
+        "title": "Bị kẹt ở một ải",
+        "text": "Nâng cả 5 tướng, rèn đồ tốt hơn, rồi bấm Ra Trận Nhanh để đổi đội. Vẫn thua thì nhận quà treo máy, hoặc sang mức Khó đánh lấy thêm đồ.",
+        "go": "heroes"
+      },
+      {
+        "id": "difficulty",
+        "title": "Ba độ khó",
+        "text": "Qua ải 6-15 thì mở mức Khó, qua ải 10-15 Khó thì mở Ác Mộng. Trùm ở hai mức này rơi mảnh SSR tự chọn.",
+        "go": "campaign",
+        "unlock": "6-15",
+        "show": [
+          {
+            "route": "/chapters",
+            "spot": "chapters.1",
+            "text": "Chọn độ khó ở hàng thẻ này.",
+            "info": true,
+            "open": true,
+            "optional": true
+          }
+        ]
+      }
     ]
-   },
-   {
-    "id": "formation",
-    "title": "Xếp trận",
-    "text": "Đội có tối đa 5 tướng. Tướng Thủ đứng hàng trước để đỡ đòn, tướng Công và Mưu đứng sau. Chạm tướng rồi chạm ô để đổi chỗ.",
-    "go": "formation",
-    "show": [
-     {
-      "route": "/formation",
-      "spot": "formation.quick",
-      "text": "Ra Trận Nhanh tự chọn đội hợp nhất cho mấy ải tới. Muốn tự xếp thì chạm tướng, rồi chạm ô.",
-      "info": true,
-      "open": true,
-      "optional": true
-     }
+  },
+  {
+    "title": "Trận đấu",
+    "topics": [
+      {
+        "id": "turns",
+        "title": "Lượt đánh",
+        "text": "Tướng có Tốc cao đánh trước. Trận dài nhất 20 vòng. Hết 20 vòng mà địch còn sống thì đội bạn thua."
+      },
+      {
+        "id": "rage",
+        "title": "Nộ và ultimate",
+        "text": "Đánh và bị đánh đều tăng nộ. Đủ 100 nộ, tới lượt tướng sẽ tự tung ultimate. Có phim ultimate thì chạm màn hình để bỏ qua."
+      },
+      {
+        "id": "counter",
+        "title": "Khắc phe",
+        "text": "Ngụy khắc Thục, Thục khắc Ngô, Ngô khắc Ngụy. Thần và Ma khắc nhau. Đánh phe bị khắc gây thêm 25% sát thương."
+      },
+      {
+        "id": "bond",
+        "title": "Cùng phe",
+        "text": "Từ 3 tướng cùng phe, cả đội được cộng công và máu. 3 tướng cộng 10%, 4 tướng cộng 20%, đủ 5 tướng cộng 25%.",
+        "go": "formation"
+      }
     ]
-   },
-   {
-    "id": "stuck",
-    "title": "Bị kẹt ở một ải",
-    "text": "Nâng cả 5 tướng, rèn đồ tốt hơn, rồi bấm Ra Trận Nhanh để đổi đội. Vẫn thua thì nhận quà treo máy, hoặc sang mức Khó đánh lấy thêm đồ.",
-    "go": "heroes"
-   },
-   {
-    "id": "difficulty",
-    "title": "Ba độ khó",
-    "text": "Qua ải 6-15 thì mở mức Khó, qua ải 10-15 Khó thì mở Ác Mộng. Trùm ở hai mức này rơi mảnh SSR tự chọn.",
-    "go": "campaign",
-    "unlock": "6-15",
-    "show": [
-     {
-      "route": "/chapters",
-      "spot": "chapters.1",
-      "text": "Chọn độ khó ở hàng thẻ này.",
-      "info": true,
-      "open": true,
-      "optional": true
-     }
+  },
+  {
+    "title": "Mạnh hơn",
+    "topics": [
+      {
+        "id": "level",
+        "title": "Lên cấp",
+        "text": "Dùng vàng và kinh nghiệm. Mỗi cấp tăng 10% chỉ số gốc. Nâng đều cả đội tốt hơn dồn hết cho một tướng.",
+        "go": "heroes",
+        "show": [
+          {
+            "route": "/hero/training",
+            "argument": "@strongest",
+            "spot": "train.one",
+            "text": "Bấm đây để lên cấp. Nút xám nghĩa là thiếu vàng hoặc kinh nghiệm.",
+            "info": true,
+            "open": true,
+            "optional": true
+          }
+        ]
+      },
+      {
+        "id": "gear",
+        "title": "Trang bị",
+        "text": "Mỗi tướng mặc 4 món: vũ khí, mũ, giáp, giày. Bấm Mặc Nhanh để chọn món mạnh nhất. Cường hóa để tăng thêm.",
+        "go": "heroes",
+        "unlock": "1-4",
+        "show": [
+          {
+            "route": "/hero/gear",
+            "argument": "@strongest",
+            "spot": "gear.weapon",
+            "text": "Chạm từng ô để chọn đồ. Mặc Nhanh sẽ tự chọn cả bộ.",
+            "info": true,
+            "open": true,
+            "optional": true
+          }
+        ]
+      },
+      {
+        "id": "breakthrough",
+        "title": "Đột phá",
+        "text": "Tướng dừng ở cấp 20, 30, 40 và các mốc sau. Đột phá để lên tiếp thêm 10 cấp và mạnh hơn.",
+        "go": "heroes",
+        "unlock": "1-9",
+        "show": [
+          {
+            "route": "/hero/training",
+            "argument": "@capped",
+            "spot": "train.breakthrough",
+            "text": "Tướng chạm trần cấp thì nút này hiện ra.",
+            "info": true,
+            "open": true,
+            "optional": true
+          }
+        ]
+      },
+      {
+        "id": "stars",
+        "title": "Tăng bậc",
+        "text": "Rút trùng tướng thì dùng bản trùng để tăng sao, tối đa 5 sao. Mảnh tướng trong Túi Đồ ghép được thành tướng.",
+        "go": "heroes",
+        "show": [
+          {
+            "route": "/hero/stars",
+            "argument": "@star",
+            "spot": "stars.go",
+            "text": "Đủ bản trùng thì bấm đây để thêm sao.",
+            "info": true,
+            "open": true,
+            "optional": true
+          }
+        ]
+      },
+      {
+        "id": "forge",
+        "title": "Lò Rèn",
+        "text": "Rèn đồ bằng tinh hỏa, bản vẽ và vàng. Nâng Lò Rèn để mở phẩm Lam, Tím, Cam.",
+        "go": "camp",
+        "unlock": "2-1",
+        "show": [
+          {
+            "route": "/forge",
+            "spot": "forge.go",
+            "text": "Chọn món, đủ đồ thì bấm Rèn.",
+            "info": true,
+            "open": true,
+            "optional": true
+          }
+        ]
+      }
     ]
-   }
-  ]
- },
- {
-  "title": "Trận đấu",
-  "topics": [
-   {
-    "id": "turns",
-    "title": "Lượt đánh",
-    "text": "Tướng có Tốc cao đánh trước. Trận dài nhất 20 vòng. Hết 20 vòng mà địch còn sống thì đội bạn thua."
-   },
-   {
-    "id": "rage",
-    "title": "Nộ và ultimate",
-    "text": "Đánh và bị đánh đều tăng nộ. Đủ 100 nộ, tới lượt tướng sẽ tự tung ultimate. Có phim ultimate thì chạm màn hình để bỏ qua."
-   },
-   {
-    "id": "counter",
-    "title": "Khắc phe",
-    "text": "Ngụy khắc Thục, Thục khắc Ngô, Ngô khắc Ngụy. Thần và Ma khắc nhau. Đánh phe bị khắc gây thêm 25% sát thương."
-   },
-   {
-    "id": "bond",
-    "title": "Cùng phe",
-    "text": "Từ 3 tướng cùng phe, cả đội được cộng công và máu. 3 tướng cộng 10%, 4 tướng cộng 20%, đủ 5 tướng cộng 25%.",
-    "go": "formation"
-   }
-  ]
- },
- {
-  "title": "Mạnh hơn",
-  "topics": [
-   {
-    "id": "level",
-    "title": "Lên cấp",
-    "text": "Dùng vàng và kinh nghiệm. Mỗi cấp tăng 10% chỉ số gốc. Nâng đều cả đội tốt hơn dồn hết cho một tướng.",
-    "go": "heroes",
-    "show": [
-     {
-      "route": "/hero/training",
-      "argument": "@strongest",
-      "spot": "train.one",
-      "text": "Bấm đây để lên cấp. Nút xám nghĩa là thiếu vàng hoặc kinh nghiệm.",
-      "info": true,
-      "open": true,
-      "optional": true
-     }
+  },
+  {
+    "title": "Kiếm đồ",
+    "topics": [
+      {
+        "id": "idle",
+        "title": "Treo máy",
+        "text": "Đội tự kiếm vàng và kinh nghiệm cả khi bạn thoát game. Kho chứa được 8 giờ, nhớ vào nhận trước khi đầy.",
+        "go": "campaign",
+        "unlock": "1-5",
+        "show": [
+          {
+            "tab": "campaign",
+            "spot": "map.idle",
+            "text": "Kho treo máy ở đây. Chạm để nhận vàng và kinh nghiệm.",
+            "info": true,
+            "open": true,
+            "optional": true
+          }
+        ]
+      },
+      {
+        "id": "quests",
+        "title": "Nhiệm vụ",
+        "text": "Làm nhiệm vụ mỗi ngày để lấy ngọc, vàng và kinh nghiệm. Điểm đặt lại khi sang ngày mới.",
+        "go": "quests",
+        "unlock": "1-7"
+      },
+      {
+        "id": "camp",
+        "title": "Trú Địa",
+        "text": "Xây và nâng công trình để đội mạnh lên lâu dài. Công trình cần thời gian, cứ xây rồi quay lại sau.",
+        "go": "camp",
+        "unlock": "2-1"
+      },
+      {
+        "id": "dailyBoss",
+        "title": "Trùm Mỗi Ngày",
+        "text": "Mỗi thứ một trùm, mỗi trùm một luật. Trùm không gục, điểm là sát thương sau 10 vòng. Có 3 lượt tính điểm, đánh nháp thoải mái.",
+        "go": "dailyBoss",
+        "unlock": "1-15"
+      },
+      {
+        "id": "tower",
+        "title": "Leo Tháp",
+        "text": "Mỗi ngày có 3 lượt. Tầng càng cao thưởng càng lớn. Tầng đã qua có thể quét lại để lấy thưởng nhanh.",
+        "go": "tower",
+        "unlock": "2-3"
+      },
+      {
+        "id": "arena",
+        "title": "Võ Đài",
+        "text": "Mỗi ngày có 5 lượt. Đối thủ do máy điều khiển. Mùa giải kéo dài 7 ngày, hết mùa nhận thưởng theo hạng.",
+        "go": "arena",
+        "unlock": "2-5"
+      },
+      {
+        "id": "shop",
+        "title": "Cửa Hàng",
+        "text": "Hàng đổi mỗi ngày, mỗi món mua một lần. Thiếu đan hay tinh hỏa để đột phá thì mua ở đây.",
+        "go": "camp",
+        "unlock": "2-1",
+        "show": [
+          {
+            "route": "/shop",
+            "spot": "shop.shelf",
+            "text": "Hàng hôm nay. Hết ngày sẽ có hàng mới.",
+            "info": true,
+            "open": true,
+            "optional": true
+          }
+        ]
+      },
+      {
+        "id": "backup",
+        "title": "Giữ tiến trình",
+        "text": "Tiến trình chỉ nằm trên máy này. Xóa game là mất hết, nên hãy chép mã sao lưu rồi cất ở nơi khác.",
+        "go": "backup"
+      }
     ]
-   },
-   {
-    "id": "gear",
-    "title": "Trang bị",
-    "text": "Mỗi tướng mặc 4 món: vũ khí, mũ, giáp, giày. Bấm Mặc Nhanh để chọn món mạnh nhất. Cường hóa để tăng thêm.",
-    "go": "heroes",
-    "unlock": "1-4",
-    "show": [
-     {
-      "route": "/hero/gear",
-      "argument": "@strongest",
-      "spot": "gear.weapon",
-      "text": "Chạm từng ô để chọn đồ. Mặc Nhanh sẽ tự chọn cả bộ.",
-      "info": true,
-      "open": true,
-      "optional": true
-     }
-    ]
-   },
-   {
-    "id": "breakthrough",
-    "title": "Đột phá",
-    "text": "Tướng dừng ở cấp 20, 30, 40 và các mốc sau. Đột phá để lên tiếp thêm 10 cấp và mạnh hơn.",
-    "go": "heroes",
-    "unlock": "1-9",
-    "show": [
-     {
-      "route": "/hero/training",
-      "argument": "@capped",
-      "spot": "train.breakthrough",
-      "text": "Tướng chạm trần cấp thì nút này hiện ra.",
-      "info": true,
-      "open": true,
-      "optional": true
-     }
-    ]
-   },
-   {
-    "id": "stars",
-    "title": "Tăng bậc",
-    "text": "Rút trùng tướng thì dùng bản trùng để tăng sao, tối đa 5 sao. Mảnh tướng trong Túi Đồ ghép được thành tướng.",
-    "go": "heroes",
-    "show": [
-     {
-      "route": "/hero/stars",
-      "argument": "@star",
-      "spot": "stars.go",
-      "text": "Đủ bản trùng thì bấm đây để thêm sao.",
-      "info": true,
-      "open": true,
-      "optional": true
-     }
-    ]
-   },
-   {
-    "id": "forge",
-    "title": "Lò Rèn",
-    "text": "Rèn đồ bằng tinh hỏa, bản vẽ và vàng. Nâng Lò Rèn để mở phẩm Lam, Tím, Cam.",
-    "go": "camp",
-    "unlock": "2-1",
-    "show": [
-     {
-      "route": "/forge",
-      "spot": "forge.go",
-      "text": "Chọn món, đủ đồ thì bấm Rèn.",
-      "info": true,
-      "open": true,
-      "optional": true
-     }
-    ]
-   }
-  ]
- },
- {
-  "title": "Kiếm đồ",
-  "topics": [
-   {
-    "id": "idle",
-    "title": "Treo máy",
-    "text": "Đội tự kiếm vàng và kinh nghiệm cả khi bạn thoát game. Kho chứa được 8 giờ, nhớ vào nhận trước khi đầy.",
-    "go": "campaign",
-    "unlock": "1-5",
-    "show": [
-     {
-      "tab": "campaign",
-      "spot": "map.idle",
-      "text": "Kho treo máy ở đây. Chạm để nhận vàng và kinh nghiệm.",
-      "info": true,
-      "open": true,
-      "optional": true
-     }
-    ]
-   },
-   {
-    "id": "quests",
-    "title": "Nhiệm vụ",
-    "text": "Làm nhiệm vụ mỗi ngày để lấy ngọc, vàng và kinh nghiệm. Điểm đặt lại khi sang ngày mới.",
-    "go": "quests",
-    "unlock": "1-7"
-   },
-   {
-    "id": "camp",
-    "title": "Trú Địa",
-    "text": "Xây và nâng công trình để đội mạnh lên lâu dài. Công trình cần thời gian, cứ xây rồi quay lại sau.",
-    "go": "camp",
-    "unlock": "2-1"
-   },
-   {
-    "id": "tower",
-    "title": "Leo Tháp",
-    "text": "Mỗi ngày có 3 lượt. Tầng càng cao thưởng càng lớn. Tầng đã qua có thể quét lại để lấy thưởng nhanh.",
-    "go": "tower",
-    "unlock": "2-3"
-   },
-   {
-    "id": "arena",
-    "title": "Võ Đài",
-    "text": "Mỗi ngày có 5 lượt. Đối thủ do máy điều khiển. Mùa giải kéo dài 7 ngày, hết mùa nhận thưởng theo hạng.",
-    "go": "arena",
-    "unlock": "2-5"
-   },
-   {
-    "id": "shop",
-    "title": "Cửa Hàng",
-    "text": "Hàng đổi mỗi ngày, mỗi món mua một lần. Thiếu đan hay tinh hỏa để đột phá thì mua ở đây.",
-    "go": "camp",
-    "unlock": "2-1",
-    "show": [
-     {
-      "route": "/shop",
-      "spot": "shop.shelf",
-      "text": "Hàng hôm nay. Hết ngày sẽ có hàng mới.",
-      "info": true,
-      "open": true,
-      "optional": true
-     }
-    ]
-   },
-   {
-    "id": "backup",
-    "title": "Giữ tiến trình",
-    "text": "Tiến trình chỉ nằm trên máy này. Xóa game là mất hết, nên hãy chép mã sao lưu rồi cất ở nơi khác.",
-    "go": "backup"
-   }
-  ]
- }
+  }
 ]

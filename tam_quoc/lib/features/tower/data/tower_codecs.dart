@@ -1,5 +1,6 @@
 import '../../../core/storage/game_save.dart';
 import '../../../core/utils/json_reader.dart';
+import '../../battle/domain/services/battle_rules_parser.dart';
 import '../domain/entities/tower.dart';
 
 /// Tầng cao nhất đã qua.
@@ -28,5 +29,14 @@ TowerRules parseTowerRules(Map<String, Object?> town) {
     sweepMinutes: sweep['minutes']! as int,
     sweepEmber: gift(sweep['ember']),
     sweepPill: gift(sweep['pill']),
+    floorRules: [
+      for (final row in json['rules']! as List<Object?>)
+        if (row case {
+          'name': final String name,
+          'text': final String text,
+          'rules': final Map<String, Object?> rules,
+        })
+          (name: name, text: text, rules: BattleRulesParser.parse(rules)),
+    ],
   );
 }

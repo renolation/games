@@ -9,7 +9,6 @@ import '../../../core/constants/app_strings.dart';
 import '../../../core/drawing/game_icon.dart';
 import '../../../core/entities/game_feature.dart';
 import '../../../core/widgets/coach_target.dart';
-import '../../../core/widgets/coming_soon_popup.dart';
 import '../../../core/widgets/game_scaffold.dart';
 import '../../../core/widgets/game_toast.dart';
 import '../../../core/widgets/goal_strip.dart';
@@ -22,6 +21,7 @@ import '../../mail/mail_di.dart';
 import '../../profile/profile_di.dart';
 import '../../quests/quests_di.dart';
 import '../../recruit/recruit_di.dart';
+import '../../trials/trials_di.dart';
 import '../../welfare/welfare_di.dart';
 import '../city_di.dart';
 import 'widgets/city_sign.dart';
@@ -97,11 +97,12 @@ class CityScreen extends ConsumerWidget {
                     at(
                       0.76,
                       0.24,
-                      CitySign(
-                        AppStrings.cityLibrary,
-                        isLocked: true,
-                        onTap: () =>
-                            showComingSoon(context, AppStrings.cityLibrary),
+                      sign(
+                        'city.trials',
+                        AppStrings.trials,
+                        AppRoutes.trials,
+                        GameFeature.dailyBoss,
+                        hasNews: ref.watch(hasTrialsNewsProvider),
                       ),
                     ),
                     at(

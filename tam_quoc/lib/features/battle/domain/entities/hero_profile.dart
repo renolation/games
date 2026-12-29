@@ -28,4 +28,8 @@ class HeroProfile {
 
   /// Nội tại thứ nhất mở ở đột phá 1, thứ hai ở đột phá 3.
   final List<Passive> passives;
+
+  /// Phần đủ để vẽ mặt và tên tướng.
+  ({String id, String name, HeroRole role, Faction faction}) get badge =>
+      (id: id, name: name, role: role, faction: faction);
 }
