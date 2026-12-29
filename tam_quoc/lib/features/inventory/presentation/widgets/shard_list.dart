@@ -13,17 +13,22 @@ import '../../../../core/widgets/hero_figure.dart';
 import '../../../../core/widgets/ink_progress_bar.dart';
 import '../../../../core/widgets/reward_popup.dart';
 import '../../../battle/battle_di.dart';
+import '../../../heroes/heroes_di.dart';
 import '../../inventory_controller.dart';
 import '../../inventory_di.dart';
 
 /// Ghép mảnh rồi báo tướng vừa về.
 void mergeShards(BuildContext context, WidgetRef ref, String heroId) {
+  final isNew = !ref.read(rosterProvider).heroes.containsKey(heroId);
   if (!ref.read(inventoryControllerProvider).merge(heroId)) return;
   unawaited(
     showRewards(
       context,
       title: AppStrings.got,
-      message: AppStrings.mergeDone(ref.read(heroesProvider)[heroId]!.name),
+      message: AppStrings.mergeDone(
+        ref.read(heroesProvider)[heroId]!.name,
+        isNew: isNew,
+      ),
       tiles: ref.read(rewardTilesProvider)(Reward(heroes: [heroId])),
     ),
   );

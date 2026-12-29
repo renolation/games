@@ -9,6 +9,7 @@ import '../../../core/constants/app_text_styles.dart';
 import '../../../core/core_di.dart';
 import '../../../core/drawing/game_icon.dart';
 import '../../../core/entities/reward.dart';
+import '../../../core/widgets/coach_target.dart';
 import '../../../core/widgets/game_button.dart';
 import '../../../core/widgets/game_scaffold.dart';
 import '../../../core/widgets/paper_panel.dart';
@@ -96,10 +97,13 @@ class _ChestScreenState extends ConsumerState<ChestScreen> {
                   ),
                   const SizedBox(width: 14),
                 ],
-                GameButton(
-                  AppStrings.keep,
-                  width: 170,
-                  onPressed: () => Navigator.pop(context),
+                CoachTarget(
+                  'chest.keep',
+                  child: GameButton(
+                    AppStrings.keep,
+                    width: 170,
+                    onPressed: () => Navigator.pop(context),
+                  ),
                 ),
               ],
             ),

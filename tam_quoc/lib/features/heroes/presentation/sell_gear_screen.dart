@@ -86,7 +86,7 @@ class _SellGearScreenState extends ConsumerState<SellGearScreen> {
                               crossAxisCount: 4,
                               mainAxisSpacing: 8,
                               crossAxisSpacing: 8,
-                              childAspectRatio: 0.7,
+                              childAspectRatio: 0.66,
                               children: [
                                 for (final entry in entries)
                                   _pickable(
@@ -151,11 +151,20 @@ class _SellGearScreenState extends ConsumerState<SellGearScreen> {
                     children: [
                       const GameIconView(GameIcon.gold, size: 36),
                       const SizedBox(width: 8),
-                      Text(
-                        '+${formatThousands(gold)}',
-                        style: AppTextStyles.display(30, color: AppColors.red),
+                      Expanded(
+                        child: Align(
+                          alignment: Alignment.centerLeft,
+                          child: FittedBox(
+                            child: Text(
+                              '+${formatThousands(gold)}',
+                              style: AppTextStyles.display(
+                                30,
+                                color: AppColors.red,
+                              ),
+                            ),
+                          ),
+                        ),
                       ),
-                      const Spacer(),
                       GameButton(
                         AppStrings.sell,
                         width: 140,

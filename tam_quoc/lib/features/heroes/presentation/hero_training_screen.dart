@@ -103,6 +103,7 @@ class _LevelPanel extends ConsumerWidget {
           const SizedBox(height: 10),
           if (isCapped)
             SizedBox(
+              width: double.infinity,
               height: 118,
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,

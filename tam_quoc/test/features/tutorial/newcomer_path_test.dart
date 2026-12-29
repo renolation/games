@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:tam_quoc/core/core_di.dart';
 import 'package:tam_quoc/core/entities/game_resource.dart';
 import 'package:tam_quoc/core/entities/reward.dart';
+import 'package:tam_quoc/core/random/game_random.dart';
 import 'package:tam_quoc/features/battle/battle_di.dart';
 import 'package:tam_quoc/features/battle/domain/entities/battle_report.dart';
 import 'package:tam_quoc/features/battle/domain/entities/lineup.dart';
@@ -22,10 +23,15 @@ import '../../support/fakes.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  test('làm theo hướng dẫn thì không kẹt sáu ải đầu', () async {
+  /// [luck] đổi may rủi khi rút và mở rương; [wearsGear] là người chơi tự mặc
+  /// hết đồ có được.
+  Future<void> play({required int luck, required bool wearsGear}) async {
     rootBundle.clear();
     final game = ProviderContainer(
-      overrides: await testOverrides(isNewcomer: true),
+      overrides: [
+        ...await testOverrides(isNewcomer: true),
+        randomProvider.overrideWithValue(GameRandom(luck)),
+      ],
     );
     addTearDown(game.dispose);
 
@@ -42,6 +48,22 @@ void main() {
               ),
             ),
           );
+    }
+
+    void openChests() {
+      expect(
+        game
+            .read(inventoryControllerProvider)
+            .openChests(
+              ItemKind.stageChest,
+              game.read(bagProvider).countOf(ItemKind.stageChest),
+            ),
+        isNotNull,
+      );
+      if (!wearsGear) return;
+      for (final id in game.read(rosterProvider).heroes.keys.toList()) {
+        game.read(heroesControllerProvider).equipBest(id);
+      }
     }
 
     void clearStage(double atLeast) {
@@ -100,19 +122,49 @@ void main() {
     // Vừa mở treo máy thì kho có sẵn hai giờ.
     final idle = game.read(campaignControllerProvider).claimIdle()!;
     expect(idle.resources[GameResource.gold], greaterThanOrEqualTo(4200));
-    // Rương nhận từ các ải và kho treo máy.
-    final bag = game.read(inventoryControllerProvider);
-    for (final chest in [ItemKind.gearChest, ItemKind.stageChest]) {
-      final reward = bag.openChests(
-        chest,
-        game.read(bagProvider).countOf(chest),
-      );
-      expect(reward, isNotNull);
+    // Từ đây làm đúng từng mục còn lại của kịch bản.
+    final script = game.read(tutorialScriptProvider);
+    final rest = script
+        .skipWhile((section) => section.id != 'chests')
+        .takeWhile((section) => section.id != 'defeat');
+    for (final section in rest) {
+      game.read(gameSaveProvider.notifier).commit((draft) {
+        draft.update(
+          tutorialSlice,
+          (progress) => progress.copyWith(
+            finished: {
+              for (final done in script.takeWhile((s) => s != section)) done.id,
+            },
+          ),
+        );
+      });
+      expect(section.when.isMet(facts), isTrue, reason: section.id);
+      game
+          .read(gameSaveProvider.notifier)
+          .commit(
+            (draft) => game
+                .read(rewardGranterProvider)
+                .grant(draft, section.startGift),
+          );
+      for (final step in section.steps) {
+        if (step.spot == 'chest.open') openChests();
+        if (step.trainTo case final level?) trainTo(level);
+        if (step.spot == 'breakthrough.go') {
+          final hero = facts.cappedHero!;
+          expect(
+            game.read(heroesControllerProvider).breakThrough(hero.id),
+            isTrue,
+          );
+        }
+        if (step.spot == 'map.drum') clearStage(0.95);
+      }
     }
-    for (final id in game.read(rosterProvider).heroes.keys.toList()) {
-      game.read(heroesControllerProvider).equipBest(id);
-    }
-    trainTo(13);
-    clearStage(0.95);
-  });
+    expect(game.read(campaignProvider).normalCleared, 11);
+  }
+
+  for (var luck = 1; luck <= 5; luck++) {
+    test('làm theo hướng dẫn thì tới được chương 2, may rủi $luck', () async {
+      await play(luck: luck, wearsGear: luck.isEven);
+    });
+  }
 }

@@ -111,7 +111,10 @@ class TutorialStep {
   final bool untilDone;
 
   /// Nâng cả đội lên cấp này; nút và màn được tính theo tướng còn thiếu.
+  /// [nextEnemy] là bằng cấp địch của ải kế.
   final int? trainTo;
+
+  static const nextEnemy = 0;
 
   TutorialStep copyWith({
     String? spot,
@@ -147,6 +150,7 @@ class TutorialSection {
     this.giftText,
     this.skipHeroes = const [],
     this.feature,
+    this.leadsOn = false,
   });
 
   final String id;
@@ -166,4 +170,7 @@ class TutorialSection {
 
   /// Tên tính năng vừa mở, để hiện màn giới thiệu trước mục.
   final ({String icon, String name, String text})? feature;
+
+  /// Xong thì sang mục kế ngay, không đợi người chơi tự về bản đồ.
+  final bool leadsOn;
 }

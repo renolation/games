@@ -11,11 +11,11 @@ import 'package:tam_quoc/features/battle/battle_di.dart';
 import 'package:tam_quoc/features/battle/domain/entities/lineup.dart';
 import 'package:tam_quoc/features/campaign/campaign_di.dart';
 import 'package:tam_quoc/features/heroes/heroes_di.dart';
-import 'package:tam_quoc/features/profile/profile_di.dart';
 import 'package:tam_quoc/features/tutorial/presentation/widgets/coach_overlay.dart';
 import 'package:tam_quoc/features/tutorial/tutorial_di.dart';
 
 import '../../support/fakes.dart';
+import '../../support/newcomer.dart';
 
 void main() {
   late List<Override> overrides;
@@ -27,17 +27,13 @@ void main() {
     overrides = await testOverrides(isNewcomer: true);
   });
 
-  ProviderContainer gameOf(WidgetTester tester) =>
-      ProviderScope.containerOf(tester.element(find.byType(TamQuocApp)));
+  ProviderContainer gameOf(WidgetTester tester) => Newcomer(tester).game;
 
-  Future<void> wait(WidgetTester tester, [int frames = 12]) async {
-    for (var i = 0; i < frames; i++) {
-      await tester.pump(const Duration(milliseconds: 50));
-    }
-  }
+  Future<void> wait(WidgetTester tester, [int frames = 12]) =>
+      Newcomer(tester).wait(frames);
 
   /// Từ màn mở game tới lúc vào thành.
-  Future<void> enterCity(
+  Future<Newcomer> enterCity(
     WidgetTester tester, {
     Size size = const Size(390, 848),
   }) async {
@@ -49,27 +45,12 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(overrides: overrides, child: const TamQuocApp()),
     );
-    await tester.pump();
-    await tester.tap(find.text(AppStrings.tapToStart));
-    await wait(tester);
-    for (var i = 0; i < 2; i++) {
-      await tester.tap(find.text(AppStrings.next));
-      await wait(tester);
-    }
-    await tester.tap(find.text(AppStrings.naming));
-    await wait(tester);
-    await tester.enterText(find.byType(TextField), 'A');
-    await tester.pump();
-    await tester.tap(find.text(AppStrings.enterCity));
-    expect(gameOf(tester).read(profileProvider).name, isEmpty);
-    await tester.enterText(find.byType(TextField), 'Lạc Long');
-    await tester.pump();
-    await tester.tap(find.text(AppStrings.enterCity));
-    await wait(tester, 40);
+    final player = Newcomer(tester);
+    await player.enterCity();
+    return player;
   }
 
-  CoachOverlay overlayOf(WidgetTester tester) =>
-      tester.widget(find.byType(CoachOverlay));
+  CoachOverlay overlayOf(WidgetTester tester) => Newcomer(tester).overlay;
 
   for (final size in const [
     Size(390, 848),
@@ -137,6 +118,18 @@ void main() {
     });
   }
 
+  testWidgets('theo ngón tay từ lần đầu mở app tới hết ải 2-1', (tester) async {
+    final player = await enterCity(tester);
+    final campaign = player.game;
+    await player.play(
+      isDone: () => campaign.read(campaignProvider).normalCleared >= 11,
+    );
+    expect(
+      player.spots,
+      containsAll(['bag.use', 'breakthrough.go', 'idle.claim']),
+    );
+  });
+
   testWidgets('bỏ qua vẫn đủ tướng và quà, không hiện lại', (tester) async {
     await enterCity(tester);
     final game = gameOf(tester);
@@ -164,5 +157,21 @@ void main() {
     }
     await wait(tester, 20);
     expect(overlayOf(tester).step.spot, 'city.recruit');
+  });
+
+  testWidgets('bỏ qua mọi hướng dẫn thì thua được và có chỗ chỉ đường', (
+    tester,
+  ) async {
+    final player = await enterCity(tester);
+    final game = player.game;
+    await player.play(
+      skipsGuide: true,
+      isDone: () => find.text(AppStrings.getStronger).evaluate().isNotEmpty,
+    );
+    // Sau trận thua thì làm theo ngón tay, vẫn đi tiếp được.
+    final cleared = game.read(campaignProvider).normalCleared;
+    await player.play(
+      isDone: () => game.read(campaignProvider).normalCleared > cleared,
+    );
   });
 }

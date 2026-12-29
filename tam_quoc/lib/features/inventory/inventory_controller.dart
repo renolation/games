@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/core_di.dart';
+import '../../core/entities/activity.dart';
 import '../../core/entities/hero_traits.dart';
 import '../../core/entities/reward.dart';
 import '../battle/battle_di.dart';
@@ -83,6 +84,7 @@ class InventoryController {
     _ref.read(gameSaveProvider.notifier).commit((draft) {
       draft.update(bagSlice, (bag) => bag.addItem(chest, -count));
       _ref.read(rewardGranterProvider).grant(draft, reward);
+      _ref.read(activityTrackerProvider)(draft, Activity.chest, count);
     });
     return reward;
   }

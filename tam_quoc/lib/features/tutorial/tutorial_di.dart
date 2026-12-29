@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/constants/app_routes.dart';
@@ -78,6 +80,14 @@ class SaveTutorialFacts implements TutorialFacts {
       return next != null && gold >= next.cost[GameResource.gold];
     }).firstOrNull;
   }
+
+  /// Cấp cao nhất của địch ở ải đang chờ.
+  int get nextEnemyLevel =>
+      _ref
+          .read(nextStageProvider)
+          ?.enemies
+          .fold<int>(0, (top, enemy) => max(top, enemy.level)) ??
+      0;
 
   /// Tướng đầu tiên trong đội còn dưới [level] và đủ đồ để lên cấp.
   RosterHero? nextToTrain(int level) {
@@ -168,7 +178,10 @@ class TutorialController extends Notifier<TutorialRun?> {
   TutorialRun? _runFrom(TutorialSection section, int from) {
     for (var i = from; i < section.steps.length; i++) {
       final step = section.steps[i];
-      if (step.trainTo case final level?) {
+      if (step.trainTo case final target?) {
+        final level = target == TutorialStep.nextEnemy
+            ? _facts.nextEnemyLevel
+            : target;
         final hero = _facts.nextToTrain(level);
         if (hero == null) continue;
         final isFive = level - hero.owned.level >= 5;

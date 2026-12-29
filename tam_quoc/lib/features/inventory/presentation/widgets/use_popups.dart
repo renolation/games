@@ -9,6 +9,7 @@ import '../../../../core/constants/app_strings.dart';
 import '../../../../core/constants/app_text_styles.dart';
 import '../../../../core/entities/hero_traits.dart';
 import '../../../../core/entities/reward.dart';
+import '../../../../core/widgets/coach_target.dart';
 import '../../../../core/widgets/game_button.dart';
 import '../../../../core/widgets/game_popup.dart';
 import '../../../../core/widgets/game_tap.dart';
@@ -142,13 +143,16 @@ class _ChestCounterState extends ConsumerState<_ChestCounter> {
           ),
         ),
         const SizedBox(height: 6),
-        GameButton(
-          AppStrings.openChests(_count),
-          width: 200,
-          onPressed: () {
-            final navigator = Navigator.of(context)..pop();
-            openChests(navigator.context, ref, widget.chest, _count);
-          },
+        CoachTarget(
+          'chest.open',
+          child: GameButton(
+            AppStrings.openChests(_count),
+            width: 200,
+            onPressed: () {
+              final navigator = Navigator.of(context)..pop();
+              openChests(navigator.context, ref, widget.chest, _count);
+            },
+          ),
         ),
       ],
     );

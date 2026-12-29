@@ -10,6 +10,7 @@ import '../../../core/constants/app_strings.dart';
 import '../../../core/constants/app_text_styles.dart';
 import '../../../core/core_di.dart';
 import '../../../core/entities/reward.dart';
+import '../../../core/widgets/coach_target.dart';
 import '../../../core/widgets/game_button.dart';
 import '../../../core/widgets/game_scaffold.dart';
 import '../../../core/widgets/game_tap.dart';
@@ -180,7 +181,8 @@ class _BagScreenState extends ConsumerState<BagScreen> {
                     : entries.isEmpty
                     ? const Center(child: Text(AppStrings.bagEmpty))
                     : GridView.count(
-                        padding: EdgeInsets.zero,
+                        // Chừa chỗ cho viền đỏ của ô đang chọn.
+                        padding: const EdgeInsets.all(3),
                         crossAxisCount: 5,
                         mainAxisSpacing: 9,
                         crossAxisSpacing: 9,
@@ -295,10 +297,13 @@ class _Detail extends StatelessWidget {
           child: entry.action == null
               ? null
               : Center(
-                  child: GameButton(
-                    entry.action!,
-                    width: 160,
-                    onPressed: entry.onAction,
+                  child: CoachTarget(
+                    'bag.use',
+                    child: GameButton(
+                      entry.action!,
+                      width: 160,
+                      onPressed: entry.onAction,
+                    ),
                   ),
                 ),
         ),

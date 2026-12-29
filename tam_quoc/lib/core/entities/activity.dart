@@ -16,6 +16,7 @@ enum Activity {
   shop,
   video,
   login,
+  chest,
 }
 
 /// Số lần đã làm từng việc: hôm nay, tuần này và từ trước tới giờ.

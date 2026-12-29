@@ -311,7 +311,8 @@ abstract final class AppStrings {
   static const less = 'bớt';
   static String sellCount(int count) => 'Đã chọn $count món';
   static String shardCount(int count, int need) => '$count/$need mảnh';
-  static String mergeDone(String name) => '$name về đội!';
+  static String mergeDone(String name, {required bool isNew}) =>
+      isNew ? '$name về đội!' : 'Thêm một $name trùng, dùng để tăng sao.';
   static String useAll(int count) => 'Dùng hết $count cái';
   static String openChests(int count) => 'Mở $count Rương';
   static String openMore(int count) => 'Mở Tiếp $count';

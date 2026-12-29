@@ -50,6 +50,7 @@ TutorialSection _section(Map<String, Object?> json) {
     giftTitle: json['giftTitle'] as String?,
     giftText: json['giftText'] as String?,
     skipHeroes: json.readList<String>('skipHeroes'),
+    leadsOn: json.readBool('leadsOn', fallback: false),
     feature: feature == null
         ? null
         : (

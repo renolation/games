@@ -33,6 +33,7 @@ class _TutorialLayerState extends ConsumerState<TutorialLayer>
     with SingleTickerProviderStateMixin, WidgetsBindingObserver {
   /// Nút không hiện quá lâu thì tự mở lại màn có nút đó.
   static const _patience = Duration(milliseconds: 1500);
+  static const _pause = Duration(milliseconds: 1200);
   static const _idleHint = Duration(seconds: 8);
   static const _idleHintUntilStage = 20;
   static const _drum = 'map.drum';
@@ -214,13 +215,27 @@ class _TutorialLayerState extends ConsumerState<TutorialLayer>
     final repeats = run.step.untilDone || run.step.trainTo != null;
     _handle(repeats ? controller.refresh() : controller.advance());
     final next = _run;
-    if (next == null) return;
+    if (next == null) {
+      if (run.section.leadsOn) unawaited(_leadOn());
+      return;
+    }
     // Nâng tiếp cùng một tướng thì ở yên màn cũ.
     final isSamePlace =
         repeats &&
         next.index == run.index &&
         next.step.argument == run.step.argument;
     isSamePlace ? setState(() {}) : _enterStep();
+  }
+
+  /// Đợi một nhịp cho người chơi thấy kết quả rồi mới sang mục kế.
+  Future<void> _leadOn() async {
+    if (_isBusy) return;
+    _isBusy = true;
+    await Future<void>.delayed(_pause);
+    _isBusy = false;
+    if (!mounted || _run != null) return;
+    final section = ref.read(tutorialProvider.notifier).nextSection();
+    if (section != null) await _begin(section);
   }
 
   void _skip() => _handle(ref.read(tutorialProvider.notifier).skip());
