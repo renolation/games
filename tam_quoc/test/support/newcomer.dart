@@ -152,6 +152,7 @@ class Newcomer {
         AppStrings.battleLeave,
         AppStrings.leaveTower,
         AppStrings.leaveArena,
+        AppStrings.puzzleAgain,
         if (back.evaluate().isEmpty) AppStrings.challengeButton,
         // Trên bản đồ thì đợi xem có mục mới không rồi mới đánh trống.
         if (idle > 4 && back.evaluate().isEmpty) AppStrings.challenge,

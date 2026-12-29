@@ -13,6 +13,7 @@ enum GuidePlace {
   pass,
   codex,
   dispatch,
+  puzzles,
   arena,
   backup,
 }

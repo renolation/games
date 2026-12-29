@@ -24,6 +24,7 @@ enum Activity {
   pass,
   codex,
   dispatch,
+  puzzle,
 }
 
 /// Số lần đã làm từng việc: hôm nay, tuần này và từ trước tới giờ.

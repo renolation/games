@@ -6,6 +6,7 @@ enum GameFeature {
   dailyBoss(15),
   camp(16),
   tower(18),
+  puzzle(19),
   arena(20),
   dispatch(23),
   pass(30);

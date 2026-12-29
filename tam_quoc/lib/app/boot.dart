@@ -46,6 +46,8 @@ import '../features/pass/pass_di.dart';
 import '../features/profile/data/profile_codec.dart' show parseLordRewards;
 import '../features/profile/domain/entities/profile.dart';
 import '../features/profile/profile_di.dart';
+import '../features/puzzle/data/puzzle_codecs.dart' hide puzzleSlice;
+import '../features/puzzle/puzzle_di.dart' hide puzzleSlice;
 import '../features/quests/data/quest_codecs.dart' hide questSlice;
 import '../features/quests/quests_di.dart';
 import '../features/recruit/data/recruit_codecs.dart' hide recruitSlice;
@@ -92,6 +94,7 @@ Future<List<Override>> loadGame(
   final passJson = await read('pass');
   final codexJson = await read('codex');
   final dispatchJson = await read('dispatch');
+  final puzzlesJson = await read('puzzles');
   final heroes = HeroCatalogParser.parse(heroesJson);
   final economy = jsonDecode(economyJson) as Map<String, Object?>;
   final town = jsonDecode(townJson) as Map<String, Object?>;
@@ -133,6 +136,9 @@ Future<List<Override>> loadGame(
     ),
     dispatchRulesProvider.overrideWithValue(
       parseDispatchRules(jsonDecode(dispatchJson) as Map<String, Object?>),
+    ),
+    puzzleRulesProvider.overrideWithValue(
+      parsePuzzleRules(jsonDecode(puzzlesJson) as Map<String, Object?>),
     ),
     arenaRulesProvider.overrideWithValue(parseArenaRules(town)),
     questBookProvider.overrideWithValue(parseQuestBook(town)),

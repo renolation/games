@@ -62,6 +62,7 @@ class _GuideScreenState extends ConsumerState<GuideScreen> {
     GuidePlace.tower => _goRoute(AppRoutes.tower),
     GuidePlace.dailyBoss => _goRoute(AppRoutes.dailyBoss),
     GuidePlace.pass => _goRoute(AppRoutes.pass),
+    GuidePlace.puzzles => _goRoute(AppRoutes.puzzles),
     GuidePlace.dispatch => _goRoute(AppRoutes.dispatch),
     GuidePlace.codex => _goRoute(AppRoutes.codex),
     GuidePlace.arena => _goRoute(AppRoutes.arena),

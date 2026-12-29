@@ -559,6 +559,67 @@ abstract final class AppStrings {
   static const chosen = 'Chọn';
   static String chosenCount(int count, int total) => 'Đã chọn $count/$total';
 
+  // Tàn Cục
+  static const puzzles = 'Tàn Cục';
+  static const puzzleCardText = 'Game cho sẵn tướng. Xếp đúng chỗ là thắng.';
+  static String puzzleStatus(int solved, int total, int stars) =>
+      'Đã giải $solved/$total · $stars sao';
+  static const puzzleEnter = 'Giải Thế';
+  static String puzzleBook(int number) => 'Quyển $number';
+  static String puzzleTitle(int number, String name) => 'Thế $number: $name';
+  static String puzzleClosed(int number) => 'Thế $number, chưa mở';
+  static String puzzleLocked(int open) =>
+      'Giải thêm một thế phía trước đã. Lúc nào cũng có $open thế để chọn.';
+  static String starsOutOf(int stars, int total) => '$stars/$total sao';
+  static const puzzleGifts = 'Quà theo sao';
+  static const puzzleGiftsDone = 'Đã nhận hết quà.';
+  static String enoughStars(int stars) => 'Đủ $stars sao';
+  static String starsMissing(int stars) => 'Còn $stars';
+  static String puzzleGoal(int rounds) =>
+      'Đủ 3 sao: thắng trong $rounds vòng, không ai gục.';
+  static const puzzleEnemy = 'Địch';
+  static String puzzleEnemyAt(String name, int slot) =>
+      'Địch $name, ${AppStrings.slot(slot)}';
+  static String puzzleOwnSide(int level) => 'Đội của bạn, cấp $level';
+  static String puzzleEnemySide(int level) => 'Địch cấp $level, chạm để xem';
+  static const puzzleHow =
+      'Chọn một tướng rồi chọn chỗ đứng. Đòn thường tìm địch cùng dãy ngang '
+      'trước. Cùng cách xếp thì luôn ra cùng kết quả.';
+  static const puzzlePickSlot = 'Chọn ô để đổi chỗ.';
+  static const puzzleHint = 'Gợi Ý';
+  static String puzzleHintLocked(int losses) =>
+      'Thua thêm $losses lần nữa thì mở gợi ý.';
+  static const puzzleHintReady = 'Gợi ý đã mở, xem ở màn xếp chỗ.';
+  static const puzzleSolved = 'Giải Được';
+  static const puzzleFailed = 'Chưa Giải Được';
+  static const puzzleAgain = 'Xếp Lại';
+  static const puzzleNext = 'Thế Kế';
+  static const starWin = 'Thắng trận';
+  static String starFast(int rounds) => 'Thắng trong $rounds vòng';
+  static const starUnhurt = 'Không ai gục';
+  static const goalMet = 'Đạt';
+  static const goalMetBefore = 'Đã có';
+  static const goalMissed = 'Chưa';
+  static const _laneNames = ['trên', 'giữa', 'dưới'];
+  static String hintFront(String hero) =>
+      '$hero đứng hàng trước, sát vạch giữa.';
+  static String hintNotFront(String hero) => 'Đừng để $hero đứng hàng trước.';
+  static String hintBack(String hero) => '$hero đứng hàng sau cùng.';
+  static String hintNotBack(String hero) => 'Đừng để $hero đứng hàng sau cùng.';
+  static String hintLane(String hero, int lane) =>
+      '$hero đứng dãy ${_laneNames[lane]}.';
+  static String hintFacing(String hero, String enemy) =>
+      'Xếp $hero cùng dãy với $enemy.';
+  static String hintNotFacing(String hero, String enemy) =>
+      'Đừng xếp $hero cùng dãy với $enemy.';
+  static String hintCounter(String hero, String enemy) =>
+      '$hero khắc $enemy. Xếp hai người cùng dãy.';
+  static String hintCountered(String hero, String enemy) =>
+      '$enemy khắc $hero. Đừng xếp hai người cùng dãy.';
+  static String hintOpener(String hero) => 'Cho $hero mở màn.';
+  static String hintOpenerAmong(String one, String other) =>
+      'Người mở màn là $one hoặc $other.';
+
   // Vượt Quan
   static const pass = 'Vượt Quan';
   static const passHint = 'Chọn đường, giữ máu qua từng trận, nhặt bùa lợi.';

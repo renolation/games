@@ -48,7 +48,8 @@ class BattleEngine {
   /// Đánh thường trúng cả hàng thì mỗi mục tiêu chỉ nhận chừng này phần trăm.
   static const _basicColumnPower = 70.0;
 
-  static const _counters = {
+  /// Phe này khắc phe nào.
+  static const counters = {
     Faction.wei: Faction.shu,
     Faction.shu: Faction.wu,
     Faction.wu: Faction.wei,
@@ -401,7 +402,7 @@ class BattleEngine {
           (1 - pierce / 100),
     );
     final scale = HeroGrowth.defenseScale(unit.member.level);
-    final isCounter = _counters[unit.faction] == target.faction;
+    final isCounter = counters[unit.faction] == target.faction;
     final isCritical = _random.nextDouble() * 100 < unit.critical;
     var damage =
         unit.power *

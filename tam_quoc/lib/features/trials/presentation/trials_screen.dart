@@ -19,6 +19,7 @@ import '../../campaign/campaign_di.dart';
 import '../../campaign/domain/entities/stage.dart';
 import '../../daily_boss/daily_boss_di.dart';
 import '../../pass/pass_di.dart';
+import '../../puzzle/puzzle_di.dart';
 import 'widgets/trial_card.dart';
 
 /// Bảng Thí Luyện: các cách đánh có luật riêng.
@@ -34,6 +35,7 @@ class TrialsScreen extends ConsumerWidget {
         : Stage.labelOf(feature.unlockStage);
     void go(String route) => unawaited(Navigator.pushNamed(context, route));
 
+    final puzzleLog = ref.watch(puzzleLogProvider);
     final run = ref.watch(passRunProvider);
     final bossRules = ref.watch(dailyBossRulesProvider);
     final boss = bossRules.bosses[ref.watch(bossWeekdayProvider)];
@@ -99,6 +101,22 @@ class TrialsScreen extends ConsumerWidget {
             unlockAt: lockOf(GameFeature.dailyBoss),
             hasNews: ref.watch(hasBossNewsProvider),
             onTap: () => go(AppRoutes.dailyBoss),
+          ),
+          TrialCard(
+            spot: 'trials.puzzle',
+            title: AppStrings.puzzles,
+            text: AppStrings.puzzleCardText,
+            status: AppStrings.puzzleStatus(
+              puzzleLog.solved,
+              ref.watch(puzzleRulesProvider).puzzles.length,
+              puzzleLog.stars,
+            ),
+            button: AppStrings.puzzleEnter,
+            color: const Color(0xFF2F6B4C),
+            hero: heroes['trieu_van']!,
+            unlockAt: lockOf(GameFeature.puzzle),
+            hasNews: ref.watch(hasPuzzleNewsProvider),
+            onTap: () => go(AppRoutes.puzzles),
           ),
         ],
       ),

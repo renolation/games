@@ -1,0 +1,1794 @@
+{
+  "version": 1,
+  "openAhead": 3,
+  "hintAfterLosses": 3,
+  "firstWin": {
+    "jade": 10
+  },
+  "milestones": [
+    {
+      "stars": 15,
+      "reward": {
+        "recruitOrder": 1
+      }
+    },
+    {
+      "stars": 35,
+      "reward": {
+        "jade": 100
+      }
+    },
+    {
+      "stars": 50,
+      "reward": {
+        "recruitOrder": 3
+      }
+    },
+    {
+      "stars": 75,
+      "reward": {
+        "jade": 100
+      }
+    },
+    {
+      "stars": 100,
+      "reward": {
+        "recruitOrder": 3
+      }
+    },
+    {
+      "stars": 130,
+      "reward": {
+        "jade": 150
+      }
+    },
+    {
+      "stars": 160,
+      "reward": {
+        "recruitOrder": 5
+      }
+    },
+    {
+      "stars": 180,
+      "reward": {
+        "recruitOrder": 10
+      }
+    }
+  ],
+  "books": [
+    {
+      "name": "Trước Và Sau",
+      "lesson": "Người đứng trước chịu đòn thay cho người đứng sau.",
+      "puzzles": [
+        {
+          "name": "Bước Ra Sân",
+          "shape": "gale",
+          "level": 10,
+          "stars": 1,
+          "heroes": [
+            "chu_du",
+            "dien_vi",
+            "thai_van_co"
+          ],
+          "enemyLevel": 11,
+          "enemyStars": 1,
+          "enemies": {
+            "2": "truong_cap",
+            "8": "hoa_da",
+            "9": "quach_gia"
+          },
+          "seed": 858563,
+          "roundGoal": 9,
+          "hint": {
+            "kind": "notBack",
+            "hero": "dien_vi"
+          }
+        },
+        {
+          "name": "Tấm Khiên Đầu",
+          "shape": "bastion",
+          "level": 10,
+          "stars": 1,
+          "heroes": [
+            "han_duong",
+            "truong_phi",
+            "ha_hau_don"
+          ],
+          "enemyLevel": 13,
+          "enemyStars": 1,
+          "enemies": {
+            "1": "vu_cam",
+            "3": "bang_thong",
+            "4": "manh_hoach"
+          },
+          "seed": 328777,
+          "roundGoal": 14,
+          "hint": {
+            "kind": "notFront",
+            "hero": "han_duong"
+          }
+        },
+        {
+          "name": "Lùi Một Bước",
+          "shape": "gale",
+          "level": 10,
+          "stars": 1,
+          "heroes": [
+            "truong_giac",
+            "cam_ninh",
+            "vu_cam"
+          ],
+          "enemyLevel": 9,
+          "enemyStars": 1,
+          "enemies": {
+            "2": "phap_chinh",
+            "5": "gia_cat_luong",
+            "8": "quan_lo"
+          },
+          "seed": 641836,
+          "roundGoal": 7,
+          "hint": {
+            "kind": "notBack",
+            "hero": "vu_cam"
+          }
+        },
+        {
+          "name": "Cửa Trại Hẹp",
+          "shape": "bastion",
+          "level": 10,
+          "stars": 1,
+          "heroes": [
+            "ton_sach",
+            "giao_uy",
+            "tao_nhan",
+            "chuc_dung"
+          ],
+          "enemyLevel": 10,
+          "enemyStars": 1,
+          "enemies": {
+            "1": "tieu_kieu",
+            "3": "vien_thieu",
+            "5": "thai_su_tu",
+            "8": "vu_cat"
+          },
+          "seed": 980144,
+          "roundGoal": 11,
+          "hint": {
+            "kind": "notFront",
+            "hero": "chuc_dung"
+          }
+        },
+        {
+          "name": "Che Mưa Tên",
+          "shape": "guard",
+          "level": 10,
+          "stars": 1,
+          "heroes": [
+            "vien_thieu",
+            "quan_binh",
+            "nguy_dien",
+            "nam_hoa_lao_tien"
+          ],
+          "enemyLevel": 14,
+          "enemyStars": 1,
+          "enemies": {
+            "2": "chu_thai",
+            "5": "chu_thuong",
+            "8": "quan_vu",
+            "9": "phu_thuy"
+          },
+          "seed": 387251,
+          "roundGoal": 15,
+          "hint": {
+            "kind": "front",
+            "hero": "quan_binh"
+          }
+        },
+        {
+          "name": "Gió Lùa Sau Lưng",
+          "shape": "gale",
+          "level": 10,
+          "stars": 1,
+          "heroes": [
+            "trinh_pho",
+            "nam_hoa_lao_tien",
+            "ha_hau_don",
+            "truong_bao"
+          ],
+          "enemyLevel": 12,
+          "enemyStars": 1,
+          "enemies": {
+            "1": "thai_van_co",
+            "3": "manh_hoach",
+            "5": "ma_sieu",
+            "8": "gia_cat_luong"
+          },
+          "seed": 452233,
+          "roundGoal": 10,
+          "hint": {
+            "kind": "notBack",
+            "hero": "ha_hau_don"
+          }
+        },
+        {
+          "name": "Hàng Rào Tre",
+          "shape": "crane",
+          "level": 10,
+          "stars": 1,
+          "heroes": [
+            "hua_chu",
+            "lo_tuc",
+            "ton_quyen",
+            "vu_cam"
+          ],
+          "enemyLevel": 10,
+          "enemyStars": 1,
+          "enemies": {
+            "4": "thai_su_tu",
+            "6": "quan_vu",
+            "7": "phu_thuy",
+            "9": "quan_lo"
+          },
+          "seed": 548871,
+          "roundGoal": 10,
+          "hint": {
+            "kind": "front",
+            "hero": "vu_cam"
+          }
+        },
+        {
+          "name": "Đứng Sau Bóng Cờ",
+          "shape": "bastion",
+          "level": 10,
+          "stars": 1,
+          "heroes": [
+            "chu_du",
+            "hoang_cai",
+            "vu_cam",
+            "chu_thuong",
+            "hoa_da"
+          ],
+          "enemyLevel": 11,
+          "enemyStars": 1,
+          "enemies": {
+            "2": "quan_vu",
+            "5": "ha_hau_uyen",
+            "7": "trieu_van",
+            "8": "giao_binh",
+            "9": "truong_giac"
+          },
+          "seed": 29421,
+          "roundGoal": 10,
+          "hint": {
+            "kind": "notFront",
+            "hero": "chu_du"
+          }
+        },
+        {
+          "name": "Chặn Đầu Dốc",
+          "shape": "arrow",
+          "level": 10,
+          "stars": 1,
+          "heroes": [
+            "dai_kieu",
+            "thai_su_tu",
+            "lo_tuc",
+            "dien_vi",
+            "tao_nhan"
+          ],
+          "enemyLevel": 13,
+          "enemyStars": 1,
+          "enemies": {
+            "2": "chu_thuong",
+            "4": "nguy_dien",
+            "5": "trieu_van",
+            "6": "luc_ton",
+            "8": "chan_mat"
+          },
+          "seed": 832084,
+          "roundGoal": 15,
+          "hint": {
+            "kind": "front",
+            "hero": "dien_vi"
+          }
+        },
+        {
+          "name": "Hai Lớp Cửa",
+          "shape": "crane",
+          "level": 10,
+          "stars": 1,
+          "heroes": [
+            "gia_hu",
+            "tu_ma_y",
+            "dong_trac",
+            "dai_kieu",
+            "chu_thuong"
+          ],
+          "enemyLevel": 12,
+          "enemyStars": 1,
+          "enemies": {
+            "1": "quan_binh",
+            "2": "truong_phi",
+            "3": "quan_lo",
+            "5": "ton_quyen",
+            "8": "chu_thai"
+          },
+          "seed": 312541,
+          "roundGoal": 14,
+          "hint": {
+            "kind": "back",
+            "hero": "gia_hu"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Đứng Đúng Chỗ",
+      "lesson": "Đòn thường tìm địch cùng dãy trước. Chọn dãy là chọn đối thủ.",
+      "puzzles": [
+        {
+          "name": "Ba Ngả Đường",
+          "shape": "arrow",
+          "level": 20,
+          "stars": 1,
+          "heroes": [
+            "dai_kieu",
+            "truong_luong",
+            "manh_hoach",
+            "ton_thuong_huong",
+            "tu_hoang"
+          ],
+          "enemyLevel": 18,
+          "enemyStars": 1,
+          "enemies": {
+            "2": "tao_nhan",
+            "5": "gia_hu",
+            "7": "lo_tuc",
+            "8": "tieu_kieu",
+            "9": "ton_sach"
+          },
+          "seed": 1021381,
+          "roundGoal": 12,
+          "hint": {
+            "kind": "facing",
+            "hero": "tu_hoang",
+            "other": "lo_tuc"
+          }
+        },
+        {
+          "name": "Lối Mòn Bên Suối",
+          "shape": "bastion",
+          "level": 20,
+          "stars": 1,
+          "heroes": [
+            "quan_binh",
+            "van_xu",
+            "tuan_uc",
+            "hua_chu",
+            "tu_hoang"
+          ],
+          "enemyLevel": 21,
+          "enemyStars": 1,
+          "enemies": {
+            "1": "manh_hoach",
+            "2": "truong_bao",
+            "3": "tao_nhan",
+            "5": "hoa_hung",
+            "8": "gia_cat_luong"
+          },
+          "seed": 513972,
+          "roundGoal": 12,
+          "hint": {
+            "kind": "notFacing",
+            "hero": "tuan_uc",
+            "other": "truong_bao"
+          }
+        },
+        {
+          "name": "Chọn Bạn Chọn Thù",
+          "shape": "crane",
+          "level": 20,
+          "stars": 1,
+          "heroes": [
+            "thai_van_co",
+            "trinh_pho",
+            "ton_sach",
+            "nhac_tien",
+            "khuong_duy"
+          ],
+          "enemyLevel": 21,
+          "enemyStars": 1,
+          "enemies": {
+            "1": "ton_thuong_huong",
+            "3": "hua_chu",
+            "5": "luu_bi",
+            "7": "cam_ninh",
+            "9": "dong_trac"
+          },
+          "seed": 594179,
+          "roundGoal": 10,
+          "hint": {
+            "kind": "facing",
+            "hero": "ton_sach",
+            "other": "hua_chu"
+          }
+        },
+        {
+          "name": "Đường Trên Vắng",
+          "shape": "thunder",
+          "level": 20,
+          "stars": 1,
+          "heroes": [
+            "ton_quyen",
+            "truong_bao",
+            "truong_giac",
+            "giao_binh",
+            "tao_nhan"
+          ],
+          "enemyLevel": 24,
+          "enemyStars": 1,
+          "enemies": {
+            "2": "nguy_dien",
+            "4": "tu_ma_huy",
+            "6": "hoang_cai",
+            "7": "dieu_thuyen",
+            "9": "truong_lieu"
+          },
+          "seed": 87507,
+          "roundGoal": 9,
+          "hint": {
+            "kind": "notFacing",
+            "hero": "tao_nhan",
+            "other": "nguy_dien"
+          }
+        },
+        {
+          "name": "Giữ Cầu",
+          "shape": "arrow",
+          "level": 20,
+          "stars": 1,
+          "heroes": [
+            "trieu_van",
+            "cung_thu",
+            "ha_hau_don",
+            "hoang_nguyet_anh",
+            "nhan_luong"
+          ],
+          "enemyLevel": 20,
+          "enemyStars": 1,
+          "enemies": {
+            "2": "gia_cat_luong",
+            "4": "tao_thao",
+            "5": "chu_du",
+            "6": "dien_vi",
+            "8": "quan_lo"
+          },
+          "seed": 738005,
+          "roundGoal": 8,
+          "hint": {
+            "kind": "bottomLane",
+            "hero": "cung_thu"
+          }
+        },
+        {
+          "name": "Né Mũi Giáo",
+          "shape": "crane",
+          "level": 20,
+          "stars": 1,
+          "heroes": [
+            "ton_sach",
+            "tao_thao",
+            "chu_thuong",
+            "tu_ma_y",
+            "truong_lieu"
+          ],
+          "enemyLevel": 24,
+          "enemyStars": 1,
+          "enemies": {
+            "2": "nam_hoa_lao_tien",
+            "4": "tao_nhan",
+            "6": "chu_du",
+            "7": "truong_bao",
+            "9": "dai_kieu"
+          },
+          "seed": 262935,
+          "roundGoal": 10,
+          "hint": {
+            "kind": "facing",
+            "hero": "truong_lieu",
+            "other": "chu_du"
+          }
+        },
+        {
+          "name": "Lệch Một Hàng",
+          "shape": "thunder",
+          "level": 20,
+          "stars": 1,
+          "heroes": [
+            "giao_uy",
+            "truong_luong",
+            "vu_cam",
+            "hoang_nguyet_anh",
+            "tao_thao"
+          ],
+          "enemyLevel": 21,
+          "enemyStars": 1,
+          "enemies": {
+            "1": "quan_lo",
+            "3": "dien_vi",
+            "4": "ma_sieu",
+            "6": "hua_chu",
+            "8": "ton_quyen"
+          },
+          "seed": 302910,
+          "roundGoal": 15,
+          "hint": {
+            "kind": "notFacing",
+            "hero": "giao_uy",
+            "other": "ton_quyen"
+          }
+        },
+        {
+          "name": "Ngõ Cụt",
+          "shape": "arrow",
+          "level": 20,
+          "stars": 1,
+          "heroes": [
+            "giao_uy",
+            "lieu_hoa",
+            "truong_phi",
+            "hoa_da",
+            "dien_vi"
+          ],
+          "enemyLevel": 17,
+          "enemyStars": 1,
+          "enemies": {
+            "2": "tao_nhan",
+            "4": "quan_binh",
+            "5": "dong_trac",
+            "6": "chu_thai",
+            "8": "tuan_uc"
+          },
+          "seed": 771553,
+          "roundGoal": 18,
+          "hint": {
+            "kind": "facing",
+            "hero": "lieu_hoa",
+            "other": "chu_thai"
+          }
+        },
+        {
+          "name": "Đối Mặt",
+          "shape": "thunder",
+          "level": 20,
+          "stars": 1,
+          "heroes": [
+            "van_xu",
+            "ton_quyen",
+            "lu_bo",
+            "chu_thai",
+            "giao_binh"
+          ],
+          "enemyLevel": 29,
+          "enemyStars": 1,
+          "enemies": {
+            "2": "lo_tuc",
+            "4": "tuan_uc",
+            "6": "chu_thuong",
+            "7": "hoang_nguyet_anh",
+            "9": "dien_vi"
+          },
+          "seed": 305243,
+          "roundGoal": 18,
+          "hint": {
+            "kind": "notFacing",
+            "hero": "lu_bo",
+            "other": "lo_tuc"
+          }
+        },
+        {
+          "name": "Ngã Ba Sông",
+          "shape": "gale",
+          "level": 20,
+          "stars": 1,
+          "heroes": [
+            "han_duong",
+            "giao_uy",
+            "lo_tuc",
+            "nhan_luong",
+            "hoang_nguyet_anh"
+          ],
+          "enemyLevel": 21,
+          "enemyStars": 1,
+          "enemies": {
+            "2": "chu_thai",
+            "4": "manh_hoach",
+            "6": "tu_hoang",
+            "7": "trinh_pho",
+            "9": "phu_thuy"
+          },
+          "seed": 487075,
+          "roundGoal": 13,
+          "hint": {
+            "kind": "bottomLane",
+            "hero": "nhan_luong"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Tiếng Trống Đầu",
+      "lesson": "Người mở màn tung ultimate ngay lượt đầu. Ai xứng đáng nhất?",
+      "puzzles": [
+        {
+          "name": "Hồi Trống Thứ Nhất",
+          "shape": "bastion",
+          "level": 30,
+          "stars": 1,
+          "heroes": [
+            "trinh_pho",
+            "tieu_kieu",
+            "giao_uy",
+            "ma_sieu",
+            "tu_hoang"
+          ],
+          "enemyLevel": 31,
+          "enemyStars": 1,
+          "enemies": {
+            "2": "thai_van_co",
+            "5": "chu_du",
+            "7": "vien_thieu",
+            "8": "luc_ton",
+            "9": "phu_thuy"
+          },
+          "seed": 935948,
+          "roundGoal": 7,
+          "hint": {
+            "kind": "openerAmong",
+            "hero": "ma_sieu",
+            "other": "tu_hoang"
+          }
+        },
+        {
+          "name": "Ra Tay Trước",
+          "shape": "thunder",
+          "level": 30,
+          "stars": 1,
+          "heroes": [
+            "gia_cat_luong",
+            "ma_sieu",
+            "ton_sach",
+            "chu_thai",
+            "cam_ninh"
+          ],
+          "enemyLevel": 39,
+          "enemyStars": 1,
+          "enemies": {
+            "2": "tu_ma_huy",
+            "4": "vu_cat",
+            "5": "nguy_dien",
+            "6": "truong_luong",
+            "8": "luc_ton"
+          },
+          "seed": 791098,
+          "roundGoal": 6,
+          "hint": {
+            "kind": "openerAmong",
+            "hero": "gia_cat_luong",
+            "other": "ton_sach"
+          }
+        },
+        {
+          "name": "Lửa Bén Rơm",
+          "shape": "guard",
+          "level": 30,
+          "stars": 1,
+          "heroes": [
+            "giao_uy",
+            "lo_tuc",
+            "truong_cap",
+            "truong_luong",
+            "dong_trac"
+          ],
+          "enemyLevel": 31,
+          "enemyStars": 1,
+          "enemies": {
+            "1": "vu_cat",
+            "3": "khuong_duy",
+            "5": "chu_thai",
+            "7": "vien_thieu",
+            "9": "luu_bi"
+          },
+          "seed": 967792,
+          "roundGoal": 9,
+          "hint": {
+            "kind": "openerAmong",
+            "hero": "giao_uy",
+            "other": "lo_tuc"
+          }
+        },
+        {
+          "name": "Một Tiếng Quát",
+          "shape": "arrow",
+          "level": 30,
+          "stars": 1,
+          "heroes": [
+            "han_duong",
+            "cung_thu",
+            "hoang_cai",
+            "quan_lo",
+            "hua_chu"
+          ],
+          "enemyLevel": 31,
+          "enemyStars": 1,
+          "enemies": {
+            "2": "chu_du",
+            "4": "truong_lieu",
+            "6": "giao_uy",
+            "7": "lu_mong",
+            "9": "luu_bi"
+          },
+          "seed": 183044,
+          "roundGoal": 8,
+          "hint": {
+            "kind": "opener",
+            "hero": "quan_lo"
+          }
+        },
+        {
+          "name": "Nhát Chém Đầu",
+          "shape": "bastion",
+          "level": 30,
+          "stars": 1,
+          "heroes": [
+            "ha_hau_don",
+            "ton_quyen",
+            "nhan_luong",
+            "lo_tuc",
+            "hoa_hung"
+          ],
+          "enemyLevel": 36,
+          "enemyStars": 1,
+          "enemies": {
+            "2": "tieu_kieu",
+            "5": "giao_binh",
+            "7": "trinh_pho",
+            "8": "phu_thuy",
+            "9": "chan_mat"
+          },
+          "seed": 169685,
+          "roundGoal": 11,
+          "hint": {
+            "kind": "openerAmong",
+            "hero": "lo_tuc",
+            "other": "ton_quyen"
+          }
+        },
+        {
+          "name": "Chớp Thời Cơ",
+          "shape": "arrow",
+          "level": 30,
+          "stars": 1,
+          "heroes": [
+            "ton_quyen",
+            "giao_binh",
+            "gia_cat_luong",
+            "nhac_tien",
+            "chu_thai"
+          ],
+          "enemyLevel": 31,
+          "enemyStars": 1,
+          "enemies": {
+            "1": "phu_thuy",
+            "3": "tao_nhan",
+            "5": "hoang_nguyet_anh",
+            "7": "tao_thao",
+            "9": "dieu_thuyen"
+          },
+          "seed": 215878,
+          "roundGoal": 13,
+          "hint": {
+            "kind": "openerAmong",
+            "hero": "gia_cat_luong",
+            "other": "nhac_tien"
+          }
+        },
+        {
+          "name": "Gió Đổi Chiều",
+          "shape": "thunder",
+          "level": 30,
+          "stars": 1,
+          "heroes": [
+            "lu_mong",
+            "manh_hoach",
+            "hoa_hung",
+            "quan_lo",
+            "hoang_trung"
+          ],
+          "enemyLevel": 36,
+          "enemyStars": 1,
+          "enemies": {
+            "2": "truong_phi",
+            "4": "thai_van_co",
+            "6": "van_xu",
+            "7": "tu_ma_y",
+            "9": "nguy_dien"
+          },
+          "seed": 951454,
+          "roundGoal": 9,
+          "hint": {
+            "kind": "openerAmong",
+            "hero": "hoang_trung",
+            "other": "quan_lo"
+          }
+        },
+        {
+          "name": "Mưu Đi Trước",
+          "shape": "arrow",
+          "level": 30,
+          "stars": 1,
+          "heroes": [
+            "quan_lo",
+            "thai_su_tu",
+            "tieu_kieu",
+            "truong_lieu",
+            "manh_hoach"
+          ],
+          "enemyLevel": 36,
+          "enemyStars": 1,
+          "enemies": {
+            "2": "truong_bao",
+            "4": "tao_nhan",
+            "6": "chu_du",
+            "7": "ton_sach",
+            "9": "quan_binh"
+          },
+          "seed": 328725,
+          "roundGoal": 13,
+          "hint": {
+            "kind": "openerAmong",
+            "hero": "quan_lo",
+            "other": "tieu_kieu"
+          }
+        },
+        {
+          "name": "Không Đợi Sáng",
+          "shape": "gale",
+          "level": 30,
+          "stars": 1,
+          "heroes": [
+            "giao_uy",
+            "chu_thai",
+            "truong_bao",
+            "vien_thieu",
+            "quach_gia"
+          ],
+          "enemyLevel": 36,
+          "enemyStars": 1,
+          "enemies": {
+            "1": "tieu_kieu",
+            "3": "nam_hoa_lao_tien",
+            "5": "luu_bi",
+            "7": "dai_kieu",
+            "9": "vu_cam"
+          },
+          "seed": 922626,
+          "roundGoal": 16,
+          "hint": {
+            "kind": "openerAmong",
+            "hero": "quach_gia",
+            "other": "vien_thieu"
+          }
+        },
+        {
+          "name": "Mở Tiệc Lớn",
+          "shape": "thunder",
+          "level": 30,
+          "stars": 1,
+          "heroes": [
+            "truong_phi",
+            "thai_su_tu",
+            "chuc_dung",
+            "dai_kieu",
+            "tao_nhan"
+          ],
+          "enemyLevel": 33,
+          "enemyStars": 1,
+          "enemies": {
+            "1": "trinh_pho",
+            "2": "hoa_da",
+            "3": "dong_trac",
+            "5": "luu_bi",
+            "8": "tao_thao"
+          },
+          "seed": 850089,
+          "roundGoal": 12,
+          "hint": {
+            "kind": "openerAmong",
+            "hero": "chuc_dung",
+            "other": "tao_nhan"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Khắc Chế",
+      "lesson": "Ngụy khắc Thục, Thục khắc Ngô, Ngô khắc Ngụy. Thần và Ma khắc nhau.",
+      "puzzles": [
+        {
+          "name": "Nước Dập Lửa",
+          "shape": "thunder",
+          "level": 40,
+          "stars": 2,
+          "heroes": [
+            "ton_quyen",
+            "ha_hau_uyen",
+            "van_xu",
+            "tu_hoang",
+            "chu_thai"
+          ],
+          "enemyLevel": 42,
+          "enemyStars": 2,
+          "enemies": {
+            "2": "nam_hoa_lao_tien",
+            "4": "luu_bi",
+            "5": "lo_tuc",
+            "6": "trinh_pho",
+            "8": "hua_chu"
+          },
+          "seed": 494641,
+          "roundGoal": 10,
+          "hint": {
+            "kind": "notFacing",
+            "hero": "ha_hau_uyen",
+            "other": "lo_tuc"
+          }
+        },
+        {
+          "name": "Ba Phe Một Bàn",
+          "shape": "crane",
+          "level": 40,
+          "stars": 2,
+          "heroes": [
+            "ton_sach",
+            "lu_mong",
+            "ta_tu",
+            "lieu_hoa",
+            "vien_thieu"
+          ],
+          "enemyLevel": 45,
+          "enemyStars": 2,
+          "enemies": {
+            "2": "ma_sieu",
+            "4": "manh_hoach",
+            "5": "ha_hau_uyen",
+            "6": "thai_su_tu",
+            "8": "tao_nhan"
+          },
+          "seed": 841659,
+          "roundGoal": 10,
+          "hint": {
+            "kind": "facing",
+            "hero": "ton_sach",
+            "other": "ha_hau_uyen"
+          }
+        },
+        {
+          "name": "Kỳ Phùng Địch Thủ",
+          "shape": "crane",
+          "level": 40,
+          "stars": 2,
+          "heroes": [
+            "hua_chu",
+            "giao_uy",
+            "gia_cat_luong",
+            "dien_vi",
+            "ha_hau_don"
+          ],
+          "enemyLevel": 45,
+          "enemyStars": 2,
+          "enemies": {
+            "1": "chuc_dung",
+            "3": "luu_bi",
+            "4": "trinh_pho",
+            "6": "hoang_nguyet_anh",
+            "8": "dai_kieu"
+          },
+          "seed": 650416,
+          "roundGoal": 13,
+          "hint": {
+            "kind": "facing",
+            "hero": "hua_chu",
+            "other": "luu_bi"
+          }
+        },
+        {
+          "name": "Oan Gia Ngõ Hẹp",
+          "shape": "gale",
+          "level": 40,
+          "stars": 2,
+          "heroes": [
+            "dien_vi",
+            "lo_tuc",
+            "vien_thieu",
+            "chu_thuong",
+            "vu_cat"
+          ],
+          "enemyLevel": 41,
+          "enemyStars": 2,
+          "enemies": {
+            "1": "chu_thai",
+            "3": "chuc_dung",
+            "4": "hua_chu",
+            "6": "ton_quyen",
+            "8": "tao_thao"
+          },
+          "seed": 233414,
+          "roundGoal": 12,
+          "hint": {
+            "kind": "facing",
+            "hero": "chu_thuong",
+            "other": "ton_quyen"
+          }
+        },
+        {
+          "name": "Trời Và Đất",
+          "shape": "guard",
+          "level": 40,
+          "stars": 2,
+          "heroes": [
+            "dien_vi",
+            "phu_thuy",
+            "nhac_tien",
+            "trinh_pho",
+            "vu_cam"
+          ],
+          "enemyLevel": 48,
+          "enemyStars": 2,
+          "enemies": {
+            "2": "hoang_nguyet_anh",
+            "5": "truong_bao",
+            "7": "ha_hau_don",
+            "8": "ton_quyen",
+            "9": "phap_chinh"
+          },
+          "seed": 642070,
+          "roundGoal": 17,
+          "hint": {
+            "kind": "facing",
+            "hero": "nhac_tien",
+            "other": "phap_chinh"
+          }
+        },
+        {
+          "name": "Bùa Gặp Kiếm",
+          "shape": "bastion",
+          "level": 40,
+          "stars": 2,
+          "heroes": [
+            "dieu_thuyen",
+            "giao_binh",
+            "chan_mat",
+            "giao_uy",
+            "vien_thieu"
+          ],
+          "enemyLevel": 50,
+          "enemyStars": 2,
+          "enemies": {
+            "2": "hoang_trung",
+            "4": "van_xu",
+            "6": "vu_cam",
+            "7": "nam_hoa_lao_tien",
+            "9": "ton_quyen"
+          },
+          "seed": 885267,
+          "roundGoal": 15,
+          "hint": {
+            "kind": "facing",
+            "hero": "giao_uy",
+            "other": "nam_hoa_lao_tien"
+          }
+        },
+        {
+          "name": "Đúng Người Đúng Việc",
+          "shape": "crane",
+          "level": 40,
+          "stars": 2,
+          "heroes": [
+            "lieu_hoa",
+            "vu_cam",
+            "ta_tu",
+            "ha_hau_don",
+            "tu_ma_y"
+          ],
+          "enemyLevel": 50,
+          "enemyStars": 2,
+          "enemies": {
+            "2": "nhac_tien",
+            "5": "cam_ninh",
+            "7": "quan_binh",
+            "8": "nam_hoa_lao_tien",
+            "9": "dai_kieu"
+          },
+          "seed": 415625,
+          "roundGoal": 15,
+          "hint": {
+            "kind": "facing",
+            "hero": "lieu_hoa",
+            "other": "dai_kieu"
+          }
+        },
+        {
+          "name": "Tránh Voi",
+          "shape": "gale",
+          "level": 40,
+          "stars": 2,
+          "heroes": [
+            "hoang_trung",
+            "truong_lieu",
+            "chu_du",
+            "ton_sach",
+            "nguy_dien"
+          ],
+          "enemyLevel": 45,
+          "enemyStars": 2,
+          "enemies": {
+            "2": "chu_thai",
+            "4": "thai_van_co",
+            "6": "khuong_duy",
+            "7": "dai_kieu",
+            "9": "truong_cap"
+          },
+          "seed": 620350,
+          "roundGoal": 9,
+          "hint": {
+            "kind": "notFacing",
+            "hero": "truong_lieu",
+            "other": "chu_thai"
+          }
+        },
+        {
+          "name": "Vòng Tròn Khép",
+          "shape": "crane",
+          "level": 40,
+          "stars": 2,
+          "heroes": [
+            "vien_thieu",
+            "trinh_pho",
+            "chu_thuong",
+            "tu_hoang",
+            "bang_thong"
+          ],
+          "enemyLevel": 41,
+          "enemyStars": 2,
+          "enemies": {
+            "2": "tieu_kieu",
+            "4": "vu_cam",
+            "6": "gia_cat_luong",
+            "7": "tao_nhan",
+            "9": "hoa_da"
+          },
+          "seed": 771050,
+          "roundGoal": 14,
+          "hint": {
+            "kind": "facing",
+            "hero": "tu_hoang",
+            "other": "gia_cat_luong"
+          }
+        },
+        {
+          "name": "Lấy Khéo Thắng Mạnh",
+          "shape": "thunder",
+          "level": 40,
+          "stars": 2,
+          "heroes": [
+            "tieu_kieu",
+            "khuong_duy",
+            "ha_hau_don",
+            "nhan_luong",
+            "ma_sieu"
+          ],
+          "enemyLevel": 48,
+          "enemyStars": 2,
+          "enemies": {
+            "1": "hoa_da",
+            "3": "phu_thuy",
+            "4": "hoang_cai",
+            "6": "hua_chu",
+            "8": "luc_ton"
+          },
+          "seed": 815616,
+          "roundGoal": 11,
+          "hint": {
+            "kind": "notFacing",
+            "hero": "ha_hau_don",
+            "other": "luc_ton"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Giữ Người",
+      "lesson": "Hồi máu và khiên chỉ có ích khi người giữ chúng còn đứng vững.",
+      "puzzles": [
+        {
+          "name": "Bát Thuốc Nóng",
+          "shape": "thunder",
+          "level": 50,
+          "stars": 2,
+          "heroes": [
+            "nhac_tien",
+            "hoa_da",
+            "hoa_hung",
+            "bang_thong",
+            "chu_thai"
+          ],
+          "enemyLevel": 51,
+          "enemyStars": 2,
+          "enemies": {
+            "1": "ma_sieu",
+            "3": "quan_binh",
+            "4": "dieu_thuyen",
+            "6": "truong_phi",
+            "8": "thai_su_tu"
+          },
+          "seed": 36566,
+          "roundGoal": 12,
+          "hint": {
+            "kind": "notFacing",
+            "hero": "chu_thai",
+            "other": "thai_su_tu"
+          }
+        },
+        {
+          "name": "Chén Trà Hồi Sức",
+          "shape": "gale",
+          "level": 50,
+          "stars": 2,
+          "heroes": [
+            "tao_nhan",
+            "nam_hoa_lao_tien",
+            "hua_chu",
+            "truong_phi",
+            "lieu_hoa"
+          ],
+          "enemyLevel": 60,
+          "enemyStars": 2,
+          "enemies": {
+            "1": "ton_sach",
+            "3": "gia_hu",
+            "4": "hoang_cai",
+            "6": "tu_ma_huy",
+            "8": "thai_van_co"
+          },
+          "seed": 688146,
+          "roundGoal": 14,
+          "hint": {
+            "kind": "notFacing",
+            "hero": "tao_nhan",
+            "other": "thai_van_co"
+          }
+        },
+        {
+          "name": "Băng Vết Thương",
+          "shape": "bastion",
+          "level": 50,
+          "stars": 2,
+          "heroes": [
+            "han_duong",
+            "thai_van_co",
+            "quan_vu",
+            "chu_thai",
+            "dien_vi"
+          ],
+          "enemyLevel": 65,
+          "enemyStars": 2,
+          "enemies": {
+            "2": "van_xu",
+            "5": "cung_thu",
+            "7": "hoang_nguyet_anh",
+            "8": "tuan_uc",
+            "9": "nam_hoa_lao_tien"
+          },
+          "seed": 825985,
+          "roundGoal": 15,
+          "hint": {
+            "kind": "notFront",
+            "hero": "thai_van_co"
+          }
+        },
+        {
+          "name": "Áo Giáp Chung",
+          "shape": "arrow",
+          "level": 50,
+          "stars": 2,
+          "heroes": [
+            "giao_uy",
+            "hoa_da",
+            "tao_nhan",
+            "truong_luong",
+            "gia_hu"
+          ],
+          "enemyLevel": 58,
+          "enemyStars": 2,
+          "enemies": {
+            "1": "nhan_luong",
+            "3": "lieu_hoa",
+            "5": "thai_van_co",
+            "7": "lu_bo",
+            "9": "phap_chinh"
+          },
+          "seed": 346272,
+          "roundGoal": 10,
+          "hint": {
+            "kind": "back",
+            "hero": "hoa_da"
+          }
+        },
+        {
+          "name": "Bền Hơn Đá",
+          "shape": "bastion",
+          "level": 50,
+          "stars": 2,
+          "heroes": [
+            "chu_thuong",
+            "hoang_nguyet_anh",
+            "vu_cam",
+            "tu_ma_y",
+            "ha_hau_uyen"
+          ],
+          "enemyLevel": 60,
+          "enemyStars": 2,
+          "enemies": {
+            "1": "tao_thao",
+            "3": "van_xu",
+            "4": "hua_chu",
+            "6": "giao_uy",
+            "8": "khuong_duy"
+          },
+          "seed": 208801,
+          "roundGoal": 13,
+          "hint": {
+            "kind": "notFront",
+            "hero": "hoang_nguyet_anh"
+          }
+        },
+        {
+          "name": "Thầy Thuốc Ra Trận",
+          "shape": "guard",
+          "level": 50,
+          "stars": 2,
+          "heroes": [
+            "han_duong",
+            "hoa_da",
+            "hoa_hung",
+            "chu_thai",
+            "chu_du"
+          ],
+          "enemyLevel": 65,
+          "enemyStars": 2,
+          "enemies": {
+            "1": "dai_kieu",
+            "2": "truong_cap",
+            "3": "quan_binh",
+            "5": "ton_sach",
+            "8": "giao_uy"
+          },
+          "seed": 729933,
+          "roundGoal": 17,
+          "hint": {
+            "kind": "back",
+            "hero": "chu_thai"
+          }
+        },
+        {
+          "name": "Canh Lửa Đêm",
+          "shape": "thunder",
+          "level": 50,
+          "stars": 2,
+          "heroes": [
+            "ton_quyen",
+            "chu_thai",
+            "lieu_hoa",
+            "truong_cap",
+            "chu_du"
+          ],
+          "enemyLevel": 62,
+          "enemyStars": 2,
+          "enemies": {
+            "1": "chan_mat",
+            "3": "dong_trac",
+            "4": "truong_phi",
+            "6": "tieu_kieu",
+            "8": "vu_cam"
+          },
+          "seed": 462707,
+          "roundGoal": 17,
+          "hint": {
+            "kind": "notFacing",
+            "hero": "ton_quyen",
+            "other": "vu_cam"
+          }
+        },
+        {
+          "name": "Gốc Cây Già",
+          "shape": "thunder",
+          "level": 50,
+          "stars": 2,
+          "heroes": [
+            "manh_hoach",
+            "chu_thai",
+            "lieu_hoa",
+            "tu_hoang",
+            "chu_thuong"
+          ],
+          "enemyLevel": 46,
+          "enemyStars": 2,
+          "enemies": {
+            "2": "quach_gia",
+            "5": "dong_trac",
+            "7": "vu_cam",
+            "8": "lo_tuc",
+            "9": "dien_vi"
+          },
+          "seed": 726326,
+          "roundGoal": 18,
+          "hint": {
+            "kind": "notFacing",
+            "hero": "chu_thuong",
+            "other": "quach_gia"
+          }
+        },
+        {
+          "name": "Sống Lâu Thắng Lớn",
+          "shape": "arrow",
+          "level": 50,
+          "stars": 2,
+          "heroes": [
+            "thai_van_co",
+            "ton_sach",
+            "van_xu",
+            "nhan_luong",
+            "tao_nhan"
+          ],
+          "enemyLevel": 56,
+          "enemyStars": 2,
+          "enemies": {
+            "1": "manh_hoach",
+            "2": "ly_nho",
+            "3": "hoa_da",
+            "5": "nguy_dien",
+            "8": "cam_ninh"
+          },
+          "seed": 776707,
+          "roundGoal": 13,
+          "hint": {
+            "kind": "facing",
+            "hero": "thai_van_co",
+            "other": "manh_hoach"
+          }
+        },
+        {
+          "name": "Không Ai Ở Lại",
+          "shape": "guard",
+          "level": 50,
+          "stars": 2,
+          "heroes": [
+            "tao_nhan",
+            "han_duong",
+            "quan_vu",
+            "tao_thao",
+            "tuan_uc"
+          ],
+          "enemyLevel": 61,
+          "enemyStars": 2,
+          "enemies": {
+            "1": "tu_hoang",
+            "3": "quan_binh",
+            "4": "dien_vi",
+            "6": "lieu_hoa",
+            "8": "tu_ma_huy"
+          },
+          "seed": 609996,
+          "roundGoal": 17,
+          "hint": {
+            "kind": "facing",
+            "hero": "tao_nhan",
+            "other": "quan_binh"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Tàn Cuộc",
+      "lesson": "Gộp mọi điều đã học. Mỗi thế chỉ có vài lối ra.",
+      "puzzles": [
+        {
+          "name": "Cờ Tàn Gió Nổi",
+          "shape": "crane",
+          "level": 60,
+          "stars": 3,
+          "heroes": [
+            "han_duong",
+            "chuc_dung",
+            "chu_thai",
+            "trinh_pho",
+            "ha_hau_don"
+          ],
+          "enemyLevel": 63,
+          "enemyStars": 3,
+          "enemies": {
+            "2": "vien_thieu",
+            "4": "vu_cam",
+            "5": "chan_mat",
+            "6": "giao_uy",
+            "8": "cung_thu"
+          },
+          "seed": 736780,
+          "roundGoal": 11,
+          "hint": {
+            "kind": "facing",
+            "hero": "trinh_pho",
+            "other": "vien_thieu"
+          }
+        },
+        {
+          "name": "Vây Ba Mặt",
+          "shape": "bastion",
+          "level": 60,
+          "stars": 3,
+          "heroes": [
+            "truong_lieu",
+            "dien_vi",
+            "tao_nhan",
+            "phap_chinh",
+            "van_xu"
+          ],
+          "enemyLevel": 61,
+          "enemyStars": 3,
+          "enemies": {
+            "2": "ha_hau_don",
+            "4": "vu_cam",
+            "6": "hoa_da",
+            "7": "chan_mat",
+            "9": "truong_luong"
+          },
+          "seed": 212241,
+          "roundGoal": 18,
+          "hint": {
+            "kind": "notFacing",
+            "hero": "dien_vi",
+            "other": "ha_hau_don"
+          }
+        },
+        {
+          "name": "Đường Lui Đã Dứt",
+          "shape": "arrow",
+          "level": 60,
+          "stars": 3,
+          "heroes": [
+            "chu_thai",
+            "gia_cat_luong",
+            "vu_cat",
+            "nhan_luong",
+            "lieu_hoa"
+          ],
+          "enemyLevel": 69,
+          "enemyStars": 3,
+          "enemies": {
+            "2": "nhac_tien",
+            "4": "truong_luong",
+            "6": "cam_ninh",
+            "7": "quach_gia",
+            "9": "nam_hoa_lao_tien"
+          },
+          "seed": 364630,
+          "roundGoal": 8,
+          "hint": {
+            "kind": "front",
+            "hero": "chu_thai"
+          }
+        },
+        {
+          "name": "Trăng Lặn Đầu Non",
+          "shape": "guard",
+          "level": 60,
+          "stars": 3,
+          "heroes": [
+            "giao_uy",
+            "lu_mong",
+            "chu_thai",
+            "vu_cat",
+            "dong_trac"
+          ],
+          "enemyLevel": 57,
+          "enemyStars": 3,
+          "enemies": {
+            "1": "quan_binh",
+            "2": "dai_kieu",
+            "3": "quan_lo",
+            "5": "tao_nhan",
+            "8": "trieu_van"
+          },
+          "seed": 375854,
+          "roundGoal": 19,
+          "hint": {
+            "kind": "facing",
+            "hero": "lu_mong",
+            "other": "quan_binh"
+          }
+        },
+        {
+          "name": "Mười Phần Chết Một",
+          "shape": "arrow",
+          "level": 60,
+          "stars": 3,
+          "heroes": [
+            "nguy_dien",
+            "giao_binh",
+            "quan_vu",
+            "tao_nhan",
+            "truong_cap"
+          ],
+          "enemyLevel": 59,
+          "enemyStars": 3,
+          "enemies": {
+            "2": "trieu_van",
+            "4": "tieu_kieu",
+            "6": "truong_phi",
+            "7": "quach_gia",
+            "9": "dai_kieu"
+          },
+          "seed": 798636,
+          "roundGoal": 11,
+          "hint": {
+            "kind": "topLane",
+            "hero": "giao_binh"
+          }
+        },
+        {
+          "name": "Thành Trống",
+          "shape": "bastion",
+          "level": 60,
+          "stars": 3,
+          "heroes": [
+            "dien_vi",
+            "truong_giac",
+            "tao_nhan",
+            "nhan_luong",
+            "nam_hoa_lao_tien"
+          ],
+          "enemyLevel": 69,
+          "enemyStars": 3,
+          "enemies": {
+            "1": "cam_ninh",
+            "2": "truong_phi",
+            "3": "truong_cap",
+            "5": "gia_hu",
+            "8": "lu_mong"
+          },
+          "seed": 238493,
+          "roundGoal": 10,
+          "hint": {
+            "kind": "back",
+            "hero": "dien_vi"
+          }
+        },
+        {
+          "name": "Cầu Gãy",
+          "shape": "crane",
+          "level": 60,
+          "stars": 3,
+          "heroes": [
+            "tuan_uc",
+            "vien_thieu",
+            "manh_hoach",
+            "quan_lo",
+            "truong_lieu"
+          ],
+          "enemyLevel": 64,
+          "enemyStars": 3,
+          "enemies": {
+            "1": "khuong_duy",
+            "3": "giao_binh",
+            "5": "nam_hoa_lao_tien",
+            "7": "thai_su_tu",
+            "9": "tieu_kieu"
+          },
+          "seed": 161777,
+          "roundGoal": 12,
+          "hint": {
+            "kind": "facing",
+            "hero": "manh_hoach",
+            "other": "giao_binh"
+          }
+        },
+        {
+          "name": "Quân Cờ Cuối",
+          "shape": "arrow",
+          "level": 60,
+          "stars": 3,
+          "heroes": [
+            "truong_lieu",
+            "giao_uy",
+            "ma_sieu",
+            "phu_thuy",
+            "chu_thuong"
+          ],
+          "enemyLevel": 56,
+          "enemyStars": 3,
+          "enemies": {
+            "1": "ha_hau_don",
+            "3": "luc_ton",
+            "4": "tu_ma_y",
+            "6": "truong_cap",
+            "8": "tieu_kieu"
+          },
+          "seed": 592597,
+          "roundGoal": 13,
+          "hint": {
+            "kind": "facing",
+            "hero": "truong_lieu",
+            "other": "luc_ton"
+          }
+        },
+        {
+          "name": "Sương Tan",
+          "shape": "guard",
+          "level": 60,
+          "stars": 3,
+          "heroes": [
+            "luu_bi",
+            "truong_cap",
+            "han_duong",
+            "quan_binh",
+            "hoang_cai"
+          ],
+          "enemyLevel": 61,
+          "enemyStars": 3,
+          "enemies": {
+            "1": "tieu_kieu",
+            "3": "cam_ninh",
+            "4": "dai_kieu",
+            "6": "giao_binh",
+            "8": "chan_mat"
+          },
+          "seed": 553436,
+          "roundGoal": 13,
+          "hint": {
+            "kind": "topLane",
+            "hero": "luu_bi"
+          }
+        },
+        {
+          "name": "Nước Cờ Hay Nhất",
+          "shape": "bastion",
+          "level": 60,
+          "stars": 3,
+          "heroes": [
+            "dien_vi",
+            "ton_sach",
+            "ha_hau_don",
+            "tao_thao",
+            "giao_uy"
+          ],
+          "enemyLevel": 72,
+          "enemyStars": 3,
+          "enemies": {
+            "2": "lo_tuc",
+            "4": "trieu_van",
+            "5": "thai_van_co",
+            "6": "truong_giac",
+            "8": "vu_cam"
+          },
+          "seed": 953803,
+          "roundGoal": 15,
+          "hint": {
+            "kind": "notFront",
+            "hero": "tao_thao"
+          }
+        }
+      ]
+    }
+  ]
+}

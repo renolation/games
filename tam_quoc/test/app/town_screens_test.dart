@@ -129,6 +129,7 @@ void main() {
           AppRoutes.dailyBoss,
           AppRoutes.codex,
           AppRoutes.dispatch,
+          AppRoutes.puzzles,
           AppRoutes.pass,
           AppRoutes.passShop,
           AppRoutes.tower,

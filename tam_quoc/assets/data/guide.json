@@ -260,6 +260,13 @@
         "unlock": "2-5"
       },
       {
+        "id": "puzzles",
+        "title": "Tàn Cục",
+        "text": "60 thế, tướng cho sẵn. Chọn chỗ đứng và người mở màn, thua không mất gì. Mỗi thế có 3 sao, đủ sao thì nhận ngọc và lệnh chiêu mộ.",
+        "go": "puzzles",
+        "unlock": "2-4"
+      },
+      {
         "id": "dispatch",
         "title": "Tửu Lâu",
         "text": "Mỗi ngày có 6 việc, cử tướng đi vài giờ là có quà. Tướng đi làm việc vẫn ra trận được. Cả nhóm cùng phe thì thêm 20% quà.",

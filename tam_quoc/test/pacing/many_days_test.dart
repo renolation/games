@@ -31,6 +31,8 @@ import 'package:tam_quoc/features/inventory/inventory_controller.dart';
 import 'package:tam_quoc/features/inventory/inventory_di.dart';
 import 'package:tam_quoc/features/mail/mail_di.dart';
 import 'package:tam_quoc/features/pass/pass_di.dart';
+import 'package:tam_quoc/features/puzzle/domain/services/puzzle_solver.dart';
+import 'package:tam_quoc/features/puzzle/puzzle_di.dart';
 import 'package:tam_quoc/features/quests/quests_di.dart';
 import 'package:tam_quoc/features/recruit/recruit_di.dart';
 import 'package:tam_quoc/features/tower/tower_di.dart';
@@ -231,7 +233,7 @@ void main() {
       final report = BattleEngine.run(
         allies: mission.ally.members,
         enemies: mission.enemy.members,
-        seed: random.nextInt(1 << 30),
+        seed: mission.seed ?? random.nextInt(1 << 30),
         rules: mission.rules,
       );
       mission.settle(report);
@@ -334,6 +336,19 @@ void main() {
             dispatch.send(job, [for (final hero in crew) hero.id]);
           }
         }
+      }
+      if (isOpen(GameFeature.puzzle)) {
+        // Mỗi ngày thử 20 cách xếp, nản thì mai làm tiếp.
+        final rules = game.read(puzzleRulesProvider);
+        final puzzles = game.read(puzzleControllerProvider);
+        for (var i = 0; i < 20; i++) {
+          final index = game.read(puzzleLogProvider).openIn(rules).firstOrNull;
+          if (index == null) break;
+          final plans = PuzzleSolver.plansOf(rules.puzzles[index]).toList();
+          final tried = game.read(puzzleLogProvider).of(index).losses;
+          fight(puzzles.mission(index, plans[tried * 7919 % plans.length]));
+        }
+        puzzles.claim();
       }
       if (isOpen(GameFeature.camp)) {
         Building.values.forEach(game.read(campControllerProvider).build);

@@ -829,6 +829,63 @@
     ]
   },
   {
+    "id": "puzzle",
+    "label": "Tàn Cục",
+    "when": {
+      "cleared": 19,
+      "after": "tower"
+    },
+    "feature": {
+      "icon": "scroll",
+      "name": "Tàn Cục",
+      "text": "Tướng có sẵn, việc còn lại là xếp chỗ. Thế khó không cần tướng mạnh, chỉ cần nghĩ kỹ."
+    },
+    "steps": [
+      {
+        "tab": "city",
+        "open": true,
+        "spot": "city.trials",
+        "text": "Trong Thí Luyện có một bàn cờ mới.",
+        "done": {
+          "did": "puzzle"
+        }
+      },
+      {
+        "route": "/trials",
+        "spot": "trials.puzzle",
+        "text": "Tàn Cục đây. Vào xem thế đầu tiên.",
+        "done": {
+          "did": "puzzle"
+        }
+      },
+      {
+        "route": "/puzzles",
+        "spot": "puzzle.next",
+        "text": "Có 60 thế. Mỗi quyển dạy một điều về trận đánh.",
+        "done": {
+          "did": "puzzle"
+        }
+      },
+      {
+        "route": "/puzzles/play",
+        "spot": "puzzle.board",
+        "info": true,
+        "text": "Bên trái là đội mình. Chạm một tướng rồi chạm ô khác để đổi chỗ.",
+        "done": {
+          "did": "puzzle"
+        }
+      },
+      {
+        "route": "/puzzles/play",
+        "spot": "puzzle.go",
+        "text": "Cứ đánh thử một lần. Thua không mất gì, xem địch đánh ai rồi xếp lại.",
+        "done": {
+          "did": "puzzle"
+        }
+      }
+    ]
+  },
+  {
     "id": "arena",
     "label": "Võ Đài",
     "when": {

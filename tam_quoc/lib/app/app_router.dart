@@ -40,6 +40,10 @@ import '../features/profile/presentation/backup_screen.dart';
 import '../features/profile/presentation/naming_screen.dart';
 import '../features/profile/presentation/profile_screen.dart';
 import '../features/profile/presentation/settings_screen.dart';
+import '../features/puzzle/presentation/puzzle_list_screen.dart';
+import '../features/puzzle/presentation/puzzle_result_screen.dart';
+import '../features/puzzle/presentation/puzzle_screen.dart';
+import '../features/puzzle/puzzle_di.dart';
 import '../features/quests/presentation/quests_screen.dart';
 import '../features/recruit/presentation/draw_screen.dart';
 import '../features/recruit/presentation/recruit_screen.dart';
@@ -83,6 +87,11 @@ Route<void> onGenerateRoute(RouteSettings settings) {
       DailyBossResultScreen(result),
     (AppRoutes.codex, _) => const CodexScreen(),
     (AppRoutes.codexHero, final String heroId) => CodexHeroScreen(heroId),
+    (AppRoutes.puzzles, _) => const PuzzleListScreen(),
+    (AppRoutes.puzzle, final int index) => PuzzleScreen(index),
+    (AppRoutes.puzzleResult, final PuzzleOutcome outcome) => PuzzleResultScreen(
+      outcome,
+    ),
     (AppRoutes.dispatch, _) => const DispatchScreen(),
     (AppRoutes.dispatchCrew, final String jobId) => DispatchCrewScreen(jobId),
     (AppRoutes.pass, _) => const PassScreen(),
