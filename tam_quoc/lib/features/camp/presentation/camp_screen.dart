@@ -10,15 +10,20 @@ import '../../../core/constants/app_strings.dart';
 import '../../../core/constants/app_text_styles.dart';
 import '../../../core/core_di.dart';
 import '../../../core/drawing/game_icon.dart';
+import '../../../core/entities/game_feature.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/coach_target.dart';
 import '../../../core/widgets/coming_soon_popup.dart';
 import '../../../core/widgets/every_second.dart';
 import '../../../core/widgets/game_scaffold.dart';
 import '../../../core/widgets/game_tap.dart';
+import '../../../core/widgets/game_toast.dart';
 import '../../../core/widgets/home_tab_bar.dart';
+import '../../../core/widgets/news_dot.dart';
 import '../../../core/widgets/player_header.dart';
 import '../../campaign/campaign_di.dart';
+import '../../campaign/domain/entities/stage.dart';
+import '../../dispatch/dispatch_di.dart';
 import '../../profile/profile_di.dart';
 import '../camp_di.dart';
 import '../domain/entities/camp.dart';
@@ -33,6 +38,7 @@ class CampScreen extends ConsumerWidget {
     final rules = ref.watch(idleRulesProvider);
     final boost = ref.watch(idleBoostProvider);
     final progress = ref.watch(campaignProvider);
+    final hasTavern = ref.watch(featureOpenProvider(GameFeature.dispatch));
     void open(Building building) => unawaited(
       Navigator.pushNamed(context, switch (building) {
         Building.forge => AppRoutes.forge,
@@ -93,7 +99,29 @@ class CampScreen extends ConsumerWidget {
               at(0.27, 0.34, plate(Building.barracks)),
               at(0.79, 0.37, plate(Building.forge)),
               at(0.50, 0.54, plate(Building.shop)),
-              at(0.20, 0.70, locked(AppStrings.campTavern)),
+              at(
+                0.20,
+                0.70,
+                CoachTarget(
+                  'camp.tavern',
+                  child: _Plate(
+                    AppStrings.campTavern,
+                    isOpen: hasTavern,
+                    hasNews: ref.watch(hasDispatchNewsProvider),
+                    onTap: () => hasTavern
+                        ? unawaited(
+                            Navigator.pushNamed(context, AppRoutes.dispatch),
+                          )
+                        : showGameToast(
+                            context,
+                            AppStrings.lockedFeature(
+                              AppStrings.campTavern,
+                              Stage.labelOf(GameFeature.dispatch.unlockStage),
+                            ),
+                          ),
+                  ),
+                ),
+              ),
               at(0.79, 0.70, locked(AppStrings.campPitch)),
               at(0.82, 0.88, locked(AppStrings.campFishing)),
             ],
@@ -138,24 +166,34 @@ class _RateChip extends StatelessWidget {
 
 /// Bảng tên của một công trình, kèm cấp hoặc giờ còn lại khi đang nâng.
 class _Plate extends ConsumerWidget {
-  const _Plate(this.name, {required this.onTap, this.level, this.work});
+  const _Plate(
+    this.name, {
+    required this.onTap,
+    this.level,
+    this.work,
+    bool isOpen = false,
+    this.hasNews = false,
+  }) : isOpen = isOpen || level != null;
 
   final String name;
 
-  /// Null là chưa mở.
+  /// Null khi nơi này không có cấp.
   final int? level;
+  final bool isOpen;
+  final bool hasNews;
   final BuildWork? work;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final isOpen = level != null;
     final clock = ref.watch(clockProvider);
     return GameTap(
       onTap: onTap,
-      label: isOpen
-          ? '$name, ${AppStrings.level(level!)}'
-          : '$name, ${AppStrings.comingSoon}',
+      label: switch (level) {
+        _ when !isOpen => '$name, ${AppStrings.locked}',
+        null => name,
+        final level => '$name, ${AppStrings.level(level)}',
+      },
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 48),
         child: Column(
@@ -181,24 +219,26 @@ class _Plate extends ConsumerWidget {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Container(
-                    width: 24,
-                    height: 24,
-                    margin: const EdgeInsets.only(right: 7),
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: isOpen ? AppColors.red : AppColors.ink,
-                    ),
-                    child: Text(
-                      '${level ?? '?'}',
-                      style: AppTextStyles.body.copyWith(
-                        color: AppColors.textOnDark,
-                        fontSize: 14,
-                        height: 1,
+                  if (level != null || !isOpen)
+                    Container(
+                      width: 24,
+                      height: 24,
+                      margin: const EdgeInsets.only(right: 7),
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: isOpen ? AppColors.red : AppColors.ink,
+                      ),
+                      child: Text(
+                        '${level ?? '?'}',
+                        style: AppTextStyles.body.copyWith(
+                          color: AppColors.textOnDark,
+                          fontSize: 14,
+                          height: 1,
+                        ),
                       ),
                     ),
-                  ),
+                  if (level == null && isOpen) const SizedBox(width: 9),
                   Text(
                     name,
                     style: AppTextStyles.display(
@@ -209,6 +249,7 @@ class _Plate extends ConsumerWidget {
                 ],
               ),
             ),
+            if (hasNews && isOpen) const NewsDot(),
             if (work case final work?)
               EverySecond(
                 (_) => Container(

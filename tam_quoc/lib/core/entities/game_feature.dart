@@ -7,6 +7,7 @@ enum GameFeature {
   camp(16),
   tower(18),
   arena(20),
+  dispatch(23),
   pass(30);
 
   const GameFeature(this.unlockStage);

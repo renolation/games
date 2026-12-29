@@ -23,6 +23,7 @@ enum Activity {
   dailyBoss,
   pass,
   codex,
+  dispatch,
 }
 
 /// Số lần đã làm từng việc: hôm nay, tuần này và từ trước tới giờ.

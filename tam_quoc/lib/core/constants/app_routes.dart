@@ -23,6 +23,8 @@ abstract final class AppRoutes {
   static const tower = '/tower';
   static const codex = '/codex';
   static const codexHero = '/codex/hero';
+  static const dispatch = '/dispatch';
+  static const dispatchCrew = '/dispatch/crew';
   static const pass = '/pass';
   static const passBuff = '/pass/buff';
   static const passStop = '/pass/stop';

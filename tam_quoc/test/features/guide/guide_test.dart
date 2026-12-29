@@ -92,6 +92,7 @@ void main() {
         ('dailyBoss', GameFeature.dailyBoss),
         ('pass', GameFeature.pass),
         ('arena', GameFeature.arena),
+        ('dispatch', GameFeature.dispatch),
       ]) {
         expect(topics[id]!.unlockStage, feature.unlockStage, reason: id);
       }

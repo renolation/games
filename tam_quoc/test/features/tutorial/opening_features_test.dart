@@ -38,6 +38,8 @@ void main() {
         'tower',
         'arena',
         'pass',
+        'codex',
+        'dispatch',
       ];
       final game = player.game;
       clearStages(game, 30);
@@ -51,6 +53,8 @@ void main() {
             Activity.tower,
             Activity.arena,
             Activity.pass,
+            Activity.codex,
+            Activity.dispatch,
           ]) {
             game.read(activityTrackerProvider)(draft, activity);
           }

@@ -31,6 +31,8 @@ import '../features/codex/codex_di.dart' hide codexSlice;
 import '../features/codex/data/codex_codecs.dart' hide codexSlice;
 import '../features/daily_boss/daily_boss_di.dart' hide dailyBossSlice;
 import '../features/daily_boss/data/daily_boss_codecs.dart';
+import '../features/dispatch/data/dispatch_codecs.dart' hide dispatchSlice;
+import '../features/dispatch/dispatch_di.dart' hide dispatchSlice;
 import '../features/guide/data/guide_codec.dart';
 import '../features/guide/guide_di.dart';
 import '../features/heroes/data/hero_codecs.dart';
@@ -89,6 +91,7 @@ Future<List<Override>> loadGame(
   ).wait;
   final passJson = await read('pass');
   final codexJson = await read('codex');
+  final dispatchJson = await read('dispatch');
   final heroes = HeroCatalogParser.parse(heroesJson);
   final economy = jsonDecode(economyJson) as Map<String, Object?>;
   final town = jsonDecode(townJson) as Map<String, Object?>;
@@ -127,6 +130,9 @@ Future<List<Override>> loadGame(
     ),
     codexRulesProvider.overrideWithValue(
       parseCodexRules(jsonDecode(codexJson) as Map<String, Object?>),
+    ),
+    dispatchRulesProvider.overrideWithValue(
+      parseDispatchRules(jsonDecode(dispatchJson) as Map<String, Object?>),
     ),
     arenaRulesProvider.overrideWithValue(parseArenaRules(town)),
     questBookProvider.overrideWithValue(parseQuestBook(town)),
@@ -196,7 +202,9 @@ Future<List<Override>> loadGame(
         if (ref.watch(hasHeroTodoProvider) || ref.watch(codexNewsProvider))
           GameTab.heroes,
         if (ref.watch(hasBagTodoProvider)) GameTab.bag,
-        if (ref.watch(hasCampNewsProvider)) GameTab.camp,
+        if (ref.watch(hasCampNewsProvider) ||
+            ref.watch(hasDispatchNewsProvider))
+          GameTab.camp,
         if (ref.watch(hasCityNewsProvider) ||
             ref.watch(hasFreeDrawProvider) ||
             ref.watch(hasRecruitMilestoneProvider))

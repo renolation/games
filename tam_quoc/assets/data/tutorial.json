@@ -634,6 +634,15 @@
       },
       {
         "route": "/codex",
+        "spot": "codex.tab.1",
+        "info": true,
+        "text": "Duyên Tướng nằm ở thẻ này. Đủ nhóm là được cộng, không cần đưa vào trận.",
+        "done": {
+          "did": "codex"
+        }
+      },
+      {
+        "route": "/codex",
         "spot": "codex.claim",
         "text": "Mỗi tướng gặp lần đầu được ngọc. Nhận hết một lượt.",
         "done": {
@@ -642,14 +651,8 @@
       },
       {
         "spot": "rewards.done",
-        "text": "Từ giờ gặp ai mới, chủ công nhớ ghé đây nhận ngọc.",
+        "text": "Từ giờ gặp ai mới, chúa công nhớ ghé đây nhận ngọc.",
         "optional": true
-      },
-      {
-        "route": "/codex",
-        "spot": "codex.tab.1",
-        "info": true,
-        "text": "Duyên Tướng nằm ở thẻ này. Đủ nhóm là được cộng, không cần đưa vào trận."
       }
     ]
   },
@@ -904,6 +907,55 @@
         "info": true,
         "optional": true,
         "text": "Chọn món, đủ đồ thì bấm Rèn. Lò lên cấp thì rèn được phẩm cao hơn."
+      }
+    ]
+  },
+  {
+    "id": "dispatch",
+    "label": "Tửu Lâu",
+    "when": {
+      "cleared": 23,
+      "after": "arena"
+    },
+    "feature": {
+      "icon": "scroll",
+      "name": "Tửu Lâu",
+      "text": "Cử tướng đi làm việc trong lúc chúa công nghỉ. Xong việc thì mang quà về."
+    },
+    "steps": [
+      {
+        "tab": "camp",
+        "open": true,
+        "spot": "camp.tavern",
+        "text": "Tửu Lâu mở cửa rồi. Vào xem có việc gì.",
+        "done": {
+          "did": "dispatch"
+        }
+      },
+      {
+        "route": "/dispatch",
+        "spot": "dispatch.send",
+        "optional": true,
+        "text": "Việc này đội mình làm được ngay.",
+        "done": {
+          "did": "dispatch"
+        }
+      },
+      {
+        "spot": "dispatch.quick",
+        "optional": true,
+        "text": "Chọn Nhanh tự tìm nhóm hợp nhất, ưu tiên cùng phe.",
+        "done": {
+          "did": "dispatch"
+        }
+      },
+      {
+        "spot": "dispatch.go",
+        "optional": true,
+        "text": "Cứ cử đi. Tướng đi làm việc vẫn ra trận được.",
+        "done": {
+          "did": "dispatch"
+        }
       }
     ]
   },

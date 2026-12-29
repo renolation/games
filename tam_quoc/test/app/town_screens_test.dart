@@ -15,6 +15,7 @@ import 'package:tam_quoc/features/battle/battle_di.dart';
 import 'package:tam_quoc/features/battle/domain/entities/lineup.dart';
 import 'package:tam_quoc/features/camp/camp_di.dart';
 import 'package:tam_quoc/features/camp/domain/entities/camp.dart';
+import 'package:tam_quoc/features/dispatch/dispatch_di.dart';
 import 'package:tam_quoc/features/heroes/heroes_di.dart';
 import 'package:tam_quoc/features/inventory/domain/entities/bag.dart';
 import 'package:tam_quoc/features/inventory/inventory_di.dart';
@@ -127,6 +128,7 @@ void main() {
           AppRoutes.trials,
           AppRoutes.dailyBoss,
           AppRoutes.codex,
+          AppRoutes.dispatch,
           AppRoutes.pass,
           AppRoutes.passShop,
           AppRoutes.tower,
@@ -145,6 +147,39 @@ void main() {
       }
     });
   }
+
+  testWidgets('cử tướng đi làm việc rồi nhận quà', (tester) async {
+    setScreen(
+      tester,
+      const Size(360, 640),
+      padding: const EdgeInsets.only(top: 24),
+    );
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    final game = await start(tester);
+    clearStages(game, 23);
+    game
+        .read(gameSaveProvider.notifier)
+        .commit(
+          (draft) => draft.update(
+            rosterSlice,
+            (it) => it.recruit(game.read(heroesProvider).keys.toList()),
+          ),
+        );
+    await tester.pumpAndSettle();
+    await open(tester, AppRoutes.dispatch);
+    for (final job in [...game.read(openJobsProvider)]) {
+      await open(tester, AppRoutes.dispatchCrew, job.id);
+      await tap(tester, find.text(AppStrings.quickPick));
+      if (game.read(tripsProvider).length < 3) {
+        await tap(tester, find.text(AppStrings.sendCrew).last);
+      } else {
+        await goBack(tester);
+      }
+    }
+    expect(game.read(tripsProvider), hasLength(3));
+    expect(find.textContaining('3/3'), findsOneWidget);
+  });
 
   testWidgets('chuyện của 70 tướng và 24 duyên không tràn chữ', (tester) async {
     setScreen(

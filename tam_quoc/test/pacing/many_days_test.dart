@@ -22,6 +22,8 @@ import 'package:tam_quoc/features/camp/domain/entities/camp.dart';
 import 'package:tam_quoc/features/campaign/campaign_di.dart';
 import 'package:tam_quoc/features/campaign/domain/entities/stage.dart';
 import 'package:tam_quoc/features/daily_boss/daily_boss_di.dart';
+import 'package:tam_quoc/features/dispatch/dispatch_di.dart';
+import 'package:tam_quoc/features/dispatch/domain/services/dispatch_crew.dart';
 import 'package:tam_quoc/features/heroes/domain/entities/gear.dart';
 import 'package:tam_quoc/features/heroes/heroes_controller.dart';
 import 'package:tam_quoc/features/heroes/heroes_di.dart';
@@ -322,6 +324,15 @@ void main() {
               season.seatAt(season.rank > 1 ? season.rank - 1 : 2),
             ),
           );
+        }
+      }
+      if (isOpen(GameFeature.dispatch)) {
+        final dispatch = game.read(dispatchControllerProvider)..claim();
+        for (final job in game.read(openJobsProvider).reversed) {
+          final crew = DispatchCrew.pick(job, game.read(freeHeroesProvider));
+          if (crew != null) {
+            dispatch.send(job, [for (final hero in crew) hero.id]);
+          }
         }
       }
       if (isOpen(GameFeature.camp)) {

@@ -18,6 +18,8 @@ import '../features/codex/presentation/codex_screen.dart';
 import '../features/daily_boss/domain/entities/daily_boss.dart';
 import '../features/daily_boss/presentation/daily_boss_result_screen.dart';
 import '../features/daily_boss/presentation/daily_boss_screen.dart';
+import '../features/dispatch/presentation/dispatch_crew_screen.dart';
+import '../features/dispatch/presentation/dispatch_screen.dart';
 import '../features/guide/presentation/guide_screen.dart';
 import '../features/heroes/presentation/hero_breakthrough_screen.dart';
 import '../features/heroes/presentation/hero_gear_screen.dart';
@@ -81,6 +83,8 @@ Route<void> onGenerateRoute(RouteSettings settings) {
       DailyBossResultScreen(result),
     (AppRoutes.codex, _) => const CodexScreen(),
     (AppRoutes.codexHero, final String heroId) => CodexHeroScreen(heroId),
+    (AppRoutes.dispatch, _) => const DispatchScreen(),
+    (AppRoutes.dispatchCrew, final String jobId) => DispatchCrewScreen(jobId),
     (AppRoutes.pass, _) => const PassScreen(),
     (AppRoutes.passBuff, _) => const PassBuffScreen(),
     (AppRoutes.passStop, final int index) => PassStopScreen(index),

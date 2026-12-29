@@ -260,6 +260,13 @@
         "unlock": "2-5"
       },
       {
+        "id": "dispatch",
+        "title": "Tửu Lâu",
+        "text": "Mỗi ngày có 6 việc, cử tướng đi vài giờ là có quà. Tướng đi làm việc vẫn ra trận được. Cả nhóm cùng phe thì thêm 20% quà.",
+        "go": "dispatch",
+        "unlock": "2-8"
+      },
+      {
         "id": "shop",
         "title": "Cửa Hàng",
         "text": "Hàng đổi mỗi ngày, mỗi món mua một lần. Thiếu đan hay tinh hỏa để đột phá thì mua ở đây.",

@@ -1,0 +1,211 @@
+{
+ "groups": [
+  {
+   "hall": 1,
+   "count": 3
+  },
+  {
+   "hall": 4,
+   "count": 4
+  },
+  {
+   "hall": 7,
+   "count": 5
+  }
+ ],
+ "sameFactionPercent": 20,
+ "orderEveryDays": 3,
+ "slots": [
+  {
+   "hours": 2,
+   "heroes": 1,
+   "idleMinutes": {
+    "gold": 60
+   },
+   "jobs": [
+    {
+     "id": "rice",
+     "name": "Gánh Gạo Về Kho"
+    },
+    {
+     "id": "market",
+     "name": "Trông Chợ Sáng"
+    },
+    {
+     "id": "boats",
+     "name": "Đếm Thuyền Ở Bến"
+    }
+   ]
+  },
+  {
+   "hours": 2,
+   "heroes": 2,
+   "idleMinutes": {
+    "exp": 60
+   },
+   "jobs": [
+    {
+     "id": "kids",
+     "name": "Dạy Trẻ Con Tập Võ"
+    },
+    {
+     "id": "tales",
+     "name": "Kể Chuyện Quán Trà"
+    },
+    {
+     "id": "patrol",
+     "name": "Đi Tuần Quanh Thành"
+    }
+   ]
+  },
+  {
+   "hours": 3,
+   "heroes": 2,
+   "idleMinutes": {
+    "breakthroughPill": 150
+   },
+   "jobs": [
+    {
+     "id": "herbs",
+     "name": "Hái Thuốc Trên Núi"
+    },
+    {
+     "id": "drying",
+     "name": "Phơi Thuốc Ngoài Sân"
+    },
+    {
+     "id": "medicine",
+     "name": "Đưa Thuốc Sang Làng"
+    }
+   ]
+  },
+  {
+   "hours": 4,
+   "heroes": 3,
+   "idleMinutes": {
+    "gold": 120
+   },
+   "jobs": [
+    {
+     "id": "bridge",
+     "name": "Sửa Cầu Gỗ",
+     "roles": [
+      "guardian"
+     ]
+    },
+    {
+     "id": "carts",
+     "name": "Áp Tải Xe Thóc",
+     "roles": [
+      "attacker"
+     ]
+    },
+    {
+     "id": "map",
+     "name": "Vẽ Lại Đường Núi",
+     "roles": [
+      "strategist"
+     ]
+    },
+    {
+     "id": "porridge",
+     "name": "Mở Quán Cháo",
+     "roles": [
+      "support"
+     ]
+    }
+   ]
+  },
+  {
+   "hours": 6,
+   "heroes": 3,
+   "idleMinutes": {
+    "exp": 150
+   },
+   "fixed": {
+    "ember": 2
+   },
+   "jobs": [
+    {
+     "id": "archery",
+     "name": "Dạy Lính Bắn Cung",
+     "roles": [
+      "attacker",
+      "support"
+     ]
+    },
+    {
+     "id": "snow",
+     "name": "Dựng Trại Trong Tuyết",
+     "roles": [
+      "guardian",
+      "strategist"
+     ]
+    },
+    {
+     "id": "lamps",
+     "name": "Canh Đèn Trên Lầu",
+     "roles": [
+      "guardian",
+      "support"
+     ]
+    },
+    {
+     "id": "drill",
+     "name": "Tập Trận Ngoài Đồng",
+     "roles": [
+      "attacker",
+      "strategist"
+     ]
+    }
+   ]
+  },
+  {
+   "hours": 8,
+   "heroes": 4,
+   "idleMinutes": {
+    "gold": 60,
+    "exp": 60,
+    "breakthroughPill": 90
+   },
+   "fixed": {
+    "ember": 3
+   },
+   "hasOrder": true,
+   "jobs": [
+    {
+     "id": "east",
+     "name": "Thăm Bến Đông Ngô",
+     "roles": [
+      "support"
+     ],
+     "faction": "wu"
+    },
+    {
+     "id": "letter",
+     "name": "Đưa Thư Qua Đất Thục",
+     "roles": [
+      "attacker"
+     ],
+     "faction": "shu"
+    },
+    {
+     "id": "horses",
+     "name": "Dắt Ngựa Từ Ngụy Về",
+     "roles": [
+      "guardian"
+     ],
+     "faction": "wei"
+    },
+    {
+     "id": "banners",
+     "name": "Thu Lại Cờ Khăn Vàng",
+     "roles": [
+      "strategist"
+     ],
+     "faction": "demon"
+    }
+   ]
+  }
+ ]
+}

@@ -525,6 +525,40 @@ abstract final class AppStrings {
   static const firstMeetGift = 'Quà lần đầu gặp';
   static String gotJade(int jade) => 'Nhận $jade ngọc';
 
+  // Tửu Lâu
+  static const need = 'Cần';
+  static String needHeroes(int count) => '$count tướng';
+  static String needsAmong(List<String> needs) =>
+      'có ${needs.map((it) => '1 $it').join(', ')}';
+  static String ofFaction(Faction faction) =>
+      'người ${AppStrings.faction(faction)}';
+  static String hours(int hours) => '$hours giờ';
+  static String groupsOut(int out, int limit) => 'Đang đi $out/$limit nhóm';
+  static String newJobsIn(String time) => 'Việc mới sau $time';
+  static String nextGroup(int hall) =>
+      'Đại Sảnh cấp $hall: thêm một nhóm đi cùng lúc.';
+  static const groupsFull = 'Các nhóm đều đang đi. Đợi một nhóm về đã.';
+  static const oldJob = 'Việc cũ';
+  static const noJobsLeft = 'Hết việc hôm nay. Ngày mai có việc mới.';
+  static const dispatchHint =
+      'Tướng đi làm việc vẫn ra trận được. Xong việc thì chờ nhận, không hết '
+      'hạn.';
+  static String timeLeft(String time) => 'Còn $time';
+  static const sendCrew = 'Cử Đi';
+  static const pickCrew = 'Chọn Tướng';
+  static const quickPick = 'Chọn Nhanh';
+  static const crewFull = 'Đủ người rồi. Bỏ bớt một tướng đã.';
+  static const crewMissing = 'Chưa đủ tướng rảnh cho việc này.';
+  static const jobGone = 'Việc này không còn nữa.';
+  static String crewSent(int hours) => 'Đã lên đường, $hours giờ nữa về.';
+  static String unitedOn(int percent) => 'Cả nhóm cùng phe: thêm $percent% quà';
+  static String unitedHint(int percent) =>
+      'Chọn cả nhóm cùng phe thì thêm $percent% quà.';
+  static const heroBusy = 'Tướng này đang đi làm việc khác.';
+  static const away = 'Đang đi';
+  static const chosen = 'Chọn';
+  static String chosenCount(int count, int total) => 'Đã chọn $count/$total';
+
   // Vượt Quan
   static const pass = 'Vượt Quan';
   static const passHint = 'Chọn đường, giữ máu qua từng trận, nhặt bùa lợi.';
