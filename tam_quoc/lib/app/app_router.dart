@@ -12,6 +12,7 @@ import '../features/camp/presentation/forge_screen.dart';
 import '../features/camp/presentation/shop_screen.dart';
 import '../features/campaign/presentation/chapters_screen.dart';
 import '../features/campaign/presentation/milestones_screen.dart';
+import '../features/guide/presentation/guide_screen.dart';
 import '../features/heroes/presentation/hero_breakthrough_screen.dart';
 import '../features/heroes/presentation/hero_gear_screen.dart';
 import '../features/heroes/presentation/hero_screen.dart';
@@ -63,6 +64,9 @@ Route<void> onGenerateRoute(RouteSettings settings) {
     (AppRoutes.welfare, _) => const WelfareScreen(),
     (AppRoutes.login, _) => const LoginScreen(),
     (AppRoutes.online, _) => const OnlineScreen(),
+    (AppRoutes.guide, final Object? topic) => GuideScreen(
+      openTopic: topic is String ? topic : null,
+    ),
     (AppRoutes.profile, _) => const ProfileScreen(),
     (AppRoutes.settings, _) => const SettingsScreen(),
     (AppRoutes.backup, _) => const BackupScreen(),

@@ -58,11 +58,11 @@ TutorialSection _section(Map<String, Object?> json) {
             name: feature['name']! as String,
             text: feature['text']! as String,
           ),
-    steps: [for (final step in steps) _step(step, prefix)],
+    steps: [for (final step in steps) parseTutorialStep(step, prefix)],
   );
 }
 
-TutorialStep _step(Map<String, Object?> json, String label) {
+TutorialStep parseTutorialStep(Map<String, Object?> json, [String label = '']) {
   final done = json['done'] as Map<String, Object?>?;
   return TutorialStep(
     spot: json['spot'] as String? ?? '',

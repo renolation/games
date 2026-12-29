@@ -64,6 +64,11 @@ class ProfileScreen extends ConsumerWidget {
       bottom: BackFooter(
         gap: 4,
         actions: [
+          _FooterIcon(
+            GameIcon.book,
+            AppStrings.guide,
+            () => go(AppRoutes.guide),
+          ),
           _FooterIcon(GameIcon.helmet, AppStrings.changeFace, edit),
           _FooterIcon(
             GameIcon.chest,

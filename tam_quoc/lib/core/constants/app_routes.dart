@@ -23,6 +23,7 @@ abstract final class AppRoutes {
   static const welfare = '/welfare';
   static const login = '/login';
   static const online = '/online';
+  static const guide = '/guide';
   static const profile = '/profile';
   static const settings = '/settings';
   static const backup = '/backup';

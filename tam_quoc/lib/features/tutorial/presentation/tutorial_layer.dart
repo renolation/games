@@ -136,11 +136,13 @@ class _TutorialLayerState extends ConsumerState<TutorialLayer>
     if (!mounted) return;
     ref.read(tutorialProvider.notifier).start(section);
     _isBusy = false;
-    if (_run != null) {
-      _missingSince = _now = Duration.zero;
-      if (!_ticker.isActive) unawaited(_ticker.start());
-      _enterStep();
-    }
+    if (_run != null) _startPointing();
+  }
+
+  void _startPointing() {
+    _missingSince = _now = Duration.zero;
+    if (!_ticker.isActive) unawaited(_ticker.start());
+    _enterStep();
   }
 
   void _enterStep() {
@@ -277,6 +279,9 @@ class _TutorialLayerState extends ConsumerState<TutorialLayer>
 
   @override
   Widget build(BuildContext context) {
+    ref.listen(tutorialProvider, (before, now) {
+      if (before == null && (now?.section.isReplay ?? false)) _startPointing();
+    });
     final run = ref.watch(tutorialProvider);
     final hole = _hole;
     final hint = _hint;

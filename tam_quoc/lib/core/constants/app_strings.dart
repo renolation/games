@@ -736,4 +736,21 @@ abstract final class AppStrings {
   static const restoreButton = 'Khôi Phục';
   static const restored = 'Đã khôi phục tiến trình.';
   static String heroesOwned(int count) => '$count tướng';
+
+  // Cẩm Nang
+  static const guide = 'Cẩm Nang';
+  static const guideStuckHint = 'Xem cách qua ải đang kẹt';
+  static const collapse = 'Thu lại';
+  static const showMe = 'Chỉ Tôi Làm';
+  static const doNow = 'Nên làm bây giờ';
+  static String opensAfter(String stage) => 'Qua ải $stage';
+  static const adviceIdle =
+      'Kho treo máy sắp đầy. Vào nhận vàng và kinh nghiệm.';
+  static String adviceBreakthrough(String hero) => '$hero đủ đồ để đột phá.';
+  static String adviceGear(String hero) => '$hero có món đồ tốt hơn để mặc.';
+  static const adviceRecruit = 'Có đủ 10 lệnh, chiêu mộ thêm tướng nhé.';
+  static String adviceTrain(String hero, String stage) =>
+      '$hero đủ đồ để lên cấp. Nâng xong hãy đánh ải $stage.';
+  static String adviceFight(String stage) => 'Đội đã sẵn sàng đánh ải $stage.';
+  static const adviceTower = 'Đã qua hết ải đang mở. Leo Tháp lấy thêm đồ nhé.';
 }

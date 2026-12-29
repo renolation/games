@@ -461,4 +461,30 @@ const _iconLayers = <GameIcon, List<IconLayer>>{
       strokeWidth: 2.2,
     ),
   ],
+  GameIcon.book: [
+    IconLayer(
+      'M4 12Q14 6 24 13Q34 6 44 12L44 40Q34 35 24 41Q14 35 4 40Z',
+      fill: 0xFFB23A2A,
+      stroke: 0xFF1C1712,
+      strokeWidth: 2.2,
+    ),
+    IconLayer(
+      'M7 11Q16 7 24 14L24 37Q16 32 7 36Z',
+      fill: 0xFFF3E6C4,
+      stroke: 0xFF1C1712,
+      strokeWidth: 2.2,
+    ),
+    IconLayer(
+      'M41 11Q32 7 24 14L24 37Q32 32 41 36Z',
+      fill: 0xFFF3E6C4,
+      stroke: 0xFF1C1712,
+      strokeWidth: 2.2,
+    ),
+    IconLayer(
+      'M11 18Q16 17 20 20M11 24Q16 23 20 26M37 18Q32 17 28 20M37 24Q32 23 28 26',
+      fill: null,
+      stroke: 0xFF8C6B3A,
+      strokeWidth: 1.8,
+    ),
+  ],
 };

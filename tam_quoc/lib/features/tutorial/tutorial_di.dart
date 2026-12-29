@@ -81,6 +81,15 @@ class SaveTutorialFacts implements TutorialFacts {
     }).firstOrNull;
   }
 
+  /// Tướng mạnh nhất trong đội; ưu tiên người còn lên cấp được.
+  RosterHero? get strongestHero {
+    final team = _ref
+        .read(rosterHeroesProvider)
+        .where((hero) => _team.contains(hero.id));
+    return team.where((hero) => !hero.owned.isAtCap).firstOrNull ??
+        team.firstOrNull;
+  }
+
   /// Cấp cao nhất của địch ở ải đang chờ.
   int get nextEnemyLevel =>
       _ref
@@ -157,6 +166,15 @@ class TutorialController extends Notifier<TutorialRun?> {
     state = _runFrom(section, 0);
   }
 
+  /// Có gì để chỉ không, như đột phá thì phải có tướng chạm trần.
+  bool canReplay(List<TutorialStep> steps) =>
+      _runFrom(TutorialSection.replay(steps), 0) != null;
+
+  /// Chỉ lại các bước này, bao nhiêu lần cũng được.
+  void replay(List<TutorialStep> steps) {
+    if (state == null) state = _runFrom(TutorialSection.replay(steps), 0);
+  }
+
   /// Sang bước kế chưa làm. Trả về quà khi vừa xong cả mục.
   TutorialGift? advance() {
     final run = state!;
@@ -201,8 +219,9 @@ class TutorialController extends Notifier<TutorialRun?> {
         );
       }
       if (step.done?.isMet(_facts) ?? false) continue;
-      if (step.argument == TutorialStep.cappedHero) {
-        final hero = _facts.cappedHero;
+      final isCapped = step.argument == TutorialStep.cappedHero;
+      if (isCapped || step.argument == TutorialStep.strongestHero) {
+        final hero = isCapped ? _facts.cappedHero : _facts.strongestHero;
         if (hero == null) continue;
         return TutorialRun(section, i, step.copyWith(argument: hero.id));
       }
@@ -212,6 +231,7 @@ class TutorialController extends Notifier<TutorialRun?> {
   }
 
   TutorialGift _finish(TutorialSection section, {required bool isSkipped}) {
+    if (section.isReplay) return (section: section, reward: Reward.none);
     final heroes = ref.read(heroesProvider);
     ref.read(gameSaveProvider.notifier).commit((draft) {
       draft.update(

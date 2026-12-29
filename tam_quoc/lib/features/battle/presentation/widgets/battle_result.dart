@@ -237,6 +237,13 @@ class BattleResult extends ConsumerWidget {
                 subtitle: AppStrings.tipFormationHint,
                 route: AppRoutes.formation,
               ),
+              const _Tip(
+                icon: GameIcon.book,
+                title: AppStrings.guide,
+                subtitle: AppStrings.guideStuckHint,
+                route: AppRoutes.guide,
+                argument: 'stuck',
+              ),
             ],
           ),
         ),
@@ -253,12 +260,14 @@ class _Tip extends StatelessWidget {
     required this.title,
     required this.subtitle,
     required this.route,
+    this.argument,
   });
 
   final GameIcon icon;
   final String title;
   final String subtitle;
   final String route;
+  final Object? argument;
 
   @override
   Widget build(BuildContext context) => Padding(
@@ -291,7 +300,8 @@ class _Tip extends StatelessWidget {
           style: GameButtonStyle.teal,
           isSmall: true,
           width: 80,
-          onPressed: () => Navigator.pushNamed(context, route),
+          onPressed: () =>
+              Navigator.pushNamed(context, route, arguments: argument),
         ),
       ],
     ),

@@ -81,6 +81,9 @@ class TutorialStep {
   /// Viết ở `argument`: tướng trong đội đang chạm trần cấp.
   static const cappedHero = '@capped';
 
+  /// Viết ở `argument`: tướng mạnh nhất trong đội.
+  static const strongestHero = '@strongest';
+
   /// Tên của `CoachTarget`.
   final String spot;
   final String text;
@@ -156,7 +159,20 @@ class TutorialSection {
     this.skipHeroes = const [],
     this.feature,
     this.leadsOn = false,
-  });
+  }) : isReplay = false;
+
+  /// Chỉ lại theo ý người chơi: không quà, không ghi tiến trình.
+  const TutorialSection.replay(this.steps)
+    : id = '',
+      when = TutorialCondition.always,
+      gift = Reward.none,
+      startGift = Reward.none,
+      giftTitle = null,
+      giftText = null,
+      skipHeroes = const [],
+      feature = null,
+      leadsOn = false,
+      isReplay = true;
 
   final String id;
   final TutorialCondition when;
@@ -178,6 +194,7 @@ class TutorialSection {
 
   /// Xong thì sang mục kế ngay, không đợi người chơi tự về bản đồ.
   final bool leadsOn;
+  final bool isReplay;
 
   /// Người chơi đã tự làm hết trước khi được chỉ.
   bool isDone(TutorialFacts facts) => steps.every(

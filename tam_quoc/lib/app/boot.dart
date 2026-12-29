@@ -25,6 +25,8 @@ import '../features/campaign/campaign_di.dart';
 import '../features/campaign/data/campaign_codecs.dart';
 import '../features/campaign/domain/entities/stage.dart';
 import '../features/city/city_di.dart';
+import '../features/guide/data/guide_codec.dart';
+import '../features/guide/guide_di.dart';
 import '../features/heroes/data/hero_codecs.dart';
 import '../features/heroes/domain/entities/roster.dart';
 import '../features/heroes/domain/services/hero_training.dart';
@@ -60,6 +62,7 @@ Future<List<Override>> loadGame(
     economyJson,
     townJson,
     tutorialJson,
+    guideJson,
     manifest,
   ) = await (
     read('heroes'),
@@ -67,6 +70,7 @@ Future<List<Override>> loadGame(
     read('economy'),
     read('town'),
     read('tutorial'),
+    read('guide'),
     AssetManifest.loadFromAssetBundle(bundle),
   ).wait;
   final heroes = HeroCatalogParser.parse(heroesJson);
@@ -88,6 +92,9 @@ Future<List<Override>> loadGame(
     ),
     tutorialScriptProvider.overrideWithValue(
       parseTutorial(jsonDecode(tutorialJson) as List<Object?>),
+    ),
+    guideBookProvider.overrideWithValue(
+      parseGuide(jsonDecode(guideJson) as List<Object?>, parseTutorialStep),
     ),
     recruitRulesProvider.overrideWithValue(parseRecruitRules(economy)),
     milestonesProvider.overrideWithValue(parseMilestones(economy)),

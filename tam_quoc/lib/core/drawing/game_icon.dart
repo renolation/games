@@ -48,7 +48,8 @@ enum GameIcon {
   ember,
   water,
   fan,
-  drum;
+  drum,
+  book;
 
   static GameIcon of(GameResource resource) => values.byName(resource.name);
 
