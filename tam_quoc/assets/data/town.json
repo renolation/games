@@ -1,18 +1,328 @@
 {
-  "tower": {
-    "turns": 3, "scale": 1.1,
-    "ember": [2, 3], "pill": [2, 4], "jade": 40, "jadeAtTen": 100,
-    "sweep": {"minutes": 60, "ember": [1, 10], "pill": [1, 8]}
-  },
-  "arena": {
-    "turns": 5, "seasonDays": 7, "size": 50, "strongest": 1.4, "weakest": 0.65,
-    "win": {"jade": 10, "minutes": 20},
-    "prizes": [
-      {"top": 1, "reward": {"jade": 500, "gold": 50000, "recruitOrder": 5}},
-      {"top": 3, "reward": {"jade": 350, "gold": 40000, "recruitOrder": 4}},
-      {"top": 10, "reward": {"jade": 250, "gold": 30000, "recruitOrder": 3}},
-      {"top": 20, "reward": {"jade": 150, "gold": 20000, "recruitOrder": 2}},
-      {"top": 50, "reward": {"jade": 80, "gold": 10000, "recruitOrder": 1}}
-    ]
+ "tower": {
+  "turns": 3,
+  "scale": 1.1,
+  "ember": [
+   2,
+   3
+  ],
+  "pill": [
+   2,
+   4
+  ],
+  "jade": 40,
+  "jadeAtTen": 100,
+  "sweep": {
+   "minutes": 60,
+   "ember": [
+    1,
+    10
+   ],
+   "pill": [
+    1,
+    8
+   ]
   }
+ },
+ "arena": {
+  "turns": 5,
+  "seasonDays": 7,
+  "size": 50,
+  "strongest": 1.4,
+  "weakest": 0.65,
+  "win": {
+   "jade": 10,
+   "minutes": 20
+  },
+  "prizes": [
+   {
+    "top": 1,
+    "reward": {
+     "jade": 500,
+     "gold": 50000,
+     "recruitOrder": 5
+    }
+   },
+   {
+    "top": 3,
+    "reward": {
+     "jade": 350,
+     "gold": 40000,
+     "recruitOrder": 4
+    }
+   },
+   {
+    "top": 10,
+    "reward": {
+     "jade": 250,
+     "gold": 30000,
+     "recruitOrder": 3
+    }
+   },
+   {
+    "top": 20,
+    "reward": {
+     "jade": 150,
+     "gold": 20000,
+     "recruitOrder": 2
+    }
+   },
+   {
+    "top": 50,
+    "reward": {
+     "jade": 80,
+     "gold": 10000,
+     "recruitOrder": 1
+    }
+   }
+  ]
+ },
+ "camp": {
+  "percentPerLevel": 5,
+  "gold": {
+   "hall": [
+    10000,
+    15000,
+    22000,
+    34000,
+    51000,
+    76000,
+    110000,
+    170000,
+    260000
+   ],
+   "others": [
+    6000,
+    9000,
+    14000,
+    20000,
+    30000,
+    46000,
+    68000,
+    100000,
+    150000
+   ]
+  },
+  "minutes": [
+   1,
+   5,
+   15,
+   30,
+   60,
+   120,
+   240,
+   480,
+   720
+  ],
+  "hallStages": [
+   11,
+   12,
+   14,
+   17,
+   20,
+   25,
+   30,
+   40,
+   50
+  ],
+  "forgeLevels": [
+   1,
+   2,
+   4,
+   7
+  ],
+  "discountPerLevel": 2
+ },
+ "shop": {
+  "shelves": [
+   [
+    {
+     "reward": {
+      "exp": 500
+     },
+     "price": {
+      "gold": 2000
+     }
+    },
+    {
+     "reward": {
+      "breakthroughPill": 5
+     },
+     "price": {
+      "gold": 6000
+     }
+    },
+    {
+     "reward": {
+      "ember": 4
+     },
+     "price": {
+      "gold": 5000
+     }
+    },
+    {
+     "reward": {
+      "blueprint": 1
+     },
+     "price": {
+      "gold": 8000
+     }
+    },
+    {
+     "reward": {
+      "recruitOrder": 1
+     },
+     "price": {
+      "gold": 12000
+     }
+    },
+    {
+     "reward": {
+      "stageChest": 1
+     },
+     "price": {
+      "gold": 9000
+     }
+    },
+    {
+     "reward": {
+      "exp": 2000
+     },
+     "price": {
+      "gold": 7500
+     }
+    },
+    {
+     "reward": {
+      "breakthroughPill": 15
+     },
+     "price": {
+      "gold": 17000
+     }
+    },
+    {
+     "reward": {
+      "ember": 10
+     },
+     "price": {
+      "gold": 12000
+     }
+    }
+   ],
+   [
+    {
+     "reward": {
+      "recruitOrder": 1
+     },
+     "price": {
+      "jade": 150
+     }
+    },
+    {
+     "reward": {
+      "breakthroughPill": 20
+     },
+     "price": {
+      "jade": 240
+     }
+    },
+    {
+     "reward": {
+      "gearChest": 1
+     },
+     "price": {
+      "jade": 400
+     }
+    },
+    {
+     "reward": {
+      "ember": 15
+     },
+     "price": {
+      "jade": 180
+     }
+    },
+    {
+     "reward": {
+      "exp": 5000
+     },
+     "price": {
+      "jade": 120
+     }
+    },
+    {
+     "reward": {
+      "blueprint": 3
+     },
+     "price": {
+      "jade": 200
+     }
+    },
+    {
+     "reward": {
+      "recruitOrder": 10
+     },
+     "price": {
+      "jade": 1400
+     }
+    },
+    {
+     "reward": {
+      "breakthroughPill": 60
+     },
+     "price": {
+      "jade": 680
+     }
+    },
+    {
+     "reward": {
+      "stageChest": 5
+     },
+     "price": {
+      "jade": 250
+     }
+    }
+   ]
+  ],
+  "shards": [
+   {
+    "heroes": [
+     "quan_vu",
+     "chu_du",
+     "trieu_van",
+     "tao_thao",
+     "truong_lieu",
+     "ton_sach",
+     "lu_mong",
+     "gia_cat_luong"
+    ],
+    "count": 2,
+    "amount": 5,
+    "price": {
+     "jade": 300
+    }
+   },
+   {
+    "heroes": [
+     "cam_ninh",
+     "quach_gia",
+     "truong_phi",
+     "hoang_trung",
+     "ma_sieu",
+     "ha_hau_don",
+     "tao_nhan",
+     "hua_chu",
+     "thai_su_tu",
+     "luc_ton",
+     "ton_thuong_huong",
+     "hoa_da"
+    ],
+    "count": 4,
+    "amount": 5,
+    "price": {
+     "gold": 16000
+    }
+   }
+  ]
+ }
 }

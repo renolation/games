@@ -11,6 +11,12 @@ class GameDay implements Comparable<GameDay> {
     );
   }
 
+  /// Còn bao lâu nữa tới 0 giờ.
+  static Duration untilNext(DateTime now) {
+    final local = now.toLocal();
+    return DateTime(local.year, local.month, local.day + 1).difference(local);
+  }
+
   /// Số ngày từ 1/1/1970, là giá trị ghi vào file lưu.
   final int number;
 

@@ -549,4 +549,63 @@ abstract final class AppStrings {
     1 => 'Hôm qua',
     _ => '$days ngày',
   };
+
+  // Trú Địa.
+  static const campTavern = 'Tửu Lâu';
+  static const campPitch = 'Đầu Hồ Đình';
+  static const campFishing = 'Câu Cá';
+  static const build = 'Nâng Cấp';
+  static const firstBuildNow = 'Lần đầu xong ngay';
+  static const buildingMax = 'Đã đạt cấp cao nhất';
+  static const campCap = 'Trần công trình';
+  static const goldPerMinute = 'Vàng mỗi phút';
+  static const expPerMinute = 'Kinh nghiệm mỗi phút';
+  static const forgeQuality = 'Rèn được tới';
+  static const shopDiscount = 'Bớt giá';
+  static const goToStages = 'Tới Bản Đồ';
+  static const barracksExp = 'Kinh nghiệm tướng';
+  static const collect = 'Thu';
+  static String building(String name) => switch (name) {
+    'hall' => 'Đại Sảnh',
+    'barracks' => 'Luyện Binh Trường',
+    'forge' => 'Lò Rèn',
+    _ => 'Cửa Hàng',
+  };
+  static String buildingHint(String name) => switch (name) {
+    'hall' => 'Cấp Đại Sảnh là trần cấp của mọi công trình khác, và tăng vàng treo máy.',
+    'forge' => 'Lò cao cấp thì rèn được trang bị phẩm cao hơn.',
+    _ => 'Cửa Hàng càng cao cấp thì mọi món càng rẻ.',
+  };
+  static String needStage(String label) => 'Qua ải $label';
+  static String levelUpTo(int level) => 'Lên cấp $level';
+  static String goToPlace(String place) => 'Tới $place';
+  static String perMinute(String amount) => '$amount/phút';
+  static String perMinuteLong(String amount) => '$amount mỗi phút';
+  static String barracksFullIn(String time) => 'Đầy sau $time';
+  static String builderBusy(String place) => 'Thợ đang ở $place';
+  static String buildingLeft(String time) => 'Xong sau $time';
+  static String buildingDone(String place, int level) =>
+      '$place đã lên cấp $level';
+  static String needBuilding(String place, int level, int? now) =>
+      now == null ? '$place cấp $level' : '$place cấp $level (đang cấp $now)';
+  static String duration(Duration time) =>
+      time.inMinutes < 60 ? '${time.inMinutes} phút' : '${time.inHours} giờ';
+
+  // Lò Rèn.
+  static const forge = 'Rèn';
+  static const forgeUpgrade = 'Nâng Lò';
+  static const forgeHint = 'Rèn xong cất vào Túi Đồ, mặc ở màn Trang Bị.';
+  static const needBlueprints =
+      'Thiếu bản vẽ. Mua ở Cửa Hàng hoặc mở Rương trang bị.';
+  static String forged(String name) => 'Rèn xong $name, đã cất vào túi';
+  static String forgeLocked(String quality, int need, int now) =>
+      '$quality cần lò cấp $need. Lò đang cấp $now.';
+
+  // Cửa Hàng.
+  static const shopTabs = ['Thường', 'Ngọc', 'Mảnh tướng'];
+  static const shopOnce = 'Mỗi món mua 1 lần';
+  static const sold = 'Đã mua';
+  static String shopRefresh(String time) => 'Hàng mới sau $time';
+  static String bought(String name, String quantity) =>
+      quantity.isEmpty ? 'Đã mua $name' : 'Đã mua $name x$quantity';
 }

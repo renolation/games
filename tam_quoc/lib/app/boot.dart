@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/misc.dart';
 import '../core/constants/app_strings.dart';
 import '../core/core_di.dart';
 import '../core/drawing/hero_art.dart';
+import '../core/entities/game_feature.dart';
 import '../core/entities/reward.dart';
 import '../core/storage/key_value_store.dart';
 import '../core/storage/save_document.dart';
@@ -17,6 +18,9 @@ import '../features/battle/battle_di.dart';
 import '../features/battle/data/hero_catalog_parser.dart';
 import '../features/battle/domain/entities/hero_profile.dart';
 import '../features/battle/domain/entities/lineup.dart';
+import '../features/camp/camp_di.dart' hide campSlice;
+import '../features/camp/data/camp_codecs.dart';
+import '../features/camp/domain/entities/camp.dart';
 import '../features/campaign/campaign_di.dart';
 import '../features/campaign/data/campaign_codecs.dart';
 import '../features/campaign/domain/entities/stage.dart';
@@ -85,20 +89,40 @@ Future<List<Override>> loadGame(
     chestRulesProvider.overrideWithValue(parseChestRules(economy)),
     towerRulesProvider.overrideWithValue(parseTowerRules(town)),
     arenaRulesProvider.overrideWithValue(parseArenaRules(town)),
+    campRulesProvider.overrideWithValue(parseCampRules(town)),
+    shopStockProvider.overrideWithValue(parseShopStock(town)),
     // Nối các feature không được biết tới nhau.
     maxHeroLevelProvider.overrideWith(
       (ref) => HeroTraining.maxLevel(
         isUnlocked: ref.watch(campaignProvider).normalCleared >= Stage.count,
       ),
     ),
-    homeLocksProvider.overrideWithValue(const {
-      GameTab.camp: AppStrings.comingSoon,
+    idleBoostProvider.overrideWith((ref) {
+      if (!ref.watch(featureOpenProvider(GameFeature.camp))) {
+        return (gold: 1, exp: 1);
+      }
+      final camp = ref.watch(campProvider);
+      final rules = ref.watch(campRulesProvider);
+      return (
+        gold: rules.boostAt(camp.levelOf(Building.hall)),
+        exp: rules.boostAt(camp.levelOf(Building.barracks)),
+      );
     }),
+    homeLocksProvider.overrideWith(
+      (ref) => {
+        if (!ref.watch(featureOpenProvider(GameFeature.camp)))
+          GameTab.camp: AppStrings.lockedFeature(
+            AppStrings.tabCamp,
+            Stage.labelOf(GameFeature.camp.unlockStage),
+          ),
+      },
+    ),
     homeNewsProvider.overrideWith(
       (ref) => {
         if (ref.watch(hasMilestoneRewardProvider)) GameTab.campaign,
         if (ref.watch(hasHeroTodoProvider)) GameTab.heroes,
         if (ref.watch(hasBagTodoProvider)) GameTab.bag,
+        if (ref.watch(hasCampNewsProvider)) GameTab.camp,
         if (ref.watch(hasCityNewsProvider) ||
             ref.watch(hasFreeDrawProvider) ||
             ref.watch(hasRecruitMilestoneProvider))

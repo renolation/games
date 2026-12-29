@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/widgets/game_tab_bar.dart';
 import '../core/widgets/home_tab_bar.dart';
+import '../features/camp/presentation/camp_screen.dart';
 import '../features/campaign/presentation/campaign_screen.dart';
 import '../features/city/presentation/city_screen.dart';
 import '../features/heroes/presentation/heroes_screen.dart';
@@ -18,6 +19,7 @@ class HomeScreen extends ConsumerWidget {
         GameTab.city => const CityScreen(),
         GameTab.heroes => const HeroesScreen(isTab: true),
         GameTab.bag => const BagScreen(),
-        _ => const CampaignScreen(),
+        GameTab.camp => const CampScreen(),
+        GameTab.campaign => const CampaignScreen(),
       };
 }

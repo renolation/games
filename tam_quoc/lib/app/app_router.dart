@@ -6,6 +6,10 @@ import '../features/battle/domain/entities/battle_mission.dart';
 import '../features/battle/domain/entities/lineup.dart';
 import '../features/battle/presentation/battle_screen.dart';
 import '../features/battle/presentation/formation_screen.dart';
+import '../features/camp/domain/entities/camp.dart';
+import '../features/camp/presentation/building_screen.dart';
+import '../features/camp/presentation/forge_screen.dart';
+import '../features/camp/presentation/shop_screen.dart';
 import '../features/campaign/presentation/chapters_screen.dart';
 import '../features/campaign/presentation/milestones_screen.dart';
 import '../features/heroes/presentation/hero_breakthrough_screen.dart';
@@ -48,6 +52,9 @@ Route<void> onGenerateRoute(RouteSettings settings) {
     (AppRoutes.tower, _) => const TowerScreen(),
     (AppRoutes.arena, _) => const ArenaScreen(),
     (AppRoutes.mail, _) => const MailScreen(),
+    (AppRoutes.building, final Building building) => BuildingScreen(building),
+    (AppRoutes.forge, _) => const ForgeScreen(),
+    (AppRoutes.shop, _) => const ShopScreen(),
     (AppRoutes.chapters, _) => const ChaptersScreen(),
     (AppRoutes.milestones, _) => const MilestonesScreen(),
     (AppRoutes.opening, _) => const OpeningScreen(),
