@@ -32,7 +32,7 @@ void main() {
       ],
     );
     addTearDown(game.dispose);
-    clearStages(game, 15);
+    clearStages(game, 20);
     game.read(arenaControllerProvider).enter();
   });
 

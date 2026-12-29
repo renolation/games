@@ -175,7 +175,7 @@ void main() {
       tester,
     ) async {
       final game = await start(tester);
-      clearStages(game, 30);
+      clearStages(game, 90);
       setWallet(game, everything);
       game.read(gameSaveProvider.notifier).commit((draft) {
         draft.update(rosterSlice, (roster) {
@@ -255,7 +255,7 @@ void main() {
       testWidgets('không tràn trên $name', (tester) async {
         setScreen(tester, size, padding: padding);
         final game = await start(tester);
-        clearStages(game, 16);
+        clearStages(game, 21);
         for (final group in game.read(guideBookProvider)) {
           for (final topic in group.topics) {
             await open(tester, topic.id);

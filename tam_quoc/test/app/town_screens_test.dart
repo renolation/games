@@ -88,7 +88,7 @@ void main() {
       tester.platformDispatcher.textScaleFactorTestValue = 2;
       addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
       final game = await start(tester);
-      clearStages(game, 40);
+      clearStages(game, 60);
 
       for (final money in [99999999, 0]) {
         setMoney(game, money);
@@ -139,7 +139,7 @@ void main() {
   testWidgets('bấm Nâng Cấp ở Luyện Binh Trường thì lên cấp', (tester) async {
     setScreen(tester, const Size(360, 640));
     final game = await start(tester);
-    clearStages(game, 11);
+    clearStages(game, 16);
     setMoney(game, 100000);
     await open(tester, AppRoutes.building, Building.barracks);
     await tap(tester, find.text(AppStrings.build));

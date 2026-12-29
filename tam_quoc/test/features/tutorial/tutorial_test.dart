@@ -126,7 +126,7 @@ void main() {
     final player = await enterCity(tester);
     final campaign = player.game;
     await player.play(
-      isDone: () => campaign.read(campaignProvider).normalCleared >= 11,
+      isDone: () => campaign.read(campaignProvider).normalCleared >= 16,
     );
     expect(
       player.spots,

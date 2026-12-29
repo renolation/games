@@ -506,14 +506,14 @@
   "steps": [
    {
     "trainTo": 19,
-    "text": "Sắp tới trùm chương 1. Nâng cả đội lên cấp 19."
+    "text": "Địch ở cuối chương đông hơn. Nâng cả đội lên cấp 19."
    },
    {
     "label": "Ải 1-9",
     "tab": "campaign",
     "open": true,
     "spot": "map.drum",
-    "text": "Còn một ải nữa là tới trùm. Đánh 1-9.",
+    "text": "Sắp có tướng canh ải chặn đường. Đánh 1-9.",
     "done": {
      "cleared": 9
     }
@@ -567,8 +567,8 @@
   ]
  },
  {
-  "id": "boss1",
-  "label": "Trùm",
+  "id": "guard1",
+  "label": "Tướng canh ải",
   "when": {
    "cleared": 9,
    "after": "break"
@@ -579,9 +579,57 @@
     "tab": "campaign",
     "open": true,
     "spot": "map.drum",
-    "text": "Đầu đường là trùm chương 1. Đội đã đột phá, đánh được rồi.",
+    "text": "Ải 5 và 10 có tướng canh, mạnh hơn nhưng rơi rương trang bị. Đánh 1-10.",
     "done": {
      "cleared": 10
+    }
+   }
+  ]
+ },
+ {
+  "id": "road1",
+  "label": "Võ Tướng",
+  "when": {
+   "cleared": 11,
+   "after": "guard1"
+  },
+  "steps": [
+   {
+    "trainTo": 0,
+    "text": "Còn vài ải nữa là tới trùm. Nâng đội cho bằng cấp địch."
+   },
+   {
+    "label": "Ải 1-12",
+    "tab": "campaign",
+    "open": true,
+    "spot": "map.drum",
+    "text": "Đội khỏe lại rồi. Đánh tiếp 1-12.",
+    "done": {
+     "cleared": 12
+    }
+   }
+  ]
+ },
+ {
+  "id": "boss1",
+  "label": "Trùm",
+  "when": {
+   "cleared": 14,
+   "after": "road1"
+  },
+  "steps": [
+   {
+    "trainTo": 0,
+    "text": "Trùm ở ngay trước mặt. Nâng nốt những tướng còn yếu."
+   },
+   {
+    "label": "Ải 1-15",
+    "tab": "campaign",
+    "open": true,
+    "spot": "map.drum",
+    "text": "Đầu đường là trùm chương 1. Đội đã đột phá, đánh được rồi.",
+    "done": {
+     "cleared": 15
     }
    }
   ]
@@ -590,7 +638,7 @@
   "id": "chapter2",
   "label": "Võ Tướng",
   "when": {
-   "cleared": 10,
+   "cleared": 15,
    "after": "boss1"
   },
   "startGift": {
@@ -608,7 +656,7 @@
     "spot": "map.drum",
     "text": "Bản đồ mới, địch cấp 22. Đội mình thừa sức, đánh 2-1 đi.",
     "done": {
-     "cleared": 11
+     "cleared": 16
     }
    }
   ]
@@ -617,7 +665,7 @@
   "id": "camp",
   "label": "Trú Địa",
   "when": {
-   "cleared": 11,
+   "cleared": 16,
    "after": "chapter2"
   },
   "startGift": {
@@ -658,7 +706,7 @@
   "id": "tower",
   "label": "Leo Tháp",
   "when": {
-   "cleared": 13,
+   "cleared": 18,
    "after": "camp"
   },
   "feature": {
@@ -689,7 +737,7 @@
   "id": "arena",
   "label": "Võ Đài",
   "when": {
-   "cleared": 15,
+   "cleared": 20,
    "after": "tower"
   },
   "feature": {
@@ -742,7 +790,7 @@
   "id": "forge",
   "label": "Lò Rèn",
   "when": {
-   "cleared": 16,
+   "cleared": 21,
    "canForge": true,
    "after": "arena"
   },
@@ -771,7 +819,7 @@
   "id": "squad",
   "label": "Xếp trận",
   "when": {
-   "cleared": 18,
+   "cleared": 23,
    "after": "arena"
   },
   "steps": [
@@ -792,7 +840,7 @@
   "id": "shop",
   "label": "Cửa Hàng",
   "when": {
-   "cleared": 21,
+   "cleared": 26,
    "after": "squad"
   },
   "steps": [
@@ -814,12 +862,12 @@
   "id": "hard",
   "label": "Độ khó",
   "when": {
-   "cleared": 30
+   "cleared": 90
   },
   "feature": {
    "icon": "swords",
    "name": "Mức Khó",
-   "text": "Địch mạnh hơn, trùm rơi 8 mảnh SSR tự chọn."
+   "text": "Địch mạnh hơn, trùm rơi 5 mảnh SSR tự chọn."
   },
   "steps": [
    {
@@ -839,13 +887,13 @@
   "id": "nightmare",
   "label": "Độ khó",
   "when": {
-   "clearedHard": 50,
+   "clearedHard": 150,
    "after": "hard"
   },
   "feature": {
    "icon": "swords",
    "name": "Mức Ác Mộng",
-   "text": "Cả đội địch có khiên. Trùm rơi 16 mảnh SSR tự chọn."
+   "text": "Cả đội địch có khiên. Trùm rơi 10 mảnh SSR tự chọn."
   },
   "steps": [
    {

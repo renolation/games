@@ -41,16 +41,16 @@ void main() {
 
   test('chỉ trùm mức Thường có thoại và lời kết', () {
     final game = ProviderContainer.test(overrides: overrides);
-    clearStages(game, 9);
+    clearStages(game, 14);
     final map = game.read(campaignMapProvider);
     final campaign = game.read(campaignControllerProvider);
     int? storyOf(Difficulty difficulty, int number) =>
         campaign.missionFor(map.stage(difficulty, number)).storyChapter;
-    expect(storyOf(Difficulty.normal, 9), isNull);
-    expect(storyOf(Difficulty.normal, 10), 1);
-    expect(storyOf(Difficulty.hard, 10), isNull);
+    expect(storyOf(Difficulty.normal, 14), isNull);
+    expect(storyOf(Difficulty.normal, 15), 1);
+    expect(storyOf(Difficulty.hard, 15), isNull);
 
-    final boss = campaign.missionFor(map.stage(Difficulty.normal, 10));
+    final boss = campaign.missionFor(map.stage(Difficulty.normal, 15));
     final outcome = boss.settle(
       BattleEngine.run(
         allies: boss.enemy.members,
@@ -88,7 +88,7 @@ void main() {
       ('Android nhỏ', Size(360, 640), EdgeInsets.only(top: 24)),
       ('iPad', Size(768, 1024), EdgeInsets.only(top: 24, bottom: 20)),
     ]) {
-      testWidgets('đọc hết mười chương trên $name', (tester) async {
+      testWidgets('đọc hết hai mươi chương trên $name', (tester) async {
         setScreen(tester, size, padding: padding);
         final game = await start(tester);
         final map = game.read(campaignMapProvider);
@@ -120,9 +120,8 @@ void main() {
         open(tester, AppRoutes.story);
         await tester.pumpAndSettle();
         final last = find.text(map.chapters.last);
-        await tester.ensureVisible(last);
-        await tester.tap(last);
-        await tester.pumpAndSettle();
+        // Mở ra là tới chương đang đánh, đã mở sẵn.
+        expect(last.hitTestable(), findsOneWidget);
         expect(find.text(game.read(storyProvider).last.ending), findsOneWidget);
         expect(tester.takeException(), isNull);
       });
@@ -132,7 +131,7 @@ void main() {
       final game = await start(tester);
       open(tester, AppRoutes.story);
       await tester.pumpAndSettle();
-      expect(find.text(AppStrings.endingAfter('1-10')), findsOneWidget);
+      expect(find.text(AppStrings.endingAfter('1-15')), findsOneWidget);
       await tester.tap(find.text('Khăn Vàng Nổi Dậy'));
       await tester.pumpAndSettle();
       expect(find.text(game.read(storyProvider)[1].intro), findsNothing);

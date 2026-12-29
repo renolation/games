@@ -1,8 +1,9 @@
 import 'package:flutter/widgets.dart';
 
 import '../../../../core/constants/app_colors.dart';
+import '../../domain/entities/stage.dart';
 
-/// Con đường mười ải và cảnh vật quanh nó. Chương 1 là vườn đào, chương 2 là
+/// Con đường mười lăm ải và cảnh vật quanh nó. Chương 1 là vườn đào, chương 2 là
 /// trại Khăn Vàng; các chương sau dùng lại hai cảnh này với màu trời khác cho
 /// tới khi có cảnh riêng.
 class MapScene extends StatelessWidget {
@@ -10,24 +11,30 @@ class MapScene extends StatelessWidget {
 
   final int chapter;
 
-  /// Số ải của chương này đã qua, 0-10.
+  /// Số ải của chương này đã qua.
   final int cleared;
 
   /// Khung tọa độ gốc trên canvas.
   static const size = Size(390, 374);
 
-  /// Chỗ của mười ải, tính trong khung [size].
+  /// Chỗ của từng ải, tính trong khung [size]. Đi vòng để ải đang đứng và trùm
+  /// không nằm dưới hai nút tròn ở góc trên.
   static const path = [
-    Offset(20, 368),
-    Offset(70, 322),
-    Offset(128, 290),
-    Offset(190, 282),
-    Offset(252, 250),
-    Offset(262, 206),
-    Offset(206, 178),
-    Offset(204, 144),
-    Offset(262, 114),
-    Offset(334, 84),
+    Offset(26, 356),
+    Offset(76, 330),
+    Offset(130, 312),
+    Offset(188, 306),
+    Offset(246, 298),
+    Offset(300, 276),
+    Offset(338, 240),
+    Offset(304, 206),
+    Offset(248, 196),
+    Offset(190, 190),
+    Offset(134, 178),
+    Offset(92, 146),
+    Offset(122, 108),
+    Offset(184, 92),
+    Offset(256, 90),
   ];
 
   @override
@@ -56,28 +63,28 @@ class _ScenePainter extends CustomPainter {
     [Color(0x57E05A2A), Color(0x424A2018)],
   ];
   static const _trees = [
-    (40.0, 288.0, 1.0),
-    (92.0, 260.0, 0.8),
-    (318.0, 268.0, 1.0),
-    (352.0, 322.0, 1.1),
-    (150.0, 238.0, 0.75),
-    (300.0, 164.0, 0.7),
-    (140.0, 362.0, 1.05),
-    (238.0, 344.0, 0.9),
-    (166.0, 106.0, 0.6),
+    (30.0, 302.0, 0.9),
+    (348.0, 330.0, 1.1),
+    (296.0, 344.0, 0.85),
+    (224.0, 368.0, 0.85),
+    (132.0, 268.0, 1.0),
+    (222.0, 254.0, 0.85),
+    (40.0, 226.0, 1.0),
+    (352.0, 176.0, 0.8),
+    (190.0, 150.0, 0.7),
   ];
   static const _tents = [
-    Offset(98, 250),
-    Offset(324, 290),
-    Offset(300, 342),
-    Offset(318, 174),
+    Offset(132, 262),
+    Offset(326, 334),
+    Offset(222, 350),
+    Offset(40, 218),
   ];
   static const _flags = [
-    Offset(44, 268),
-    Offset(134, 234),
-    Offset(352, 268),
-    Offset(228, 340),
-    Offset(150, 106),
+    Offset(28, 298),
+    Offset(214, 254),
+    Offset(280, 342),
+    Offset(346, 182),
+    Offset(186, 146),
   ];
 
   static final _ink = Paint()
@@ -117,8 +124,31 @@ class _ScenePainter extends CustomPainter {
         _flag(canvas, flag);
       }
     }
+    canvas.drawPath(
+      Path()..addPolygon(MapScene.path, false),
+      Paint()
+        ..color = const Color(0x8CE0C48E)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 9
+        ..strokeCap = StrokeCap.round
+        ..strokeJoin = StrokeJoin.round,
+    );
     for (final (index, point) in MapScene.path.indexed) {
-      final dot = Rect.fromCenter(center: point, width: 14, height: 10);
+      final isBoss = index == Stage.perChapter - 1;
+      final isGuarded = Stage.isGuarded(index + 1);
+      final dot = Rect.fromCenter(
+        center: point,
+        width: isBoss
+            ? 26
+            : isGuarded
+            ? 20
+            : 14,
+        height: isBoss
+            ? 18
+            : isGuarded
+            ? 14
+            : 10,
+      );
       canvas
         ..drawOval(
           dot,
@@ -130,8 +160,23 @@ class _ScenePainter extends CustomPainter {
                 : const Color(0xFF8D8979),
         )
         ..drawOval(dot, _ink);
+      if (isBoss) _pennant(canvas, point, AppColors.red);
+      if (isGuarded) _pennant(canvas, point, AppColors.teal);
     }
     canvas.restore();
+  }
+
+  /// Cờ nhỏ cắm ở chỗ tướng canh ải và trùm.
+  void _pennant(Canvas canvas, Offset at, Color color) {
+    final cloth = Path()
+      ..moveTo(at.dx + 1, at.dy - 30)
+      ..relativeLineTo(17, 5)
+      ..relativeLineTo(-17, 7)
+      ..close();
+    canvas
+      ..drawLine(at.translate(0, -4), at.translate(0, -30), _ink)
+      ..drawPath(cloth, Paint()..color = color)
+      ..drawPath(cloth, _ink);
   }
 
   void _tree(Canvas canvas, double x, double y, double scale) {

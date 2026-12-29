@@ -13,7 +13,7 @@ import '../../support/fakes.dart';
 import '../../support/newcomer.dart';
 import '../../support/town.dart';
 
-/// Đã qua 1-10, các tính năng của thành và trại mở dồn một lượt.
+/// Đã qua 1-15, các tính năng của thành và trại mở dồn một lượt.
 void main() {
   setUpAll(loadGameFonts);
 
@@ -32,7 +32,7 @@ void main() {
       final player = Newcomer(tester);
       const last = ['login', 'quests', 'camp', 'tower', 'arena'];
       final game = player.game;
-      clearStages(game, 16);
+      clearStages(game, 21);
       game.read(gameSaveProvider.notifier).commit((draft) {
         if (isAhead) {
           for (final activity in [

@@ -1,5 +1,7 @@
 import 'stage.dart';
 
+enum KeptUnlock { hard, nightmare }
+
 /// Người chơi đã đi tới đâu. Ải phải qua lần lượt nên mỗi độ khó chỉ cần nhớ
 /// số ải đã qua.
 class CampaignProgress {
@@ -8,15 +10,20 @@ class CampaignProgress {
     this.difficulty = Difficulty.normal,
     this.idleSince,
     this.claimedMilestones = const {},
+    this.keptUnlocks = const {},
   });
 
   /// Chương ở mức Khó mở từ khi qua hết chương này của mức Thường; tương tự
   /// cho Ác Mộng với mức Khó.
   static const _unlockAt = {
     Difficulty.normal: 0,
-    Difficulty.hard: 30,
-    Difficulty.nightmare: 50,
+    Difficulty.hard: 6 * Stage.perChapter,
+    Difficulty.nightmare: 10 * Stage.perChapter,
   };
+
+  /// Qua ải Thường này thì mở trần cấp tướng cao nhất để đội không
+  /// phải đứng ở trần 100 khi địch đã tới gần cấp 100.
+  static const highLevelStage = 10 * Stage.perChapter;
 
   final Map<Difficulty, int> cleared;
 
@@ -29,6 +36,9 @@ class CampaignProgress {
   /// Các mốc thưởng tiến độ đã nhận, theo số ải.
   final Set<int> claimedMilestones;
 
+  /// Thứ đã mở từ trước khi điều kiện mở bị dời, giữ nguyên cho người chơi cũ.
+  final Set<KeptUnlock> keptUnlocks;
+
   int clearedIn(Difficulty difficulty) => cleared[difficulty] ?? 0;
 
   /// Số ải Thường đã qua, là thước đo để mở tính năng.
@@ -36,8 +46,16 @@ class CampaignProgress {
 
   bool isDifficultyOpen(Difficulty difficulty) {
     final below = _below(difficulty);
-    return below == null || clearedIn(below) >= _unlockAt[difficulty]!;
+    return below == null ||
+        clearedIn(below) >= _unlockAt[difficulty]! ||
+        keptUnlocks.contains(
+          difficulty == Difficulty.hard
+              ? KeptUnlock.hard
+              : KeptUnlock.nightmare,
+        );
   }
+
+  bool get isHighLevelOpen => normalCleared >= highLevelStage;
 
   /// Ải ở mức dưới phải qua để mở [difficulty].
   static int unlockStage(Difficulty difficulty) => _unlockAt[difficulty]!;
@@ -74,6 +92,7 @@ class CampaignProgress {
     difficulty: difficulty ?? this.difficulty,
     idleSince: idleSince ?? this.idleSince,
     claimedMilestones: claimedMilestones ?? this.claimedMilestones,
+    keptUnlocks: keptUnlocks,
   );
 
   static Difficulty? _below(Difficulty difficulty) => switch (difficulty) {

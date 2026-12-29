@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:tam_quoc/core/constants/app_strings.dart';
+import 'package:tam_quoc/core/storage/save_document.dart';
 import 'package:tam_quoc/core/storage/shared_preferences_store.dart';
 import 'package:tam_quoc/features/campaign/campaign_di.dart';
 import 'package:tam_quoc/features/tutorial/tutorial_di.dart';
@@ -15,7 +16,9 @@ void main() {
 
   Future<Newcomer> openFresh(WidgetTester tester) async {
     final store = await SharedPreferencesStore.open();
-    store.remove('save.main');
+    store
+      ..remove(SaveDocument.mainKey)
+      ..remove(SaveDocument.backupKey);
     await store.flush();
     await app.main();
     final player = Newcomer(tester);

@@ -32,7 +32,7 @@ void main() {
       );
       final player = Newcomer(tester);
       final game = player.game;
-      clearStages(game, 60);
+      clearStages(game, 150);
       final star = game.read(rosterHeroesProvider).first.id;
       game.read(gameSaveProvider.notifier).commit((draft) {
         draft
@@ -47,7 +47,7 @@ void main() {
           ..update(
             campaignSlice,
             (progress) => progress.copyWith(
-              cleared: {...progress.cleared, Difficulty.hard: 50},
+              cleared: {...progress.cleared, Difficulty.hard: 150},
             ),
           )
           ..update(

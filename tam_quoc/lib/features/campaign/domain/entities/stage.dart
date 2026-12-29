@@ -16,12 +16,16 @@ class Stage {
     this.bossId,
   });
 
-  static const perChapter = 10;
-  static const count = 100;
+  static const perChapter = 15;
+  static const chapterCount = 20;
+  static const count = chapterCount * perChapter;
+
+  /// Cứ chừng này ải trong chương thì có một tướng canh, tới trùm ở cuối.
+  static const guardEvery = 5;
 
   final Difficulty difficulty;
 
-  /// 1-100, tính liền qua các chương.
+  /// 1 tới [count], tính liền qua các chương.
   final int number;
   final String name;
   final List<StageEnemy> enemies;
@@ -33,6 +37,10 @@ class Stage {
   int get chapter => chapterOf(number);
   String get label => labelOf(number);
   bool get isBoss => bossId != null;
+
+  /// Có tướng canh ải: mạnh hơn ải thường và rơi rương trang bị.
+  static bool isGuarded(int number) =>
+      number % guardEvery == 0 && number % perChapter != 0;
 
   static int chapterOf(int number) => (number - 1) ~/ perChapter + 1;
   static String labelOf(int number) =>
@@ -49,7 +57,7 @@ class CampaignMap {
   Stage stage(Difficulty difficulty, int number) =>
       stages[difficulty]![number - 1];
 
-  /// Mười ải của một chương.
+  /// Các ải của một chương.
   List<Stage> chapterStages(Difficulty difficulty, int chapter) =>
       stages[difficulty]!.sublist(
         (chapter - 1) * Stage.perChapter,

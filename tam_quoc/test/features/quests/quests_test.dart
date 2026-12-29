@@ -29,7 +29,7 @@ void main() {
       ],
     );
     addTearDown(game.dispose);
-    clearStages(game, 15);
+    clearStages(game, 20);
   });
 
   QuestController quests() => game.read(questControllerProvider);
@@ -61,7 +61,7 @@ void main() {
       expect(tasks.map((task) => task.key).toSet(), hasLength(tasks.length));
       expect(book.chests[period], hasLength(5));
     }
-    expect(book.chapters, hasLength(10));
+    expect(book.chapters, hasLength(Stage.chapterCount));
     for (final chapter in book.chapters) {
       expect(chapter, hasLength(5));
       expect(chapter.map((goal) => goal.key).toSet(), hasLength(5));
@@ -171,7 +171,7 @@ void main() {
         );
     quests()
       ..claim(QuestBoardKind.story, 'heroes.8')
-      ..claim(QuestBoardKind.story, 'stage.10');
+      ..claim(QuestBoardKind.story, 'stage.15');
     for (var chest = 0; chest < 5; chest++) {
       quests().openChest(QuestBoardKind.story, chest);
     }
@@ -183,11 +183,14 @@ void main() {
     expect(again.chapter, 1);
   });
 
-  test('hết 10 chương thì bảng cốt truyện trống, không lỗi', () {
+  test('hết 20 chương thì bảng cốt truyện trống, không lỗi', () {
     game
         .read(gameSaveProvider.notifier)
         .commit(
-          (draft) => draft.write(questSlice, const QuestLog(chapter: 10)),
+          (draft) => draft.write(
+            questSlice,
+            const QuestLog(chapter: Stage.chapterCount),
+          ),
         );
     expect(board(QuestBoardKind.story).rows, isEmpty);
     expect(board(QuestBoardKind.story).hasNews, isFalse);

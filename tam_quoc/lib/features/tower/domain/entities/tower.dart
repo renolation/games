@@ -20,7 +20,7 @@ class TowerRules {
     required this.sweepPill,
   });
 
-  static const floors = 100;
+  static const floors = 300;
 
   /// Cứ chừng này tầng thì có thêm rương trang bị.
   static const chestEvery = 20;

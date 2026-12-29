@@ -27,7 +27,7 @@ void main() {
       ],
     );
     addTearDown(game.dispose);
-    clearStages(game, 13);
+    clearStages(game, 18);
   });
 
   TowerController tower() => game.read(towerControllerProvider);
@@ -96,7 +96,7 @@ void main() {
     expect(turns(), 2);
   });
 
-  test('cứ 20 tầng có rương, tầng 100 là tầng cuối', () {
+  test('cứ 20 tầng có rương, tầng 300 là tầng cuối', () {
     final rules = game.read(towerRulesProvider);
     expect(rules.rewardFor(20).items[ItemKind.gearChest], 1);
     expect(rules.rewardFor(21).items, isEmpty);
@@ -104,7 +104,7 @@ void main() {
     expect(TowerRules.nextChestFloor(21), 40);
     game
         .read(gameSaveProvider.notifier)
-        .commit((draft) => draft.write(towerSlice, 100));
+        .commit((draft) => draft.write(towerSlice, TowerRules.floors));
     expect(tower().nextMission(), isNull);
     expect(tower().sweep(), isNotNull);
   });

@@ -65,7 +65,7 @@ class Newcomer {
   /// Hướng dẫn hết ở ải 2-1; từ đó người chơi tự nhận kho, mở rương, mặc đồ
   /// và nâng đều cả đội trước mỗi trận.
   void careForTeam({bool isAlone = false}) {
-    if (!isAlone && game.read(campaignProvider).normalCleared < 11) return;
+    if (!isAlone && game.read(campaignProvider).normalCleared < 16) return;
     game.read(campaignControllerProvider).claimIdle();
     final chests = game.read(bagProvider).countOf(ItemKind.stageChest);
     if (chests > 0) {

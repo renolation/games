@@ -26,6 +26,10 @@ CampaignProgress _decode(Map<String, Object?> json) {
         ? DateTime.fromMillisecondsSinceEpoch(idleSince)
         : null,
     claimedMilestones: json.readList<int>('claimedMilestones').toSet(),
+    keptUnlocks: {
+      for (final name in json.readList<String>('keptUnlocks'))
+        ?KeptUnlock.values.asNameMap()[name],
+    },
   );
 }
 
@@ -37,6 +41,7 @@ Map<String, Object?> _encode(CampaignProgress progress) => {
   'difficulty': progress.difficulty.name,
   'idleSince': ?progress.idleSince?.millisecondsSinceEpoch,
   'claimedMilestones': progress.claimedMilestones.toList(),
+  'keptUnlocks': [for (final kept in progress.keptUnlocks) kept.name],
 };
 
 /// Đọc `stages.json`; sai thì ném lỗi vì là lỗi bản dựng.

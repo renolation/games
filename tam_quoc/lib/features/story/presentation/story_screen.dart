@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -25,7 +27,20 @@ class StoryScreen extends ConsumerStatefulWidget {
 }
 
 class _StoryScreenState extends ConsumerState<StoryScreen> {
-  int? _open = 1;
+  final _currentRow = GlobalKey();
+  late final int _current = Stage.chapterOf(
+    (ref.read(campaignProvider).normalCleared + 1).clamp(1, Stage.count),
+  );
+  late int? _open = _current;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final row = _currentRow.currentContext;
+      if (row != null) unawaited(Scrollable.ensureVisible(row));
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -46,6 +61,7 @@ class _StoryScreenState extends ConsumerState<StoryScreen> {
               children: [
                 for (var chapter = 1; chapter <= names.length; chapter++)
                   _ChapterRow(
+                    key: chapter == _current ? _currentRow : null,
                     chapter: chapter,
                     name: names[chapter - 1],
                     intro: story[chapter - 1].intro,
@@ -76,6 +92,7 @@ class _ChapterRow extends StatelessWidget {
     required this.isReached,
     required this.isOpen,
     required this.onToggle,
+    super.key,
   });
 
   final int chapter;

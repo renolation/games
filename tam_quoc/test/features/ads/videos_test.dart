@@ -101,7 +101,7 @@ void main() {
       final game = ProviderScope.containerOf(
         tester.element(find.byType(TamQuocApp)),
       );
-      clearStages(game, 16);
+      clearStages(game, 21);
       unawaited(
         tester
             .state<NavigatorState>(find.byType(Navigator))

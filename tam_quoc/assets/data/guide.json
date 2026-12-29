@@ -5,7 +5,7 @@
    {
     "id": "loop",
     "title": "Chơi thế nào",
-    "text": "Đánh ải để lấy vàng và kinh nghiệm, dùng chúng nâng tướng rồi đánh ải kế. Mỗi chương có 10 ải, ải thứ 10 là trùm.",
+    "text": "Đánh ải để lấy vàng và kinh nghiệm, dùng chúng nâng tướng rồi đánh ải kế. Mỗi chương có 15 ải. Ải 5 và 10 có tướng canh, ải 15 là trùm.",
     "go": "campaign"
    },
    {
@@ -57,9 +57,9 @@
    {
     "id": "difficulty",
     "title": "Ba độ khó",
-    "text": "Qua ải 3-10 thì mở mức Khó, qua ải 5-10 Khó thì mở Ác Mộng. Trùm ở hai mức này rơi mảnh SSR tự chọn.",
+    "text": "Qua ải 6-15 thì mở mức Khó, qua ải 10-15 Khó thì mở Ác Mộng. Trùm ở hai mức này rơi mảnh SSR tự chọn.",
     "go": "campaign",
-    "unlock": "3-10",
+    "unlock": "6-15",
     "show": [
      {
       "route": "/chapters",

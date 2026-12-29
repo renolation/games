@@ -1,4 +1,4 @@
-"""Chép cốt truyện 10 chương từ docs/goc/cottruyen.py thành dữ liệu của app.
+"""Chép cốt truyện 20 chương từ docs/goc/cottruyen.py thành dữ liệu của app.
 
 Chạy: python3 tool/build_story.py
 """

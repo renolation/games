@@ -46,8 +46,8 @@ void main() {
     openIdle(5);
     now = start.add(const Duration(hours: 1));
     final hour = campaign().idleStore().reward;
-    // Mức đầu 30 vàng mỗi phút, thêm 1 cho mỗi ải.
-    expect(hour.resources[GameResource.gold], 35 * 60);
+    // Mức đầu 34 vàng mỗi phút, thêm 0,36 cho mỗi ải.
+    expect(hour.resources[GameResource.gold], 2148);
     expect(hour.items[ItemKind.stageChest], 1);
 
     now = start.add(const Duration(hours: 8));

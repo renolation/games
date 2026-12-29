@@ -804,7 +804,7 @@ abstract final class AppStrings {
   static String idleRaised(String from, String to) =>
       'Treo máy: $from lên $to vàng mỗi phút';
   static const allChaptersDone =
-      'Đã đi hết mười chương. Còn mức Khó và Ác Mộng đang chờ.';
+      'Đã đi hết hai mươi chương. Còn mức Khó và Ác Mộng đang chờ.';
 
   // Cẩm Nang
   static const guide = 'Cẩm Nang';

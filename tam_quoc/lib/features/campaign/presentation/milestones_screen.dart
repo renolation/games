@@ -22,12 +22,38 @@ import '../domain/entities/campaign_progress.dart';
 import '../domain/entities/milestone.dart';
 import '../domain/entities/stage.dart';
 
-/// Quà nhận khi đi tới các ải mốc của mức Thường.
-class MilestonesScreen extends ConsumerWidget {
+/// Quà nhận khi đi tới các ải mốc của mức Thường. Mở ra là tới mốc đầu tiên
+/// chưa nhận.
+class MilestonesScreen extends ConsumerStatefulWidget {
   const MilestonesScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<MilestonesScreen> createState() => _MilestonesScreenState();
+}
+
+class _MilestonesScreenState extends ConsumerState<MilestonesScreen> {
+  static const _rowHeight = 84.0;
+
+  late final _scroll = ScrollController(
+    initialScrollOffset: _firstUnclaimed() * _rowHeight,
+  );
+
+  int _firstUnclaimed() {
+    final progress = ref.read(campaignProvider);
+    final claimed = ref
+        .read(milestonesProvider)
+        .takeWhile((it) => progress.statusOf(it) == MilestoneStatus.claimed);
+    return claimed.length;
+  }
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final progress = ref.watch(campaignProvider);
     final milestones = ref.watch(milestonesProvider);
     return GameScaffold(
@@ -49,14 +75,21 @@ class MilestonesScreen extends ConsumerWidget {
                   horizontal: 14,
                   vertical: 8,
                 ),
-                child: ListView.separated(
+                child: ListView.builder(
+                  controller: _scroll,
                   padding: EdgeInsets.zero,
                   itemCount: milestones.length,
-                  separatorBuilder: (_, _) =>
-                      const Divider(height: 1, color: AppColors.paperLine),
-                  itemBuilder: (_, index) => _MilestoneRow(
-                    milestones[index],
-                    progress.statusOf(milestones[index]),
+                  itemExtent: _rowHeight,
+                  itemBuilder: (_, index) => DecoratedBox(
+                    decoration: const BoxDecoration(
+                      border: Border(
+                        bottom: BorderSide(color: AppColors.paperLine),
+                      ),
+                    ),
+                    child: _MilestoneRow(
+                      milestones[index],
+                      progress.statusOf(milestones[index]),
+                    ),
                   ),
                 ),
               ),
@@ -131,8 +164,7 @@ class _MilestoneRow extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) => Opacity(
     opacity: status == MilestoneStatus.claimed ? 0.6 : 1,
-    child: Padding(
-      padding: const EdgeInsets.symmetric(vertical: 10),
+    child: Center(
       child: Row(
         children: [
           SizedBox(

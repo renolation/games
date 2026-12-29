@@ -32,7 +32,7 @@ void main() {
       ],
     );
     addTearDown(game.dispose);
-    clearStages(game, 11);
+    clearStages(game, 16);
   });
 
   CampController camp() => game.read(campControllerProvider);
@@ -67,7 +67,7 @@ void main() {
     camp().build(Building.forge);
     pass(const Duration(hours: 1));
     expect(camp().build(Building.hall), BuildResult.notReady);
-    clearStages(game, 12);
+    clearStages(game, 17);
     expect(camp().build(Building.hall), BuildResult.started);
   });
 
@@ -90,9 +90,9 @@ void main() {
   });
 
   test('Luyện Binh Trường và Đại Sảnh tăng thu nhập treo máy', () {
-    clearStages(game, 10);
+    clearStages(game, 15);
     expect(game.read(idleBoostProvider), (gold: 1, exp: 1));
-    clearStages(game, 11);
+    clearStages(game, 16);
     expect(game.read(idleBoostProvider), (gold: 1.05, exp: 1));
     setWallet({GameResource.gold: 1000000});
     camp().build(Building.barracks);

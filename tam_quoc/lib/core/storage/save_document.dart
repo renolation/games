@@ -2,30 +2,23 @@ import 'dart:convert';
 
 import '../utils/json_reader.dart';
 import 'key_value_store.dart';
-
-/// Nâng dữ liệu từ một phiên bản lên phiên bản kế tiếp.
-typedef SaveMigration = Map<String, Object?> Function(
-  Map<String, Object?> sections,
-);
+import 'save_migrations.dart';
 
 /// Toàn bộ tiến trình của người chơi trong một JSON có số phiên bản. Mỗi
 /// feature giữ một phần riêng, đọc và ghi qua repository của mình.
 ///
 /// Đổi cấu trúc dữ liệu thì tăng [currentVersion] và thêm một mục vào
-/// [_migrations]; không sửa mục đã phát hành.
+/// [saveMigrations].
 class SaveDocument {
   SaveDocument(
     this._store, {
     this._version = currentVersion,
-    Map<int, SaveMigration> migrations = _migrations,
+    Map<int, SaveMigration> migrations = saveMigrations,
   }) {
     _sections = _load(migrations);
   }
 
-  static const currentVersion = 1;
-
-  /// Khóa là phiên bản cũ, giá trị đưa nó lên phiên bản kế tiếp.
-  static const _migrations = <int, SaveMigration>{};
+  static const currentVersion = 2;
 
   static const mainKey = 'save.main';
 

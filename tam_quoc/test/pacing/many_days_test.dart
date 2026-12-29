@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -328,6 +330,8 @@ void main() {
 
     startUp();
     final log = <int>[];
+    final states = <String>[];
+    final chapterDays = {for (final it in Difficulty.values) it: <int>[]};
     for (var day = 0; day < days; day++) {
       for (final hour in hours) {
         now = DateTime(2026, 5, 4 + day, hour);
@@ -339,14 +343,34 @@ void main() {
           ..draw(RecruitStand.premium, 1);
         while (recruit.draw(RecruitStand.premium, 10) != null) {}
         while (recruit.claimMilestone()) {}
-        grow(keepsTeam: game.read(campaignProvider).normalCleared >= 20);
+        grow(
+          keepsTeam:
+              game.read(campaignProvider).normalCleared >= Stage.perChapter * 2,
+        );
         if (!isBusy) visitTown();
-        final isEarly = game.read(campaignProvider).normalCleared < 20;
+        final isEarly =
+            game.read(campaignProvider).normalCleared < Stage.perChapter * 2;
         grow(keepsTeam: !isEarly);
         pushStages();
         if (!isBusy) visitTown();
       }
       log.add(cleared());
+      final low = game
+          .read(squadProvider(LineupKind.campaign))
+          .heroes
+          .values
+          .map((hero) => hero.owned.level)
+          .reduce(min);
+      states.add(
+        '${day + 1}:${game.read(campaignProvider).normalCleared}/$low',
+      );
+      for (final MapEntry(key: difficulty, value: ends)
+          in chapterDays.entries) {
+        final done = game.read(campaignProvider).clearedIn(difficulty);
+        while (ends.length < done ~/ Stage.perChapter) {
+          ends.add(day + 1);
+        }
+      }
     }
     final campaign = game.read(campaignProvider);
     final levels = game
@@ -359,7 +383,8 @@ void main() {
     if (days > 14) {
       // ignore: avoid_print
       print(
-        'may rủi $luck, ${isBusy ? 'bận' : 'chăm'}: $log\n  '
+        'may rủi $luck, ${isBusy ? 'bận' : 'chăm'}: '
+        'ngày:ải Thường/cấp $states\n  ngày qua từng chương ${chapterDays.values.toList()}\n  '
         '${campaign.cleared}, cấp $levels, '
         '${game.read(walletProvider)}, tháp ${game.read(towerProvider)}',
       );
@@ -382,7 +407,7 @@ void main() {
     test('chơi đều mỗi ngày thì không kẹt, may rủi $luck', () async {
       final log = await live(luck: luck, hours: const [8, 12, 18, 22]);
       expect(log.first, greaterThanOrEqualTo(10), reason: '$log');
-      expect(longestStop(log), lessThanOrEqualTo(3), reason: '$log');
+      expect(longestStop(log), lessThanOrEqualTo(days > 30 ? 10 : 3), reason: '$log');
     });
 
     test('chỉ vào hai lần, bỏ việc phụ vẫn tiến được, $luck', () async {

@@ -10,6 +10,7 @@ import 'package:tam_quoc/features/battle/domain/entities/battle_report.dart';
 import 'package:tam_quoc/features/battle/domain/entities/lineup.dart';
 import 'package:tam_quoc/features/battle/domain/services/battle_engine.dart';
 import 'package:tam_quoc/features/campaign/campaign_di.dart';
+import 'package:tam_quoc/features/campaign/domain/entities/stage.dart';
 import 'package:tam_quoc/features/heroes/heroes_controller.dart';
 import 'package:tam_quoc/features/heroes/heroes_di.dart';
 import 'package:tam_quoc/features/inventory/inventory_controller.dart';
@@ -138,6 +139,11 @@ void main() {
           ),
         );
       });
+      // Giữa hai mục thì người chơi tự đánh bằng nút Ải Kế.
+      while (!section.when.isMet(facts) &&
+          game.read(campaignProvider).normalCleared < Stage.perChapter) {
+        clearStage(0.9);
+      }
       expect(section.when.isMet(facts), isTrue, reason: section.id);
       game
           .read(gameSaveProvider.notifier)
@@ -165,7 +171,7 @@ void main() {
                 game.read(rewardGranterProvider).grant(draft, section.gift),
           );
     }
-    expect(game.read(campaignProvider).normalCleared, 11);
+    expect(game.read(campaignProvider).normalCleared, 16);
   }
 
   for (var luck = 1; luck <= 5; luck++) {

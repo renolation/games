@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tam_quoc/core/core_di.dart';
 import 'package:tam_quoc/core/entities/game_resource.dart';
+import 'package:tam_quoc/core/entities/reward.dart';
 import 'package:tam_quoc/core/storage/key_value_store.dart';
 import 'package:tam_quoc/features/battle/battle_di.dart';
 import 'package:tam_quoc/features/battle/domain/entities/battle_mission.dart';
@@ -149,16 +150,36 @@ void main() {
     CampaignProgress at(int normal, [int hard = 0]) => CampaignProgress(
       cleared: {Difficulty.normal: normal, Difficulty.hard: hard},
     );
-    expect(at(29).nextStage(Difficulty.hard), isNull);
-    expect(at(30).nextStage(Difficulty.hard), 1);
-    expect(at(30, 30).nextStage(Difficulty.hard), isNull);
-    expect(at(40, 30).nextStage(Difficulty.hard), 31);
-    expect(at(100, 49).nextStage(Difficulty.nightmare), isNull);
-    expect(at(100, 50).nextStage(Difficulty.nightmare), 1);
-    expect(at(100).nextStage(Difficulty.normal), isNull);
+    expect(at(89).nextStage(Difficulty.hard), isNull);
+    expect(at(90).nextStage(Difficulty.hard), 1);
+    expect(at(90, 90).nextStage(Difficulty.hard), isNull);
+    expect(at(105, 90).nextStage(Difficulty.hard), 91);
+    expect(at(300, 149).nextStage(Difficulty.nightmare), isNull);
+    expect(at(300, 150).nextStage(Difficulty.nightmare), 1);
+    expect(at(300).nextStage(Difficulty.normal), isNull);
   });
 
-  test('300 ải đều có tướng thật và đứng khác ô', () {
+  test('chương nào cũng mười lăm ải: 5 và 10 có tướng canh, 15 là trùm', () {
+    final map = game.read(campaignMapProvider);
+    expect(map.chapters.toSet(), hasLength(Stage.chapterCount));
+    for (final difficulty in Difficulty.values) {
+      final bosses = <String?>{};
+      for (final stage in map.stages[difficulty]!) {
+        final place = (stage.number - 1) % Stage.perChapter + 1;
+        expect(stage.isBoss, place == 15, reason: stage.label);
+        expect(Stage.isGuarded(stage.number), place == 5 || place == 10);
+        expect(
+          stage.reward.items.containsKey(ItemKind.gearChest),
+          place % 5 == 0,
+          reason: stage.label,
+        );
+        if (stage.isBoss) bosses.add(stage.bossId);
+      }
+      expect(bosses, hasLength(Stage.chapterCount));
+    }
+  });
+
+  test('900 ải đều có tướng thật và đứng khác ô', () {
     final heroes = game.read(heroesProvider);
     final map = game.read(campaignMapProvider);
     for (final difficulty in Difficulty.values) {
@@ -173,7 +194,7 @@ void main() {
     }
   });
 
-  test('đội mạnh nhất chơi liền 300 ải, qua hết cả ba độ khó', () {
+  test('đội mạnh nhất chơi liền 900 ải, qua hết cả ba độ khó', () {
     const team = ['quan_vu', 'trieu_van', 'truong_phi', 'hoang_trung'];
     const last = 'gia_cat_luong';
     game.read(gameSaveProvider.notifier).commit((draft) {

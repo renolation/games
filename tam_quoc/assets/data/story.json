@@ -193,6 +193,222 @@
     "text": "Rút quân khỏi rừng. Ta đến để đón người về, không phải để đốt thêm."
    }
   ],
-  "ending": "Hai bên dừng tay bên bờ sông. Quan Vũ được đưa về, còn sống. Chiếc chuông nứt ở cổng An Thành kêu lần đầu sau nhiều năm. Ở đây người ta vẫn gọi thời ấy là Tam Quốc, và kể rằng có một thành nhỏ không thuộc về nước nào."
+  "ending": "Hai bên dừng tay bên bờ sông. Quan Vũ được đưa về, còn sống. Chiếc chuông nứt ở cổng An Thành kêu lần đầu sau nhiều năm. Tiếng chuông còn chưa dứt thì ngựa trạm từ phương nam đã tới, bùn đỏ dính tới tận yên."
+ },
+ {
+  "intro": "Phương nam nổi trống. Các bản làng bên sông Lô không chịu nộp thêm thuế cho ai nữa, và Mạnh Hoạch đứng ra nói thay họ. Gia Cát Lượng dặn: chuyến này thắng trận thì dễ, thắng lòng người mới khó.",
+  "talk": [
+   {
+    "by": "manh_hoach",
+    "text": "Bắt được ta sáu lần rồi vẫn thả. Các ngươi chê cơm nhà ta à?"
+   },
+   {
+    "by": "truong_phi",
+    "text": "Ta còn nhớ đường tới bếp nhà ngươi đấy."
+   },
+   {
+    "by": "lord",
+    "text": "Lần này không trói. Ngài thua thì ngồi xuống nói chuyện, thắng thì chúng ta về."
+   },
+   {
+    "by": "manh_hoach",
+    "text": "Nói phải giữ lời đấy!"
+   }
+  ],
+  "ending": "Mạnh Hoạch thua lần thứ bảy, ngồi bệt xuống đất rồi cười. Thuế phương nam đổi thành muối và trống đồng, mỗi năm một chuyến, ai muốn đi thì đi. Voi của ông tiễn đoàn quân ra tận bờ sông."
+ },
+ {
+  "intro": "Lúa đã đầy kho, Gia Cát Lượng viết một bản biểu rất dài rồi xin đi về phía bắc. Đường qua Kỳ Sơn hẹp và dốc. Ở Ký Thành có một viên tướng trẻ đoán trúng mọi đường đi nước bước của ông.",
+  "talk": [
+   {
+    "by": "khuong_duy",
+    "text": "Tiên sinh định giả làm quân nhà để vào thành. Ta đổi mật khẩu từ hôm qua rồi."
+   },
+   {
+    "by": "gia_cat_luong",
+    "text": "Đã lâu không ai bắt được bài của ta. Tướng quân học binh pháp với ai?"
+   },
+   {
+    "by": "khuong_duy",
+    "text": "Với mẹ. Bà bảo đừng bỏ thành, cũng đừng bỏ dân."
+   },
+   {
+    "by": "lord",
+    "text": "Vậy đánh xong, cho ta gặp bà một lần."
+   }
+  ],
+  "ending": "Khương Duy hạ thương khi thấy cổng thành vẫn nguyên và không nhà nào mất gà. Mẹ ông gửi theo một gói đương quy cho đường xa. Gia Cát Lượng cất bản biểu đi, bảo rằng đã tìm được người đọc hiểu nó."
+ },
+ {
+  "intro": "Nhai Đình là ngã năm nhỏ, mất nó thì cả đạo quân phải quay về. Người giữ ngã năm thuộc lòng binh thư, nên đem quân lên đỉnh núi cho đúng sách. Trên đỉnh núi không có nước.",
+  "talk": [
+   {
+    "by": "truong_cap",
+    "text": "Trên cao nhìn xa thật. Có nhìn thấy con suối ta vừa chặn không?"
+   },
+   {
+    "by": "lord",
+    "text": "Mở một lối cho người của ta xuống uống nước. Còn lại, chúng ta tính với nhau."
+   },
+   {
+    "by": "trieu_van",
+    "text": "Thần đi trước, chúa công theo sau lá cờ trắng."
+   },
+   {
+    "by": "truong_cap",
+    "text": "Có lối thật đấy. Lối đi qua ta."
+   }
+  ],
+  "ending": "Nhai Đình mất, nhưng người thì về gần đủ. Viên tướng giữ núi quỳ trước cổng An Thành chờ tội. Gia Cát Lượng đưa cho ông một cái gáo và giao việc coi giếng. Từ đó giếng An Thành chưa từng cạn."
+ },
+ {
+  "intro": "Quân rút hết, Tây Thành chỉ còn hai nghìn người ốm và mấy xe lương chưa kịp chuyển. Tin báo tới: Tư Mã Ý dẫn mười lăm vạn quân, cách thành nửa ngày đường. Gia Cát Lượng sai người mở cổng và lấy đàn.",
+  "talk": [
+   {
+    "by": "tu_ma_y",
+    "text": "Cổng mở, lính quét sân, đàn không lạc một nốt. Bên trong giấu bao nhiêu người?"
+   },
+   {
+    "by": "gia_cat_luong",
+    "text": "Đủ để tiếp khách. Mời ngài vào uống trà."
+   },
+   {
+    "by": "tu_ma_y",
+    "text": "Cả đời ông ấy chưa liều bao giờ. Đánh thử ngoài cổng đã!"
+   },
+   {
+    "by": "lord",
+    "text": "Dây đàn sắp đứt rồi. Giữ họ ở ngoài này."
+   }
+  ],
+  "ending": "Tư Mã Ý nghe hết khúc đàn rồi quay ngựa. Con trai hỏi vì sao, ông chỉ nói: \"Người như thế mà mất đi thì ta đánh với ai?\" Trong thành, Gia Cát Lượng thay sợi dây đứt, tay lúc ấy mới bắt đầu run."
+ },
+ {
+  "intro": "Thung lũng hình hồ lô, miệng hẹp, lòng rộng, bên trong chất đầy rơm khô. Kho lương ở đó là giả, trận thua dẫn địch vào cũng là giả. Chỉ có bầu trời là không ai sai khiến được.",
+  "talk": [
+   {
+    "by": "ha_hau_don",
+    "text": "Ta còn một mắt cũng thấy rơm trong hốc đá. Nhưng lính ta ở trong ấy, ta phải vào."
+   },
+   {
+    "by": "gia_cat_luong",
+    "text": "Lửa đã châm rồi, thưa chúa công."
+   },
+   {
+    "by": "lord",
+    "text": "Mở miệng cốc ra. Ai chạy được thì cho chạy."
+   },
+   {
+    "by": "ha_hau_don",
+    "text": "Lòng tốt của ngươi sẽ phải trả giá. Bắt đầu từ ta!"
+   }
+  ],
+  "ending": "Mưa đổ xuống đúng lúc lửa bén tới vách. Gia Cát Lượng nhìn trời rất lâu, rồi bảo có lẽ trời cũng muốn tha người. Lính hai bên ngồi chung dưới mái đá, vắt áo, đợi mưa tạnh."
+ },
+ {
+  "intro": "Gió thu thổi suốt trên gò. Gia Cát Lượng ho cả đêm mà vẫn đọc hết sổ phạt của từng doanh. Ông thắp bốn mươi chín ngọn đèn, dặn rằng đủ bảy đêm không tắt thì còn ở lại được lâu.",
+  "talk": [
+   {
+    "by": "nguy_dien",
+    "text": "Đèn tắt rồi thì đừng gọi ta là kẻ làm tắt! Tiên sinh mất đi, quân này phải do ta dẫn."
+   },
+   {
+    "by": "lord",
+    "text": "Tiên sinh chưa mất. Hoa Đà đang ở trong trướng."
+   },
+   {
+    "by": "nguy_dien",
+    "text": "Vậy sao không ai nói với ta? Xưa nay chẳng ai nói với ta điều gì!"
+   },
+   {
+    "by": "lord",
+    "text": "Bây giờ nói đây. Hạ đao xuống rồi vào thăm ông ấy."
+   }
+  ],
+  "ending": "Đèn tắt, sao rơi, nhưng người thì tỉnh lại lúc gà gáy. Hoa Đà bắt ông ăn hết hai bát cháo và cấm đọc sổ. Ngụy Diên đứng gác ngoài trướng tới sáng, không ai sai, cũng không ai đuổi."
+ },
+ {
+  "intro": "Cả triều đình đi tảo mộ, thành Lạc Dương đóng cổng sau lưng họ. Người giả ốm bỗng khỏe lại, kho vũ khí mở khóa, và một lời thề bên sông Lạc đổi chủ trước khi trời tối. Dân trong thành trốn xuống hầm, không biết hôm nay ai làm vua.",
+  "talk": [
+   {
+    "by": "gia_hu",
+    "text": "Ta từng theo ba chủ, chủ nào ta cũng khuyên đúng. Khuyên các vị: đứng ngoài đi."
+   },
+   {
+    "by": "lord",
+    "text": "Dưới hầm có trẻ con. Chúng ta đứng ngoài kiểu gì?"
+   },
+   {
+    "by": "gia_hu",
+    "text": "Thì ra vẫn còn người hỏi câu ấy. Đáng tiếc, ta đã nhận lương tháng này rồi."
+   }
+  ],
+  "ending": "Ngôi báu đổi chủ sau một đêm, cổng thành lại mở như thường. An Thành không giữ được ngai vàng cho ai, chỉ đưa ba trăm nhà ra khỏi hầm. Giả Hủ gửi theo một tờ giấy: \"Lần sau, nhớ đi cửa phía đông.\""
+ },
+ {
+  "intro": "Mọi cửa ải đều có người canh, trừ con đường không ai nghĩ là đường. Bảy trăm dặm núi trống, có người đang đục đá, bắc cầu, quấn chăn mà lăn xuống dốc. Dẫn đầu là Trương Liêu và tám trăm người áo ướt.",
+  "talk": [
+   {
+    "by": "truong_lieu",
+    "text": "Tám trăm người, mất một nửa trên núi. Nửa còn lại chưa ngủ ba ngày."
+   },
+   {
+    "by": "lord",
+    "text": "Tướng quân có muốn cho họ ngủ một đêm không? Chúng ta đợi được."
+   },
+   {
+    "by": "truong_lieu",
+    "text": "Đa tạ. Nhưng nếu ngủ, họ sẽ không dậy nổi nữa. Đánh luôn đi."
+   },
+   {
+    "by": "quan_vu",
+    "text": "Văn Viễn vẫn vậy. Ta tiếp ông ấy."
+   }
+  ],
+  "ending": "Trận đánh kết thúc trước bữa trưa. Quan Vũ đỡ Trương Liêu ngồi dậy, hai người nói chuyện cũ tới khuya. An Thành dựng ở đầu đường mòn một cái quán nhỏ, có chăn khô và nước nóng, không hỏi khách từ đâu tới."
+ },
+ {
+  "intro": "Ván gỗ trôi kín sông, báo trước rằng thượng nguồn đang đóng thuyền lớn. Kiến Nghiệp giăng xích sắt ngang dòng và đợi. Tôn Quyền không muốn đánh, nhưng cũng không muốn là người Giang Đông đầu tiên mở cổng.",
+  "talk": [
+   {
+    "by": "ton_quyen",
+    "text": "Cha ta, anh ta, Công Cẩn, Tử Kính. Bao nhiêu người giữ bến này trước ta."
+   },
+   {
+    "by": "chu_du",
+    "text": "Chúa công, thần vẫn còn ngồi đây."
+   },
+   {
+    "by": "lord",
+    "text": "Chúng ta không tới lấy bến. Tới để xin tháo xích, cho thuyền gạo đi qua."
+   },
+   {
+    "by": "ton_quyen",
+    "text": "Vậy để ta thua một trận cho đàng hoàng, rồi mới tháo."
+   }
+  ],
+  "ending": "Xích sắt được kéo lên và nấu thành lưỡi cày, chia đều cho hai bờ. Tôn Quyền giữ lại một mắt xích để chặn giấy. Đêm ấy thuyền chài Giang Đông thắp đèn đi tận khúc sông trước kia không ai dám qua."
+ },
+ {
+  "intro": "Ba nước cùng gửi về An Thành một chiếc ấn, vì không nước nào chịu trao nó cho hai nước kia. Chiếc ấn nằm trên bàn ba ngày. Đêm thứ ba, một ông lão chột mắt hiện ra giữa sân, xin rượu, rồi hỏi chúa công có muốn thử ngồi lên ngai xem sao.",
+  "talk": [
+   {
+    "by": "ta_tu",
+    "text": "Lữ Bố, Đổng Trác, Tào Tháo. Ai cũng tưởng mình ngồi được. Ta gọi bóng họ về cho ngài hỏi nhé?"
+   },
+   {
+    "by": "lord",
+    "text": "Ta không có gì để hỏi họ. Ta chỉ muốn xem họ đã mệt chưa."
+   },
+   {
+    "by": "ta_tu",
+    "text": "Lạ thật! Vậy ngài đánh vì cái gì?"
+   },
+   {
+    "by": "lord",
+    "text": "Vì cổng thành. Hai mươi năm rồi, nó chưa phải đóng với ai."
+   }
+  ],
+  "ending": "Bóng cũ tan theo sương, trên ngai chỉ còn mấy cánh hoa đào. Chúa công cắt chiếc ấn làm ba, gửi trả mỗi nước một phần, dặn rằng muốn dùng thì phải ngồi lại với nhau. Trương Phi rót bát rượu thứ tư, để dành cho người tới sau. Chiếc chuông nứt ở cổng An Thành kêu lên, trong và rất lâu."
  }
 ]

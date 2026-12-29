@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -24,7 +25,7 @@ import '../campaign_di.dart';
 import '../domain/entities/campaign_progress.dart';
 import '../domain/entities/stage.dart';
 
-/// Mười chương ở ba độ khó. Chọn chương đang đánh thì về lại bản đồ.
+/// Các chương ở ba độ khó, mở ra là tới chương đang đánh. Chọn chương đang đánh thì về lại bản đồ.
 class ChaptersScreen extends ConsumerStatefulWidget {
   const ChaptersScreen({super.key});
 
@@ -34,6 +35,35 @@ class ChaptersScreen extends ConsumerStatefulWidget {
 
 class _ChaptersScreenState extends ConsumerState<ChaptersScreen> {
   late Difficulty _shown = ref.read(campaignProvider).difficulty;
+  late final _scroll = ScrollController(initialScrollOffset: _offsetOf(_shown));
+
+  static const _cardHeight = 108.0;
+  static const _cardGap = 10.0;
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  int _currentIn(Difficulty difficulty) {
+    final progress = ref.read(campaignProvider);
+    return Stage.chapterOf(
+      progress.nextStage(difficulty) ??
+          progress.clearedIn(difficulty).clamp(1, Stage.count),
+    );
+  }
+
+  /// Chừa một chương phía trên để thấy đường vừa đi qua.
+  double _offsetOf(Difficulty difficulty) =>
+      max(0, _currentIn(difficulty) - 2) * (_cardHeight + _cardGap);
+
+  void _show(Difficulty difficulty) {
+    setState(() => _shown = difficulty);
+    _scroll.jumpTo(
+      min(_offsetOf(difficulty), _scroll.position.maxScrollExtent),
+    );
+  }
 
   void _enter() {
     ref.read(campaignControllerProvider).selectDifficulty(_shown);
@@ -45,9 +75,7 @@ class _ChaptersScreenState extends ConsumerState<ChaptersScreen> {
     final progress = ref.watch(campaignProvider);
     final map = ref.watch(campaignMapProvider);
     final next = progress.nextStage(_shown);
-    final current = Stage.chapterOf(
-      next ?? progress.clearedIn(_shown).clamp(1, Stage.count),
-    );
+    final current = _currentIn(_shown);
     return GameScaffold(
       background: GameBackground.mountain,
       header: const ScreenTitleBar(
@@ -82,14 +110,14 @@ class _ChaptersScreenState extends ConsumerState<ChaptersScreen> {
                   AppStrings.difficulty(difficulty),
               ],
               current: _shown.index,
-              onSelected: (index) =>
-                  setState(() => _shown = Difficulty.values[index]),
+              onSelected: (index) => _show(Difficulty.values[index]),
             ),
             Expanded(
               child: ListView.separated(
+                controller: _scroll,
                 padding: const EdgeInsets.symmetric(vertical: 10),
                 itemCount: map.chapters.length,
-                separatorBuilder: (_, _) => const SizedBox(height: 10),
+                separatorBuilder: (_, _) => const SizedBox(height: _cardGap),
                 itemBuilder: (_, index) {
                   final chapter = index + 1;
                   final isOpen = progress.isChapterOpen(_shown, chapter);
@@ -203,7 +231,7 @@ class _ChapterCard extends ConsumerWidget {
     return GameTap(
       onTap: onTap,
       child: Container(
-        height: 108,
+        height: _ChaptersScreenState._cardHeight,
         clipBehavior: Clip.hardEdge,
         decoration: BoxDecoration(
           border: Border.all(

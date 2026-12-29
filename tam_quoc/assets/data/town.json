@@ -4,11 +4,11 @@
   "scale": 1.1,
   "ember": [
    2,
-   3
+   6
   ],
   "pill": [
    2,
-   4
+   8
   ],
   "jade": 40,
   "jadeAtTen": 100,
@@ -16,11 +16,11 @@
    "minutes": 60,
    "ember": [
     1,
-    10
+    20
    ],
    "pill": [
     1,
-    8
+    16
    ]
   }
  },
@@ -115,15 +115,15 @@
    720
   ],
   "hallStages": [
-   11,
-   12,
-   14,
+   16,
    17,
-   20,
-   25,
+   19,
+   22,
    30,
-   40,
-   50
+   35,
+   45,
+   60,
+   75
   ],
   "forgeLevels": [
    1,
@@ -477,12 +477,12 @@
       "heroes": 8
      },
      {
-      "stage": 10
+      "stage": 15
      }
     ],
     [
      {
-      "stage": 15
+      "stage": 23
      },
      {
       "forge": 3
@@ -494,12 +494,12 @@
       "breakthrough": 5
      },
      {
-      "stage": 20
+      "stage": 30
      }
     ],
     [
      {
-      "stage": 25
+      "stage": 38
      },
      {
       "tower": 10
@@ -511,12 +511,12 @@
       "breakthrough": 10
      },
      {
-      "stage": 30
+      "stage": 45
      }
     ],
     [
      {
-      "stage": 35
+      "stage": 53
      },
      {
       "forge": 5
@@ -528,12 +528,12 @@
       "tower": 20
      },
      {
-      "stage": 40
+      "stage": 60
      }
     ],
     [
      {
-      "stage": 45
+      "stage": 68
      },
      {
       "hall": 7
@@ -545,12 +545,12 @@
       "tower": 30
      },
      {
-      "stage": 50
+      "stage": 75
      }
     ],
     [
      {
-      "stage": 55
+      "stage": 83
      },
      {
       "forge": 7
@@ -562,12 +562,12 @@
       "tower": 40
      },
      {
-      "stage": 60
+      "stage": 90
      }
     ],
     [
      {
-      "stage": 65
+      "stage": 98
      },
      {
       "hall": 8
@@ -579,12 +579,12 @@
       "tower": 50
      },
      {
-      "stage": 70
+      "stage": 105
      }
     ],
     [
      {
-      "stage": 75
+      "stage": 113
      },
      {
       "barracks": 9
@@ -596,12 +596,12 @@
       "tower": 60
      },
      {
-      "stage": 80
+      "stage": 120
      }
     ],
     [
      {
-      "stage": 85
+      "stage": 128
      },
      {
       "hall": 10
@@ -613,12 +613,12 @@
       "tower": 70
      },
      {
-      "stage": 90
+      "stage": 135
      }
     ],
     [
      {
-      "stage": 95
+      "stage": 143
      },
      {
       "forge": 10
@@ -630,7 +630,177 @@
       "tower": 80
      },
      {
-      "stage": 100
+      "stage": 150
+     }
+    ],
+    [
+     {
+      "stage": 158
+     },
+     {
+      "barracks": 10
+     },
+     {
+      "tower": 90
+     },
+     {
+      "breakthrough": 44
+     },
+     {
+      "stage": 165
+     }
+    ],
+    [
+     {
+      "stage": 173
+     },
+     {
+      "heroes": 48
+     },
+     {
+      "tower": 105
+     },
+     {
+      "breakthrough": 46
+     },
+     {
+      "stage": 180
+     }
+    ],
+    [
+     {
+      "stage": 188
+     },
+     {
+      "gear": 20
+     },
+     {
+      "tower": 120
+     },
+     {
+      "breakthrough": 48
+     },
+     {
+      "stage": 195
+     }
+    ],
+    [
+     {
+      "stage": 203
+     },
+     {
+      "heroes": 50
+     },
+     {
+      "tower": 135
+     },
+     {
+      "breakthrough": 50
+     },
+     {
+      "stage": 210
+     }
+    ],
+    [
+     {
+      "stage": 218
+     },
+     {
+      "heroes": 52
+     },
+     {
+      "tower": 150
+     },
+     {
+      "breakthrough": 52
+     },
+     {
+      "stage": 225
+     }
+    ],
+    [
+     {
+      "stage": 233
+     },
+     {
+      "heroes": 53
+     },
+     {
+      "tower": 165
+     },
+     {
+      "breakthrough": 54
+     },
+     {
+      "stage": 240
+     }
+    ],
+    [
+     {
+      "stage": 248
+     },
+     {
+      "heroes": 54
+     },
+     {
+      "tower": 180
+     },
+     {
+      "breakthrough": 56
+     },
+     {
+      "stage": 255
+     }
+    ],
+    [
+     {
+      "stage": 263
+     },
+     {
+      "heroes": 55
+     },
+     {
+      "tower": 195
+     },
+     {
+      "breakthrough": 58
+     },
+     {
+      "stage": 270
+     }
+    ],
+    [
+     {
+      "stage": 278
+     },
+     {
+      "heroes": 56
+     },
+     {
+      "tower": 210
+     },
+     {
+      "breakthrough": 60
+     },
+     {
+      "stage": 285
+     }
+    ],
+    [
+     {
+      "stage": 293
+     },
+     {
+      "heroes": 58
+     },
+     {
+      "tower": 225
+     },
+     {
+      "breakthrough": 62
+     },
+     {
+      "stage": 300
      }
     ]
    ]
@@ -733,9 +903,21 @@
   "goldPerLevel": 200
  },
  "videos": {
-  "gold": {"gold": 5000, "limit": 2},
-  "order": {"recruitOrder": 1, "limit": 1},
-  "idle": {"minutes": 120, "limit": 2},
-  "jade": {"jade": 40, "limit": 2}
+  "gold": {
+   "gold": 5000,
+   "limit": 2
+  },
+  "order": {
+   "recruitOrder": 1,
+   "limit": 1
+  },
+  "idle": {
+   "minutes": 120,
+   "limit": 2
+  },
+  "jade": {
+   "jade": 40,
+   "limit": 2
+  }
  }
 }

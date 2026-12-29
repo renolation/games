@@ -134,7 +134,7 @@ Future<List<Override>> loadGame(
     ),
     maxHeroLevelProvider.overrideWith(
       (ref) => HeroTraining.maxLevel(
-        isUnlocked: ref.watch(campaignProvider).normalCleared >= Stage.count,
+        isUnlocked: ref.watch(campaignProvider).isHighLevelOpen,
       ),
     ),
     idleBoostProvider.overrideWith((ref) {
