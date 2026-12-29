@@ -31,6 +31,7 @@ import '../features/heroes/domain/services/hero_training.dart';
 import '../features/heroes/heroes_di.dart' hide rosterSlice;
 import '../features/inventory/data/chest_codec.dart';
 import '../features/inventory/inventory_controller.dart';
+import '../features/profile/data/profile_codec.dart' show parseLordRewards;
 import '../features/profile/domain/entities/profile.dart';
 import '../features/profile/profile_di.dart';
 import '../features/quests/data/quest_codecs.dart' hide questSlice;
@@ -43,6 +44,7 @@ import '../features/tutorial/data/tutorial_codecs.dart' hide tutorialSlice;
 import '../features/tutorial/tutorial_di.dart';
 import '../features/welfare/data/welfare_codecs.dart';
 import '../features/welfare/welfare_di.dart';
+import 'day_change.dart';
 
 /// Nạp mọi dữ liệu cố định trước khi vẽ màn đầu tiên, để cả game đọc đồng bộ.
 /// Dữ liệu này đi kèm app nên lỗi ở đây là lỗi bản dựng.
@@ -94,10 +96,25 @@ Future<List<Override>> loadGame(
     towerRulesProvider.overrideWithValue(parseTowerRules(town)),
     arenaRulesProvider.overrideWithValue(parseArenaRules(town)),
     questBookProvider.overrideWithValue(parseQuestBook(town)),
+    lordRewardsProvider.overrideWithValue(parseLordRewards(town)),
     welfareRulesProvider.overrideWithValue(parseWelfareRules(town)),
     campRulesProvider.overrideWithValue(parseCampRules(town)),
     shopStockProvider.overrideWithValue(parseShopStock(town)),
     // Nối các feature không được biết tới nhau.
+    replaceProgressProvider.overrideWith(
+      (ref) => (sections) {
+        // Lượt chơi đang tính giờ thuộc về tiến trình cũ.
+        ref.invalidate(onlineSessionProvider);
+        ref
+            .read(gameSaveProvider.notifier)
+            .replaceAll(sections ?? newGame(start, heroes));
+        ref
+          ..invalidate(tutorialProvider)
+          ..invalidate(homeTabProvider)
+          ..read(dayChangeProvider)()
+          ..read(onlineSessionProvider.notifier).start();
+      },
+    ),
     maxHeroLevelProvider.overrideWith(
       (ref) => HeroTraining.maxLevel(
         isUnlocked: ref.watch(campaignProvider).normalCleared >= Stage.count,

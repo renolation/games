@@ -669,4 +669,71 @@ abstract final class AppStrings {
   static String minutes(int minutes) => '$minutes phút';
   static String playMinutes(int minutes) => 'Chơi $minutes phút';
   static String minutesLeft(int minutes) => 'còn $minutes phút';
+
+  // Cá Nhân
+  static const personal = 'Cá Nhân';
+  static const showcase = 'Đội Trưng Bày';
+  static const changeFace = 'Đổi Ảnh';
+  static const nameAndFace = 'Tên Và Ảnh';
+  static const displayName = 'Tên hiển thị';
+  static const faceFromHeroes = 'Ảnh đại diện, lấy từ tướng đã có';
+  static const lordLevel = 'Cấp';
+  static const stageRow = 'Ải';
+  static const heroCount = 'Tướng';
+  static const noStage = 'Chưa qua ải nào';
+  static String lordExp(String now, String need, int level) =>
+      '$now / $need lên cấp $level';
+  static const lordLevelUp = 'Chúa Công Lên Cấp';
+  static const lordLevelHint = 'Cấp chúa công tăng khi qua ải và làm nhiệm vụ.';
+  static const levelUpGifts = 'Quà lên cấp';
+
+  // Cài Đặt, Sao Lưu
+  static const settings = 'Cài Đặt';
+  static const soundSetting = 'Tiếng động';
+  static const soundHint = 'Tiếng chém, tiếng nút';
+  static const vibrationSetting = 'Rung';
+  static const vibrationHint = 'Rung khi trúng đòn mạnh';
+  static const filmSetting = 'Phim ultimate';
+  static const filmHint = 'Tắt thì vào thẳng pha đánh';
+  static const backupRow = 'Sao lưu, khôi phục';
+  static const backupRowHint = 'Chép tiến trình ra ngoài để không mất';
+  static const privacy = 'Quyền riêng tư';
+  static const privacyHint = 'Dữ liệu của chúa công nằm ở đâu';
+  static const privacyText =
+      'Tiến trình chỉ nằm trên máy này. Game không có tài khoản, không có máy '
+      'chủ và không gửi dữ liệu chơi đi đâu.\n\nXóa app thì tiến trình mất '
+      'theo, nên hãy chép mã sao lưu nếu muốn giữ.';
+  static const licenses = 'Giấy phép';
+  static const licensesHint = 'Phông chữ và phần mềm dùng trong game';
+  static const startOver = 'Chơi lại từ đầu';
+  static const startOverHint = 'Xóa hết tiến trình trên máy này';
+  static const open = 'Mở';
+  static const see = 'Xem';
+  static const erase = 'Xóa';
+  static const keepIt = 'Giữ Lại';
+  static const understood = 'Đã Rõ';
+  static const eraseTitle = 'Xóa Tiến Trình';
+  static String eraseText(int heroes) =>
+      '$heroes tướng và mọi đồ đạc sẽ mất. Không lấy lại được nếu chưa sao '
+      'lưu.';
+  static const version = 'Phiên bản 0.1.0';
+  static const backup = 'Sao Lưu';
+  static const backupSave = 'Lưu tiến trình';
+  static const backupSaveText =
+      'Game chơi không cần mạng nên tiến trình chỉ nằm trên máy này. Chép mã '
+      'sao lưu rồi dán vào ghi chú hoặc tin nhắn để cất.';
+  static const lastBackup = 'Lần chép gần nhất';
+  static const neverBackedUp = 'Chưa lần nào';
+  static const copyCode = 'Chép Mã';
+  static const codeCopied = 'Đã chép mã. Dán vào ghi chú để cất nhé.';
+  static const restore = 'Khôi phục';
+  static const restoreText = 'Chép mã đã cất rồi bấm Dán Mã để xem trước.';
+  static const pasteCode = 'Dán Mã';
+  static const wrongCode = 'Không đọc được mã này. Chép lại cả đoạn thử xem.';
+  static const onDevice = 'Trên máy';
+  static const inCode = 'Trong mã';
+  static const restoreWarning = 'Khôi phục sẽ thay hết tiến trình trên máy.';
+  static const restoreButton = 'Khôi Phục';
+  static const restored = 'Đã khôi phục tiến trình.';
+  static String heroesOwned(int count) => '$count tướng';
 }

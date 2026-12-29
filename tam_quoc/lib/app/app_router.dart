@@ -22,7 +22,10 @@ import '../features/heroes/presentation/sell_gear_screen.dart';
 import '../features/inventory/presentation/chest_screen.dart';
 import '../features/inventory/presentation/widgets/use_popups.dart';
 import '../features/mail/presentation/mail_screen.dart';
+import '../features/profile/presentation/backup_screen.dart';
 import '../features/profile/presentation/naming_screen.dart';
+import '../features/profile/presentation/profile_screen.dart';
+import '../features/profile/presentation/settings_screen.dart';
 import '../features/quests/presentation/quests_screen.dart';
 import '../features/recruit/presentation/draw_screen.dart';
 import '../features/recruit/presentation/recruit_screen.dart';
@@ -60,6 +63,9 @@ Route<void> onGenerateRoute(RouteSettings settings) {
     (AppRoutes.welfare, _) => const WelfareScreen(),
     (AppRoutes.login, _) => const LoginScreen(),
     (AppRoutes.online, _) => const OnlineScreen(),
+    (AppRoutes.profile, _) => const ProfileScreen(),
+    (AppRoutes.settings, _) => const SettingsScreen(),
+    (AppRoutes.backup, _) => const BackupScreen(),
     (AppRoutes.building, final Building building) => BuildingScreen(building),
     (AppRoutes.forge, _) => const ForgeScreen(),
     (AppRoutes.shop, _) => const ShopScreen(),

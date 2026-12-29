@@ -125,6 +125,9 @@ void main() {
           AppRoutes.welfare,
           AppRoutes.login,
           AppRoutes.online,
+          AppRoutes.profile,
+          AppRoutes.settings,
+          AppRoutes.backup,
         ]) {
           await open(tester, route);
           await goBack(tester);

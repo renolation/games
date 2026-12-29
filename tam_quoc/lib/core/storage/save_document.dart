@@ -42,6 +42,21 @@ class SaveDocument {
   /// Phần của một feature; chưa có thì trả về map rỗng.
   Map<String, Object?> section(String name) => _sections.readObject(name);
 
+  /// Mọi phần, theo tên.
+  Map<String, Map<String, Object?>> get sections => {
+    for (final name in _sections.keys) name: section(name),
+  };
+
+  /// Toàn bộ tiến trình kèm số phiên bản, đọc lại được bằng [SaveDocument.of].
+  String export() => _encode(_sections);
+
+  /// Đọc bản đã xuất; [isEmpty] khi hỏng hoặc do bản app mới hơn ghi ra.
+  static SaveDocument of(String exported) =>
+      SaveDocument(MemoryStore({mainKey: exported}));
+
+  String _encode(Map<String, Object?> sections) =>
+      jsonEncode({'version': _version, 'sections': sections});
+
   bool get isEmpty => _sections.isEmpty;
 
   /// Bỏ hết phần cũ rồi ghi [sections].
@@ -54,7 +69,7 @@ class SaveDocument {
   /// vàng và lên cấp tướng, phải nằm chung một lần gọi để không bị lưu dở dang.
   void write(Map<String, Map<String, Object?>> changes) {
     final next = {..._sections, ...changes};
-    final json = jsonEncode({'version': _version, 'sections': next});
+    final json = _encode(next);
     // Đọc lại từ JSON để không giữ chung map mà nơi gọi còn sửa được.
     _sections = _decode(json)!.sections;
     _store.write(mainKey, json);

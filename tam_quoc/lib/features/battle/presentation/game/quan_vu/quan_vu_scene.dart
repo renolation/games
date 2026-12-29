@@ -99,7 +99,8 @@ class QuanVuScene {
 
   double ultimate(double start) {
     // Đoạn diễn kín màn hình trước, rồi mới tới phần đánh trong trận.
-    const filmLength = QuanVuFilm.duration;
+    final playsFilm = _game.playsFilm;
+    final filmLength = playsFilm ? QuanVuFilm.duration : 0.0;
     final cutAt = start + filmLength + QuanVuMoves.ultimateCut;
     final fight = start + filmLength;
     const full = 74.0;
@@ -109,6 +110,7 @@ class QuanVuScene {
     _director
       ..at(start, () => _director.apply(_turn.cost))
       ..at(start, () {
+        if (!playsFilm) return;
         _game.isFilmPlaying.value = true;
         _game.camera.viewport.add(
           _FilmLayer(

@@ -1,4 +1,3 @@
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -11,6 +10,7 @@ import '../../../core/core_di.dart';
 import '../../../core/drawing/game_icon.dart';
 import '../../../core/entities/game_resource.dart';
 import '../../../core/entities/hero_traits.dart';
+import '../../../core/settings/game_settings.dart';
 import '../../../core/widgets/coach_target.dart';
 import '../../../core/widgets/game_button.dart';
 import '../../../core/widgets/game_scaffold.dart';
@@ -51,7 +51,7 @@ class _DrawScreenState extends ConsumerState<DrawScreen> {
     ref
         .read(gameAudioProvider)
         .play(hasSsr ? SoundEffect.victory : SoundEffect.reward);
-    if (hasSsr) HapticFeedback.mediumImpact();
+    if (hasSsr) ref.read(hapticsProvider)();
     setState(() => _opened.addAll(fresh));
   }
 

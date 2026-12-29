@@ -8,6 +8,7 @@ import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_strings.dart';
 import '../../../core/core_di.dart';
 import '../../../core/debug/frame_meter.dart';
+import '../../../core/settings/game_settings.dart';
 import '../../../core/widgets/coach_target.dart';
 import '../../../core/widgets/game_button.dart';
 import '../domain/entities/battle_mission.dart';
@@ -90,6 +91,8 @@ class _BattleScreenState extends ConsumerState<BattleScreen> {
       if (!mounted || _outcome != null) return;
       setState(() => _outcome = mission.settle(report));
     },
+    playsFilm: ref.read(settingsProvider).contains(GameSetting.film),
+    onHeavyHit: ref.read(hapticsProvider),
   )..speed = _speed.toDouble();
 
   void _toggleSpeed() {

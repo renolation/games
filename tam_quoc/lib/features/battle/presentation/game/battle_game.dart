@@ -53,12 +53,20 @@ class BattleGame extends FlameGame {
     required this.art,
     required this.audio,
     required this.onFinished,
+    this.playsFilm = true,
+    this.onHeavyHit,
   });
 
   final BattleReport report;
   final BattleArt art;
   final GameAudio audio;
   final VoidCallback onFinished;
+
+  /// Tắt thì ultimate vào thẳng pha đánh.
+  final bool playsFilm;
+
+  /// Đòn mạnh vừa trúng, để rung máy.
+  final VoidCallback? onHeavyHit;
 
   late final hud = ValueNotifier(
     BattleHud(
@@ -104,7 +112,11 @@ class BattleGame extends FlameGame {
   }
 
   /// Rung khung hình, [strength] tính bằng điểm.
-  void shake(double strength) => _shake = max(_shake, strength);
+  void shake(double strength) {
+    // Nhiều đòn sát nhau chỉ tính một.
+    if (_shake < 1) onHeavyHit?.call();
+    _shake = max(_shake, strength);
+  }
 
   void skipToEnd() {
     if (isLoaded) director.skipToEnd();

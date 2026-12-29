@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 
 import '../constants/app_colors.dart';
+import '../constants/app_routes.dart';
 import '../constants/app_strings.dart';
 import '../constants/app_text_styles.dart';
 import '../entities/game_resource.dart';
@@ -35,10 +38,9 @@ class PlayerSummary {
 
 /// Thanh trên của Thành Chính, Trú Địa và Chinh Chiến.
 class PlayerHeader extends StatelessWidget {
-  const PlayerHeader(this.player, {this.onProfile, super.key});
+  const PlayerHeader(this.player, {super.key});
 
   final PlayerSummary player;
-  final VoidCallback? onProfile;
 
   @override
   Widget build(BuildContext context) {
@@ -53,7 +55,8 @@ class PlayerHeader extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               GameTap(
-                onTap: onProfile,
+                onTap: () =>
+                    unawaited(Navigator.pushNamed(context, AppRoutes.profile)),
                 label:
                     '${AppStrings.profile}, ${AppStrings.level(player.level)}',
                 child: SizedBox(

@@ -21,9 +21,12 @@ import 'widgets/feature_intro.dart';
 /// Lớp phủ hướng dẫn nằm trên mọi màn và cửa sổ. Người chơi bấm vào nút thật;
 /// lớp này chỉ chừa sáng đúng một chỗ và chặn phần còn lại.
 class TutorialLayer extends ConsumerStatefulWidget {
-  const TutorialLayer({required this.child, super.key});
+  const TutorialLayer({required this.child, this.onQuietHome, super.key});
 
   final Widget child;
+
+  /// Gọi đều khi người chơi đứng ở màn chính và không có mục nào để chỉ.
+  final VoidCallback? onQuietHome;
 
   @override
   ConsumerState<TutorialLayer> createState() => _TutorialLayerState();
@@ -103,6 +106,7 @@ class _TutorialLayerState extends ConsumerState<TutorialLayer>
       unawaited(_begin(section));
       return;
     }
+    widget.onQuietHome?.call();
     final isStill =
         ref.read(clockProvider)().difference(_lastTouch) >= _idleHint;
     final isEarly =

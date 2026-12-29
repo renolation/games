@@ -1,6 +1,11 @@
 /// Tên, ảnh và cấp của chúa công.
 class Profile {
-  const Profile({this.name = '', this.faceId = '', this.exp = 0});
+  const Profile({
+    this.name = '',
+    this.faceId = '',
+    this.exp = 0,
+    this.rewardedLevel = 1,
+  });
 
   final String name;
 
@@ -8,12 +13,21 @@ class Profile {
   final String faceId;
   final int exp;
 
+  /// Cấp đã nhận quà lên cấp.
+  final int rewardedLevel;
+
   int get level => LordLevel.of(exp).level;
 
-  Profile copyWith({String? name, String? faceId, int? exp}) => Profile(
+  Profile copyWith({
+    String? name,
+    String? faceId,
+    int? exp,
+    int? rewardedLevel,
+  }) => Profile(
     name: name ?? this.name,
     faceId: faceId ?? this.faceId,
     exp: exp ?? this.exp,
+    rewardedLevel: rewardedLevel ?? this.rewardedLevel,
   );
 }
 

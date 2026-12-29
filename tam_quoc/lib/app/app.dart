@@ -6,8 +6,11 @@ import 'package:material_ui/material_ui.dart';
 import '../core/constants/app_routes.dart';
 import '../core/constants/app_strings.dart';
 import '../core/core_di.dart';
+import '../core/settings/game_settings.dart';
 import '../core/widgets/game_stage.dart';
 import '../core/widgets/route_watcher.dart';
+import '../features/profile/presentation/widgets/lord_level_up.dart';
+import '../features/profile/profile_di.dart';
 import '../features/tutorial/presentation/tutorial_layer.dart';
 import '../features/welfare/welfare_di.dart';
 import 'app_router.dart';
@@ -42,7 +45,11 @@ class _TamQuocAppState extends ConsumerState<TamQuocApp> {
     // Chờ màn đầu tiên hiện ra rồi mới tải, để mở app không bị chậm.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      unawaited(ref.read(gameAudioProvider).load());
+      ref.read(gameAudioProvider)
+        ..setEffectsEnabled(
+          enabled: ref.read(settingsProvider).contains(GameSetting.sound),
+        )
+        ..load().ignore();
       ref.read(dayChangeProvider)();
       ref.read(onlineSessionProvider.notifier).start();
     });
@@ -54,8 +61,20 @@ class _TamQuocAppState extends ConsumerState<TamQuocApp> {
     super.dispose();
   }
 
+  /// Báo chúa công lên cấp khi về tới màn chính và không có gì khác để chỉ.
+  void _celebrateLevel() {
+    final up = ref.read(profileControllerProvider).claimLevelUp();
+    final navigator = ref.read(navigatorKeyProvider).currentState;
+    if (up == null || navigator == null) return;
+    unawaited(showLordLevelUp(navigator.context, up));
+  }
+
   @override
   Widget build(BuildContext context) {
+    ref.listen(
+      settingsProvider.select((on) => on.contains(GameSetting.sound)),
+      (_, isOn) => ref.read(gameAudioProvider).setEffectsEnabled(enabled: isOn),
+    );
     ref.listen(todayProvider, (_, _) => ref.read(dayChangeProvider)());
     return MaterialApp(
       title: AppStrings.appName,
@@ -65,7 +84,9 @@ class _TamQuocAppState extends ConsumerState<TamQuocApp> {
       navigatorKey: ref.watch(navigatorKeyProvider),
       navigatorObservers: [ref.watch(routeWatcherProvider)],
       onGenerateRoute: onGenerateRoute,
-      builder: (_, child) => GameStage(child: TutorialLayer(child: child!)),
+      builder: (_, child) => GameStage(
+        child: TutorialLayer(onQuietHome: _celebrateLevel, child: child!),
+      ),
     );
   }
 }
