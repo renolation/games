@@ -154,12 +154,22 @@ class _RuleLine extends StatelessWidget {
   @override
   Widget build(BuildContext context) => IgnorePointer(
     child: Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 24),
-      child: Text(
-        text,
-        maxLines: 2,
-        textAlign: TextAlign.center,
-        style: _text.copyWith(color: AppColors.textSelected, height: 1.2),
+      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 4),
+      // Nền tối vì phía sau là cờ và mái thành cùng tông với chữ.
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: const Color(0xB3101C1C),
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 3),
+          child: Text(
+            text,
+            maxLines: 2,
+            textAlign: TextAlign.center,
+            style: _text.copyWith(color: AppColors.textSelected, height: 1.2),
+          ),
+        ),
       ),
     ),
   );
@@ -197,11 +207,10 @@ class _Side extends StatelessWidget {
               ? CrossAxisAlignment.end
               : CrossAxisAlignment.start,
           children: [
-            Text(
-              side.name,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: _text,
+            // Tên dài thì thu chữ lại, không cắt và không chạm chữ ở giữa.
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(side.name, maxLines: 1, style: _text),
             ),
             Text(
               formatThousands(side.power),
@@ -214,6 +223,7 @@ class _Side extends StatelessWidget {
           ],
         ),
       ),
+      const SizedBox(width: 6),
     ];
     return Row(
       mainAxisAlignment: isEnemy

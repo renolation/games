@@ -117,7 +117,10 @@ final passFoeProvider = Provider.family<PassFoe?, int>((ref, index) {
   if (run == null || run.isOver) return null;
   final rules = ref.watch(passRulesProvider);
   final heroes = ref.watch(heroesProvider);
-  final node = ref.watch(passMapProvider)[run.path.length][index];
+  final layer = ref.watch(passMapProvider)[run.path.length];
+  // Vừa sang tầng hẹp hơn mà màn cũ còn hỏi chặng của tầng trước.
+  if (index >= layer.length) return null;
+  final node = layer[index];
   if (!node.isBattle) return null;
   final stage = rules.stages[run.pass];
   final members = PassEnemies.build(

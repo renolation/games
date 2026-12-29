@@ -59,7 +59,7 @@ class _PassStopScreenState extends ConsumerState<PassStopScreen> {
       if (ref.read(passRunProvider)!.fallen.isEmpty) {
         return showGameToast(context, AppStrings.passNobodyFallen);
       }
-      reviveId = await chooseFallen(context, ref);
+      reviveId = await chooseFallen(context, ref, percent: effect.revive);
       if (reviveId == null || !mounted) return;
     }
     final isBought = ref

@@ -128,7 +128,7 @@ class _PassScreenState extends ConsumerState<PassScreen> {
               padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
               // Cao đều nhau để bản đồ không nhảy khi chọn chặng.
               child: ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: 86),
+                constraints: const BoxConstraints(minHeight: 110),
                 child: Center(
                   heightFactor: 1,
                   child: switch (run) {
@@ -297,7 +297,11 @@ class _NodePanel extends ConsumerWidget {
     if (ref.read(passRunProvider)!.fallen.isEmpty) {
       return showGameToast(context, AppStrings.passNobodyFallen);
     }
-    final id = await chooseFallen(context, ref);
+    final id = await chooseFallen(
+      context,
+      ref,
+      percent: ref.read(passRulesProvider).restRevive,
+    );
     if (id != null) ref.read(passControllerProvider).rest(index, reviveId: id);
   }
 

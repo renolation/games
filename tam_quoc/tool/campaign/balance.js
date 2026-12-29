@@ -4,6 +4,7 @@ const fs = require('fs');
 const path = require('path');
 const { Worker, isMainThread, parentPort, workerData } = require('worker_threads');
 const { rules, economy, COUNT, at, levelOf, isBoss, isGuard, squad } = require('./curve.js');
+const pace = require('./pace.js');
 const SKILLS = require('./../../docs/goc/so-lieu/kynang.json');
 
 const TEAMS = 90, BATTLES = 4;
@@ -85,7 +86,7 @@ if (isMainThread) {
       .on('error', error => { throw error; })
       .on('exit', () => {
         if (--left) return;
-        scales.forEach((row, k) => { scales[k] = smooth(k, row); });
+        scales.forEach((row, k) => { scales[k] = pace(k, smooth(k, row), row); });
         fs.writeFileSync(path.join(__dirname, 'scales.json'), `[${scales.map(row => JSON.stringify(row)).join(',\n')}]\n`);
         console.log(scales.map(row => row.filter((_, i) => i % 5 === 4).join(' ')).join('\n\n'));
       });

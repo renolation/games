@@ -11,6 +11,8 @@ import '../../../core/widgets/game_button.dart';
 import '../../../core/widgets/game_scaffold.dart';
 import '../../../core/widgets/game_tap.dart';
 import '../../../core/widgets/item_tile.dart';
+import '../../../core/widgets/reward_tiles.dart';
+import '../../inventory/inventory_di.dart';
 import '../domain/entities/pass_buff.dart';
 import '../pass_di.dart';
 
@@ -55,6 +57,20 @@ class _PassBuffScreenState extends ConsumerState<PassBuffScreen> {
                     ),
                     Text(AppStrings.passBuffLasts, style: light),
                     const SizedBox(height: 14),
+                    // Đang chọn bùa ở đầu một quan: vừa hạ trùm quan trước.
+                    if (run != null && run.pass > 0 && run.path.isEmpty) ...[
+                      Text(
+                        AppStrings.passCleared(rules.stages[run.pass - 1].name),
+                        style: light,
+                      ),
+                      const SizedBox(height: 8),
+                      RewardTiles(
+                        ref.watch(rewardTilesProvider)(
+                          rules.stages[run.pass - 1].gift,
+                        ),
+                      ),
+                      const SizedBox(height: 14),
+                    ],
                     CoachTarget(
                       'pass.buffs',
                       child: Column(

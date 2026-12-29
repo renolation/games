@@ -672,8 +672,12 @@ abstract final class AppStrings {
   static String passHeal(int percent) => 'Hồi $percent%';
   static const passRevive = 'Gọi Dậy';
   static const passNobodyFallen = 'Không có ai đang nghỉ';
+  static String passReviveWith(int percent) =>
+      'Người được gọi có lại $percent% máu.';
   static const passReviveWho = 'Gọi Ai Dậy?';
   static const passChooseBuff = 'Chọn Một Bùa';
+  static String passCleared(String name) =>
+      'Đã qua $name. Quà trùm đã vào túi:';
   static const passBuffLasts = 'Có tác dụng tới hết chuyến';
   static String passRerolls(int left) => 'Đổi 3 bùa khác: còn $left lần';
   static const passTakeBuff = 'Nhận Bùa';
