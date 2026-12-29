@@ -21,6 +21,11 @@ abstract final class AppRoutes {
   static const chest = '/bag/chest';
   static const sellGear = '/bag/sell';
   static const tower = '/tower';
+  static const pass = '/pass';
+  static const passBuff = '/pass/buff';
+  static const passStop = '/pass/stop';
+  static const passEnd = '/pass/end';
+  static const passShop = '/pass/shop';
   static const arena = '/arena';
   static const trials = '/trials';
   static const dailyBoss = '/boss';

@@ -908,6 +908,75 @@
     ]
   },
   {
+    "id": "pass",
+    "label": "Vượt Quan",
+    "when": {
+      "cleared": 30,
+      "after": "shop"
+    },
+    "feature": {
+      "icon": "scroll",
+      "name": "Vượt Quan",
+      "text": "Một chuyến qua ba quan. Máu giữ nguyên qua từng trận, thắng thì được chọn bùa."
+    },
+    "steps": [
+      {
+        "tab": "city",
+        "open": true,
+        "spot": "city.trials",
+        "text": "Thí Luyện có đường mới. Vào xem Vượt Quan.",
+        "done": {
+          "did": "pass"
+        }
+      },
+      {
+        "route": "/trials",
+        "spot": "trials.pass",
+        "text": "Hai ngày có một chuyến mới.",
+        "done": {
+          "did": "pass"
+        }
+      },
+      {
+        "route": "/pass",
+        "spot": "pass.start",
+        "optional": true,
+        "text": "Lên đường thôi. Chuyến này có thêm một tướng đi mượn.",
+        "done": {
+          "did": "pass"
+        }
+      },
+      {
+        "route": "/pass",
+        "spot": "pass.node",
+        "info": true,
+        "optional": true,
+        "text": "Đi từ dưới lên. Chặng sáng là chặng đi được, chạm để xem trước.",
+        "done": {
+          "did": "pass"
+        }
+      },
+      {
+        "route": "/pass",
+        "spot": "pass.team",
+        "info": true,
+        "optional": true,
+        "text": "Máu không tự đầy lại. Tướng yếu thì đổi người khác vào thay.",
+        "done": {
+          "did": "pass"
+        }
+      },
+      {
+        "route": "/pass",
+        "spot": "pass.go",
+        "text": "Đánh trận đầu, thắng thì được chọn một bùa.",
+        "done": {
+          "did": "pass"
+        }
+      }
+    ]
+  },
+  {
     "id": "hard",
     "label": "Độ khó",
     "when": {

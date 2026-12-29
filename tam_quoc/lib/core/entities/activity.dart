@@ -21,6 +21,7 @@ enum Activity {
   build,
   quest,
   dailyBoss,
+  pass,
 }
 
 /// Số lần đã làm từng việc: hôm nay, tuần này và từ trước tới giờ.

@@ -60,6 +60,7 @@ class ItemTile extends StatelessWidget {
     GameResource.breakthroughPill: Color(0xFF6F4C93),
     GameResource.recruitOrder: Color(0xFF8E2A1E),
     GameResource.ember: Color(0xFF8E2A1E),
+    GameResource.merit: Color(0xFFB9762B),
   };
 
   final GameIcon? icon;

@@ -28,12 +28,14 @@ import 'package:tam_quoc/features/heroes/heroes_di.dart';
 import 'package:tam_quoc/features/inventory/inventory_controller.dart';
 import 'package:tam_quoc/features/inventory/inventory_di.dart';
 import 'package:tam_quoc/features/mail/mail_di.dart';
+import 'package:tam_quoc/features/pass/pass_di.dart';
 import 'package:tam_quoc/features/quests/quests_di.dart';
 import 'package:tam_quoc/features/recruit/recruit_di.dart';
 import 'package:tam_quoc/features/tower/tower_di.dart';
 import 'package:tam_quoc/features/welfare/welfare_di.dart';
 
 import '../support/fakes.dart';
+import '../support/pass_traveller.dart';
 
 /// Người chơi giả nhiều ngày trên đúng luật và số liệu của game, không xem
 /// video. Bắt lỗi "kẹt cả tuần" mà chơi thử vài phút không thấy.
@@ -300,6 +302,12 @@ void main() {
       if (isOpen(GameFeature.tower)) {
         while (fight(game.read(towerControllerProvider).nextMission())) {}
         while (game.read(towerControllerProvider).sweep() != null) {}
+      }
+      if (isOpen(GameFeature.pass) && game.read(passRunProvider) == null) {
+        travelPass(game);
+        for (final offer in game.read(passRulesProvider).shop) {
+          while (game.read(passControllerProvider).buyOffer(offer)) {}
+        }
       }
       if (isOpen(GameFeature.dailyBoss)) {
         while (fight(game.read(dailyBossControllerProvider).scoredMission())) {}

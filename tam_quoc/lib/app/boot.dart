@@ -37,6 +37,8 @@ import '../features/heroes/domain/services/hero_training.dart';
 import '../features/heroes/heroes_di.dart' hide rosterSlice;
 import '../features/inventory/data/chest_codec.dart';
 import '../features/inventory/inventory_controller.dart';
+import '../features/pass/data/pass_codecs.dart' hide passSlice;
+import '../features/pass/pass_di.dart';
 import '../features/profile/data/profile_codec.dart' show parseLordRewards;
 import '../features/profile/domain/entities/profile.dart';
 import '../features/profile/profile_di.dart';
@@ -83,6 +85,7 @@ Future<List<Override>> loadGame(
     read('trials'),
     AssetManifest.loadFromAssetBundle(bundle),
   ).wait;
+  final passJson = await read('pass');
   final heroes = HeroCatalogParser.parse(heroesJson);
   final economy = jsonDecode(economyJson) as Map<String, Object?>;
   final town = jsonDecode(townJson) as Map<String, Object?>;
@@ -116,6 +119,9 @@ Future<List<Override>> loadGame(
     chestRulesProvider.overrideWithValue(parseChestRules(economy)),
     towerRulesProvider.overrideWithValue(parseTowerRules(town)),
     dailyBossRulesProvider.overrideWithValue(parseDailyBossRules(trials)),
+    passRulesProvider.overrideWithValue(
+      parsePassRules(jsonDecode(passJson) as Map<String, Object?>),
+    ),
     arenaRulesProvider.overrideWithValue(parseArenaRules(town)),
     questBookProvider.overrideWithValue(parseQuestBook(town)),
     lordRewardsProvider.overrideWithValue(parseLordRewards(town)),
@@ -137,6 +143,15 @@ Future<List<Override>> loadGame(
           ..read(dayChangeProvider)()
           ..read(onlineSessionProvider.notifier).start();
       },
+    ),
+    troopsProvider.overrideWith(
+      (ref, kind) => ref.watch(
+        kind == LineupKind.pass ? passTroopsProvider : rosterHeroesProvider,
+      ),
+    ),
+    troopHealthProvider.overrideWith(
+      (ref, kind) =>
+          kind == LineupKind.pass ? ref.watch(passHealthProvider) : const {},
     ),
     maxHeroLevelProvider.overrideWith(
       (ref) => HeroTraining.maxLevel(

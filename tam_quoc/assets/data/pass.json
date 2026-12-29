@@ -1,0 +1,934 @@
+{
+ "periodDays": 2,
+ "rerolls": 1,
+ "rest": {
+  "heal": 40,
+  "revive": 50
+ },
+ "passes": [
+  {
+   "name": "Bạch Mã",
+   "boss": "nhan_luong",
+   "power": 57,
+   "merit": 10,
+   "gift": {
+    "jade": 20,
+    "ember": 4
+   }
+  },
+  {
+   "name": "Ải Tỵ Thủy",
+   "boss": "hoa_hung",
+   "power": 77,
+   "merit": 23,
+   "gift": {
+    "jade": 25,
+    "ember": 4,
+    "gearChest": 1
+   }
+  },
+  {
+   "name": "Hổ Lao Quan",
+   "boss": "lu_bo",
+   "power": 95,
+   "merit": 37,
+   "gift": {
+    "jade": 35,
+    "ember": 4,
+    "gearChest": 1
+   }
+  }
+ ],
+ "elitePower": 112,
+ "bossPower": 115,
+ "tiers": {
+  "battle": [
+   70,
+   26,
+   4
+  ],
+  "elite": [
+   0,
+   80,
+   20
+  ],
+  "boss": [
+   0,
+   55,
+   45
+  ]
+ },
+ "merchant": [
+  {
+   "price": 40,
+   "heal": 30
+  },
+  {
+   "price": 50,
+   "revive": 50
+  },
+  {
+   "price": 60,
+   "buff": "rare"
+  }
+ ],
+ "shop": [
+  {
+   "key": "ssrShard",
+   "reward": {
+    "ssrShard": 5
+   },
+   "price": 600,
+   "limit": 2
+  },
+  {
+   "key": "pill",
+   "reward": {
+    "breakthroughPill": 20
+   },
+   "price": 200,
+   "limit": 3
+  },
+  {
+   "key": "ember",
+   "reward": {
+    "ember": 10
+   },
+   "price": 180,
+   "limit": 3
+  },
+  {
+   "key": "order",
+   "reward": {
+    "recruitOrder": 1
+   },
+   "price": 150,
+   "limit": 5
+  },
+  {
+   "key": "gearChest",
+   "reward": {
+    "gearChest": 1
+   },
+   "price": 240,
+   "limit": 2
+  },
+  {
+   "key": "idle",
+   "reward": {
+    "minutes": 120
+   },
+   "price": 120,
+   "limit": 5
+  }
+ ],
+ "buffs": [
+  {
+   "id": "mai_dao",
+   "name": "Mài Đao",
+   "icon": "weapon",
+   "tier": "common",
+   "text": "Tướng Công tăng {v}% công.",
+   "values": [
+    12,
+    20,
+    30
+   ],
+   "side": {
+    "passives": [
+     {
+      "who": {
+       "roles": [
+        "attacker"
+       ]
+      },
+      "attack": "$v"
+     }
+    ]
+   }
+  },
+  {
+   "id": "sach_luoc",
+   "name": "Sách Lược",
+   "icon": "book",
+   "tier": "common",
+   "text": "Tướng Mưu tăng {v}% công.",
+   "values": [
+    12,
+    20,
+    30
+   ],
+   "side": {
+    "passives": [
+     {
+      "who": {
+       "roles": [
+        "strategist"
+       ]
+      },
+      "attack": "$v"
+     }
+    ]
+   }
+  },
+  {
+   "id": "giap_day",
+   "name": "Giáp Dày",
+   "icon": "armor",
+   "tier": "common",
+   "text": "Tướng Thủ tăng {v}% máu.",
+   "values": [
+    18,
+    30,
+    45
+   ],
+   "side": {
+    "passives": [
+     {
+      "who": {
+       "roles": [
+        "guardian"
+       ]
+      },
+      "health": "$v"
+     }
+    ]
+   }
+  },
+  {
+   "id": "tui_thuoc",
+   "name": "Túi Thuốc",
+   "icon": "water",
+   "tier": "common",
+   "text": "Mỗi tướng Trợ hồi {v}% máu cả đội ở đầu lượt mình.",
+   "values": [
+    3,
+    5,
+    7
+   ],
+   "side": {
+    "passives": [
+     {
+      "who": {
+       "roles": [
+        "support"
+       ]
+      },
+      "onTurn": {
+       "teamHeal": "$v"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "lien_thuan",
+   "name": "Liên Thuẫn",
+   "icon": "armor",
+   "tier": "common",
+   "text": "Đầu trận, hàng trước có khiên bằng {v}% máu.",
+   "values": [
+    12,
+    20,
+    30
+   ],
+   "side": {
+    "passives": [
+     {
+      "who": {
+       "column": 0
+      },
+      "onStart": {
+       "shield": "$v"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "moc_che",
+   "name": "Mộc Che",
+   "icon": "helmet",
+   "tier": "common",
+   "text": "Hàng trước bớt {v}% sát thương phải nhận.",
+   "values": [
+    10,
+    16,
+    24
+   ],
+   "side": {
+    "passives": [
+     {
+      "who": {
+       "column": 0
+      },
+      "resist": "$v"
+     }
+    ]
+   }
+  },
+  {
+   "id": "trung_quan",
+   "name": "Trung Quân",
+   "icon": "crown",
+   "tier": "common",
+   "text": "Hàng giữa tăng {v}% công.",
+   "values": [
+    12,
+    20,
+    30
+   ],
+   "side": {
+    "passives": [
+     {
+      "who": {
+       "column": 1
+      },
+      "attack": "$v"
+     }
+    ]
+   }
+  },
+  {
+   "id": "nap_kin",
+   "name": "Nấp Kín",
+   "icon": "headgear",
+   "tier": "common",
+   "text": "Hàng sau né thêm {v}% đòn.",
+   "values": [
+    10,
+    16,
+    24
+   ],
+   "side": {
+    "passives": [
+     {
+      "who": {
+       "column": 2
+      },
+      "dodge": "$v"
+     }
+    ]
+   }
+  },
+  {
+   "id": "co_thuc",
+   "name": "Cờ Thục",
+   "icon": "swords",
+   "tier": "common",
+   "text": "Tướng Thục tăng {v}% công.",
+   "values": [
+    14,
+    22,
+    32
+   ],
+   "side": {
+    "passives": [
+     {
+      "who": {
+       "factions": [
+        "shu"
+       ]
+      },
+      "attack": "$v"
+     }
+    ]
+   }
+  },
+  {
+   "id": "co_nguy",
+   "name": "Cờ Ngụy",
+   "icon": "swords",
+   "tier": "common",
+   "text": "Tướng Ngụy tăng {v}% công.",
+   "values": [
+    14,
+    22,
+    32
+   ],
+   "side": {
+    "passives": [
+     {
+      "who": {
+       "factions": [
+        "wei"
+       ]
+      },
+      "attack": "$v"
+     }
+    ]
+   }
+  },
+  {
+   "id": "co_ngo",
+   "name": "Cờ Ngô",
+   "icon": "swords",
+   "tier": "common",
+   "text": "Tướng Ngô tăng {v}% công.",
+   "values": [
+    14,
+    22,
+    32
+   ],
+   "side": {
+    "passives": [
+     {
+      "who": {
+       "factions": [
+        "wu"
+       ]
+      },
+      "attack": "$v"
+     }
+    ]
+   }
+  },
+  {
+   "id": "co_di_nhan",
+   "name": "Cờ Dị Nhân",
+   "icon": "swords",
+   "tier": "common",
+   "text": "Tướng Thần và Ma tăng {v}% công.",
+   "values": [
+    14,
+    22,
+    32
+   ],
+   "side": {
+    "passives": [
+     {
+      "who": {
+       "factions": [
+        "divine",
+        "demon"
+       ]
+      },
+      "attack": "$v"
+     }
+    ]
+   }
+  },
+  {
+   "id": "giay_co",
+   "name": "Giày Cỏ",
+   "icon": "boots",
+   "tier": "common",
+   "text": "Cả đội tăng {v} tốc.",
+   "values": [
+    8,
+    14,
+    20
+   ],
+   "side": {
+    "passives": [
+     {
+      "speed": "$v"
+     }
+    ]
+   }
+  },
+  {
+   "id": "ren_the",
+   "name": "Rèn Thể",
+   "icon": "helmet",
+   "tier": "common",
+   "text": "Cả đội tăng {v}% máu.",
+   "values": [
+    8,
+    13,
+    20
+   ],
+   "side": {
+    "passives": [
+     {
+      "health": "$v"
+     }
+    ]
+   }
+  },
+  {
+   "id": "hoa_cong",
+   "name": "Hỏa Công",
+   "icon": "ember",
+   "tier": "rare",
+   "text": "Đòn của tướng Mưu đốt thêm {v}% công trong 2 lượt.",
+   "values": [
+    20,
+    30,
+    45
+   ],
+   "side": {
+    "strikes": [
+     {
+      "from": {
+       "roles": [
+        "strategist"
+       ]
+      },
+      "burn": "$v"
+     }
+    ]
+   }
+  },
+  {
+   "id": "bua_choang",
+   "name": "Búa Choáng",
+   "icon": "weapon",
+   "tier": "rare",
+   "text": "Đòn thường của tướng Thủ có {v}% làm choáng.",
+   "values": [
+    15,
+    25,
+    35
+   ],
+   "side": {
+    "strikes": [
+     {
+      "from": {
+       "roles": [
+        "guardian"
+       ]
+      },
+      "kind": "basic",
+      "stun": "$v"
+     }
+    ]
+   }
+  },
+  {
+   "id": "khat_mau",
+   "name": "Khát Máu",
+   "icon": "water",
+   "tier": "rare",
+   "text": "Tướng Công hút {v}% máu khi đánh.",
+   "values": [
+    10,
+    16,
+    24
+   ],
+   "side": {
+    "passives": [
+     {
+      "who": {
+       "roles": [
+        "attacker"
+       ]
+      },
+      "lifesteal": "$v"
+     }
+    ]
+   }
+  },
+  {
+   "id": "pha_giap",
+   "name": "Phá Giáp",
+   "icon": "weapon",
+   "tier": "rare",
+   "text": "Đòn của cả đội bỏ qua {v}% thủ.",
+   "values": [
+    15,
+    25,
+    40
+   ],
+   "side": {
+    "passives": [
+     {
+      "pierce": "$v"
+     }
+    ]
+   }
+  },
+  {
+   "id": "gai_giap",
+   "name": "Gai Giáp",
+   "icon": "armor",
+   "tier": "rare",
+   "text": "Hàng trước phản lại {v}% sát thương phải nhận.",
+   "values": [
+    12,
+    20,
+    30
+   ],
+   "side": {
+    "passives": [
+     {
+      "who": {
+       "column": 0
+      },
+      "onHurt": {
+       "reflect": "$v"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "mat_ung",
+   "name": "Mắt Ưng",
+   "icon": "headgear",
+   "tier": "rare",
+   "text": "Hàng sau tăng {v}% chí mạng.",
+   "values": [
+    12,
+    20,
+    30
+   ],
+   "side": {
+    "passives": [
+     {
+      "who": {
+       "column": 2
+      },
+      "critical": "$v"
+     }
+    ]
+   }
+  },
+  {
+   "id": "cung_duong",
+   "name": "Cùng Đường",
+   "icon": "swords",
+   "tier": "rare",
+   "text": "Tướng còn dưới nửa máu tăng {v}% công.",
+   "values": [
+    25,
+    40,
+    60
+   ],
+   "side": {
+    "passives": [
+     {
+      "onHalfHealth": {
+       "attack": "$v"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "truy_kich",
+   "name": "Truy Kích",
+   "icon": "boots",
+   "tier": "rare",
+   "text": "Hạ gục một địch thì được {v} nộ.",
+   "values": [
+    25,
+    40,
+    60
+   ],
+   "side": {
+    "passives": [
+     {
+      "onKill": {
+       "rage": "$v"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "hoi_luc",
+   "name": "Hồi Lực",
+   "icon": "water",
+   "tier": "rare",
+   "text": "Mỗi vòng cả đội hồi {v}% máu.",
+   "values": [
+    2,
+    3,
+    5
+   ],
+   "side": {
+    "roundHealing": "$v"
+   }
+  },
+  {
+   "id": "quan_y",
+   "name": "Quân Y",
+   "icon": "bag",
+   "tier": "rare",
+   "text": "Thắng mỗi trận thì cả đội hồi {v}% máu.",
+   "values": [
+    6,
+    10,
+    15
+   ],
+   "healAfterWin": true
+  },
+  {
+   "id": "binh_thu",
+   "name": "Binh Thư",
+   "icon": "book",
+   "tier": "rare",
+   "text": "Ultimate của cả đội mạnh thêm {v}%.",
+   "values": [
+    15,
+    24,
+    36
+   ],
+   "side": {
+    "strikes": [
+     {
+      "kind": "ultimate",
+      "percent": "$v"
+     }
+    ]
+   }
+  },
+  {
+   "id": "trong_tran",
+   "name": "Trống Trận",
+   "icon": "drum",
+   "tier": "epic",
+   "text": "Cả đội vào trận với {v} nộ thêm.",
+   "values": [
+    20,
+    35,
+    50
+   ],
+   "side": {
+    "startRage": "$v"
+   }
+  },
+  {
+   "id": "thuc_quan",
+   "name": "Thúc Quân",
+   "icon": "drum",
+   "tier": "epic",
+   "text": "Mỗi vòng cả đội được {v} nộ.",
+   "values": [
+    7,
+    11,
+    16
+   ],
+   "side": {
+    "roundRage": "$v"
+   }
+  },
+  {
+   "id": "than_uy",
+   "name": "Thần Uy",
+   "icon": "fan",
+   "tier": "epic",
+   "text": "Mọi đòn của cả đội mạnh thêm {v}%.",
+   "values": [
+    12,
+    20,
+    30
+   ],
+   "side": {
+    "strikes": [
+     {
+      "percent": "$v"
+     }
+    ]
+   }
+  },
+  {
+   "id": "thanh_dong",
+   "name": "Thành Đồng",
+   "icon": "armor",
+   "tier": "epic",
+   "text": "Đầu trận, cả đội có khiên bằng {v}% máu.",
+   "values": [
+    12,
+    20,
+    30
+   ],
+   "side": {
+    "passives": [
+     {
+      "onStart": {
+       "shield": "$v"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "hoi_xuan",
+   "name": "Hồi Xuân",
+   "icon": "water",
+   "tier": "epic",
+   "text": "Mọi lượng hồi máu tăng {v}%.",
+   "values": [
+    40,
+    65,
+    100
+   ],
+   "side": {
+    "healing": "$v"
+   }
+  }
+ ],
+ "events": [
+  {
+   "id": "don_cui",
+   "title": "Người đốn củi bên suối",
+   "text": "Ông lão chỉ một lối tắt lên núi. Đường dốc và trơn, nhưng tránh được một trạm gác.",
+   "hero": "hoang_cai",
+   "options": [
+    {
+     "name": "Theo Lối Tắt",
+     "skip": 1,
+     "hurt": 15
+    },
+    {
+     "name": "Ở Lại Ăn Cơm",
+     "heal": 25
+    }
+   ]
+  },
+  {
+   "id": "thuong_buon",
+   "title": "Thương buôn gặp cướp",
+   "text": "Tiếng kêu cứu vọng từ khe núi. Mấy cỗ xe hàng đang bị vây.",
+   "hero": "lo_tuc",
+   "options": [
+    {
+     "name": "Ra Tay Giúp",
+     "hurt": 10,
+     "merit": 35
+    },
+    {
+     "name": "Đi Vòng Qua",
+     "heal": 10
+    }
+   ]
+  },
+  {
+   "id": "thay_thuoc",
+   "title": "Thầy thuốc dạo",
+   "text": "Thầy lang có một túi thuốc quý, chịu bán rẻ cho người ra trận.",
+   "hero": "hoa_da",
+   "options": [
+    {
+     "name": "Mua Thuốc",
+     "merit": -30,
+     "heal": 45
+    },
+    {
+     "name": "Xin Vài Lá",
+     "heal": 15
+    }
+   ]
+  },
+  {
+   "id": "lo_ren",
+   "title": "Lò rèn bỏ hoang",
+   "text": "Than còn ấm, búa còn nguyên. Người thợ đi đâu không rõ.",
+   "hero": "hoang_nguyet_anh",
+   "options": [
+    {
+     "name": "Nhóm Lò Cả Đêm",
+     "hurt": 12,
+     "buff": "rare"
+    },
+    {
+     "name": "Nhặt Vài Món",
+     "buff": "common"
+    }
+   ]
+  },
+  {
+   "id": "kho_luong",
+   "title": "Kho lương cháy dở",
+   "text": "Lửa đã bén tới mái. Trong kho vẫn còn quân nhu.",
+   "hero": "giao_uy",
+   "options": [
+    {
+     "name": "Xông Vào Cứu",
+     "hurt": 12,
+     "merit": 45
+    },
+    {
+     "name": "Dựng Trại Nghỉ",
+     "heal": 18
+    }
+   ]
+  },
+  {
+   "id": "binh_phap",
+   "title": "Ông đồ dạy binh pháp",
+   "text": "Cụ hỏi ba câu về phép dùng quân, rồi cười và mở sách.",
+   "hero": "tu_ma_huy",
+   "options": [
+    {
+     "name": "Thức Đêm Nghe Giảng",
+     "hurt": 10,
+     "buff": "rare"
+    },
+    {
+     "name": "Đánh Một Ván Cờ",
+     "reroll": 1
+    }
+   ]
+  },
+  {
+   "id": "cau_treo",
+   "title": "Cầu treo sắp đứt",
+   "text": "Dây cầu đã sờn. Bên kia là đường tắt tới cửa quan.",
+   "hero": "trinh_pho",
+   "options": [
+    {
+     "name": "Chạy Qua Ngay",
+     "hurt": 20,
+     "skip": 1
+    },
+    {
+     "name": "Ở Lại Sửa Cầu",
+     "buff": "common"
+    }
+   ]
+  },
+  {
+   "id": "mieu_co",
+   "title": "Miếu cổ ven đường",
+   "text": "Khói hương vẫn còn vương dù quanh đây không một bóng người.",
+   "hero": "nam_hoa_lao_tien",
+   "options": [
+    {
+     "name": "Dâng Lễ",
+     "merit": -45,
+     "buff": "epic"
+    },
+    {
+     "name": "Ngủ Nhờ Một Đêm",
+     "heal": 20
+    }
+   ]
+  },
+  {
+   "id": "trai_trong",
+   "title": "Trại lính bỏ trống",
+   "text": "Bếp còn đỏ lửa. Chắc họ vừa rút đi.",
+   "hero": "chu_thuong",
+   "options": [
+    {
+     "name": "Lục Soát Trại",
+     "merit": 25
+    },
+    {
+     "name": "Nghỉ Lại",
+     "heal": 20
+    }
+   ]
+  },
+  {
+   "id": "lac_doi",
+   "title": "Toán lính lạc đội",
+   "text": "Mấy người lính đói lả xin đi cùng.",
+   "hero": "nhac_tien",
+   "options": [
+    {
+     "name": "Dẫn Họ Theo",
+     "hurt": 6,
+     "buff": "common"
+    },
+    {
+     "name": "Chỉ Đường Về",
+     "merit": 20
+    }
+   ]
+  }
+ ]
+}

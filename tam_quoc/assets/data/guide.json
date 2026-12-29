@@ -233,6 +233,13 @@
         "unlock": "1-15"
       },
       {
+        "id": "pass",
+        "title": "Vượt Quan",
+        "text": "Hai ngày một chuyến, ba quan, mỗi quan 6 chặng. Máu giữ nguyên qua từng trận, tướng gục thì nghỉ. Quân công kiếm được dùng để đổi quà.",
+        "go": "pass",
+        "unlock": "2-15"
+      },
+      {
         "id": "tower",
         "title": "Leo Tháp",
         "text": "Mỗi ngày có 3 lượt. Tầng càng cao thưởng càng lớn. Tầng đã qua có thể quét lại để lấy thưởng nhanh.",

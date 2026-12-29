@@ -10,6 +10,7 @@ enum GuidePlace {
   quests,
   tower,
   dailyBoss,
+  pass,
   arena,
   backup,
 }

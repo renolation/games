@@ -144,10 +144,23 @@ class Squad {
   );
 }
 
+/// Tướng dùng được cho một đội, mạnh trước. App nối thêm tướng mượn.
+final troopsProvider = Provider.family<List<RosterHero>, LineupKind>(
+  (ref, kind) => ref.watch(rosterHeroesProvider),
+);
+
+/// Phần máu còn lại của các tướng trong một đội; không có là đầy, 0 là đang
+/// nghỉ. App nối với chế độ giữ máu qua nhiều trận.
+final troopHealthProvider = Provider.family<Map<String, double>, LineupKind>(
+  (ref, kind) => const {},
+);
+
 final squadProvider = Provider.family<Squad, LineupKind>((ref, kind) {
   final lineup = ref.watch(lineupsProvider).of(kind);
+  final health = ref.watch(troopHealthProvider(kind));
   final heroes = {
-    for (final hero in ref.watch(rosterHeroesProvider)) hero.id: hero,
+    for (final hero in ref.watch(troopsProvider(kind)))
+      if (health[hero.id] != 0) hero.id: hero,
   };
   return Squad({
     for (final MapEntry(key: slot, value: id) in lineup.slots.entries)

@@ -4,6 +4,7 @@ import '../entities/formation_shape.dart';
 import '../entities/game_resource.dart';
 import '../entities/gear_traits.dart';
 import '../entities/hero_traits.dart';
+import '../entities/node_kind.dart';
 import '../entities/reward.dart';
 
 /// Toàn bộ chữ hiển thị cho người chơi.
@@ -344,6 +345,7 @@ abstract final class AppStrings {
     GameResource.breakthroughPill => 'Dùng để đột phá khi tướng chạm trần cấp.',
     GameResource.recruitOrder => 'Mỗi lệnh rút được một tướng.',
     GameResource.ember => 'Dùng để đột phá và rèn trang bị.',
+    GameResource.merit => 'Dùng ở Đổi Quân Công trong Thí Luyện.',
   };
   static String resourceSource(GameResource resource) => switch (resource) {
     GameResource.gold || GameResource.exp => 'qua ải, treo máy, mở rương.',
@@ -351,6 +353,7 @@ abstract final class AppStrings {
     GameResource.breakthroughPill => 'qua ải, treo máy, mở rương.',
     GameResource.recruitOrder => 'qua ải, thưởng tiến độ.',
     GameResource.ember => 'qua ải số chẵn, mở rương.',
+    GameResource.merit => 'qua các chặng Vượt Quan.',
   };
   static String shardOf(String name) => 'Mảnh $name';
   static String item(ItemKind kind) => switch (kind) {
@@ -441,6 +444,7 @@ abstract final class AppStrings {
     GameResource.breakthroughPill => 'Đột phá đan',
     GameResource.recruitOrder => 'Lệnh chiêu mộ',
     GameResource.ember => 'Tinh hỏa',
+    GameResource.merit => 'Quân công',
   };
 
   static String faction(Faction faction) => switch (faction) {
@@ -481,6 +485,103 @@ abstract final class AppStrings {
   static const dailyBoss = 'Trùm Mỗi Ngày';
   static String bossToday(String name, String rule) => 'Hôm nay: $name. $rule';
   static const enterFight = 'Vào Đánh';
+
+  // Vượt Quan
+  static const pass = 'Vượt Quan';
+  static const passHint = 'Chọn đường, giữ máu qua từng trận, nhặt bùa lợi.';
+  static String passTitle(int pass, String name) => 'Quan $pass: $name';
+  static String passStatus(int pass, int total, String left) =>
+      'Quan $pass/$total · còn $left';
+  static const passStart = 'Lên Đường';
+  static const passEnter = 'Vào Xem';
+  static const passGo = 'Đi Tiếp';
+  static const passNew = 'Chuyến mới đang chờ';
+  static const passRulesText =
+      'Có 3 quan, mỗi quan 6 chặng. Máu giữ nguyên qua từng trận, tướng gục '
+      'thì nghỉ. Thắng trận được chọn bùa dùng tới hết chuyến.';
+  static String passNext(String left) => 'Chuyến mới sau $left';
+  static const passPick = 'Chọn chặng kế tiếp trên bản đồ.';
+  static const passBuffWaiting = 'Còn một bùa chưa chọn';
+  static const passSeeEnd = 'Xem Kết Quả';
+  static const passFinished = 'Chuyến này đã xong';
+  static const passAbandon = 'Bỏ Chuyến';
+  static const passAbandonAsk =
+      'Chuyến này dừng tại đây. Quà của các chặng đã qua vẫn là của bạn.';
+  static const passKeep = 'Đi Tiếp';
+  static const passChangeTeam = 'Đổi Đội';
+  static const passResting = 'Nghỉ';
+  static const passGuest = 'Mượn';
+  static String passFallen(String name) => '$name đang nghỉ, chưa ra trận được';
+  static const passNoTeam = 'Cả đội đang nghỉ. Hãy đổi đội khác.';
+  static const passBuffs = 'Bùa đang có: ';
+  static const passBuffsTitle = 'Bùa Đang Có';
+  static const passNoBuffs = 'chưa có';
+  static String passNode(NodeKind node) => switch (node) {
+    NodeKind.battle => 'Trận',
+    NodeKind.elite => 'Tinh Binh',
+    NodeKind.rest => 'Trạm Nghỉ',
+    NodeKind.merchant => 'Thương Nhân',
+    NodeKind.event => 'Kỳ Ngộ',
+    NodeKind.boss => 'Trùm',
+  };
+  static String passNodeText(NodeKind node) => switch (node) {
+    NodeKind.battle => 'Thắng thì được chọn một bùa.',
+    NodeKind.elite => 'Khó hơn trận thường. Thắng thì được bùa hiếm.',
+    NodeKind.rest => 'Hồi máu cả đội, hoặc gọi một tướng dậy.',
+    NodeKind.merchant => 'Mua đồ bằng quân công.',
+    NodeKind.event => 'Có hai lối, chọn một.',
+    NodeKind.boss => 'Hạ trùm để qua quan, nhận thêm quà.',
+  };
+  static const passFight = 'Đánh';
+  static const passSkip = 'Lối Tắt';
+  static const passLook = 'Vào Xem';
+  static String passHeal(int percent) => 'Hồi $percent%';
+  static const passRevive = 'Gọi Dậy';
+  static const passNobodyFallen = 'Không có ai đang nghỉ';
+  static const passReviveWho = 'Gọi Ai Dậy?';
+  static const passChooseBuff = 'Chọn Một Bùa';
+  static const passBuffLasts = 'Có tác dụng tới hết chuyến';
+  static String passRerolls(int left) => 'Đổi 3 bùa khác: còn $left lần';
+  static const passTakeBuff = 'Nhận Bùa';
+  static String passTier(int tier) => const ['Thường', 'Hiếm', 'Quý'][tier];
+  static String passBuffLevel(String name, int level) =>
+      '$name\u00A0${const ['I', 'II', 'III'][level - 1]}';
+  static const passMerchantText =
+      'Hàng ít mà tốt. Mỗi món chỉ có một, mua xong thì đi tiếp.';
+  static const passLeaveMerchant = 'Đi Tiếp';
+  static const passNoMerit = 'Chưa đủ quân công';
+  static String effectPay(int merit) => 'trả $merit quân công';
+  static const effectSkip = 'bỏ qua một trận thường';
+  static String effectHurt(int percent) => 'đội ra trận mất $percent% máu';
+  static String effectHeal(int percent) => 'hồi $percent% máu cả đội';
+  static String effectRevive(int percent) =>
+      'gọi một tướng dậy với $percent% máu';
+  static String effectBuff(String tier) => 'chọn một bùa ${tier.toLowerCase()}';
+  static String effectMerit(int merit) => 'thêm $merit quân công';
+  static const effectReroll = 'thêm một lượt đổi bùa';
+  static const passEnd = 'Hết Chuyến';
+  static const passAllDone = 'Qua Cả Ba Quan';
+  static const passReached = 'Đi tới';
+  static const passWins = 'Trận thắng';
+  static const passBuffCount = 'Bùa đã nhặt';
+  static const passOldBest = 'Kỷ lục cũ';
+  static const passNoStep = 'Chưa qua chặng nào';
+  static String passStep(int pass, int step) => 'Quan $pass, chặng $step';
+  static const passRewards = 'Thưởng chuyến này';
+  static String passEndNote(String left) =>
+      'Đã vào túi. Chuyến mới mở sau $left, tướng đã gục được hồi đầy.';
+  static const passShop = 'Đổi Quân Công';
+  static const passShopShort = 'Đổi Quà';
+  static const passShopNote =
+      'Lượt đổi làm mới vào thứ Hai. Quân công không mất khi sang tuần.';
+  static String passOfferLeft(int left, int limit) =>
+      'tuần này còn $left/$limit';
+  static const passOfferIdle = 'Quân nhu 2 giờ';
+  static String daysHours(Duration left) => left.inHours >= 24
+      ? '${left.inDays} ngày ${left.inHours % 24} giờ'
+      : left.inHours >= 1
+      ? '${left.inHours} giờ'
+      : '${left.inMinutes + 1} phút';
   static const weekdays = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
   static const bossBestToday = 'Điểm cao nhất hôm nay';
   static const bossRecord = 'Kỷ lục của bạn';

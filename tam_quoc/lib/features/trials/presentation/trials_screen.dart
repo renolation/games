@@ -9,6 +9,8 @@ import '../../../core/constants/app_strings.dart';
 import '../../../core/entities/game_feature.dart';
 import '../../../core/entities/game_resource.dart';
 import '../../../core/widgets/back_footer.dart';
+import '../../../core/widgets/day_countdown.dart';
+import '../../../core/widgets/game_button.dart';
 import '../../../core/widgets/game_scaffold.dart';
 import '../../../core/widgets/money_chips.dart';
 import '../../../core/widgets/screen_title_bar.dart';
@@ -16,6 +18,7 @@ import '../../battle/battle_di.dart';
 import '../../campaign/campaign_di.dart';
 import '../../campaign/domain/entities/stage.dart';
 import '../../daily_boss/daily_boss_di.dart';
+import '../../pass/pass_di.dart';
 import 'widgets/trial_card.dart';
 
 /// Bảng Thí Luyện: các cách đánh có luật riêng.
@@ -31,6 +34,7 @@ class TrialsScreen extends ConsumerWidget {
         : Stage.labelOf(feature.unlockStage);
     void go(String route) => unawaited(Navigator.pushNamed(context, route));
 
+    final run = ref.watch(passRunProvider);
     final bossRules = ref.watch(dailyBossRulesProvider);
     final boss = bossRules.bosses[ref.watch(bossWeekdayProvider)];
     return GameScaffold(
@@ -42,10 +46,45 @@ class TrialsScreen extends ConsumerWidget {
           MoneyChips([GameResource.jade]),
         ],
       ),
-      bottom: const BackFooter(),
+      bottom: BackFooter(
+        actions: [
+          if (ref.watch(featureOpenProvider(GameFeature.pass)))
+            GameButton(
+              AppStrings.passShop,
+              style: GameButtonStyle.teal,
+              width: 180,
+              onPressed: () => go(AppRoutes.passShop),
+            ),
+        ],
+      ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(12, 14, 12, 4),
         children: [
+          DayCountdown(
+            until: ref.watch(nextPassDayProvider),
+            builder: (left) => TrialCard(
+              spot: 'trials.pass',
+              title: AppStrings.pass,
+              text: AppStrings.passHint,
+              status: run == null
+                  ? AppStrings.passNew
+                  : run.isOver
+                  ? AppStrings.passNext(left)
+                  : AppStrings.passStatus(
+                      run.pass + 1,
+                      ref.watch(passRulesProvider).stages.length,
+                      left,
+                    ),
+              button: run == null || run.isOver
+                  ? AppStrings.passEnter
+                  : AppStrings.passGo,
+              color: const Color(0xFF8E2A1E),
+              hero: heroes['quan_vu']!,
+              unlockAt: lockOf(GameFeature.pass),
+              hasNews: ref.watch(hasPassNewsProvider),
+              onTap: () => go(AppRoutes.pass),
+            ),
+          ),
           TrialCard(
             spot: 'trials.boss',
             title: AppStrings.dailyBoss,

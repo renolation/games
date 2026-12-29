@@ -6,7 +6,8 @@ enum GameFeature {
   dailyBoss(15),
   camp(16),
   tower(18),
-  arena(20);
+  arena(20),
+  pass(30);
 
   const GameFeature(this.unlockStage);
 

@@ -17,9 +17,10 @@ void main() {
   });
 
   test('mọi tài nguyên đều có biểu tượng', () {
-    for (final resource in GameResource.values) {
-      expect(GameIcon.of(resource).name, resource.name);
-    }
+    final icons = {
+      for (final resource in GameResource.values) GameIcon.of(resource),
+    };
+    expect(icons, hasLength(GameResource.values.length));
   });
 
   test('lệnh path lạ báo lỗi rõ ràng', () {

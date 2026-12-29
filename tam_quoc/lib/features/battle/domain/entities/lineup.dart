@@ -94,7 +94,7 @@ class Lineup {
 }
 
 /// Tên enum được ghi vào file lưu.
-enum LineupKind { campaign, arena, trial }
+enum LineupKind { campaign, arena, trial, pass }
 
 /// Các đội đã lưu.
 class Lineups {
@@ -102,10 +102,10 @@ class Lineups {
 
   final Map<LineupKind, Lineup> _lineups;
 
-  /// Đội Thí Luyện chưa xếp lần nào thì dùng đội Chinh Chiến.
+  /// Đội Thí Luyện và Vượt Quan chưa xếp lần nào thì dùng đội Chinh Chiến.
   Lineup of(LineupKind kind) =>
       _lineups[kind] ??
-      (kind == LineupKind.trial ? _lineups[LineupKind.campaign] : null) ??
+      (kind == LineupKind.arena ? null : _lineups[LineupKind.campaign]) ??
       const Lineup();
 
   bool isSaved(LineupKind kind) => _lineups.containsKey(kind);

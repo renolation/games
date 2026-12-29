@@ -51,7 +51,10 @@ enum GameIcon {
   drum,
   book;
 
-  static GameIcon of(GameResource resource) => values.byName(resource.name);
+  static GameIcon of(GameResource resource) => switch (resource) {
+    GameResource.merit => fan,
+    _ => values.byName(resource.name),
+  };
 
   static const _viewSize = 48.0;
 

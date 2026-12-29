@@ -27,6 +27,11 @@ import '../features/heroes/presentation/sell_gear_screen.dart';
 import '../features/inventory/presentation/chest_screen.dart';
 import '../features/inventory/presentation/widgets/use_popups.dart';
 import '../features/mail/presentation/mail_screen.dart';
+import '../features/pass/presentation/pass_buff_screen.dart';
+import '../features/pass/presentation/pass_end_screen.dart';
+import '../features/pass/presentation/pass_screen.dart';
+import '../features/pass/presentation/pass_shop_screen.dart';
+import '../features/pass/presentation/pass_stop_screen.dart';
 import '../features/profile/presentation/backup_screen.dart';
 import '../features/profile/presentation/naming_screen.dart';
 import '../features/profile/presentation/profile_screen.dart';
@@ -72,6 +77,11 @@ Route<void> onGenerateRoute(RouteSettings settings) {
     (AppRoutes.dailyBoss, _) => const DailyBossScreen(),
     (AppRoutes.dailyBossResult, final DailyBossResult result) =>
       DailyBossResultScreen(result),
+    (AppRoutes.pass, _) => const PassScreen(),
+    (AppRoutes.passBuff, _) => const PassBuffScreen(),
+    (AppRoutes.passStop, final int index) => PassStopScreen(index),
+    (AppRoutes.passEnd, _) => const PassEndScreen(),
+    (AppRoutes.passShop, _) => const PassShopScreen(),
     (AppRoutes.mail, _) => const MailScreen(),
     (AppRoutes.quests, _) => const QuestsScreen(),
     (AppRoutes.welfare, _) => const WelfareScreen(),

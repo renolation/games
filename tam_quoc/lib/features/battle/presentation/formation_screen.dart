@@ -16,6 +16,7 @@ import '../../../core/widgets/game_button.dart';
 import '../../../core/widgets/game_scaffold.dart';
 import '../../../core/widgets/game_tap.dart';
 import '../../../core/widgets/game_toast.dart';
+import '../../../core/widgets/health_bar.dart';
 import '../../../core/widgets/hero_figure.dart';
 import '../../../core/widgets/paper_panel.dart';
 import '../../../core/widgets/paper_tabs.dart';
@@ -54,7 +55,16 @@ class _FormationScreenState extends ConsumerState<FormationScreen> {
   /// Tướng đang chờ chọn ô.
   String? _picked;
 
-  Lineup get _lineup => ref.read(lineupsProvider).of(_kind);
+  Map<String, double> get _health => ref.read(troopHealthProvider(_kind));
+
+  /// Người đang nghỉ thì trả lại ô cho người khác.
+  Lineup get _lineup {
+    var lineup = ref.read(lineupsProvider).of(_kind);
+    for (final MapEntry(:key, :value) in _health.entries) {
+      if (value == 0) lineup = lineup.remove(key);
+    }
+    return lineup;
+  }
 
   void _save(Lineup lineup) {
     ref.read(lineupControllerProvider).save(_kind, lineup);
@@ -75,6 +85,9 @@ class _FormationScreenState extends ConsumerState<FormationScreen> {
   }
 
   void _tapHero(RosterHero hero) {
+    if (_health[hero.id] == 0) {
+      return showGameToast(context, AppStrings.passFallen(hero.profile.name));
+    }
     final lineup = _lineup;
     if (lineup.contains(hero.id)) return _save(lineup.remove(hero.id));
     if (lineup.freeSlotFor(hero.profile.role) case final slot?) {
@@ -86,7 +99,8 @@ class _FormationScreenState extends ConsumerState<FormationScreen> {
 
   void _quickFill() {
     final heroes = {
-      for (final hero in ref.read(rosterHeroesProvider)) hero.id: hero,
+      for (final hero in ref.read(troopsProvider(_kind)))
+        if (_health[hero.id] != 0) hero.id: hero,
     };
     final picker = TeamPicker(
       shape: _lineup.shape,
@@ -103,7 +117,7 @@ class _FormationScreenState extends ConsumerState<FormationScreen> {
 
   void _selectTab(int index) {
     final needed = switch (LineupKind.values[index]) {
-      LineupKind.campaign => null,
+      LineupKind.campaign || LineupKind.pass => null,
       LineupKind.arena => (GameFeature.arena, AppStrings.arena),
       LineupKind.trial => (GameFeature.dailyBoss, AppStrings.trials),
     };
@@ -122,9 +136,11 @@ class _FormationScreenState extends ConsumerState<FormationScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final lineup = ref.watch(lineupsProvider).of(_kind);
+    ref.watch(lineupsProvider);
+    final health = ref.watch(troopHealthProvider(_kind));
+    final lineup = _lineup;
     final squad = ref.watch(squadProvider(_kind));
-    final heroes = ref.watch(rosterHeroesProvider);
+    final heroes = ref.watch(troopsProvider(_kind));
     final shown = [
       for (final hero in heroes)
         if (_faction == null || hero.profile.faction == _faction) hero,
@@ -178,14 +194,16 @@ class _FormationScreenState extends ConsumerState<FormationScreen> {
               onSlot: _tapSlot,
             ),
           ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            child: PaperTabs(
-              labels: AppStrings.formationTabs,
-              current: _kind.index,
-              onSelected: _selectTab,
+          // Đội Vượt Quan có máu và tướng mượn riêng nên không chung thẻ.
+          if (_kind != LineupKind.pass)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              child: PaperTabs(
+                labels: AppStrings.formationTabs,
+                current: _kind.index,
+                onSelected: _selectTab,
+              ),
             ),
-          ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 8),
             child: SizedBox(
@@ -208,6 +226,12 @@ class _FormationScreenState extends ConsumerState<FormationScreen> {
                           'formation.hero.${shown[index].id}',
                           child: _RosterTile(
                             hero: shown[index],
+                            health: _kind == LineupKind.pass
+                                ? health[shown[index].id] ?? 1
+                                : null,
+                            isGuest: !ref
+                                .watch(rosterProvider)
+                                .owns(shown[index].id),
                             isInTeam: lineup.contains(shown[index].id),
                             isPicked: _picked == shown[index].id,
                             onTap: () => _tapHero(shown[index]),
@@ -269,9 +293,15 @@ class _RosterTile extends StatelessWidget {
     required this.isInTeam,
     required this.isPicked,
     required this.onTap,
+    required this.health,
+    required this.isGuest,
   });
 
   final RosterHero hero;
+
+  /// Máu còn lại trong chuyến Vượt Quan; null thì không hiện.
+  final double? health;
+  final bool isGuest;
   final bool isInTeam;
   final bool isPicked;
   final VoidCallback onTap;
@@ -299,7 +329,7 @@ class _RosterTile extends StatelessWidget {
         ),
         foregroundDecoration: BoxDecoration(
           borderRadius: BorderRadius.circular(3),
-          color: isInTeam ? const Color(0x8C0C1010) : null,
+          color: isInTeam || health == 0 ? const Color(0x8C0C1010) : null,
           border: Border.all(
             color: isPicked ? const Color(0xFFFFFFFF) : AppColors.gold,
             width: isPicked ? 3 : 2,
@@ -344,6 +374,23 @@ class _RosterTile extends StatelessWidget {
                 ),
               ),
             ),
+            if (health case final health? when health > 0)
+              Positioned(
+                left: 3,
+                right: 3,
+                bottom: 29,
+                child: HealthBar(health, height: 5),
+              ),
+            if (health == 0 || isGuest)
+              Center(
+                child: Text(
+                  health == 0 ? AppStrings.passResting : AppStrings.passGuest,
+                  style: AppTextStyles.body.copyWith(
+                    color: AppColors.textOnDark,
+                    shadows: AppTextStyles.inkOutline,
+                  ),
+                ),
+              ),
             if (isInTeam)
               const Center(
                 child: Icon(

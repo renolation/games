@@ -11,11 +11,15 @@ import 'package:tam_quoc/core/entities/game_resource.dart';
 import 'package:tam_quoc/core/entities/resource_bag.dart';
 import 'package:tam_quoc/core/entities/reward.dart';
 import 'package:tam_quoc/core/random/game_random.dart';
+import 'package:tam_quoc/features/battle/domain/entities/lineup.dart';
 import 'package:tam_quoc/features/camp/camp_di.dart';
 import 'package:tam_quoc/features/camp/domain/entities/camp.dart';
 import 'package:tam_quoc/features/heroes/heroes_di.dart';
 import 'package:tam_quoc/features/inventory/domain/entities/bag.dart';
 import 'package:tam_quoc/features/inventory/inventory_di.dart';
+import 'package:tam_quoc/features/pass/domain/entities/pass_node.dart';
+import 'package:tam_quoc/features/pass/domain/entities/pass_run.dart';
+import 'package:tam_quoc/features/pass/pass_di.dart';
 
 import '../support/fakes.dart';
 import '../support/town.dart';
@@ -121,6 +125,8 @@ void main() {
         for (final route in [
           AppRoutes.trials,
           AppRoutes.dailyBoss,
+          AppRoutes.pass,
+          AppRoutes.passShop,
           AppRoutes.tower,
           AppRoutes.arena,
           AppRoutes.mail,
@@ -137,6 +143,72 @@ void main() {
       }
     });
   }
+
+  testWidgets('các màn Vượt Quan không tràn chữ', (tester) async {
+    setScreen(
+      tester,
+      const Size(360, 640),
+      padding: const EdgeInsets.only(top: 24),
+    );
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    final game = await start(tester);
+    clearStages(game, 60);
+    await open(tester, AppRoutes.pass);
+    await tap(tester, find.text(AppStrings.passStart));
+
+    void change(PassRun Function(PassRun run) next) => game
+        .read(gameSaveProvider.notifier)
+        .commit(
+          (draft) => draft.update(
+            passSlice,
+            (log) => log.withRun(next(game.read(passRunProvider)!)),
+          ),
+        );
+
+    // Bùa có lời dài nhất ở từng lượt ba thẻ.
+    final buffs = game.read(passRulesProvider).buffs.values.toList()
+      ..sort((a, b) => b.textAt(3).length - a.textAt(3).length);
+    for (var at = 0; at < buffs.length; at += 3) {
+      final offer = [for (final it in buffs.skip(at).take(3)) it.id];
+      change(
+        (run) =>
+            run.copyWith(offer: offer, buffs: {for (final id in offer) id: 2}),
+      );
+      await open(tester, AppRoutes.passBuff);
+      await tap(tester, find.text(AppStrings.passTakeBuff));
+    }
+
+    // Đi hết ba quan, mở mọi chặng gặp được.
+    final seen = <NodeKind>{};
+    while (!game.read(passRunProvider)!.isOver) {
+      final run = game.read(passRunProvider)!;
+      final layer = game.read(passMapProvider)[run.path.length];
+      for (final index in game.read(passChoicesProvider)) {
+        final kind = layer[index].kind;
+        seen.add(kind);
+        if (kind == NodeKind.event || kind == NodeKind.merchant) {
+          await open(tester, AppRoutes.passStop, index);
+          await goBack(tester);
+        }
+      }
+      game
+          .read(passControllerProvider)
+          .leave(
+            run.steps % 2 == 0
+                ? game.read(passChoicesProvider).last
+                : game.read(passChoicesProvider).first,
+          );
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+    }
+    expect(seen, containsAll([NodeKind.event, NodeKind.merchant]));
+    await tap(tester, find.text(AppStrings.passSeeEnd));
+    expect(find.text(AppStrings.passAllDone), findsOneWidget);
+    await tap(tester, find.text(AppStrings.done));
+    await open(tester, AppRoutes.formation, LineupKind.pass);
+    await goBack(tester);
+  });
 
   testWidgets('bấm Nâng Cấp ở Luyện Binh Trường thì lên cấp', (tester) async {
     setScreen(tester, const Size(360, 640));

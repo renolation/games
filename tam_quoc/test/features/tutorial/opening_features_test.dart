@@ -13,7 +13,7 @@ import '../../support/fakes.dart';
 import '../../support/newcomer.dart';
 import '../../support/town.dart';
 
-/// Đã qua 1-15, các tính năng của thành và trại mở dồn một lượt.
+/// Đã qua 2-15, các tính năng của thành và trại mở dồn một lượt.
 void main() {
   setUpAll(loadGameFonts);
 
@@ -30,9 +30,17 @@ void main() {
         ProviderScope(overrides: overrides, child: const TamQuocApp()),
       );
       final player = Newcomer(tester);
-      const last = ['login', 'quests', 'camp', 'dailyBoss', 'tower', 'arena'];
+      const last = [
+        'login',
+        'quests',
+        'camp',
+        'dailyBoss',
+        'tower',
+        'arena',
+        'pass',
+      ];
       final game = player.game;
-      clearStages(game, 21);
+      clearStages(game, 30);
       game.read(gameSaveProvider.notifier).commit((draft) {
         if (isAhead) {
           for (final activity in [
@@ -42,6 +50,7 @@ void main() {
             Activity.dailyBoss,
             Activity.tower,
             Activity.arena,
+            Activity.pass,
           ]) {
             game.read(activityTrackerProvider)(draft, activity);
           }
@@ -65,7 +74,7 @@ void main() {
       await player.wait(20);
       await player.play(
         skipsGuide: skips,
-        maxSteps: 300,
+        maxSteps: 400,
         isDone: () => last.every(game.read(tutorialFactsProvider).isFinished),
       );
       if (isAhead) expect(player.spots, isEmpty);
