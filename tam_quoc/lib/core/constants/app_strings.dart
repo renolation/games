@@ -384,7 +384,7 @@ abstract final class AppStrings {
   static String tipChestsHint(int chests) =>
       'Còn $chests rương, có thể ra trang bị';
   static const tipStars = 'Tăng bậc tướng';
-  static String tipStarsHint(String hero) => '$hero đủ bản trùng để thêm sao';
+  static String tipStarsHint(String hero) => '$hero thêm được một sao';
   static const tipMilestones = 'Thưởng tiến độ';
   static const tipMilestonesHint = 'Có quà qua ải chưa nhận';
   static const tipTrain = 'Bồi dưỡng tướng';
