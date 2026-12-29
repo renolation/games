@@ -27,6 +27,11 @@ class FlameGameAudio implements GameAudio {
     ),
   };
 
+  static const _music = {
+    MusicTrack.town: (file: 'music_town.wav', volume: 0.35),
+    MusicTrack.battle: (file: 'music_battle.wav', volume: 0.3),
+  };
+
   /// Nhiều sự kiện cùng loại trong một khoảnh khắc chỉ phát một tiếng.
   static const _minGap = Duration(milliseconds: 60);
 
@@ -42,6 +47,13 @@ class FlameGameAudio implements GameAudio {
   final _lastPlayed = <SoundEffect, Duration>{};
   final _clock = Stopwatch()..start();
   bool _isEnabled = true;
+  bool _isMusicOn = true;
+  bool _isReady = false;
+  MusicTrack? _track;
+  MusicTrack? _playing;
+
+  /// Các lệnh đổi nhạc chạy lần lượt, để bấm nhanh không làm hai bài chồng nhau.
+  Future<void> _musicQueue = Future.value();
 
   @override
   Future<void> load() async {
@@ -55,6 +67,10 @@ class FlameGameAudio implements GameAudio {
           audioContext: context,
         );
       }
+      // Tự tạm dừng khi app bị ẩn và phát tiếp khi mở lại.
+      await FlameAudio.bgm.initialize(audioContext: context);
+      _isReady = true;
+      _updateMusic();
     } on Object catch (error) {
       debugPrint('Audio unavailable: $error');
     }
@@ -69,6 +85,32 @@ class FlameGameAudio implements GameAudio {
     if (last != null && now - last < _minGap) return;
     _lastPlayed[effect] = now;
     unawaited(_start(effect, pool));
+  }
+
+  @override
+  void playMusic(MusicTrack track) {
+    _track = track;
+    _updateMusic();
+  }
+
+  @override
+  void setMusicEnabled({required bool enabled}) {
+    _isMusicOn = enabled;
+    _updateMusic();
+  }
+
+  void _updateMusic() {
+    if (!_isReady) return;
+    _musicQueue = _musicQueue.then((_) => _guard(_syncMusic()));
+  }
+
+  Future<void> _syncMusic() async {
+    final wanted = _isMusicOn ? _track : null;
+    if (wanted == _playing) return;
+    _playing = wanted;
+    if (wanted == null) return FlameAudio.bgm.stop();
+    final music = _music[wanted]!;
+    await FlameAudio.bgm.play(music.file, volume: music.volume);
   }
 
   @override

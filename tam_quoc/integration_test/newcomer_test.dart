@@ -3,6 +3,7 @@ import 'package:integration_test/integration_test.dart';
 import 'package:tam_quoc/core/constants/app_strings.dart';
 import 'package:tam_quoc/core/storage/shared_preferences_store.dart';
 import 'package:tam_quoc/features/campaign/campaign_di.dart';
+import 'package:tam_quoc/features/tutorial/tutorial_di.dart';
 import 'package:tam_quoc/main.dart' as app;
 
 import '../test/support/newcomer.dart';
@@ -25,11 +26,14 @@ void main() {
   /// Đợi các tiếng đang phát kết thúc.
   Future<void> settle(Newcomer player) => player.wait(100);
 
-  testWidgets('làm theo ngón tay tới hết ải 2-1', (tester) async {
+  testWidgets('làm theo ngón tay tới khi mở hết tính năng ở 2-5', (
+    tester,
+  ) async {
     final player = await openFresh(tester);
     final game = player.game;
     await player.play(
-      isDone: () => game.read(campaignProvider).normalCleared >= 11,
+      isDone: () => game.read(tutorialFactsProvider).isFinished('arena'),
+      maxSteps: 3000,
     );
     await settle(player);
   });

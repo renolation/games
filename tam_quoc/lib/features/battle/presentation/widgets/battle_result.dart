@@ -29,7 +29,8 @@ class BattleResult extends ConsumerWidget {
     required this.report,
     required this.art,
     required this.outcome,
-    required this.onStart,
+    required this.onNext,
+    required this.onRetry,
     required this.onLeave,
     super.key,
   });
@@ -38,7 +39,8 @@ class BattleResult extends ConsumerWidget {
   final BattleReport report;
   final BattleArt art;
   final BattleOutcome outcome;
-  final ValueChanged<BattleMission> onStart;
+  final ValueChanged<BattleMission> onNext;
+  final ValueChanged<BattleMission> onRetry;
   final VoidCallback onLeave;
 
   @override
@@ -93,7 +95,7 @@ class BattleResult extends ConsumerWidget {
                       child: GameButton(
                         outcome.nextLabel ?? AppStrings.battleNextFight,
                         width: 160,
-                        onPressed: () => onStart(next()),
+                        onPressed: () => onNext(next()),
                       ),
                     ),
                   ],
@@ -102,7 +104,7 @@ class BattleResult extends ConsumerWidget {
                     GameButton(
                       AppStrings.battleAgain,
                       width: 160,
-                      onPressed: () => onStart(retry()),
+                      onPressed: () => onRetry(retry()),
                     ),
                   ],
                 ],

@@ -7,11 +7,14 @@ import 'package:tam_quoc/core/storage/key_value_store.dart';
 import 'package:tam_quoc/features/battle/battle_di.dart';
 import 'package:tam_quoc/features/battle/domain/entities/battle_mission.dart';
 import 'package:tam_quoc/features/battle/domain/entities/battle_report.dart';
+import 'package:tam_quoc/features/battle/domain/entities/lineup.dart';
 import 'package:tam_quoc/features/battle/domain/services/battle_engine.dart';
 import 'package:tam_quoc/features/campaign/campaign_di.dart';
 import 'package:tam_quoc/features/campaign/domain/entities/campaign_progress.dart';
 import 'package:tam_quoc/features/campaign/domain/entities/milestone.dart';
 import 'package:tam_quoc/features/campaign/domain/entities/stage.dart';
+import 'package:tam_quoc/features/heroes/domain/entities/gear.dart';
+import 'package:tam_quoc/features/heroes/domain/entities/roster.dart';
 import 'package:tam_quoc/features/heroes/heroes_controller.dart';
 import 'package:tam_quoc/features/heroes/heroes_di.dart';
 import 'package:tam_quoc/features/profile/profile_di.dart';
@@ -167,6 +170,55 @@ void main() {
           expect(heroes, contains(enemy.heroId), reason: stage.label);
         }
       }
+    }
+  });
+
+  test('đội mạnh nhất chơi liền 300 ải, qua hết cả ba độ khó', () {
+    const team = ['quan_vu', 'trieu_van', 'truong_phi', 'hoang_trung'];
+    const last = 'gia_cat_luong';
+    game.read(gameSaveProvider.notifier).commit((draft) {
+      var armory = Armory.empty;
+      final heroes = <String, OwnedHero>{};
+      for (final id in [...team, last]) {
+        final first = armory.nextId;
+        armory = armory.add(['weapon_8', 'headgear_8', 'armor_8', 'boots_8']);
+        for (var item = first; item < armory.nextId; item++) {
+          for (var i = 0; i < GearItem.maxLevel; i++) {
+            armory = armory.enhance(item);
+          }
+        }
+        heroes[id] = OwnedHero(
+          level: 180,
+          stars: OwnedHero.maxStars,
+          breakthrough: 16,
+          gear: {
+            for (final (index, slot) in GearSlot.values.indexed)
+              slot: first + index,
+          },
+        );
+      }
+      draft
+        ..write(armorySlice, armory)
+        ..write(rosterSlice, Roster(heroes))
+        ..write(
+          lineupsSlice,
+          const Lineups().withLineup(
+            LineupKind.campaign,
+            const Lineup().fill([
+              for (final id in heroes.keys) game.read(heroesProvider)[id]!,
+            ]),
+          ),
+        );
+    });
+    for (final difficulty in Difficulty.values) {
+      game.read(campaignControllerProvider).selectDifficulty(difficulty);
+      for (var number = 1; number <= Stage.count; number++) {
+        final stage = game.read(nextStageProvider)!;
+        expect((stage.difficulty, stage.number), (difficulty, number));
+        expect(win(), isNotNull, reason: '$difficulty ${stage.label}');
+      }
+      expect(game.read(nextStageProvider), isNull);
+      expect(game.read(campaignProvider).clearedIn(difficulty), Stage.count);
     }
   });
 }

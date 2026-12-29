@@ -7,6 +7,7 @@ import '../core_di.dart';
 /// Tên enum được ghi xuống máy nên không đổi khi đã phát hành.
 enum GameSetting {
   sound(isOnByDefault: true),
+  music(isOnByDefault: true),
   vibration(isOnByDefault: false),
   film(isOnByDefault: true);
 

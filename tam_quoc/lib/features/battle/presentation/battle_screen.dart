@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/constants/app_colors.dart';
+import '../../../core/constants/app_routes.dart';
 import '../../../core/constants/app_strings.dart';
 import '../../../core/core_di.dart';
 import '../../../core/debug/frame_meter.dart';
@@ -100,6 +101,18 @@ class _BattleScreenState extends ConsumerState<BattleScreen> {
     _game?.speed = _speed.toDouble();
   }
 
+  /// Trận kế có hội thoại thì sang màn đó trước, rồi nó mở lại màn trận.
+  void _next(BattleMission mission) {
+    if (mission.storyChapter == null) return _start(mission);
+    unawaited(
+      Navigator.pushReplacementNamed(
+        context,
+        AppRoutes.bossTalk,
+        arguments: mission,
+      ),
+    );
+  }
+
   void _start(BattleMission mission) {
     setState(() {
       _mission = mission;
@@ -114,7 +127,9 @@ class _BattleScreenState extends ConsumerState<BattleScreen> {
     final route = _outcome?.leaveRoute;
     final navigator = Navigator.of(context);
     if (route == null) return navigator.pop();
-    unawaited(navigator.pushReplacementNamed(route));
+    unawaited(
+      navigator.pushReplacementNamed(route, arguments: _outcome?.leaveArgument),
+    );
   }
 
   /// Game còn vẽ khung cuối trong lúc bị thay; bỏ hình sau khung đó.
@@ -179,7 +194,8 @@ class _BattleScreenState extends ConsumerState<BattleScreen> {
                       report: game.report,
                       art: game.art,
                       outcome: outcome,
-                      onStart: _start,
+                      onNext: _next,
+                      onRetry: _start,
                       onLeave: _leave,
                     ),
                 ],

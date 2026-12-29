@@ -54,11 +54,12 @@ class _ChallengeButton extends ConsumerWidget {
       if (ref.read(squadProvider(LineupKind.campaign)).isEmpty) {
         return showGameToast(context, AppStrings.teamEmpty);
       }
+      final mission = ref.read(campaignControllerProvider).missionFor(stage);
       unawaited(
         Navigator.pushReplacementNamed(
           context,
-          AppRoutes.battle,
-          arguments: ref.read(campaignControllerProvider).missionFor(stage),
+          mission.storyChapter == null ? AppRoutes.battle : AppRoutes.bossTalk,
+          arguments: mission,
         ),
       );
     },

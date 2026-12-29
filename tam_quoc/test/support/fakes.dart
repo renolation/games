@@ -28,6 +28,15 @@ class FakeAudio implements GameAudio {
   @override
   void stop(SoundEffect effect) => stopped.add(effect);
 
+  MusicTrack? music;
+  bool isMusicOn = true;
+
+  @override
+  void playMusic(MusicTrack track) => music = track;
+
+  @override
+  void setMusicEnabled({required bool enabled}) => isMusicOn = enabled;
+
   @override
   void setEffectsEnabled({required bool enabled}) {}
 }

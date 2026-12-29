@@ -5,6 +5,10 @@ abstract final class AppRoutes {
   static const naming = '/naming';
   static const battle = '/battle';
   static const chapters = '/chapters';
+  static const story = '/story';
+  static const chapterIntro = '/story/intro';
+  static const bossTalk = '/story/talk';
+  static const chapterEnd = '/story/end';
   static const milestones = '/milestones';
   static const formation = '/formation';
   static const heroes = '/heroes';

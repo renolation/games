@@ -691,6 +691,8 @@ abstract final class AppStrings {
   static const settings = 'Cài Đặt';
   static const soundSetting = 'Tiếng động';
   static const soundHint = 'Tiếng chém, tiếng nút';
+  static const musicSetting = 'Nhạc nền';
+  static const musicHint = 'Nhạc trong thành và khi đánh trận';
   static const vibrationSetting = 'Rung';
   static const vibrationHint = 'Rung khi trúng đòn mạnh';
   static const filmSetting = 'Phim ultimate';
@@ -736,6 +738,27 @@ abstract final class AppStrings {
   static const restoreButton = 'Khôi Phục';
   static const restored = 'Đã khôi phục tiến trình.';
   static String heroesOwned(int count) => '$count tướng';
+
+  // Cốt Truyện
+  static const story = 'Cốt Truyện';
+  static const read = 'Đọc';
+  static const notOpenYet = 'Chưa mở';
+  static String chapter(int chapter) => 'Chương $chapter';
+  static String endingAfter(String stage) => 'Qua ải $stage để đọc đoạn kết.';
+  static String beforeBattle(String title) => '$title · trước trận';
+  static const nextLine = 'Câu tiếp theo';
+  static const enterBattle = 'Vào Trận';
+  static const enterChapter = 'Vào Chương';
+  static const chapterEnd = 'Kết Chương';
+  static String chapterDone(int chapter) => 'Hết Chương $chapter';
+  static const chapterReward = 'Thưởng qua chương';
+  static const backToMap = 'Về Bản Đồ';
+  static String chapterOpened(int chapter, String name) =>
+      'Đã mở Chương $chapter: $name';
+  static String idleRaised(String from, String to) =>
+      'Treo máy: $from lên $to vàng mỗi phút';
+  static const allChaptersDone =
+      'Đã đi hết mười chương. Còn mức Khó và Ác Mộng đang chờ.';
 
   // Cẩm Nang
   static const guide = 'Cẩm Nang';

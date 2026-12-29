@@ -1,0 +1,198 @@
+[
+ {
+  "intro": "An Thành chỉ có một cổng, một giếng và chưa tới trăm nóc nhà. Tin giặc Khăn Vàng sắp kéo qua, nhiều người đã gói đồ bỏ đi. Chúa công mở kho lương, dựng bếp giữa sân, và chờ xem ai ở lại.",
+  "talk": [
+   {
+    "by": "giao_uy",
+    "text": "Thành bé bằng cái chuồng gà mà cũng đóng cổng? Nộp lương ra đây."
+   },
+   {
+    "by": "truong_phi",
+    "text": "Gà nhà ta biết mổ đấy. Ngươi thử bước thêm một bước xem."
+   },
+   {
+    "by": "lord",
+    "text": "Lương này để cho dân. Muốn lấy thì bước qua chúng ta."
+   }
+  ],
+  "ending": "Giặc lui trong đêm. Dưới vườn đào sau thành, ba người uống chung một bát rượu và hẹn cùng giữ An Thành. Từ hôm đó, cổng thành không đóng với người chạy loạn nữa."
+ },
+ {
+  "intro": "Quân Khăn Vàng đông như lúa chín. Phần lớn từng là nông dân, theo vì đói chứ không vì phép lạ. Gia Cát Lượng khuyên: đánh người cầm đầu, còn người đi theo thì chừa cho một đường về.",
+  "talk": [
+   {
+    "by": "truong_giac",
+    "text": "Trời xanh đã chết. Ta cho dân uống nước phép, còn các ngươi cho họ cái gì?"
+   },
+   {
+    "by": "lord",
+    "text": "Cho hạt giống và mùa gặt sau."
+   },
+   {
+    "by": "truong_giac",
+    "text": "Mùa gặt ư? Bọn ta đã chờ ba mùa rồi!"
+   },
+   {
+    "by": "gia_cat_luong",
+    "text": "Hắn sắp gọi sấm. Nhắm vào hàng sau trước, thưa chúa công."
+   }
+  ],
+  "ending": "Trương Giác ngã xuống, hàng vạn chiếc khăn vàng bị bỏ lại bên đường. An Thành nhận thêm ba nghìn người. Kho lương vơi đi một nửa, nhưng mùa sau có người cày."
+ },
+ {
+  "intro": "Giặc ngoài vừa yên thì kinh đô loạn. Đổng Trác đem quân vào Lạc Dương, dời đô, đốt sạch nhà cửa phía sau lưng. Khói bay tới tận An Thành.",
+  "talk": [
+   {
+    "by": "dong_trac",
+    "text": "Vua ta còn dựng được, huống chi một cái thành. Quỳ xuống thì được làm quan."
+   },
+   {
+    "by": "quan_vu",
+    "text": "Quan ấy, để cho người biết quỳ."
+   },
+   {
+    "by": "lord",
+    "text": "Dân Lạc Dương đang đi bộ trong tro. Ngài có nghe tiếng họ không?"
+   }
+  ],
+  "ending": "Đổng Trác bỏ chạy về phía tây. Trong tro của kinh thành, chúa công nhặt được một chiếc chuông nứt và mang về treo ở cổng An Thành."
+ },
+ {
+  "intro": "Các chư hầu họp quân dưới ải Hổ Lao, nhưng ai cũng đợi người khác ra trước. Trên ải chỉ có một người cưỡi ngựa đỏ, và chưa ai đánh lại được người đó.",
+  "talk": [
+   {
+    "by": "lu_bo",
+    "text": "Cả thiên hạ dồn lại một chỗ, vẫn không ai đủ cho ta khởi động."
+   },
+   {
+    "by": "truong_phi",
+    "text": "Ta tới trước!"
+   },
+   {
+    "by": "quan_vu",
+    "text": "Cùng tới."
+   },
+   {
+    "by": "gia_cat_luong",
+    "text": "Lữ Bố mạnh nhất khi đánh một chọi một. Đừng cho hắn điều đó."
+   }
+  ],
+  "ending": "Lữ Bố quay ngựa, để lại dấu móng sâu trên nền đá. Các chư hầu nâng chén nhận công. Đội quân An Thành lặng lẽ băng bó rồi về nhà."
+ },
+ {
+  "intro": "Hết giặc chung, các chư hầu quay sang đánh nhau. Mỗi con sông thành một biên giới. Đường buôn của An Thành bị cắt, muốn sống phải mở lại từng khúc.",
+  "talk": [
+   {
+    "by": "dien_vi",
+    "text": "Chủ ta ngủ sau cánh cửa này. Qua được ta rồi hãy nói chuyện."
+   },
+   {
+    "by": "lord",
+    "text": "Tráng sĩ giữ cửa cho người. Chúng ta chỉ xin mở một con đường."
+   },
+   {
+    "by": "dien_vi",
+    "text": "Vậy thì đánh cho tử tế. Ta quý người biết hỏi trước."
+   }
+  ],
+  "ending": "Đường buôn mở lại. Điển Vi vẫn đứng ở cửa, người đầy vết thương, gật đầu một cái. Từ đó thương nhân hai bên gọi đoạn đường ấy là Đường Gật Đầu."
+ },
+ {
+  "intro": "Viên Thiệu có quân đông gấp mười và lương chất như núi. Người ta khuyên An Thành về phe kẻ mạnh. Gia Cát Lượng chỉ hỏi: lương ấy cất ở đâu?",
+  "talk": [
+   {
+    "by": "vien_thieu",
+    "text": "Nhà ta bốn đời làm quan lớn. Các ngươi có gì?"
+   },
+   {
+    "by": "lord",
+    "text": "Có người chịu nghe khi ta sai."
+   },
+   {
+    "by": "gia_cat_luong",
+    "text": "Ô Sào đã cháy rồi. Giờ họ đông, nhưng họ đói."
+   }
+  ],
+  "ending": "Đội quân lớn nhất miền bắc tan trong một đêm vì mất kho lương. Chúa công cho chia đôi kho của An Thành, cất ở hai nơi."
+ },
+ {
+  "intro": "Gia Cát Lượng xin về núi. \"Thành đã vững, chúa công cần người khác giỏi hơn.\" Chúa công đi theo, một lần gặp mưa, một lần gặp tuyết. Lần thứ ba thì gặp quân của Tào Nhân chặn đường.",
+  "talk": [
+   {
+    "by": "tao_nhan",
+    "text": "Trận Bát Môn có tám cửa, chỉ một cửa sống. Mời vào."
+   },
+   {
+    "by": "lord",
+    "text": "Ta không giỏi trận pháp. Nhưng ta biết người ở bên trong là ai."
+   },
+   {
+    "by": "gia_cat_luong",
+    "text": "Vào từ phía đông nam, ra phía chính tây. Thần xem từ trên đồi nãy giờ rồi."
+   }
+  ],
+  "ending": "Gia Cát Lượng gấp quạt, xách đèn đi trước. \"Người ta mời quân sư bằng vàng. Chúa công mời bằng ba đôi giày rách.\" Hai người cùng cười, và cùng về."
+ },
+ {
+  "intro": "Tào Tháo dẫn thuyền kín mặt sông. Tôn và Lưu bắt tay nhau, còn thiếu một cơn gió. An Thành góp hai mươi chiếc thuyền cỏ khô và những người chèo giỏi nhất.",
+  "talk": [
+   {
+    "by": "tao_thao",
+    "text": "Ta dẹp loạn cho thiên hạ. Kẻ nào cản, kẻ đó muốn loạn."
+   },
+   {
+    "by": "lord",
+    "text": "Thiên hạ của ngài sao ít người dân thế?"
+   },
+   {
+    "by": "chu_du",
+    "text": "Gió đổi rồi."
+   },
+   {
+    "by": "gia_cat_luong",
+    "text": "Đốt."
+   }
+  ],
+  "ending": "Lửa sáng cả một khúc sông. Tào Tháo lên bờ, ngoái lại nhìn rất lâu. Sáng hôm sau, người An Thành vớt lính hai bên lên, không hỏi ai thuộc phe nào."
+ },
+ {
+  "intro": "Hán Trung là cửa vào đất Thục, ai giữ được thì giữ được mùa màng phía nam. Hạ Hầu Uyên hành quân nhanh tới mức tin báo thường đến sau.",
+  "talk": [
+   {
+    "by": "ha_hau_uyen",
+    "text": "Ba ngày ta đi năm trăm dặm. Các ngươi còn chưa kịp ăn sáng."
+   },
+   {
+    "by": "hoang_trung",
+    "text": "Tuổi ta ăn sáng sớm lắm, dậy từ canh ba."
+   },
+   {
+    "by": "lord",
+    "text": "Lão tướng, đỉnh núi kia giao cho ông."
+   }
+  ],
+  "ending": "Từ đỉnh Định Quân, một mũi tên kết thúc trận đánh. Hoàng Trung ngồi xuống tảng đá, thở dốc, rồi bảo mọi người đừng đứng đó, đi nấu cơm."
+ },
+ {
+  "intro": "Quan Vũ gặp nạn ở Kinh Châu. Cả An Thành đòi báo thù. Quân kéo dài bảy trăm dặm dọc bờ sông, giữa mùa khô. Phía bên kia, Lục Tốn trẻ tuổi chỉ ngồi chờ gió.",
+  "talk": [
+   {
+    "by": "luc_ton",
+    "text": "Giận dữ đi rất xa, nhưng đi không nhanh. Ta chờ các vị đã lâu."
+   },
+   {
+    "by": "truong_phi",
+    "text": "Trả huynh ta đây!"
+   },
+   {
+    "by": "gia_cat_luong",
+    "text": "Chúa công, đây là chỗ mọi người từng thua. Xin nhìn lại một lần."
+   },
+   {
+    "by": "lord",
+    "text": "Rút quân khỏi rừng. Ta đến để đón người về, không phải để đốt thêm."
+   }
+  ],
+  "ending": "Hai bên dừng tay bên bờ sông. Quan Vũ được đưa về, còn sống. Chiếc chuông nứt ở cổng An Thành kêu lần đầu sau nhiều năm. Ở đây người ta vẫn gọi thời ấy là Tam Quốc, và kể rằng có một thành nhỏ không thuộc về nước nào."
+ }
+]

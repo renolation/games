@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/constants/app_assets.dart';
 import '../../../core/constants/app_colors.dart';
+import '../../../core/constants/app_routes.dart';
 import '../../../core/constants/app_strings.dart';
 import '../../../core/constants/app_text_styles.dart';
 import '../../../core/widgets/back_footer.dart';
@@ -55,10 +56,17 @@ class _ChaptersScreenState extends ConsumerState<ChaptersScreen> {
       ),
       bottom: BackFooter(
         actions: [
+          GameButton(
+            AppStrings.story,
+            style: GameButtonStyle.teal,
+            width: 122,
+            onPressed: () =>
+                unawaited(Navigator.pushNamed(context, AppRoutes.story)),
+          ),
           if (next != null)
             GameButton(
               AppStrings.goToStage(Stage.labelOf(next)),
-              width: 150,
+              width: 136,
               onPressed: _enter,
             ),
         ],

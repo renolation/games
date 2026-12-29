@@ -122,6 +122,11 @@ class SettingsScreen extends ConsumerWidget {
                     AppStrings.soundHint,
                   ),
                   toggle(
+                    GameSetting.music,
+                    AppStrings.musicSetting,
+                    AppStrings.musicHint,
+                  ),
+                  toggle(
                     GameSetting.vibration,
                     AppStrings.vibrationSetting,
                     AppStrings.vibrationHint,

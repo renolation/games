@@ -40,6 +40,8 @@ import '../features/quests/data/quest_codecs.dart' hide questSlice;
 import '../features/quests/quests_di.dart';
 import '../features/recruit/data/recruit_codecs.dart' hide recruitSlice;
 import '../features/recruit/recruit_di.dart';
+import '../features/story/data/story_codec.dart';
+import '../features/story/story_di.dart';
 import '../features/tower/data/tower_codecs.dart';
 import '../features/tower/tower_di.dart' hide towerSlice;
 import '../features/tutorial/data/tutorial_codecs.dart' hide tutorialSlice;
@@ -63,6 +65,7 @@ Future<List<Override>> loadGame(
     townJson,
     tutorialJson,
     guideJson,
+    storyJson,
     manifest,
   ) = await (
     read('heroes'),
@@ -71,6 +74,7 @@ Future<List<Override>> loadGame(
     read('town'),
     read('tutorial'),
     read('guide'),
+    read('story'),
     AssetManifest.loadFromAssetBundle(bundle),
   ).wait;
   final heroes = HeroCatalogParser.parse(heroesJson);
@@ -95,6 +99,9 @@ Future<List<Override>> loadGame(
     ),
     guideBookProvider.overrideWithValue(
       parseGuide(jsonDecode(guideJson) as List<Object?>, parseTutorialStep),
+    ),
+    storyProvider.overrideWithValue(
+      parseStory(jsonDecode(storyJson) as List<Object?>),
     ),
     recruitRulesProvider.overrideWithValue(parseRecruitRules(economy)),
     milestonesProvider.overrideWithValue(parseMilestones(economy)),

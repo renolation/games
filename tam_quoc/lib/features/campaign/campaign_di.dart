@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/constants/app_routes.dart';
 import '../../core/constants/app_strings.dart';
 import '../../core/core_di.dart';
 import '../../core/entities/activity.dart';
@@ -138,6 +139,7 @@ class CampaignController {
         .read(squadProvider(LineupKind.campaign))
         .sideNamed(AppStrings.allySide),
     enemy: enemySide(stage),
+    storyChapter: _hasStory(stage) ? stage.chapter : null,
     settle: (report) {
       if (!report.isWin) {
         _ref.read(gameSaveProvider.notifier).commit((draft) {
@@ -166,9 +168,16 @@ class CampaignController {
         reward: stage.reward,
         next: next == null || stage.isBoss ? null : () => missionFor(next),
         nextLabel: next == null ? null : AppStrings.nextStage(next.label),
+        leaveRoute: _hasStory(stage) ? AppRoutes.chapterEnd : null,
+        leaveArgument: stage.chapter,
+        leaveLabel: _hasStory(stage) ? AppStrings.chapterEnd : null,
       );
     },
   );
+
+  /// Cốt truyện chỉ kể một lần, ở trùm mức Thường.
+  static bool _hasStory(Stage stage) =>
+      stage.isBoss && stage.difficulty == Difficulty.normal;
 
   /// Vừa qua ải mở treo máy thì kho có sẵn vài giờ đầu.
   CampaignProgress _openIdle(CampaignProgress progress) =>

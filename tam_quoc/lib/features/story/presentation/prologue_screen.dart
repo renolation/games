@@ -9,10 +9,9 @@ import '../../../core/constants/app_strings.dart';
 import '../../../core/constants/app_text_styles.dart';
 import '../../../core/entities/hero_traits.dart';
 import '../../../core/widgets/game_button.dart';
-import '../../../core/widgets/game_scaffold.dart';
-import '../../../core/widgets/game_tap.dart';
 import '../../../core/widgets/hero_figure.dart';
 import '../../../core/widgets/paper_panel.dart';
+import 'widgets/story_scene.dart';
 
 /// Lời mở đầu ba đoạn, chỉ hiện cho người mới.
 class PrologueScreen extends StatefulWidget {
@@ -57,17 +56,10 @@ class _PrologueScreenState extends State<PrologueScreen> {
     final isLast = _page == _scenes.length - 1;
     return PopScope(
       canPop: false,
-      child: GameScaffold(
+      child: StoryScene(
         key: ValueKey(_page),
         background: scene.background,
-        shade: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [Color(0x40140E08), Color(0xB3140E08)],
-          ),
-        ),
-        body: Padding(
+        child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 60, 16, 12),
           child: Column(
             children: [
@@ -92,24 +84,7 @@ class _PrologueScreenState extends State<PrologueScreen> {
               const SizedBox(height: 18),
               Row(
                 children: [
-                  GameTap(
-                    onTap: _leave,
-                    child: SizedBox(
-                      width: 100,
-                      height: 48,
-                      child: Center(
-                        child: Text(
-                          AppStrings.skip,
-                          style: AppTextStyles.body.copyWith(
-                            color: AppColors.textOnDark,
-                            fontSize: 19,
-                            decoration: TextDecoration.underline,
-                            decorationColor: AppColors.textOnDark,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
+                  StorySkip(onTap: _leave),
                   Expanded(
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,

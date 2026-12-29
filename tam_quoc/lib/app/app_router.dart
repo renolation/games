@@ -31,8 +31,12 @@ import '../features/quests/presentation/quests_screen.dart';
 import '../features/recruit/presentation/draw_screen.dart';
 import '../features/recruit/presentation/recruit_screen.dart';
 import '../features/recruit/recruit_di.dart';
+import '../features/story/presentation/boss_talk_screen.dart';
+import '../features/story/presentation/chapter_end_screen.dart';
+import '../features/story/presentation/chapter_intro_screen.dart';
 import '../features/story/presentation/opening_screen.dart';
 import '../features/story/presentation/prologue_screen.dart';
+import '../features/story/presentation/story_screen.dart';
 import '../features/tower/presentation/tower_screen.dart';
 import '../features/welfare/presentation/login_screen.dart';
 import '../features/welfare/presentation/online_screen.dart';
@@ -74,6 +78,12 @@ Route<void> onGenerateRoute(RouteSettings settings) {
     (AppRoutes.forge, _) => const ForgeScreen(),
     (AppRoutes.shop, _) => const ShopScreen(),
     (AppRoutes.chapters, _) => const ChaptersScreen(),
+    (AppRoutes.story, _) => const StoryScreen(),
+    (AppRoutes.chapterIntro, final int chapter) => ChapterIntroScreen(chapter),
+    (AppRoutes.bossTalk, final BattleMission mission) => BossTalkScreen(
+      mission,
+    ),
+    (AppRoutes.chapterEnd, final int chapter) => ChapterEndScreen(chapter),
     (AppRoutes.milestones, _) => const MilestonesScreen(),
     (AppRoutes.opening, _) => const OpeningScreen(),
     (AppRoutes.prologue, _) => const PrologueScreen(),

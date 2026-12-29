@@ -10,10 +10,13 @@ import 'package:tam_quoc/app/app.dart';
 import 'package:tam_quoc/core/audio/game_audio.dart';
 import 'package:tam_quoc/core/constants/app_routes.dart';
 import 'package:tam_quoc/core/constants/app_strings.dart';
+import 'package:tam_quoc/core/settings/game_settings.dart';
 import 'package:tam_quoc/features/battle/battle_di.dart';
 import 'package:tam_quoc/features/battle/domain/entities/battle_member.dart';
 import 'package:tam_quoc/features/battle/domain/entities/battle_mission.dart';
 import 'package:tam_quoc/features/battle/presentation/game/battle_game.dart';
+import 'package:tam_quoc/features/campaign/campaign_di.dart';
+import 'package:tam_quoc/features/campaign/domain/entities/stage.dart';
 
 import '../../support/fakes.dart';
 
@@ -172,5 +175,57 @@ void main() {
     expect(game.isFilmPlaying.value, isFalse);
     expect(audio.stopped, contains(SoundEffect.quanVuFilm));
     expect(audio.played, contains(SoundEffect.quanVuUltimate));
+  });
+
+  testWidgets('trùm Ác Mộng của cả mười chương diễn trọn trận', (tester) async {
+    await enter(tester);
+    final navigator = tester.state<NavigatorState>(find.byType(Navigator));
+    final app = ProviderScope.containerOf(
+      tester.element(find.byType(Navigator)),
+    );
+    final map = app.read(campaignMapProvider);
+    for (var chapter = 1; chapter <= map.chapters.length; chapter++) {
+      final boss = map.chapterStages(Difficulty.nightmare, chapter).last;
+      final mission = app.read(campaignControllerProvider).missionFor(boss);
+      navigator.popUntil((route) => route.isFirst);
+      await tester.pumpAndSettle();
+      unawaited(
+        navigator.pushNamed(
+          AppRoutes.battle,
+          arguments: BattleMission(
+            title: mission.title,
+            ally: mission.enemy,
+            enemy: mission.enemy,
+            settle: (_) => const BattleOutcome(),
+          ),
+        ),
+      );
+      await waitForGame(tester);
+      final game = gameOf(tester)..speed = 4;
+      for (var i = 0; i < 4000; i++) {
+        await tester.pump(const Duration(milliseconds: 50));
+        if (find.text(AppStrings.battleLeave).evaluate().isNotEmpty) break;
+      }
+      expect(find.text(AppStrings.battleLeave), findsOneWidget);
+      expect(tester.takeException(), isNull, reason: boss.label);
+      expectSettled(game);
+    }
+  });
+
+  testWidgets('vào trận đổi nhạc, ra trận về nhạc thành, tắt được', (
+    tester,
+  ) async {
+    await enter(tester);
+    expect(audio.music, MusicTrack.battle);
+    tester
+        .state<NavigatorState>(find.byType(Navigator))
+        .popUntil((route) => route.isFirst);
+    await tester.pumpAndSettle();
+    expect(audio.music, MusicTrack.town);
+    ProviderScope.containerOf(tester.element(find.byType(Navigator)))
+        .read(settingsProvider.notifier)
+        .toggle(GameSetting.music);
+    await tester.pump();
+    expect(audio.isMusicOn, isFalse);
   });
 }

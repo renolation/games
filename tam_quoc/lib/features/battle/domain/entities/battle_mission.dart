@@ -23,11 +23,15 @@ class BattleMission {
     required this.ally,
     required this.enemy,
     required this.settle,
+    this.storyChapter,
   });
 
   final String title;
   final BattleSide ally;
   final BattleSide enemy;
+
+  /// Chương có hội thoại trước trận này; null thì vào đánh ngay.
+  final int? storyChapter;
 
   /// Ghi kết quả vào tiến trình. Màn trận gọi đúng một lần cho mỗi trận.
   final BattleOutcome Function(BattleReport report) settle;
@@ -40,6 +44,7 @@ class BattleOutcome {
     this.nextLabel,
     this.retry,
     this.leaveRoute,
+    this.leaveArgument,
     this.leaveLabel,
   });
 
@@ -54,6 +59,7 @@ class BattleOutcome {
 
   /// Màn mở ra sau khi rời trận, như lời kết chương.
   final String? leaveRoute;
+  final Object? leaveArgument;
 
   /// Tên nút rời trận khi không quay về bản đồ.
   final String? leaveLabel;

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../core/audio/game_audio.dart';
 import '../core/constants/app_routes.dart';
 import '../core/constants/app_strings.dart';
 import '../core/core_di.dart';
@@ -30,6 +31,7 @@ class _TamQuocAppState extends ConsumerState<TamQuocApp> {
   @override
   void initState() {
     super.initState();
+    ref.read(routeWatcherProvider).onChanged = _pickMusic;
     // Hệ điều hành có thể tắt app bất cứ lúc nào sau khi app bị ẩn.
     _lifecycle = AppLifecycleListener(
       onHide: () {
@@ -45,15 +47,24 @@ class _TamQuocAppState extends ConsumerState<TamQuocApp> {
     // Chờ màn đầu tiên hiện ra rồi mới tải, để mở app không bị chậm.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
+      final settings = ref.read(settingsProvider);
       ref.read(gameAudioProvider)
-        ..setEffectsEnabled(
-          enabled: ref.read(settingsProvider).contains(GameSetting.sound),
-        )
+        ..setEffectsEnabled(enabled: settings.contains(GameSetting.sound))
+        ..setMusicEnabled(enabled: settings.contains(GameSetting.music))
         ..load().ignore();
       ref.read(dayChangeProvider)();
       ref.read(onlineSessionProvider.notifier).start();
     });
   }
+
+  /// Nhạc trận giữ nguyên khi mở màn khác từ màn thua.
+  void _pickMusic() => ref
+      .read(gameAudioProvider)
+      .playMusic(
+        ref.read(routeWatcherProvider).isShowing(AppRoutes.battle)
+            ? MusicTrack.battle
+            : MusicTrack.town,
+      );
 
   @override
   void dispose() {
@@ -74,6 +85,10 @@ class _TamQuocAppState extends ConsumerState<TamQuocApp> {
     ref.listen(
       settingsProvider.select((on) => on.contains(GameSetting.sound)),
       (_, isOn) => ref.read(gameAudioProvider).setEffectsEnabled(enabled: isOn),
+    );
+    ref.listen(
+      settingsProvider.select((on) => on.contains(GameSetting.music)),
+      (_, isOn) => ref.read(gameAudioProvider).setMusicEnabled(enabled: isOn),
     );
     ref.listen(todayProvider, (_, _) => ref.read(dayChangeProvider)());
     return MaterialApp(

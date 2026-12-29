@@ -3,7 +3,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tam_quoc/app/app.dart';
 import 'package:tam_quoc/core/constants/app_strings.dart';
+import 'package:tam_quoc/core/entities/reward.dart';
+import 'package:tam_quoc/features/battle/battle_di.dart';
+import 'package:tam_quoc/features/battle/domain/entities/lineup.dart';
 import 'package:tam_quoc/features/campaign/campaign_di.dart';
+import 'package:tam_quoc/features/heroes/heroes_controller.dart';
+import 'package:tam_quoc/features/heroes/heroes_di.dart';
+import 'package:tam_quoc/features/inventory/inventory_controller.dart';
+import 'package:tam_quoc/features/inventory/inventory_di.dart';
 import 'package:tam_quoc/features/profile/profile_di.dart';
 import 'package:tam_quoc/features/tutorial/presentation/widgets/coach_overlay.dart';
 
@@ -45,9 +52,39 @@ class Newcomer {
     await tester.tap(find.text(AppStrings.enterCity));
     expect(game.read(profileProvider).name, isEmpty);
     await tester.enterText(find.byType(TextField), 'Lạc Long');
-    await tester.pump();
+    // Đóng bàn phím như người chơi, không thì trên máy nó che nút.
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await wait();
     await tester.tap(find.text(AppStrings.enterCity));
     await wait(40);
+  }
+
+  /// Hướng dẫn hết ở ải 2-1; từ đó người chơi tự nhận kho, mở rương, mặc đồ
+  /// và nâng đều cả đội trước mỗi trận.
+  void careForTeam() {
+    if (game.read(campaignProvider).normalCleared < 11) return;
+    game.read(campaignControllerProvider).claimIdle();
+    final chests = game.read(bagProvider).countOf(ItemKind.stageChest);
+    if (chests > 0) {
+      game
+          .read(inventoryControllerProvider)
+          .openChests(ItemKind.stageChest, chests);
+    }
+    final care = game.read(heroesControllerProvider);
+    final team = game
+        .read(lineupsProvider)
+        .of(LineupKind.campaign)
+        .slots
+        .values
+        .toList();
+    team.forEach(care.equipBest);
+    int levelOf(String id) => game.read(rosterProvider)[id]!.level;
+    for (var hasGrown = true; hasGrown;) {
+      team.sort((a, b) => levelOf(a).compareTo(levelOf(b)));
+      hasGrown = team.any(
+        (id) => care.levelUp(id) > 0 || care.breakThrough(id),
+      );
+    }
   }
 
   /// Chơi tới khi [isDone]: có ngón tay thì chạm theo, hoặc bấm Bỏ qua nếu
@@ -79,6 +116,10 @@ class Newcomer {
         AppStrings.claim,
         AppStrings.keep,
         AppStrings.goSee,
+        AppStrings.next,
+        AppStrings.enterBattle,
+        AppStrings.chapterEnd,
+        AppStrings.backToMap,
         AppStrings.done,
         AppStrings.battleSkip,
         AppStrings.battleLeave,
@@ -91,6 +132,8 @@ class Newcomer {
       ].map(find.text).where((f) => f.hitTestable().evaluate().isNotEmpty);
       if (next.isNotEmpty) {
         idle = 0;
+        careForTeam();
+        await tester.pump();
         await tester.tap(next.first.hitTestable().last);
       } else if (idle > 8 && back.evaluate().isNotEmpty) {
         idle = 0;
