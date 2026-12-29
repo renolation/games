@@ -158,7 +158,7 @@ class _RuleLine extends StatelessWidget {
       // Nền tối vì phía sau là cờ và mái thành cùng tông với chữ.
       child: DecoratedBox(
         decoration: BoxDecoration(
-          color: const Color(0xB3101C1C),
+          color: AppColors.textBacking,
           borderRadius: BorderRadius.circular(12),
         ),
         child: Padding(

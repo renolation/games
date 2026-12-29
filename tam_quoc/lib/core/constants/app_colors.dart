@@ -20,6 +20,8 @@ abstract final class AppColors {
   static const ribbon = Color(0xFF8E2A1E);
   static const alert = Color(0xFFC6281E);
 
+  /// Nền mờ sau chữ đặt thẳng lên cảnh vẽ.
+  static const textBacking = Color(0xB3101C1C);
   static const textOnDark = Color(0xFFFFF3D6);
   static const textSelected = Color(0xFFFFE9AE);
   static const textMuted = Color(0xFF5A4A33);

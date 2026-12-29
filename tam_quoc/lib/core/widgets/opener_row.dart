@@ -68,20 +68,29 @@ class OpenerRow extends StatelessWidget {
   Widget build(BuildContext context) => Row(
     children: [
       Expanded(
-        child: Text.rich(
-          TextSpan(
-            text: AppStrings.opener,
-            children: [
-              TextSpan(
-                text: opener?.name ?? '-',
-                style: const TextStyle(color: AppColors.star),
-              ),
-              const TextSpan(text: AppStrings.openerHint),
-            ],
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: AppColors.textBacking,
+            borderRadius: BorderRadius.circular(12),
           ),
-          style: AppTextStyles.body.copyWith(
-            color: AppColors.textOnDark,
-            shadows: AppTextStyles.inkOutline,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+            child: Text.rich(
+              TextSpan(
+                text: AppStrings.opener,
+                children: [
+                  TextSpan(
+                    text: opener?.name ?? '-',
+                    style: const TextStyle(color: AppColors.star),
+                  ),
+                  const TextSpan(text: AppStrings.openerHint),
+                ],
+              ),
+              style: AppTextStyles.body.copyWith(
+                color: AppColors.textOnDark,
+                shadows: AppTextStyles.inkOutline,
+              ),
+            ),
           ),
         ),
       ),
