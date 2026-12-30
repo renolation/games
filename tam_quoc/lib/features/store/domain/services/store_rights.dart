@@ -70,43 +70,45 @@ class StoreRights {
 
   bool get hasLifeCard => _paidFor(ProductKind.lifeCard).isNotEmpty;
 
-  /// Ngày đầu tiên không còn Thẻ Tháng. Mua nối thì cộng tiếp vào sau.
-  GameDay? get monthCardEnd {
-    GameDay? end;
-    for (final card in _cards) {
-      final day = GameDay.of(card.time).number;
-      end = GameDay(max(end?.number ?? 0, day) + catalog.monthCardDays);
-    }
-    return end;
-  }
-
-  List<Purchase> get _cards =>
-      _paidFor(ProductKind.monthCard).toList()
-        ..sort((a, b) => a.time.compareTo(b.time));
-
   bool get hasMonthCard => monthCardDaysLeft > 0;
+  int get monthCardDaysLeft => _daysLeft(_cards, catalog.monthCardDays);
+
+  /// Số ngày quà Thẻ Tháng lấy được bây giờ. Quên mở game thì ngày đó vẫn còn.
+  int get monthCardWaiting => max(0, monthCardReady - book.cardDays);
+  int get monthCardReady => _daysReady(_cards, catalog.monthCardDays);
+
+  /// Gói ngọc kèm thu nhập mỗi ngày: đếm ngày riêng với Thẻ Tháng, nên có cả
+  /// hai thì cộng dồn; mua lại cùng gói thì chỉ nối thêm ngày.
+  int get packDaysLeft => _daysLeft(_incomePacks, catalog.incomeDays);
+  int get packWaiting => max(0, packReady - book.packDays);
+  int get packReady => _daysReady(_incomePacks, catalog.incomeDays);
+
+  late final List<Purchase> _cards = _byTime(_paidFor(ProductKind.monthCard));
+  late final List<Purchase> _incomePacks = _byTime(
+    paid.where((it) => it.productId == catalog.incomePack.id),
+  );
+
+  static List<Purchase> _byTime(Iterable<Purchase> purchases) =>
+      purchases.toList()..sort((a, b) => a.time.compareTo(b.time));
 
   /// Giờ máy chạy lùi thì số ngày còn lại không vượt quá số đã mua.
-  int get monthCardDaysLeft {
-    final end = monthCardEnd;
-    if (end == null) return 0;
-    return (end.number - today.number).clamp(
-      0,
-      _cards.length * catalog.monthCardDays,
-    );
+  int _daysLeft(List<Purchase> purchases, int days) {
+    var end = 0;
+    for (final it in purchases) {
+      end = max(end, GameDay.of(it.time).number) + days;
+    }
+    return (end - today.number).clamp(0, purchases.length * days);
   }
 
-  /// Số ngày ngọc Thẻ Tháng lấy được bây giờ. Quên mở game thì ngày đó vẫn còn.
-  int get monthCardWaiting => max(0, monthCardReady - book.cardDays);
-
-  /// Số ngày ngọc đã tới hạn của mọi thẻ, kể cả ngày đã nhận.
-  int get monthCardReady {
+  /// Số ngày quà đã tới hạn của mọi lần mua, kể cả ngày đã nhận. Mua khi lần
+  /// trước chưa hết thì tính tiếp vào sau.
+  int _daysReady(List<Purchase> purchases, int days) {
     var ready = 0;
     var end = 0;
-    for (final card in _cards) {
-      final start = max(end, GameDay.of(card.time).number);
-      end = start + catalog.monthCardDays;
-      ready += (today.number - start + 1).clamp(0, catalog.monthCardDays);
+    for (final it in purchases) {
+      final start = max(end, GameDay.of(it.time).number);
+      end = start + days;
+      ready += (today.number - start + 1).clamp(0, days);
     }
     return ready;
   }

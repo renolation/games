@@ -298,14 +298,120 @@ void main() {
       await phone.buy('card_life');
       phone.control.claimMonthCard();
       phone.control.claimLifeCard();
+      await phone.buy('jade_249');
+      phone.control.claimIncomePack();
       final before = phone.jade;
       phone.pass(const Duration(days: -1));
       expect(phone.control.claimMonthCard(), isNull);
+      expect(phone.control.claimIncomePack(), isNull);
       expect(phone.control.claimLifeCard(), isNull);
       phone.pass(const Duration(days: 1));
       expect(phone.control.claimMonthCard(), isNull);
+      expect(phone.control.claimIncomePack(), isNull);
       expect(phone.control.claimLifeCard(), isNull);
       expect(phone.jade, before);
+    });
+
+    ResourceBag income(int hours) => phone.game
+        .read(campaignControllerProvider)
+        .idleGain(Duration(hours: hours))
+        .resources;
+
+    test('gói ngọc và Thẻ Tháng: 3 giờ treo máy mỗi ngày, 30 ngày', () async {
+      await phone.buy('jade_249');
+      await phone.buy('card_month');
+      final before = phone.wallet;
+      phone.control.claimIncomePack();
+      phone.control.claimMonthCard();
+      expect(
+        phone.wallet,
+        before + income(3) + income(3) + ResourceBag({GameResource.jade: 80}),
+      );
+      expect(phone.control.claimIncomePack(), isNull);
+      expect(phone.control.claimMonthCard(), isNull);
+
+      var days = 1;
+      for (var day = 0; day < 40; day++) {
+        phone.pass(const Duration(days: 1));
+        if (phone.control.claimIncomePack() != null) days++;
+      }
+      expect(days, 30);
+      expect(phone.rights.packDaysLeft, 0);
+    });
+
+    test('mua lại gói ngọc thì nối ngày, mỗi ngày vẫn 3 giờ', () async {
+      await phone.buy('jade_249');
+      await phone.buy('jade_249');
+      expect(phone.rights.packDaysLeft, 60);
+      expect(phone.control.claimIncomePack()!.resources, income(3));
+      phone.pass(const Duration(days: 1));
+      expect(phone.control.claimIncomePack()!.resources, income(3));
+      // Nghỉ hết hạn thì vẫn lấy đủ phần còn lại, đúng một lần.
+      phone.pass(const Duration(days: 200));
+      expect(phone.control.claimIncomePack()!.resources, income(3 * 58));
+      expect(phone.control.claimIncomePack(), isNull);
+    });
+
+    test('gói ngọc khác không kèm thu nhập', () async {
+      for (final id in ['jade_99', 'jade_499', 'card_life']) {
+        await phone.buy(id);
+      }
+      expect(phone.rights.packWaiting, 0);
+      expect(phone.control.claimIncomePack(), isNull);
+    });
+
+    test('quên mở game thì tính theo thu nhập lúc nhận', () async {
+      await phone.buy('jade_249');
+      final early = income(3)[GameResource.gold];
+      phone.clearTo(60);
+      phone.pass(const Duration(days: 4));
+      final gift = phone.control.claimIncomePack()!.resources;
+      expect(gift, income(15));
+      expect(gift[GameResource.gold], greaterThan(early * 5));
+    });
+
+    test('mất mạng, tắt mở, biên nhận lặp: thu nhập không nhân lên', () async {
+      phone.game.read(fakeStoreProvider).next = StoreAnswer.unknown;
+      await phone.control.buy('jade_249');
+      expect(phone.control.claimIncomePack(), isNull);
+      await phone.open();
+      await phone.control.resume();
+      await phone.control.resume();
+      expect(phone.rights.packDaysLeft, 30);
+      expect(phone.control.claimIncomePack(), isNotNull);
+      await phone.open();
+      expect(phone.control.claimIncomePack(), isNull);
+    });
+
+    test('bản lưu cũ: ngày thẻ đã nhận không trả bù, gói cũ được đủ', () async {
+      await phone.buy('card_month');
+      await phone.buy('jade_249');
+      phone.pass(const Duration(days: 4));
+      phone.control.claimMonthCard();
+      // Bản trước chưa có số ngày của gói ngọc.
+      final slot =
+          phone.game
+              .read(gameSaveProvider.notifier)
+              .commit((draft) => storeSlice.encode(draft.read(storeSlice)))
+            ..remove('packDays');
+      final old = storeSlice.decode(slot);
+      expect(old.cardDays, 5);
+      expect(old.packDays, 0);
+      phone.game
+          .read(gameSaveProvider.notifier)
+          .commit((draft) => draft.write(storeSlice, old));
+      expect(phone.control.claimMonthCard(), isNull);
+      expect(phone.control.claimIncomePack()!.resources, income(15));
+    });
+
+    test('cửa hàng tắt thì gói mua thử không cho thu nhập', () async {
+      await phone.buy('jade_249');
+      await phone.buy('card_month');
+      await phone.open(mode: StoreMode.off);
+      final wallet = phone.wallet;
+      expect(phone.control.claimIncomePack(), isNull);
+      expect(phone.control.claimMonthCard(), isNull);
+      expect(phone.wallet, wallet);
     });
 
     test('Thẻ Trọn Đời nhận quà video không cần xem', () async {
@@ -515,6 +621,7 @@ void main() {
     await phone.buy('jade_249');
     await phone.buy('card_month');
     phone.control.claimMonthCard();
+    expect(phone.control.claimIncomePack(), isNotNull);
     for (final key in ['first.25000.0', 'first.249000.0', 'vip.1', 'vip.2']) {
       expect(phone.control.claim(key), isNotNull, reason: key);
     }
@@ -529,12 +636,16 @@ void main() {
     expect(phone.game.read(rosterProvider).owns('truong_phi'), isTrue);
     expect(phone.rights.vipLevel, 0);
     expect(phone.rights.hasMonthCard, isFalse);
+    expect(phone.rights.packDaysLeft, 0);
+    expect(phone.control.claimIncomePack(), isNull);
     expect(await phone.control.resume(), isNull);
     expect(await phone.control.restore(), 0);
 
     // Mua thử lại từ đầu được như lần đầu.
     await phone.buy('card_month');
+    await phone.buy('jade_249');
     expect(phone.control.claimMonthCard(), isNotNull);
+    expect(phone.control.claimIncomePack(), isNotNull);
     expect(phone.control.claim('first.25000.0'), isNotNull);
   });
 

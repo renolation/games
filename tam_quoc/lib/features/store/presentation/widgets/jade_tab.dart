@@ -13,7 +13,9 @@ import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/game_tap.dart';
 import '../../../../core/widgets/paper_panel.dart';
 import '../../domain/entities/store_catalog.dart';
+import '../../store_controller.dart';
 import '../../store_di.dart';
+import 'offer_banner.dart';
 import 'purchase_flow.dart';
 import 'store_labels.dart';
 import 'store_parts.dart';
@@ -26,6 +28,9 @@ class JadeTab extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final rights = ref.watch(storeRightsProvider);
     final packs = rights.catalog.of(ProductKind.jade).toList();
+    final income = rights.catalog.incomePack;
+    final waiting = rights.packWaiting;
+    final hasIncome = rights.packDaysLeft > 0;
     return Column(
       children: [
         PaperPanel(
@@ -58,6 +63,28 @@ class JadeTab extends ConsumerWidget {
             ],
           ),
         ),
+        const SizedBox(height: 12),
+        OfferBanner(
+          income,
+          title: StoreStrings.incomeTitle(productName(income)),
+          lines: productLines(income, rights.catalog),
+          note: StoreStrings.incomeNote,
+          color: const Color(0xFF6B4A1F),
+          status: hasIncome ? StoreStrings.daysLeft(rights.packDaysLeft) : null,
+          onBuy: () => unawaited(buyProduct(context, ref, income)),
+          claimLabel: waiting > 0
+              ? StoreStrings.claimDays(waiting)
+              : hasIncome
+              ? StoreStrings.claimedToday
+              : null,
+          onClaim: waiting == 0
+              ? null
+              : () => showClaimed(
+                  context,
+                  ref,
+                  ref.read(storeControllerProvider).claimIncomePack(),
+                ),
+        ),
         StoreLink(
           StoreStrings.limits,
           onTap: () =>
@@ -84,6 +111,7 @@ class _JadePack extends StatelessWidget {
       label: [
         productName(pack),
         if (isDouble) StoreStrings.firstDouble,
+        if (pack.incomeHours > 0) StoreStrings.incomeTag(pack.incomeHours),
         price,
       ].join(', '),
       child: Container(
@@ -102,22 +130,19 @@ class _JadePack extends StatelessWidget {
           children: [
             SizedBox(
               height: 22,
-              child: isDouble
-                  ? Align(
-                      alignment: Alignment.centerLeft,
-                      child: Container(
-                        color: AppColors.red,
-                        padding: const EdgeInsets.symmetric(horizontal: 8),
-                        child: Text(
-                          StoreStrings.firstDouble,
-                          style: AppTextStyles.body.copyWith(
-                            fontSize: 14,
-                            color: AppColors.textOnDark,
-                          ),
-                        ),
-                      ),
-                    )
-                  : null,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  isDouble
+                      ? const _Tag(StoreStrings.firstDouble, AppColors.red)
+                      : const SizedBox.shrink(),
+                  if (pack.incomeHours > 0)
+                    _Tag(
+                      StoreStrings.incomeTag(pack.incomeHours),
+                      const Color(0xFF8A5A1E),
+                    ),
+                ],
+              ),
             ),
             Expanded(
               child: Row(
@@ -165,4 +190,24 @@ class _JadePack extends StatelessWidget {
       ),
     );
   }
+}
+
+class _Tag extends StatelessWidget {
+  const _Tag(this.text, this.color);
+
+  final String text;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    color: color,
+    padding: const EdgeInsets.symmetric(horizontal: 8),
+    child: Text(
+      text,
+      style: AppTextStyles.body.copyWith(
+        fontSize: 14,
+        color: AppColors.textOnDark,
+      ),
+    ),
+  );
 }

@@ -21,6 +21,16 @@ abstract final class StoreStrings {
   static const firstDouble = 'Lần đầu x2';
   static String bonusJade(int amount) =>
       'tặng thêm ${formatThousands(amount)} ngọc';
+  static String incomeTag(int hours) => '+$hours giờ';
+  static String incomeTitle(String pack) => 'Gói $pack';
+  static String incomeLine(int hours, int days) =>
+      'Mỗi ngày tặng thu nhập bằng $hours giờ treo máy, trong $days ngày';
+  static String incomeBoth(int hours, String pack) =>
+      'Có cả Thẻ Tháng và gói $pack: cộng dồn thành $hours giờ mỗi ngày';
+  static const incomeAgain = 'Mua lại thì nối thêm ngày, không nhân đôi';
+  static const incomeNote =
+      'Gồm vàng, kinh nghiệm, đột phá đan, tính theo thu nhập lúc nhận. Quên mở '
+      'game thì quà ngày đó vẫn còn.';
   static const jadeRule = '1.000đ được 1 điểm VIP. Ngọc chỉ dùng trong game.';
 
   // Thẻ
@@ -37,11 +47,14 @@ abstract final class StoreStrings {
     'Thêm $turns lượt leo tháp mỗi ngày',
   ];
   static const monthNote =
-      'Mua một lần, không tự gia hạn. Quên mở game thì ngọc ngày đó vẫn còn.';
+      'Mua một lần, không tự gia hạn. Quên mở game thì quà ngày đó vẫn còn. '
+      'Thu nhập treo máy gồm vàng, kinh nghiệm, đột phá đan, tính theo lúc nhận.';
   static const lifeNote =
       'Mua một lần. Đổi máy thì vào Cài Đặt, bấm Khôi phục.';
   static String daysLeft(int days) => 'Còn $days ngày';
   static String claimJade(int amount) => 'Nhận $amount ngọc';
+  static String claimDays(int days) =>
+      days == 1 ? 'Nhận Quà Hôm Nay' : 'Nhận Quà $days Ngày';
   static const claimedToday = 'Hôm nay đã nhận';
 
   // Gói

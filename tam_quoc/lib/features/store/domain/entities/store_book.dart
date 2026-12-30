@@ -9,6 +9,7 @@ class StoreBook {
     this.purchases = const [],
     this.claims = const {},
     this.cardDays = 0,
+    this.packDays = 0,
     this.lifeCardDay = const GameDay(0),
     this.season = 0,
     this.passPoints = 0,
@@ -30,8 +31,11 @@ class StoreBook {
   /// Mã các phần quà theo mốc đã nhận.
   final Set<String> claims;
 
-  /// Số ngày Thẻ Tháng đã nhận ngọc, cộng dồn mọi thẻ đã mua.
+  /// Số ngày Thẻ Tháng đã nhận quà, cộng dồn mọi thẻ đã mua.
   final int cardDays;
+
+  /// Như [cardDays] nhưng của gói ngọc kèm thu nhập mỗi ngày.
+  final int packDays;
   final GameDay lifeCardDay;
 
   /// Mùa Chiến Lệnh đang tính điểm.
@@ -100,6 +104,7 @@ class StoreBook {
     List<Purchase>? purchases,
     Set<String>? claims,
     int? cardDays,
+    int? packDays,
     GameDay? lifeCardDay,
     int? season,
     int? passPoints,
@@ -116,6 +121,7 @@ class StoreBook {
     purchases: purchases,
     claims: claims,
     cardDays: cardDays,
+    packDays: packDays,
     lifeCardDay: lifeCardDay,
     season: season,
     passPoints: passPoints,
@@ -138,6 +144,7 @@ class StoreBook {
     List<Purchase>? purchases,
     Set<String>? claims,
     int? cardDays,
+    int? packDays,
     GameDay? lifeCardDay,
     int? season,
     int? passPoints,
@@ -154,6 +161,7 @@ class StoreBook {
     purchases: purchases ?? this.purchases,
     claims: claims ?? this.claims,
     cardDays: cardDays ?? this.cardDays,
+    packDays: packDays ?? this.packDays,
     lifeCardDay: lifeCardDay ?? this.lifeCardDay,
     season: season ?? this.season,
     passPoints: passPoints ?? this.passPoints,

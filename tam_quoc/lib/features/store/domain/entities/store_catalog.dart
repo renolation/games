@@ -23,6 +23,7 @@ class StoreProduct {
     this.name,
     this.limit = 0,
     this.chapter = 0,
+    this.incomeHours = 0,
   });
 
   final String id;
@@ -40,6 +41,9 @@ class StoreProduct {
 
   /// Chương mà gói phá ải thuộc về.
   final int chapter;
+
+  /// Mỗi ngày tặng thu nhập bằng chừng này giờ treo máy, 0 là không có.
+  final int incomeHours;
 }
 
 typedef VipTier = ({int points, Reward reward, VipPerks perks});
@@ -94,6 +98,7 @@ class StoreCatalog {
     required this.monthCardIdleHours,
     required this.lifeCardJade,
     required this.lifeCardTowerTurns,
+    required this.incomeDays,
     required this.freeGift,
     required this.stageOfferTime,
     required this.fund,
@@ -118,6 +123,9 @@ class StoreCatalog {
   final int monthCardIdleHours;
   final int lifeCardJade;
   final int lifeCardTowerTurns;
+
+  /// Gói ngọc có `incomeHours` thì tặng trong chừng này ngày.
+  final int incomeDays;
   final Reward freeGift;
   final Duration stageOfferTime;
   final List<({int stage, Reward reward})> fund;
@@ -143,6 +151,10 @@ class StoreCatalog {
       products.values.where((product) => product.kind == kind);
 
   StoreProduct only(ProductKind kind) => of(kind).single;
+
+  /// Gói ngọc có kèm thu nhập mỗi ngày.
+  StoreProduct get incomePack =>
+      of(ProductKind.jade).singleWhere((product) => product.incomeHours > 0);
 
   int vipLevelAt(int points) =>
       vip.where((tier) => points >= tier.points).length;

@@ -6,6 +6,13 @@ const fs = require('fs');
 const path = require('path');
 const { PER_CHAPTER, placeOf } = require('./curve.js');
 
+// Với --first-try, số đo là của test/pacing/first_try_test.dart: người chơi biết
+// tính đi liền tới khi kẹt nên tới ải 10 và trùm khi đội còn non. Chỉ nới hai ải
+// đó, không siết ải nào.
+//   node tool/campaign/rhythm.js --first-try đo-1.json ... && node tool/build_campaign.js
+const isFirstTry = process.argv.includes('--first-try');
+const FIRST_TRY = { 10: 0.6, 15: 0.43 };
+
 const FILE = path.join(__dirname, 'scales.json');
 
 // Tỉ lệ thắng lần đầu của người chơi miễn phí đúng tiến độ.
@@ -31,7 +38,7 @@ function solve(points, target) {
 
 const scales = JSON.parse(fs.readFileSync(FILE));
 const stages = new Map();
-for (const file of process.argv.slice(2)) {
+for (const file of process.argv.slice(2).filter(it => it !== '--first-try')) {
   for (const row of JSON.parse(fs.readFileSync(file))) {
     const key = `${row.k}:${row.s}`;
     stages.set(key, [...(stages.get(key) ?? []), row]);
@@ -43,6 +50,9 @@ for (const rows of stages.values()) {
   const { k, s, grid } = rows[0];
   if (k === 0 && s <= LED) continue;
   const points = grid.map(({ x }, i) => [x, rows.reduce((sum, row) => sum + row.grid[i].win, 0) / rows.length]);
-  scales[k][s - 1] = +(scales[k][s - 1] * solve(points, targetOf(k, s))).toFixed(3);
+  const factor = isFirstTry
+    ? Math.min(1, solve(points, FIRST_TRY[placeOf(s)]))
+    : solve(points, targetOf(k, s));
+  scales[k][s - 1] = +(scales[k][s - 1] * factor).toFixed(3);
 }
 fs.writeFileSync(FILE, `[${scales.map(row => JSON.stringify(row)).join(',\n')}]\n`);

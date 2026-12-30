@@ -79,6 +79,10 @@ class FakePlayer {
   /// ngang cấp rồi nuôi từng người một vào đội. Không thì chỉ giữ đội cũ.
   final bool isWise;
   Set<String> _dreamTeam = {};
+
+  /// Gọi ngay trước trận đầu tiên ở mỗi ải Thường.
+  void Function(Stage stage, BattleMission mission)? onFirstTry;
+  int _lastTried = 0;
   int _dreamDay = 0;
 
   /// Mở app vào giờ này: sang ngày mới nếu cần, lấy treo máy, rút tướng.
@@ -421,6 +425,13 @@ class FakePlayer {
       for (var losses = 0; losses < 3;) {
         final mission = campaign.nextMission();
         if (mission == null) break;
+        final stage = game.read(nextStageProvider);
+        if (stage != null &&
+            difficulty == Difficulty.normal &&
+            stage.number > _lastTried) {
+          _lastTried = stage.number;
+          onFirstTry?.call(stage, mission);
+        }
         if (fight(mission)) {
           grow(keepsTeam: true);
         } else if (++losses == 2 && difficulty == Difficulty.normal) {
@@ -513,6 +524,7 @@ class FakePlayer {
     store
       ..claimFreeGift()
       ..claimMonthCard()
+      ..claimIncomePack()
       ..claimLifeCard();
     while (true) {
       final rights = store.rights();

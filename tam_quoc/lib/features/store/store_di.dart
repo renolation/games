@@ -114,6 +114,7 @@ final storeNewsProvider = Provider<Set<StoreTab>>((ref) {
   if (!ref.watch(isStoreOpenProvider)) return const {};
   final rights = ref.watch(storeRightsProvider);
   return {
+    if (rights.packWaiting > 0) StoreTab.jade,
     if (rights.monthCardWaiting > 0 || rights.canClaimLifeCard) StoreTab.cards,
     if (ref.watch(canClaimFreeGiftProvider)) StoreTab.packs,
     if (rights.fundGifts.any(rights.canClaim)) StoreTab.fund,

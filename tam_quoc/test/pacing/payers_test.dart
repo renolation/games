@@ -17,7 +17,7 @@ import '../support/fake_player.dart';
 /// không nạp phải đi được gần bằng, người nạp chỉ nhanh hơn.
 ///
 /// Xem bảng: `flutter test test/pacing/payers_test.dart --dart-define=DAYS=30`,
-/// thêm `LUCK` và `PLAN` (số thứ tự mức nạp) để chạy riêng từng người.
+/// thêm `LUCK=1,2` và `PLAN` (số thứ tự mức nạp) để chạy riêng vài người.
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   const days = int.fromEnvironment('DAYS', defaultValue: 7);
@@ -26,7 +26,11 @@ void main() {
     'Thẻ Tháng': ['card_month'],
     'nạp 249.000đ': ['jade_249'],
   };
-  const onlyLuck = int.fromEnvironment('LUCK');
+  const onlyLucks = String.fromEnvironment('LUCK');
+  final lucks = [
+    for (final it in (onlyLucks.isEmpty ? '1,2,3' : onlyLucks).split(','))
+      int.parse(it),
+  ];
   const onlyPlan = int.fromEnvironment('PLAN', defaultValue: -1);
 
   Map<String, Object> snapshot(FakePlayer player, int day) {
@@ -78,8 +82,10 @@ void main() {
       }
       log.add(player.game.read(campaign).normalCleared);
       if (const [7, 14, 30].contains(day + 1)) {
-        // ignore: avoid_print
-        if (days > 7) print('ROW ${jsonEncode(snapshot(player, day + 1))}');
+        if (days > 7) {
+          // ignore: avoid_print
+          print('ROW $luck ${jsonEncode(snapshot(player, day + 1))}');
+        }
       }
     }
     return log;
@@ -90,15 +96,14 @@ void main() {
     for (final (plan, MapEntry(key: name, value: products))
         in players.entries.indexed) {
       if (onlyPlan >= 0 && plan != onlyPlan) continue;
-      for (var luck = 1; luck <= (onlyLuck > 0 ? onlyLuck : 3); luck++) {
-        if (onlyLuck > 0 && luck != onlyLuck) continue;
+      for (final luck in lucks) {
         final log = await live(luck, products);
         totals[name] = (totals[name] ?? 0) + log.last;
         // ignore: avoid_print
         if (days > 7) print('LOG $plan $luck ${jsonEncode(log)}');
       }
     }
-    if (onlyLuck > 0 || onlyPlan >= 0) return;
+    if (onlyLucks.isNotEmpty || onlyPlan >= 0) return;
     final free = totals['không nạp']!;
     for (final total in totals.values) {
       expect(total, lessThan(free * 1.6), reason: '$totals');

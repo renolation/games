@@ -14,13 +14,17 @@ const give = ({ vang, lenh, ngoc, dan, hoa, heroes, gear, ruong }) => ({
   ...(gear ? { gear } : {}),
 });
 
+// Thứ chặn người chơi là vàng và kinh nghiệm chứ không phải lượt rút, nên hai gói
+// này tặng thêm mỗi ngày phần thu nhập bằng chừng này giờ treo máy.
+const INCOME_HOURS = 3;
+
 const products = [];
 const sell = (id, kind, price, reward, more = {}) => products.push({ id, kind, price: price * 1000, reward: give(reward), ...more });
 
 for (const [price, ngoc] of [[25, 300], [49, 620], [99, 1300], [249, 3400], [499, 7000], [999, 14500]]) {
-  sell(`jade_${price}`, 'jade', price, { ngoc });
+  sell(`jade_${price}`, 'jade', price, { ngoc }, price === 249 ? { incomeHours: INCOME_HOURS } : {});
 }
-sell('card_month', 'monthCard', 49, { ngoc: 500 });
+sell('card_month', 'monthCard', 49, { ngoc: 500 }, { incomeHours: INCOME_HOURS });
 sell('card_life', 'lifeCard', 249, {});
 sell('daily_small', 'daily', 12, { lenh: 1, dan: 10, vang: 10000 }, { name: 'Gói Ngày Nhỏ', limit: 1 });
 sell('daily_big', 'daily', 25, { lenh: 3, dan: 20, vang: 30000 }, { name: 'Gói Ngày Lớn', limit: 1 });
@@ -82,6 +86,7 @@ const store = {
   products,
   monthCard: { days: 30, jade: 80, idleHours: 2 },
   lifeCard: { jade: 40, towerTurns: 1 },
+  incomeDays: 30,
   freeGift: give({ ngoc: 20, vang: 5000 }),
   stageOfferHours: 48,
   fund,

@@ -120,6 +120,15 @@ class _Confirm extends ConsumerWidget {
             padding: const EdgeInsets.only(top: 4),
             child: Text(line, textAlign: TextAlign.center),
           ),
+        if (product.incomeHours > 0)
+          Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: Text(
+              StoreStrings.incomeNote,
+              textAlign: TextAlign.center,
+              style: muted,
+            ),
+          ),
         if (product.kind == ProductKind.pass && rights.isPassLate)
           Padding(
             padding: const EdgeInsets.only(top: 4),

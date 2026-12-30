@@ -16,11 +16,19 @@ String productName(StoreProduct product) => switch (product.kind) {
 /// Các dòng nói rõ mua xong được gì, với gói không chỉ là một phần quà.
 List<String> productLines(StoreProduct product, StoreCatalog catalog) =>
     switch (product.kind) {
-      ProductKind.monthCard => StoreStrings.monthLines(
-        product.reward.resources[GameResource.jade],
-        catalog.monthCardJade,
-        catalog.monthCardDays,
-        catalog.monthCardIdleHours,
+      ProductKind.monthCard => [
+        ...StoreStrings.monthLines(
+          product.reward.resources[GameResource.jade],
+          catalog.monthCardJade,
+          catalog.monthCardDays,
+          catalog.monthCardIdleHours,
+        ),
+        ..._incomeLines(product, catalog, catalog.monthCardDays),
+      ],
+      ProductKind.jade when product.incomeHours > 0 => _incomeLines(
+        product,
+        catalog,
+        catalog.incomeDays,
       ),
       ProductKind.lifeCard => StoreStrings.lifeLines(
         catalog.lifeCardJade,
@@ -30,6 +38,20 @@ List<String> productLines(StoreProduct product, StoreCatalog catalog) =>
       ProductKind.pass => [StoreStrings.passRule],
       _ => const [],
     };
+
+List<String> _incomeLines(
+  StoreProduct product,
+  StoreCatalog catalog,
+  int days,
+) => [
+  StoreStrings.incomeLine(product.incomeHours, days),
+  StoreStrings.incomeAgain,
+  StoreStrings.incomeBoth(
+    catalog.only(ProductKind.monthCard).incomeHours +
+        catalog.incomePack.incomeHours,
+    productName(catalog.incomePack),
+  ),
+];
 
 int fundTotal(StoreCatalog catalog) => catalog.fund.fold(
   0,

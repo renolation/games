@@ -164,6 +164,38 @@ void main() {
     }
   });
 
+  testWidgets('gói ngọc kèm thu nhập: nói rõ trước khi mua, nhận mỗi ngày', (
+    tester,
+  ) async {
+    final game = await start(tester);
+    game
+        .read(storeControllerProvider)
+        .saveLimits(monthlyLimit: null, birthYear: 1990);
+    await open(tester, AppRoutes.store, StoreTab.jade);
+    final rules = [
+      StoreStrings.incomeLine(3, 30),
+      StoreStrings.incomeAgain,
+      StoreStrings.incomeBoth(6, StoreStrings.jade(3400)),
+    ];
+    for (final rule in rules) {
+      expect(find.text('•  $rule'), findsOneWidget);
+    }
+    expect(find.text(StoreStrings.claimDays(1)), findsNothing);
+    await tap(tester, find.widgetWithText(GameButton, '249.000đ'));
+    for (final rule in rules) {
+      expect(find.text(rule), findsOneWidget);
+    }
+    expect(find.text(StoreStrings.incomeNote), findsNWidgets(2));
+    await tap(tester, find.text(StoreStrings.payTest));
+    await tap(tester, find.text(StoreStrings.ok));
+    expect(find.text(StoreStrings.daysLeft(30)), findsOneWidget);
+    expect(game.read(storeNewsProvider), contains(StoreTab.jade));
+    await tap(tester, find.text(StoreStrings.claimDays(1)));
+    await tap(tester, find.widgetWithText(GameButton, AppStrings.done));
+    expect(find.text(StoreStrings.claimedToday), findsOneWidget);
+    expect(game.read(storeNewsProvider), isNot(contains(StoreTab.jade)));
+  });
+
   testWidgets('chọn tướng VIP hỏi lại trước khi mất lượt', (tester) async {
     final game = await start(tester);
     final control = game.read(storeControllerProvider)

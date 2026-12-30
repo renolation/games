@@ -239,16 +239,45 @@ class StoreController {
     final now = rights();
     final days = now.monthCardWaiting;
     if (days == 0) return null;
-    final reward = _jade(days * now.catalog.monthCardJade);
+    final card = now.catalog.only(ProductKind.monthCard);
+    return _claimMarked(
+      _jade(days * now.catalog.monthCardJade) +
+          _income(days * card.incomeHours),
+      (book) => book.copyWith(cardDays: book.cardDays + days),
+      isTest: now.withoutTests.monthCardWaiting < days,
+    );
+  }
+
+  Reward? claimIncomePack() {
+    final now = rights();
+    final days = now.packWaiting;
+    if (days == 0) return null;
+    return _claimMarked(
+      _income(days * now.catalog.incomePack.incomeHours),
+      (book) => book.copyWith(packDays: book.packDays + days),
+      isTest: now.withoutTests.packWaiting < days,
+    );
+  }
+
+  /// Trao [reward] và ghi đã nhận trong cùng một lần lưu.
+  Reward _claimMarked(
+    Reward reward,
+    StoreBook Function(StoreBook book) mark, {
+    required bool isTest,
+  }) {
     _save.commit((draft) {
-      draft.update(
-        storeSlice,
-        (book) => book.copyWith(cardDays: book.cardDays + days),
-      );
-      _give(draft, reward, isTest: now.withoutTests.monthCardWaiting < days);
+      draft.update(storeSlice, mark);
+      _give(draft, reward, isTest: isTest);
     });
     return reward;
   }
+
+  /// Vàng, kinh nghiệm, đột phá đan của chừng này giờ treo máy, theo thu nhập
+  /// lúc nhận. Không kèm rương để số quà đoán trước được.
+  Reward _income(int hours) => _ref
+      .read(campaignControllerProvider)
+      .idleGain(Duration(hours: hours))
+      .resourcesOnly;
 
   Reward? claimLifeCard() {
     final now = rights();
@@ -278,8 +307,8 @@ class StoreController {
     final now = rights();
     if (!now.canChooseSsr) return null;
     final isTest = !now.withoutTests.vipPerks.canChooseSsr;
-    return _choose(
-      heroId,
+    return _claimMarked(
+      Reward(heroes: [heroId]),
       isTest: isTest,
       (book) => book.claim(StoreRights.ssrChoice, isTest: isTest),
     );
@@ -288,24 +317,11 @@ class StoreController {
   Reward? chooseSr(String heroId) {
     final now = rights();
     if (!now.canChooseSr || !now.catalog.weeklySr.contains(heroId)) return null;
-    return _choose(
-      heroId,
+    return _claimMarked(
+      Reward(heroes: [heroId]),
       isTest: !now.withoutTests.vipPerks.canChooseSr,
       (book) => book.copyWith(heroWeek: now.today.week),
     );
-  }
-
-  Reward _choose(
-    String heroId,
-    StoreBook Function(StoreBook book) mark, {
-    required bool isTest,
-  }) {
-    final reward = Reward(heroes: [heroId]);
-    _save.commit((draft) {
-      draft.update(storeSlice, mark);
-      _give(draft, reward, isTest: isTest);
-    });
-    return reward;
   }
 
   static Reward _jade(int amount) =>
@@ -487,6 +503,7 @@ class StoreController {
           storeSlice,
           clean.copyWith(
             cardDays: clean.cardDays.clamp(0, after.monthCardReady),
+            packDays: clean.packDays.clamp(0, after.packReady),
             heroWeek: after.vipPerks.canChooseSr ? null : 0,
           ),
         )

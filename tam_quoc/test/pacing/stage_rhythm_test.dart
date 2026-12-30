@@ -6,14 +6,13 @@ import 'package:tam_quoc/features/battle/battle_di.dart';
 import 'package:tam_quoc/features/battle/domain/entities/battle_member.dart';
 import 'package:tam_quoc/features/battle/domain/entities/battle_report.dart';
 import 'package:tam_quoc/features/battle/domain/entities/lineup.dart';
-import 'package:tam_quoc/features/battle/domain/services/battle_engine.dart';
-import 'package:tam_quoc/features/battle/presentation/game/battle_director.dart';
 import 'package:tam_quoc/features/campaign/campaign_di.dart';
 import 'package:tam_quoc/features/campaign/domain/entities/stage.dart';
 import 'package:tam_quoc/features/campaign/domain/services/stage_enemies.dart';
 import 'package:tam_quoc/features/heroes/heroes_di.dart';
 
 import '../support/fake_player.dart';
+import '../support/stage_probe.dart';
 
 /// Đo tỉ lệ thắng từng ải với đội đúng tiến độ. Người chơi giả đi theo lịch định
 /// sẵn mà không đánh các ải dọc đường, nên tới được chương xa trong vài phút.
@@ -80,36 +79,16 @@ void main() {
       Stage stage,
       List<BattleMember> allies,
       double scale,
-    ) {
-      final enemies = StageEnemies.membersOf(
+    ) => probeStage(
+      allies: allies,
+      enemies: StageEnemies.membersOf(
         stage,
         game.read(heroesProvider),
         extraScale: scale,
-      );
-      var wins = 0;
-      var seconds = 0.0;
-      final left = <double>[];
-      for (var seed = 1; seed <= battles; seed++) {
-        final report = BattleEngine.run(
-          allies: allies,
-          enemies: enemies,
-          seed: seed * 7919,
-        );
-        seconds += BattleDirector.secondsOf(report);
-        if (report.isWin) {
-          wins++;
-        } else {
-          left.add(report.enemyHealthLeft);
-        }
-      }
-      left.sort();
-      return {
-        'x': scale,
-        'win': wins / battles,
-        'left': left.isEmpty ? 0 : left[left.length ~/ 2],
-        'sec': seconds / battles,
-      };
-    }
+      ),
+      scale: scale,
+      battles: battles,
+    );
 
     void measure(Stage stage, int day) {
       final allies = team();
@@ -211,17 +190,4 @@ abstract final class Schedule {
           0,
           Stage.count,
         );
-}
-
-extension on BattleReport {
-  double get enemyHealthLeft {
-    var left = 0.0;
-    var full = 0.0;
-    for (final unit in units) {
-      if (!unit.isEnemy) continue;
-      left += unit.last.health;
-      full += unit.initial.maxHealth;
-    }
-    return left / full;
-  }
 }
