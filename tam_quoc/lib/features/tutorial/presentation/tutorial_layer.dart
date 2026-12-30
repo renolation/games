@@ -37,6 +37,7 @@ class _TutorialLayerState extends ConsumerState<TutorialLayer>
   /// Nút không hiện quá lâu thì tự mở lại màn có nút đó.
   static const _patience = Duration(milliseconds: 1500);
   static const _pause = Duration(milliseconds: 1200);
+  static const _glimpse = Duration(milliseconds: 1400);
   static const _idleHint = Duration(seconds: 8);
   static const _idleHintUntilStage = 20;
   static const _drum = 'map.drum';
@@ -48,6 +49,9 @@ class _TutorialLayerState extends ConsumerState<TutorialLayer>
   Duration _now = Duration.zero;
   Duration _missingSince = Duration.zero;
   Rect? _hole;
+
+  /// Lúc nút của bước [TutorialStep.waitsALittle] vừa hiện.
+  Duration? _seenSince;
   bool _isTapInHole = false;
   bool _isBusy = false;
   DateTime _lastTouch = DateTime(2000);
@@ -85,7 +89,9 @@ class _TutorialLayerState extends ConsumerState<TutorialLayer>
   bool get _isBlocking {
     final run = _run;
     if (run == null) return false;
-    return _hole != null || !(run.step.isPatient || !_isReady(run));
+    return _hole != null ||
+        _seenSince != null ||
+        !(run.step.isPatient || !_isReady(run));
   }
 
   void _lookAround() {
@@ -147,6 +153,7 @@ class _TutorialLayerState extends ConsumerState<TutorialLayer>
 
   void _enterStep() {
     _hole = null;
+    _seenSince = null;
     _missingSince = _now;
     if (_run?.step.opensRoute ?? false) _openPlace(_run!.step);
     setState(() {});
@@ -169,7 +176,7 @@ class _TutorialLayerState extends ConsumerState<TutorialLayer>
     final run = _run;
     if (run == null) return;
     final step = run.step;
-    final hole = _isReady(run) ? _rectOf(step.spot) : null;
+    var hole = _isReady(run) ? _rectOf(step.spot) : null;
     if (hole != null) {
       _missingSince = _now;
     } else if (!step.isPatient &&
@@ -178,6 +185,10 @@ class _TutorialLayerState extends ConsumerState<TutorialLayer>
       _missingSince = _now;
       _recover();
       return;
+    }
+    if (step.waitsALittle && hole != null && _hole == null) {
+      if (_seenSince == null) setState(() => _seenSince = _now);
+      if (_now - _seenSince! < _glimpse) hole = null;
     }
     if (hole != _hole) {
       setState(() => _hole = hole);
@@ -193,7 +204,15 @@ class _TutorialLayerState extends ConsumerState<TutorialLayer>
     final run = _run!;
     if (run.step.isOptional) return _advance(run);
     if (run.step.tab == null && run.step.route == null) {
-      final gift = ref.read(tutorialProvider.notifier).start(run.section);
+      final controller = ref.read(tutorialProvider.notifier);
+      var gift = controller.start(run.section);
+      // Thoát app ở màn không mở lại được, như vừa rút tướng xong: bước đó
+      // không bao giờ hiện nữa, phải đi tiếp tới bước có chỗ để mở.
+      while (_run != null &&
+          _run!.step.tab == null &&
+          _run!.step.route == null) {
+        gift = controller.advance();
+      }
       if (_run == null) return _handle(gift);
     }
     _openPlace(_run!.step);
@@ -257,6 +276,7 @@ class _TutorialLayerState extends ConsumerState<TutorialLayer>
   void _handle(TutorialGift? gift) {
     if (_run != null) return;
     _ticker.stop();
+    _seenSince = null;
     ref.read(coachHoldProvider.notifier).set(isHeld: false);
     setState(() => _hole = null);
     if (gift == null || gift.reward.isEmpty) return;

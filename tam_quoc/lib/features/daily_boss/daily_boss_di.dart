@@ -126,7 +126,7 @@ class DailyBossController {
     );
     return BattleMission(
       title: AppStrings.dailyBoss,
-      ally: squad.sideNamed(AppStrings.allySide),
+      ally: squad.sideNamed(_ref.read(playerNameProvider)),
       enemy: BattleSide(
         name: heroes[boss.heroId]!.name,
         power: StageEnemies.powerOf(enemies),

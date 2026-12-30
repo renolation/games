@@ -133,7 +133,7 @@ for (let c = 3; c <= CHAPTERS.length; c++) {
 }
 
 const GEAR = {
-  weapon: ['Kiếm Sắt', 'Đao Thép', 'Thương Bạc', 'Đao Ròng', 'Song Kích', 'Trường Mâu', 'Kiếm Báu', 'Đao Rồng'],
+  weapon: ['Kiếm Sắt', 'Đao Thép', 'Thương Bạc', 'Đại Đao', 'Song Kích', 'Trường Mâu', 'Kiếm Báu', 'Đao Rồng'],
   headgear: ['Mũ Vải', 'Mũ Đồng', 'Mũ Sắt', 'Mũ Ngù', 'Mũ Hổ', 'Mũ Vân', 'Mũ Vàng', 'Mũ Rồng'],
   armor: ['Giáp Da', 'Giáp Đồng', 'Giáp Vảy', 'Giáp Lưới', 'Giáp Hổ', 'Giáp Vân', 'Giáp Vàng', 'Giáp Rồng'],
   boots: ['Giày Vải', 'Giày Da', 'Hài Sắt', 'Hài Lưới', 'Hài Hổ', 'Hài Vân', 'Hài Vàng', 'Hài Rồng'],

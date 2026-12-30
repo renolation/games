@@ -11,6 +11,7 @@ class CampaignProgress {
     this.idleSince,
     this.claimedMilestones = const {},
     this.keptUnlocks = const {},
+    this.hasJustLost = false,
   });
 
   /// Chương ở mức Khó mở từ khi qua hết chương này của mức Thường; tương tự
@@ -38,6 +39,9 @@ class CampaignProgress {
 
   /// Thứ đã mở từ trước khi điều kiện mở bị dời, giữ nguyên cho người chơi cũ.
   final Set<KeptUnlock> keptUnlocks;
+
+  /// Vừa thua mà chưa qua thêm ải nào, để lời khuyên không tới muộn.
+  final bool hasJustLost;
 
   int clearedIn(Difficulty difficulty) => cleared[difficulty] ?? 0;
 
@@ -79,7 +83,10 @@ class CampaignProgress {
 
   CampaignProgress clear(Stage stage) =>
       stage.number == clearedIn(stage.difficulty) + 1
-      ? copyWith(cleared: {...cleared, stage.difficulty: stage.number})
+      ? copyWith(
+          cleared: {...cleared, stage.difficulty: stage.number},
+          hasJustLost: false,
+        )
       : this;
 
   CampaignProgress copyWith({
@@ -87,12 +94,14 @@ class CampaignProgress {
     Difficulty? difficulty,
     DateTime? idleSince,
     Set<int>? claimedMilestones,
+    bool? hasJustLost,
   }) => CampaignProgress(
     cleared: cleared ?? this.cleared,
     difficulty: difficulty ?? this.difficulty,
     idleSince: idleSince ?? this.idleSince,
     claimedMilestones: claimedMilestones ?? this.claimedMilestones,
     keptUnlocks: keptUnlocks,
+    hasJustLost: hasJustLost ?? this.hasJustLost,
   );
 
   static Difficulty? _below(Difficulty difficulty) => switch (difficulty) {

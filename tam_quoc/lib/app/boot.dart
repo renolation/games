@@ -220,6 +220,16 @@ Future<List<Override>> loadGame(
     heroBoostProvider.overrideWith(
       (ref, role) => ref.watch(codexBoostProvider(role)),
     ),
+    isGuideWaitingProvider.overrideWith(
+      (ref) =>
+          () => ref.read(tutorialProvider.notifier).nextSection() != null,
+    ),
+    trainGoalProvider.overrideWith(
+      (ref) => ref.watch(tutorialProvider)?.step.trainTo,
+    ),
+    playerNameProvider.overrideWith(
+      (ref) => ref.watch(playerSummaryProvider).name,
+    ),
     troopsProvider.overrideWith(
       (ref, kind) => ref.watch(
         kind == LineupKind.pass ? passTroopsProvider : rosterHeroesProvider,

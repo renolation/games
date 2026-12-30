@@ -162,6 +162,22 @@ class _Speech extends StatelessWidget {
                     ),
                   ),
                 ),
+                // Bước chỉ để đọc không có ngón tay, phải nói cách đi tiếp.
+                if (step.isInfo)
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: Padding(
+                      padding: const EdgeInsets.only(right: 14),
+                      child: Text(
+                        AppStrings.tapToContinue,
+                        style: AppTextStyles.body.copyWith(
+                          color: AppColors.red,
+                          fontSize: 15,
+                          height: 1.1,
+                        ),
+                      ),
+                    ),
+                  ),
               ],
             ),
           ),

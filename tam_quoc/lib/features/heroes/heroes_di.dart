@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/constants/app_strings.dart';
 import '../../core/core_di.dart';
 import '../../core/entities/hero_traits.dart';
 import '../battle/battle_di.dart';
@@ -23,6 +24,13 @@ const armorySlice = codecs.armorySlice;
 final heroEconomyProvider = Provider<HeroEconomy>(
   (ref) => throw StateError('heroEconomyProvider must be overridden'),
 );
+
+/// Cấp mà hướng dẫn đang dẫn cả đội tới; null khi người chơi tự nâng. App nối
+/// với `tutorial`.
+final trainGoalProvider = Provider<int?>((ref) => null);
+
+/// Tên người chơi, hiện ở trận đấu. App nối với `profile`.
+final playerNameProvider = Provider<String>((ref) => AppStrings.allySide);
 
 final heroTrainingProvider = Provider<HeroTraining>(
   (ref) => HeroTraining(ref.watch(heroEconomyProvider)),

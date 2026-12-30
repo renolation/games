@@ -12,6 +12,7 @@ import '../battle/domain/entities/battle_mission.dart';
 import '../battle/domain/entities/battle_report.dart';
 import '../battle/domain/services/hero_growth.dart';
 import '../campaign/campaign_di.dart';
+import '../heroes/heroes_di.dart';
 import '../inventory/inventory_di.dart';
 import 'data/puzzle_codecs.dart' as codecs;
 import 'domain/entities/puzzle.dart';
@@ -89,7 +90,7 @@ class PuzzleController {
     return BattleMission(
       title: AppStrings.puzzleTitle(index + 1, puzzle.name),
       ally: side(
-        AppStrings.allySide,
+        _ref.read(playerNameProvider),
         PuzzleSolver.allies(puzzle, plan, heroes),
       ),
       enemy: side(AppStrings.puzzleEnemy, PuzzleSolver.enemies(puzzle, heroes)),

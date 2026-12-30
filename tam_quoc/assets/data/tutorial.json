@@ -36,7 +36,7 @@
       {
         "label": "Bước 2/7",
         "spot": "draw.open",
-        "text": "Chạm để lật thẻ, xem ai vừa về đội.",
+        "text": "Bấm Mở Hết để lật thẻ, xem ai vừa về đội.",
         "done": {
           "inTeam": "truong_phi"
         },
@@ -47,6 +47,7 @@
       {
         "label": "Bước 2/7",
         "spot": "draw.done",
+        "wait": true,
         "text": "Trương Phi về đội rồi, chuyên đứng trước đỡ đòn. Đi xếp trận thôi.",
         "done": {
           "inTeam": "truong_phi"
@@ -102,6 +103,7 @@
       {
         "label": "Bước 6/7",
         "spot": "battle.leave",
+        "wait": true,
         "patient": true,
         "when": {
           "cleared": 1
@@ -202,6 +204,7 @@
       },
       {
         "spot": "draw.done",
+        "wait": true,
         "text": "Triệu Vân và Quách Gia về đội. Đủ 5 người rồi, đi xếp trận thôi.",
         "done": {
           "teamSize": 5
@@ -334,7 +337,7 @@
     "feature": {
       "icon": "chest",
       "name": "Treo Máy",
-      "text": "Đội tự kiếm vàng và kinh nghiệm, cả lúc bạn thoát game."
+      "text": "Đội tự kiếm vàng và kinh nghiệm, cả lúc chúa công thoát game."
     },
     "steps": [
       {
@@ -627,7 +630,7 @@
         "tab": "heroes",
         "open": true,
         "spot": "heroes.codex",
-        "text": "Mở Đồ Giám xem những người bạn đã gặp.",
+        "text": "Mở Đồ Giám xem những người đã gặp.",
         "done": {
           "did": "codex"
         }
@@ -790,7 +793,7 @@
       {
         "route": "/boss",
         "spot": "boss.score",
-        "text": "Trùm không gục, bạn chỉ cần đánh thật đau trong 10 vòng.",
+        "text": "Trùm không gục, chúa công chỉ cần đánh thật đau trong 10 vòng.",
         "done": {
           "did": "dailyBoss"
         }
@@ -934,7 +937,7 @@
         "argument": "@star",
         "open": true,
         "spot": "stars.go",
-        "text": "Bạn có tướng trùng. Bấm đây để thêm một sao."
+        "text": "Chúa công có tướng trùng. Bấm đây để thêm một sao."
       }
     ]
   },

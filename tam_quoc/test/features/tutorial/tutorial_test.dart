@@ -134,6 +134,46 @@ void main() {
     );
   });
 
+  testWidgets('có hướng dẫn đang đợi thì màn thắng không mời đánh tiếp', (
+    tester,
+  ) async {
+    final player = await enterCity(tester);
+    final campaign = player.game;
+    Future<void> win(int count) => player.play(
+      isDone: () =>
+          campaign.read(campaignProvider).normalCleared >= count &&
+          find.text(AppStrings.battleWin).evaluate().isNotEmpty,
+    );
+
+    await win(2);
+    expect(find.text(AppStrings.nextStage('1-3')), findsOneWidget);
+    // Ải 1-4 cần nâng đội trước, hướng dẫn việc đó đợi ở bản đồ.
+    await win(3);
+    expect(find.text(AppStrings.battleLeave), findsOneWidget);
+    expect(find.text(AppStrings.nextStage('1-4')), findsNothing);
+    final next = campaign.read(campaignControllerProvider).nextMission()!;
+    expect(next.ally.name, 'Lạc Long');
+  });
+
+  testWidgets('được dẫn thì mỗi tướng chỉ bấm một lần là đủ cấp', (
+    tester,
+  ) async {
+    final player = await enterCity(tester);
+    final game = player.game;
+    await player.play(
+      isDone: () => game.read(tutorialProvider)?.section.id == 'train9',
+    );
+    player.spots.clear();
+    await player.play(
+      isDone: () => game.read(tutorialProvider)?.step.spot == 'map.drum',
+    );
+    expect(player.spots.where((spot) => spot == 'train.one'), hasLength(5));
+    final team = game.read(lineupsProvider).of(LineupKind.campaign).slots;
+    for (final id in team.values) {
+      expect(game.read(rosterProvider)[id]!.level, 9);
+    }
+  });
+
   testWidgets('bỏ qua vẫn đủ tướng và quà, không hiện lại', (tester) async {
     await enterCity(tester);
     final game = gameOf(tester);

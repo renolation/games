@@ -92,6 +92,14 @@ final campaignProvider = Provider<CampaignProgress>(
       ref.watch(gameSaveProvider.select((save) => save.read(campaignSlice))),
 );
 
+/// Có hướng dẫn đang đợi ở bản đồ không. Khi có thì màn thắng không mời đánh
+/// tiếp: đi thẳng là bỏ lỡ bước nâng đội và thua ngay ải sau. App nối với
+/// `tutorial`.
+final isGuideWaitingProvider = Provider<bool Function()>(
+  (ref) =>
+      () => false,
+);
+
 /// Ải kế tiếp ở độ khó đang chọn; null khi đã hết ải đánh được.
 final nextStageProvider = Provider<Stage?>((ref) {
   final progress = ref.watch(campaignProvider);
@@ -137,7 +145,7 @@ class CampaignController {
     title: AppStrings.stage(stage.label),
     ally: _ref
         .read(squadProvider(LineupKind.campaign))
-        .sideNamed(AppStrings.allySide),
+        .sideNamed(_ref.read(playerNameProvider)),
     enemy: enemySide(stage),
     storyChapter: _hasStory(stage) ? stage.chapter : null,
     settle: (report) {
@@ -145,6 +153,10 @@ class CampaignController {
         _ref.read(gameSaveProvider.notifier).commit((draft) {
           _track(draft, Activity.battle);
           _track(draft, Activity.defeat);
+          draft.update(
+            campaignSlice,
+            (progress) => progress.copyWith(hasJustLost: true),
+          );
         });
         return BattleOutcome(retry: () => missionFor(stage));
       }
@@ -166,7 +178,10 @@ class CampaignController {
       final next = _ref.read(nextStageProvider);
       return BattleOutcome(
         reward: stage.reward,
-        next: next == null || stage.isBoss ? null : () => missionFor(next),
+        next:
+            next == null || stage.isBoss || _ref.read(isGuideWaitingProvider)()
+            ? null
+            : () => missionFor(next),
         nextLabel: next == null ? null : AppStrings.nextStage(next.label),
         leaveRoute: _hasStory(stage) ? AppRoutes.chapterEnd : null,
         leaveArgument: stage.chapter,

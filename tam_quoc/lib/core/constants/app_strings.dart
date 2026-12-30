@@ -49,6 +49,7 @@ abstract final class AppStrings {
 
   // Mở game
   static const tapToStart = 'Chạm để bắt đầu';
+  static const tapToContinue = 'Chạm để tiếp';
   static const playsOffline = 'Chơi không cần mạng';
   static const prologue = [
     'Cuối đời Hán, trời hạn liền ba năm. Quân Khăn Vàng nổi lên khắp nơi, '
@@ -220,7 +221,7 @@ abstract final class AppStrings {
   // Nạp
   static const storeMailTitle = 'Quà chưa nhận';
   static const storeMailText =
-      'Mùa hoặc tháng vừa đổi. Quà Minh Chủ chưa nhận được gửi lại ở đây.';
+      'Mùa hoặc tháng vừa đổi. Quà chúa công chưa nhận được gửi lại ở đây.';
 
   // Treo máy
   static const idle = 'Treo Máy';
@@ -251,6 +252,8 @@ abstract final class AppStrings {
   static const levelUpDisc = 'Lên\nCấp';
   static const breakthroughDisc = 'Đột\nPhá';
   static const levelOne = 'Lên 1 Cấp';
+  static String levelGoal(int level) => 'Lên Cấp $level';
+  static String newLevelCap(int level) => 'Đột phá xong, trần cấp $level';
   static const levelFive = 'Lên 5 Cấp';
   static const nextLevelCost = 'Cần cho cấp kế tiếp';
   static const goBreakthrough = 'Đột Phá';

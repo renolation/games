@@ -218,7 +218,7 @@ class PassController {
     final run = _run;
     return BattleMission(
       title: AppStrings.passTitle(run.pass + 1, _rules.stages[run.pass].name),
-      ally: squad.sideNamed(AppStrings.allySide),
+      ally: squad.sideNamed(_ref.read(playerNameProvider)),
       enemy: foe.side,
       seed: seedOf(run, index, 1),
       rules: BattleRules(

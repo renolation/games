@@ -106,6 +106,10 @@ void main() {
     expect(outcome.retry, isNotNull);
     expect(outcome.reward.resources.isEmpty, isTrue);
     expect(game.read(walletProvider), wallet);
+    // Lời khuyên sau trận thua chỉ đúng khi chưa thắng lại.
+    expect(game.read(campaignProvider).hasJustLost, isTrue);
+    expect(win(), isNotNull);
+    expect(game.read(campaignProvider).hasJustLost, isFalse);
   });
 
   test('chỉ bằng thưởng và lên cấp, đi được tới lúc mở Treo Máy', () {

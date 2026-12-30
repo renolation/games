@@ -78,6 +78,7 @@ TutorialStep parseTutorialStep(Map<String, Object?> json, [String label = '']) {
     isPatient: json.readBool('patient', fallback: false),
     untilDone: json.readBool('until', fallback: false),
     isOptional: json.readBool('optional', fallback: false),
+    waitsALittle: json.readBool('wait', fallback: false),
     trainTo: json['trainTo'] as int?,
   );
 }

@@ -69,10 +69,10 @@ class _FirstPayScreenState extends ConsumerState<FirstPayScreen> {
               onSelected: (tab) => setState(() => _tier = tab),
             ),
             SizedBox(
-              height: 210,
+              height: 182,
               child: Row(
                 children: [
-                  Expanded(child: HeroFigure(hero.id, hero.role, height: 200)),
+                  Expanded(child: HeroFigure(hero.id, hero.role, height: 174)),
                   Expanded(
                     child: Text(
                       StoreStrings.gift(hero.name),

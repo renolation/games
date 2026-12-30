@@ -271,10 +271,20 @@ void main() {
     await open(tester, AppRoutes.store);
     await tap(tester, find.bySemanticsLabel(RegExp('^300 ngọc')).first);
     expect(find.text(StoreStrings.confirmTitle), findsNothing);
-    await tap(tester, find.text(StoreStrings.changeLimit));
+    expect(find.text(StoreStrings.unknownAge('200.000đ')), findsOneWidget);
+    await tap(tester, find.text(StoreStrings.declareAge));
     expect(find.text(StoreStrings.birthYear), findsOneWidget);
     await tap(tester, find.text(StoreStrings.save));
     expect(game.read(storeRightsProvider).monthlyLimit, 200000);
+
+    // Đã khai tuổi thì lời báo nói đã chi bao nhiêu.
+    await open(tester, AppRoutes.store);
+    await tap(tester, find.bySemanticsLabel(RegExp('^300 ngọc')).first);
+    expect(
+      find.text(StoreStrings.overLimit('200.000đ', '198.000đ')),
+      findsOneWidget,
+    );
+    expect(find.text(StoreStrings.changeLimit), findsOneWidget);
   });
 
   testWidgets('mời gói phá ải ở Thành Chính, một lần mỗi ngày, không sau trận '

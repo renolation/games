@@ -84,7 +84,7 @@ class TowerController {
     title: AppStrings.towerFloor(floor),
     ally: _ref
         .read(squadProvider(LineupKind.campaign))
-        .sideNamed(AppStrings.allySide),
+        .sideNamed(_ref.read(playerNameProvider)),
     enemy: _ref.read(towerFloorProvider(floor)),
     settle: (report) {
       final reward = _ref.read(gameSaveProvider.notifier).commit((draft) {

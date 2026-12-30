@@ -79,6 +79,9 @@ class _LevelPanel extends ConsumerWidget {
         ? null
         : hero.withOwned(owned.copyWith(level: owned.level + 1)).stats;
     final stats = hero.stats;
+    final goal = ref.watch(trainGoalProvider);
+    // Được dẫn thì một lần bấm là tới cấp cần, khỏi bấm từng cấp cho cả đội.
+    final jump = goal != null && goal > owned.level ? goal - owned.level : 1;
 
     return PaperPanel(
       width: double.infinity,
@@ -163,10 +166,12 @@ class _LevelPanel extends ConsumerWidget {
                 CoachTarget(
                   'train.one',
                   child: GameButton(
-                    AppStrings.levelOne,
+                    jump == 1
+                        ? AppStrings.levelOne
+                        : AppStrings.levelGoal(owned.level + jump),
                     style: GameButtonStyle.teal,
                     width: 140,
-                    onPressed: () => _levelUp(context, ref, 1),
+                    onPressed: () => _levelUp(context, ref, jump),
                   ),
                 ),
                 const SizedBox(width: 12),

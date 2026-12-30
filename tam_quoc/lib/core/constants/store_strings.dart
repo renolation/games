@@ -160,12 +160,12 @@ abstract final class StoreStrings {
   static const payTest = 'Mua Thử';
   static const tryOffline = 'Thử trường hợp mất mạng';
   static const doneTitle = 'Đã Nhận';
-  static const thanks = 'Cảm ơn Minh Chủ';
+  static const thanks = 'Cảm ơn chúa công';
   static const toFirstPay = 'Quà Lần Đầu';
   static const failTitle = 'Chưa Mua Được';
   static const failLead = 'Giao dịch chưa xong';
   static const failText =
-      'Minh Chủ chưa nhận quà của lần mua này. Nếu tài khoản đã trừ tiền, bấm '
+      'Chúa công chưa nhận quà của lần mua này. Nếu tài khoản đã trừ tiền, bấm '
       'Kiểm Tra Lại: cửa hàng xác nhận xong thì quà tự vào túi.';
   static const recheck = 'Kiểm Tra Lại';
   static const nothingWaiting = 'Không có giao dịch nào chờ trao quà.';
@@ -193,9 +193,15 @@ abstract final class StoreStrings {
   static const adultNote = 'Từ 18 tuổi: tự chọn mức ở trên.';
   static const save = 'Lưu';
   static const saved = 'Đã lưu giới hạn.';
-  static String overLimit(String limit) =>
-      'Tháng này đã gần chạm mức $limit nên chưa mua được gói này.';
+  static String overLimit(String limit, String spent) =>
+      'Mức chi tối đa mỗi tháng là $limit, tháng này đã chi $spent. '
+      'Mua gói này thì vượt mức.';
+  static String unknownAge(String limit) =>
+      'Chưa khai năm sinh thì mỗi tháng chỉ mua được tối đa $limit. '
+      'Khai một lần là xong.';
   static const changeLimit = 'Xem Giới Hạn';
+  static const declareAge = 'Khai Năm Sinh';
+  static const doubled = 'Lần đầu mua gói này: nhân đôi ngọc';
   static const restore = 'Khôi phục gói đã mua';
   static const restoreHint = 'Thẻ Trọn Đời, Quỹ Trưởng Thành';
   static const restoreButton = 'Khôi phục';

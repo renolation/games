@@ -51,7 +51,7 @@ class SaveTutorialFacts implements TutorialFacts {
       .values
       .fold(0, (sum, hero) => sum + hero.breakthrough);
   @override
-  bool get hasLost => hasDone(Activity.defeat.name);
+  bool get hasLost => _ref.read(campaignProvider).hasJustLost;
   @override
   bool owns(String heroId) => _ref.read(rosterProvider).owns(heroId);
   @override
@@ -238,15 +238,15 @@ class TutorialController extends Notifier<TutorialRun?> {
             : target;
         final hero = _facts.nextToTrain(level);
         if (hero == null) continue;
-        final isFive = level - hero.owned.level >= 5;
         return TutorialRun(
           section,
           i,
           step.copyWith(
-            spot: isFive ? 'train.five' : 'train.one',
+            spot: 'train.one',
             route: AppRoutes.heroTraining,
             argument: hero.id,
             opensRoute: true,
+            trainTo: level,
           ),
         );
       }

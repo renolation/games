@@ -133,7 +133,7 @@ class ArenaController {
     final rival = _ref.read(arenaRivalsProvider).build(season, seat);
     return BattleMission(
       title: AppStrings.arena,
-      ally: _squad.sideNamed(AppStrings.allySide),
+      ally: _squad.sideNamed(_ref.read(playerNameProvider)),
       enemy: BattleSide(
         name: rival.name,
         power: rival.power,

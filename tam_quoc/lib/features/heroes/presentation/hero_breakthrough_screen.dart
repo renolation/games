@@ -14,6 +14,7 @@ import '../../../core/entities/resource_bag.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/coach_target.dart';
 import '../../../core/widgets/game_button.dart';
+import '../../../core/widgets/game_toast.dart';
 import '../../../core/widgets/item_tile.dart';
 import '../../../core/widgets/not_enough_popup.dart';
 import '../../../core/widgets/paper_panel.dart';
@@ -45,6 +46,7 @@ class HeroBreakthroughScreen extends ConsumerWidget {
       if (ref.read(heroesControllerProvider).breakThrough(heroId)) {
         ref.read(gameAudioProvider).play(SoundEffect.levelUp);
         // Trần mới đã mở, quay về để lên cấp tiếp.
+        showGameToast(context, AppStrings.newLevelCap(next!.to));
         return Navigator.pop(context);
       }
       unawaited(

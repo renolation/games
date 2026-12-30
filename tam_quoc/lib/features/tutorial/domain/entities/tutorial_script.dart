@@ -91,6 +91,7 @@ class TutorialStep {
     this.isPatient = false,
     this.untilDone = false,
     this.isOptional = false,
+    this.waitsALittle = false,
     this.trainTo,
   });
 
@@ -136,7 +137,12 @@ class TutorialStep {
   /// Nút không hiện thì đi tiếp, như cửa sổ người chơi đã tự đóng.
   final bool isOptional;
 
-  /// Nâng cả đội lên cấp này; nút và màn được tính theo tướng còn thiếu.
+  /// Để người chơi ngắm kết quả vừa hiện rồi mới che màn, như tướng vừa rút
+  /// hay trận vừa thắng.
+  final bool waitsALittle;
+
+  /// Nâng cả đội lên cấp này; một lần bấm nâng một tướng tới nơi, màn
+  /// được mở theo tướng còn thiếu.
   /// [nextEnemy] là bằng cấp địch của ải kế.
   final int? trainTo;
 
@@ -147,6 +153,7 @@ class TutorialStep {
     String? route,
     Object? argument,
     bool? opensRoute,
+    int? trainTo,
   }) => TutorialStep(
     spot: spot ?? this.spot,
     text: text,
@@ -161,7 +168,8 @@ class TutorialStep {
     isPatient: isPatient,
     untilDone: untilDone,
     isOptional: isOptional,
-    trainTo: trainTo,
+    waitsALittle: waitsALittle,
+    trainTo: trainTo ?? this.trainTo,
   );
 }
 

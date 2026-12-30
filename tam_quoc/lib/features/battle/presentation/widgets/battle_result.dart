@@ -205,11 +205,18 @@ class BattleResult extends ConsumerWidget {
         padding: const EdgeInsets.symmetric(horizontal: 16),
         child: PaperPanel(
           width: double.infinity,
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(AppStrings.damageDealt, style: AppTextStyles.display(21)),
+              // Né hoa văn ở góc giấy.
+              Padding(
+                padding: const EdgeInsets.only(left: 10),
+                child: Text(
+                  AppStrings.damageDealt,
+                  style: AppTextStyles.display(21),
+                ),
+              ),
               for (final (name, amount) in allies)
                 Padding(
                   padding: const EdgeInsets.only(top: 6),
@@ -256,11 +263,14 @@ class _BestTip extends StatelessWidget {
   @override
   Widget build(BuildContext context) => PaperPanel(
     width: double.infinity,
-    padding: const EdgeInsets.all(14),
+    padding: const EdgeInsets.fromLTRB(16, 14, 16, 20),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(AppStrings.getStronger, style: AppTextStyles.display(20)),
+        Padding(
+          padding: const EdgeInsets.only(left: 10),
+          child: Text(AppStrings.getStronger, style: AppTextStyles.display(20)),
+        ),
         _SpareTip(item),
       ],
     ),

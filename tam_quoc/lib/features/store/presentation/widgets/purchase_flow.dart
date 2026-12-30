@@ -36,7 +36,7 @@ Future<void> buyProduct(
     case PurchaseBlock.none:
       break;
     case PurchaseBlock.overLimit:
-      return _showOverLimit(context, rights.monthlyLimit!);
+      return _showOverLimit(context, rights);
     case PurchaseBlock.waiting:
       return _showUnfinished(context, ref, StoreStrings.waitingText);
     case PurchaseBlock.soldOut || PurchaseBlock.notOpen:
@@ -115,7 +115,10 @@ class _Confirm extends ConsumerWidget {
         const SizedBox(height: 8),
         if (!reward.isEmpty)
           RewardTiles(ref.watch(rewardTilesProvider)(reward)),
-        for (final line in productLines(product, rights.catalog))
+        for (final line in [
+          if (rights.doubles(product)) StoreStrings.doubled,
+          ...productLines(product, rights.catalog),
+        ])
           Padding(
             padding: const EdgeInsets.only(top: 4),
             child: Text(line, textAlign: TextAlign.center),
@@ -267,12 +270,19 @@ Future<void> _showUnfinished(
   }
 }
 
-Future<void> _showOverLimit(BuildContext context, int limit) async {
+Future<void> _showOverLimit(BuildContext context, StoreRights rights) async {
+  final limit = StoreStrings.price(rights.monthlyLimit!);
+  final isAgeUnknown = rights.book.birthYear == null;
   final opens = await showGamePopup<bool>(
     context,
     title: StoreStrings.limits,
     builder: (_) => Text(
-      StoreStrings.overLimit(StoreStrings.price(limit)),
+      isAgeUnknown
+          ? StoreStrings.unknownAge(limit)
+          : StoreStrings.overLimit(
+              limit,
+              StoreStrings.price(rights.committedThisMonth),
+            ),
       textAlign: TextAlign.center,
       style: AppTextStyles.body.copyWith(fontSize: 18),
     ),
@@ -283,7 +293,7 @@ Future<void> _showOverLimit(BuildContext context, int limit) async {
         onPressed: () => Navigator.pop(context),
       ),
       GameButton(
-        StoreStrings.changeLimit,
+        isAgeUnknown ? StoreStrings.declareAge : StoreStrings.changeLimit,
         style: GameButtonStyle.teal,
         width: 160,
         onPressed: () => Navigator.pop(context, true),
