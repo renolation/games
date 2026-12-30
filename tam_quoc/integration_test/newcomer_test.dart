@@ -27,7 +27,7 @@ void main() {
   }
 
   /// Đợi các tiếng đang phát kết thúc.
-  Future<void> settle(Newcomer player) => player.wait(100);
+  Future<void> settle(Newcomer player) => player.wait(260);
 
   testWidgets('làm theo ngón tay tới khi mở hết tính năng ở 2-5', (
     tester,

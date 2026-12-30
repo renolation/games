@@ -9,9 +9,13 @@ import '../core/constants/app_strings.dart';
 import '../core/core_di.dart';
 import '../core/settings/game_settings.dart';
 import '../core/widgets/game_stage.dart';
+import '../core/widgets/game_tab_bar.dart';
+import '../core/widgets/home_tab_bar.dart';
 import '../core/widgets/route_watcher.dart';
 import '../features/profile/presentation/widgets/lord_level_up.dart';
 import '../features/profile/profile_di.dart';
+import '../features/store/presentation/stage_offer.dart';
+import '../features/store/store_controller.dart';
 import '../features/tutorial/presentation/tutorial_layer.dart';
 import '../features/welfare/welfare_di.dart';
 import 'app_router.dart';
@@ -42,6 +46,7 @@ class _TamQuocAppState extends ConsumerState<TamQuocApp> {
       onShow: () {
         ref.invalidate(todayProvider);
         ref.read(onlineSessionProvider.notifier).start();
+        _resumePurchases();
       },
     );
     // Chờ màn đầu tiên hiện ra rồi mới tải, để mở app không bị chậm.
@@ -54,6 +59,7 @@ class _TamQuocAppState extends ConsumerState<TamQuocApp> {
         ..load().ignore();
       ref.read(dayChangeProvider)();
       ref.read(onlineSessionProvider.notifier).start();
+      _resumePurchases();
     });
   }
 
@@ -76,9 +82,20 @@ class _TamQuocAppState extends ConsumerState<TamQuocApp> {
   void _celebrateLevel() {
     final up = ref.read(profileControllerProvider).claimLevelUp();
     final navigator = ref.read(navigatorKeyProvider).currentState;
-    if (up == null || navigator == null) return;
-    unawaited(showLordLevelUp(navigator.context, up));
+    if (navigator == null) return;
+    if (up != null) {
+      unawaited(showLordLevelUp(navigator.context, up));
+    } else if (ref.read(homeTabProvider) == GameTab.city) {
+      final chapter = ref.read(storeControllerProvider).takeInvite();
+      if (chapter == null) return;
+      unawaited(showStageOffer(navigator.context, ref, chapter));
+    }
   }
+
+  /// Lần mua dở từ trước, như tắt app lúc cửa hàng chưa trả lời, được trao ở
+  /// đây. Người chơi thấy quà trong túi, không cần bấm gì.
+  void _resumePurchases() =>
+      unawaited(ref.read(storeControllerProvider).resume());
 
   @override
   Widget build(BuildContext context) {

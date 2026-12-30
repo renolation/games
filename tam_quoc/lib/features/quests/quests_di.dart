@@ -194,6 +194,11 @@ final hasQuestNewsProvider = Provider<bool>(
       ),
 );
 
+/// Báo điểm nhiệm vụ ngày vừa nhận. App nối với Chiến Lệnh và điểm VIP.
+final dailyPointsListenerProvider = Provider<void Function(SaveDraft, int)>(
+  (ref) => (_, _) {},
+);
+
 final questControllerProvider = Provider<QuestController>(QuestController.new);
 
 class QuestController {
@@ -216,6 +221,9 @@ class QuestController {
       _mark(draft, kind, key);
       _ref.read(activityTrackerProvider)(draft, Activity.quest);
       _ref.read(rewardGranterProvider).grant(draft, reward);
+      if (kind == QuestBoardKind.daily) {
+        _ref.read(dailyPointsListenerProvider)(draft, row.points);
+      }
       // Mỗi điểm hoạt động cũng là một kinh nghiệm chúa công.
       draft.update(
         profileSlice,

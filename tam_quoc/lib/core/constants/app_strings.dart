@@ -217,6 +217,11 @@ abstract final class AppStrings {
   static const bootsNote = 'Giày không tăng tốc độ khi cường hóa.';
   static String goldCost(String gold) => '$gold vàng';
 
+  // Nạp
+  static const storeMailTitle = 'Quà chưa nhận';
+  static const storeMailText =
+      'Mùa hoặc tháng vừa đổi. Quà Minh Chủ chưa nhận được gửi lại ở đây.';
+
   // Treo máy
   static const idle = 'Treo Máy';
   static const idleBanner = 'Treo máy';

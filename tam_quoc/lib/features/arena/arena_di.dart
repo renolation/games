@@ -39,9 +39,14 @@ final arenaRivalsProvider = Provider<ArenaRivals>(
 
 const _turnKey = 'arena';
 
+/// Lượt võ đài thêm mỗi ngày. App nối với quyền VIP.
+final arenaBonusProvider = Provider<int>((ref) => 0);
+
 final arenaTurnsProvider = Provider<int>((ref) {
+  final bonus = ref.watch(arenaBonusProvider);
   final left =
-      ref.watch(arenaRulesProvider).turns -
+      ref.watch(arenaRulesProvider).turns +
+      bonus -
       ref.watch(dailyProvider).of(_turnKey);
   return left < 0 ? 0 : left;
 });

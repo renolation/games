@@ -8,15 +8,20 @@ import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_routes.dart';
 import '../../../core/constants/app_strings.dart';
 import '../../../core/constants/app_text_styles.dart';
+import '../../../core/constants/store_strings.dart';
 import '../../../core/settings/game_settings.dart';
 import '../../../core/widgets/back_footer.dart';
 import '../../../core/widgets/game_button.dart';
 import '../../../core/widgets/game_popup.dart';
 import '../../../core/widgets/game_scaffold.dart';
 import '../../../core/widgets/game_tap.dart';
+import '../../../core/widgets/game_toast.dart';
 import '../../../core/widgets/paper_panel.dart';
 import '../../../core/widgets/paper_row.dart';
 import '../../../core/widgets/screen_title_bar.dart';
+import '../../store/domain/entities/store_mode.dart';
+import '../../store/store_controller.dart';
+import '../../store/store_di.dart';
 import '../profile_di.dart';
 
 class SettingsScreen extends ConsumerWidget {
@@ -72,6 +77,38 @@ class SettingsScreen extends ConsumerWidget {
         (_) => false,
       ),
     );
+  }
+
+  Future<void> _restore(BuildContext context, WidgetRef ref) async {
+    final count = await ref.read(storeControllerProvider).restore();
+    if (context.mounted) showGameToast(context, StoreStrings.restored(count));
+  }
+
+  Future<void> _eraseTests(BuildContext context, WidgetRef ref) async {
+    final isSure = await showGamePopup<bool>(
+      context,
+      title: StoreStrings.eraseTests,
+      builder: (_) => Text(
+        StoreStrings.eraseTestsText,
+        style: AppTextStyles.body.copyWith(fontSize: 18),
+      ),
+      actions: (context) => [
+        GameButton(
+          AppStrings.keepIt,
+          style: GameButtonStyle.teal,
+          width: 130,
+          onPressed: () => Navigator.pop(context),
+        ),
+        GameButton(
+          AppStrings.erase,
+          width: 110,
+          onPressed: () => Navigator.pop(context, true),
+        ),
+      ],
+    );
+    if (isSure != true || !context.mounted) return;
+    ref.read(storeControllerProvider).eraseTests();
+    showGameToast(context, StoreStrings.erased);
   }
 
   @override
@@ -139,6 +176,39 @@ class SettingsScreen extends ConsumerWidget {
                 ],
               ),
             ),
+            if (ref.watch(isStoreOpenProvider)) ...[
+              const SizedBox(height: 12),
+              PaperPanel(
+                width: double.infinity,
+                padding: const EdgeInsets.all(18),
+                child: Column(
+                  children: [
+                    row(
+                      StoreStrings.limits,
+                      StoreStrings.limitsHint,
+                      AppStrings.open,
+                      () => unawaited(
+                        Navigator.pushNamed(context, AppRoutes.storeLimit),
+                      ),
+                    ),
+                    row(
+                      StoreStrings.restore,
+                      StoreStrings.restoreHint,
+                      StoreStrings.restoreButton,
+                      () => unawaited(_restore(context, ref)),
+                    ),
+                    if (ref.watch(storeModeProvider) == StoreMode.test)
+                      row(
+                        StoreStrings.eraseTests,
+                        StoreStrings.eraseTestsHint,
+                        AppStrings.erase,
+                        () => unawaited(_eraseTests(context, ref)),
+                        style: GameButtonStyle.red,
+                      ),
+                  ],
+                ),
+              ),
+            ],
             const SizedBox(height: 12),
             PaperPanel(
               width: double.infinity,

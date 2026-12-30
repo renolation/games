@@ -35,6 +35,11 @@ class FlameGameAudio implements GameAudio {
   /// Nhiều sự kiện cùng loại trong một khoảnh khắc chỉ phát một tiếng.
   static const _minGap = Duration(milliseconds: 60);
 
+  /// Dài hơn mọi tiếng. Máy bận thì `AudioPool` có thể lỡ mất tin "đã phát
+  /// xong", khi đó máy phát bị giữ mãi và màn hình vẽ lại liên tục; quá giờ này
+  /// thì tự trả lại. Tiếng đã xong rồi thì lệnh dừng không làm gì.
+  static const _longest = Duration(seconds: 10);
+
   /// Trộn với nhạc người chơi đang nghe; trên iOS còn tuân theo nút gạt im lặng.
   static AudioContext get _context => AudioContext(
     android: AudioContextConfig(focus: AudioContextConfigFocus.mixWithOthers)
@@ -126,7 +131,9 @@ class FlameGameAudio implements GameAudio {
   }
 
   Future<void> _start(SoundEffect effect, AudioPool pool) => _guard(() async {
-    _stops[effect] = await pool.start(volume: _effects[effect]!.volume);
+    final stop = await pool.start(volume: _effects[effect]!.volume);
+    _stops[effect] = stop;
+    Timer(_longest, () => unawaited(_guard(stop())));
   }());
 
   Future<void> _guard(Future<void> action) async {

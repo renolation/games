@@ -65,6 +65,8 @@ class Roster {
     return Roster(next);
   }
 
+  Roster without(String heroId) => Roster({...heroes}..remove(heroId));
+
   Roster update(String heroId, OwnedHero Function(OwnedHero hero) change) =>
       Roster({...heroes, heroId: change(heroes[heroId]!)});
 

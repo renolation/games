@@ -61,12 +61,19 @@ typedef ActivityTracker = void Function(
 ]);
 
 final activityTrackerProvider = Provider<ActivityTracker>(
-  (ref) =>
-      (draft, activity, [count = 1]) => draft.update(
-        activitySlice,
-        (log) =>
-            log.add(activity, count, GameDay.of(ref.read(clockProvider)())),
-      ),
+  (ref) => (draft, activity, [count = 1]) {
+    draft.update(
+      activitySlice,
+      (log) => log.add(activity, count, GameDay.of(ref.read(clockProvider)())),
+    );
+    ref.read(activityListenerProvider)(draft, activity);
+  },
+);
+
+/// Feature khác muốn biết ngay một việc vừa làm, trong cùng lần lưu. App nối
+/// với cửa hàng nạp.
+final activityListenerProvider = Provider<void Function(SaveDraft, Activity)>(
+  (ref) => (_, _) {},
 );
 
 /// Các lượt trong ngày của mọi feature.

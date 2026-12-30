@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/constants/app_assets.dart';
 import '../../../core/constants/app_routes.dart';
 import '../../../core/constants/app_strings.dart';
+import '../../../core/constants/store_strings.dart';
 import '../../../core/drawing/game_icon.dart';
 import '../../../core/entities/game_feature.dart';
 import '../../../core/widgets/coach_target.dart';
@@ -21,6 +22,7 @@ import '../../mail/mail_di.dart';
 import '../../profile/profile_di.dart';
 import '../../quests/quests_di.dart';
 import '../../recruit/recruit_di.dart';
+import '../../store/store_di.dart';
 import '../../trials/trials_di.dart';
 import '../../welfare/welfare_di.dart';
 import '../city_di.dart';
@@ -160,6 +162,28 @@ class CityScreen extends ConsumerWidget {
                             hasNews: ref.watch(hasLoginGiftProvider),
                             onPressed: () => go(AppRoutes.login),
                           ),
+                        ),
+                      ),
+                    if (ref.watch(isStoreOpenProvider))
+                      Positioned(
+                        right: 4,
+                        top: 8,
+                        child: RoundIconButton(
+                          icon: GameIcon.jade,
+                          label: StoreStrings.store,
+                          hasNews: ref.watch(storeNewsProvider).isNotEmpty,
+                          onPressed: () => go(AppRoutes.store),
+                        ),
+                      ),
+                    if (ref.watch(hasFirstPayProvider))
+                      Positioned(
+                        right: 70,
+                        top: 8,
+                        child: RoundIconButton(
+                          icon: GameIcon.chest,
+                          label: StoreStrings.firstPay,
+                          hasNews: ref.watch(hasFirstPayNewsProvider),
+                          onPressed: () => go(AppRoutes.firstPay),
                         ),
                       ),
                     Positioned(

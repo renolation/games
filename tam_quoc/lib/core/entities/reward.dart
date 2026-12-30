@@ -47,6 +47,10 @@ class Reward {
     gear: [...gear, ...other.gear],
   );
 
+  /// Phần quà này nhân [count] lần; 0 là không có gì.
+  Reward times(int count) =>
+      [for (var i = 0; i < count; i++) this].fold(none, (a, b) => a + b);
+
   static Map<K, int> _sum<K>(Map<K, int> a, Map<K, int> b) => {
     ...a,
     for (final MapEntry(:key, :value) in b.entries) key: (a[key] ?? 0) + value,

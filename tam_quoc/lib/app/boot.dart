@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/misc.dart';
 
 import '../core/constants/app_strings.dart';
+import '../core/constants/store_strings.dart';
 import '../core/core_di.dart';
 import '../core/drawing/hero_art.dart';
 import '../core/entities/game_feature.dart';
@@ -34,6 +35,7 @@ import '../features/daily_boss/data/daily_boss_codecs.dart';
 import '../features/dispatch/data/dispatch_codecs.dart' hide dispatchSlice;
 import '../features/dispatch/dispatch_di.dart' hide dispatchSlice;
 import '../features/guide/data/guide_codec.dart';
+import '../features/guide/domain/entities/guide_book.dart';
 import '../features/guide/guide_di.dart';
 import '../features/heroes/data/hero_codecs.dart';
 import '../features/heroes/domain/entities/roster.dart';
@@ -52,6 +54,9 @@ import '../features/quests/data/quest_codecs.dart' hide questSlice;
 import '../features/quests/quests_di.dart';
 import '../features/recruit/data/recruit_codecs.dart' hide recruitSlice;
 import '../features/recruit/recruit_di.dart';
+import '../features/store/data/store_codecs.dart' hide storeSlice;
+import '../features/store/store_controller.dart';
+import '../features/store/store_di.dart';
 import '../features/story/data/story_codec.dart';
 import '../features/story/story_di.dart';
 import '../features/tower/data/tower_codecs.dart';
@@ -95,6 +100,7 @@ Future<List<Override>> loadGame(
   final codexJson = await read('codex');
   final dispatchJson = await read('dispatch');
   final puzzlesJson = await read('puzzles');
+  final storeJson = await read('store');
   final heroes = HeroCatalogParser.parse(heroesJson);
   final economy = jsonDecode(economyJson) as Map<String, Object?>;
   final town = jsonDecode(townJson) as Map<String, Object?>;
@@ -116,9 +122,17 @@ Future<List<Override>> loadGame(
     tutorialScriptProvider.overrideWithValue(
       parseTutorial(jsonDecode(tutorialJson) as List<Object?>),
     ),
-    guideBookProvider.overrideWithValue(
-      parseGuide(jsonDecode(guideJson) as List<Object?>, parseTutorialStep),
-    ),
+    guideBookProvider.overrideWith((ref) {
+      final book = parseGuide(
+        jsonDecode(guideJson) as List<Object?>,
+        parseTutorialStep,
+      );
+      if (!ref.watch(isStoreOpenProvider)) return book;
+      return [
+        ...book.take(book.length - 1),
+        GuideGroup(book.last.title, [...book.last.topics, _storeTopic]),
+      ];
+    }),
     storyProvider.overrideWithValue(
       parseStory(jsonDecode(storyJson) as List<Object?>),
     ),
@@ -139,6 +153,9 @@ Future<List<Override>> loadGame(
     ),
     puzzleRulesProvider.overrideWithValue(
       parsePuzzleRules(jsonDecode(puzzlesJson) as Map<String, Object?>),
+    ),
+    storeCatalogProvider.overrideWithValue(
+      parseStoreCatalog(jsonDecode(storeJson) as Map<String, Object?>),
     ),
     arenaRulesProvider.overrideWithValue(parseArenaRules(town)),
     questBookProvider.overrideWithValue(parseQuestBook(town)),
@@ -183,16 +200,41 @@ Future<List<Override>> loadGame(
       ),
     ),
     idleBoostProvider.overrideWith((ref) {
+      final perks = ref.watch(storePerksProvider);
       if (!ref.watch(featureOpenProvider(GameFeature.camp))) {
-        return (gold: 1, exp: 1);
+        return (gold: 1 + perks.gold, exp: 1 + perks.exp);
       }
       final camp = ref.watch(campProvider);
       final rules = ref.watch(campRulesProvider);
       return (
-        gold: rules.boostAt(camp.levelOf(Building.hall)),
-        exp: rules.boostAt(camp.levelOf(Building.barracks)),
+        gold: rules.boostAt(camp.levelOf(Building.hall)) + perks.gold,
+        exp: rules.boostAt(camp.levelOf(Building.barracks)) + perks.exp,
       );
     }),
+    idleCapacityProvider.overrideWith(
+      (ref) =>
+          ref.watch(idleRulesProvider).capacity +
+          Duration(hours: ref.watch(storePerksProvider).idleHours),
+    ),
+    towerBonusProvider.overrideWith(
+      (ref) => ref.watch(storePerksProvider).towerTurns,
+    ),
+    arenaBonusProvider.overrideWith(
+      (ref) => ref.watch(storePerksProvider).arenaTurns,
+    ),
+    skipsVideoProvider.overrideWith(
+      (ref) => ref.watch(storePerksProvider).skipsVideo,
+    ),
+    activityListenerProvider.overrideWith(
+      (ref) =>
+          (draft, activity) =>
+              ref.read(storeControllerProvider).onActivity(draft, activity),
+    ),
+    dailyPointsListenerProvider.overrideWith(
+      (ref) =>
+          (draft, points) =>
+              ref.read(storeControllerProvider).onDailyPoints(draft, points),
+    ),
     homeLocksProvider.overrideWith(
       (ref) => {
         if (!ref.watch(featureOpenProvider(GameFeature.camp)))
@@ -235,3 +277,10 @@ Map<String, Map<String, Object?>> newGame(
   ),
   profileSlice.name: profileSlice.encode(Profile(faceId: start.heroes.first)),
 };
+
+const _storeTopic = GuideTopic(
+  id: 'store',
+  title: StoreStrings.guideTitle,
+  text: StoreStrings.guideText,
+  place: GuidePlace.store,
+);

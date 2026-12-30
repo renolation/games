@@ -48,6 +48,11 @@ import '../features/quests/presentation/quests_screen.dart';
 import '../features/recruit/presentation/draw_screen.dart';
 import '../features/recruit/presentation/recruit_screen.dart';
 import '../features/recruit/recruit_di.dart';
+import '../features/store/presentation/first_pay_screen.dart';
+import '../features/store/presentation/store_limit_screen.dart';
+import '../features/store/presentation/store_screen.dart';
+import '../features/store/presentation/total_pay_screen.dart';
+import '../features/store/store_di.dart';
 import '../features/story/presentation/boss_talk_screen.dart';
 import '../features/story/presentation/chapter_end_screen.dart';
 import '../features/story/presentation/chapter_intro_screen.dart';
@@ -114,6 +119,11 @@ Route<void> onGenerateRoute(RouteSettings settings) {
     (AppRoutes.building, final Building building) => BuildingScreen(building),
     (AppRoutes.forge, _) => const ForgeScreen(),
     (AppRoutes.shop, _) => const ShopScreen(),
+    (AppRoutes.store, final StoreTab tab) => StoreScreen(tab: tab),
+    (AppRoutes.store, _) => const StoreScreen(),
+    (AppRoutes.firstPay, _) => const FirstPayScreen(),
+    (AppRoutes.totalPay, _) => const TotalPayScreen(),
+    (AppRoutes.storeLimit, _) => const StoreLimitScreen(),
     (AppRoutes.chapters, _) => const ChaptersScreen(),
     (AppRoutes.story, _) => const StoryScreen(),
     (AppRoutes.chapterIntro, final int chapter) => ChapterIntroScreen(chapter),

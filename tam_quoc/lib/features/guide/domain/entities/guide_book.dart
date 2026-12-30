@@ -16,6 +16,7 @@ enum GuidePlace {
   puzzles,
   arena,
   backup,
+  store,
 }
 
 class GuideTopic {

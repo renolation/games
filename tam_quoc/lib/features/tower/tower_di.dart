@@ -29,9 +29,14 @@ final towerProvider = Provider<int>(
 
 const _turnKey = 'tower';
 
+/// Lượt leo tháp thêm mỗi ngày. App nối với quyền VIP.
+final towerBonusProvider = Provider<int>((ref) => 0);
+
 final towerTurnsProvider = Provider<int>((ref) {
+  final bonus = ref.watch(towerBonusProvider);
   final left =
-      ref.watch(towerRulesProvider).turns -
+      ref.watch(towerRulesProvider).turns +
+      bonus -
       ref.watch(dailyProvider).of(_turnKey);
   return left < 0 ? 0 : left;
 });

@@ -33,6 +33,9 @@ import 'package:tam_quoc/features/puzzle/domain/services/puzzle_solver.dart';
 import 'package:tam_quoc/features/puzzle/puzzle_di.dart';
 import 'package:tam_quoc/features/quests/quests_di.dart';
 import 'package:tam_quoc/features/recruit/recruit_di.dart';
+import 'package:tam_quoc/features/store/domain/entities/store_mode.dart';
+import 'package:tam_quoc/features/store/store_controller.dart';
+import 'package:tam_quoc/features/store/store_di.dart';
 import 'package:tam_quoc/features/tower/tower_di.dart';
 import 'package:tam_quoc/features/welfare/welfare_di.dart';
 
@@ -48,6 +51,7 @@ class FakePlayer {
   static Future<FakePlayer> create({
     required int luck,
     required DateTime start,
+    bool hasStore = false,
   }) async {
     rootBundle.clear();
     final clock = [start];
@@ -56,6 +60,7 @@ class FakePlayer {
         ...await testOverrides(isNewcomer: true),
         randomProvider.overrideWithValue(GameRandom(luck)),
         clockProvider.overrideWithValue(() => clock.first),
+        if (hasStore) storeModeProvider.overrideWithValue(StoreMode.test),
       ],
     );
     addTearDown(game.dispose);
@@ -374,6 +379,25 @@ class FakePlayer {
     }
     for (final milestone in game.read(milestonesProvider)) {
       game.read(campaignControllerProvider).claimMilestone(milestone);
+    }
+  }
+
+  /// Mua các gói này rồi nhận mọi quà của màn Nạp đang chờ.
+  Future<void> visitStore([List<String> products = const []]) async {
+    final store = game.read(storeControllerProvider)
+      ..saveLimits(monthlyLimit: null, birthYear: 1990);
+    for (final id in products) {
+      await store.buy(id);
+    }
+    store
+      ..claimFreeGift()
+      ..claimMonthCard()
+      ..claimLifeCard();
+    while (true) {
+      final rights = store.rights();
+      final ready = rights.allGifts.where(rights.canClaim);
+      if (ready.isEmpty) break;
+      store.claimAll([for (final gift in ready) gift.key]);
     }
   }
 }

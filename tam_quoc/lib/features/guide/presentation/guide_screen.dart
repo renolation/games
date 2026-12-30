@@ -67,6 +67,7 @@ class _GuideScreenState extends ConsumerState<GuideScreen> {
     GuidePlace.codex => _goRoute(AppRoutes.codex),
     GuidePlace.arena => _goRoute(AppRoutes.arena),
     GuidePlace.backup => _goRoute(AppRoutes.backup),
+    GuidePlace.store => _goRoute(AppRoutes.store),
   };
 
   void _follow(Advice advice) => switch (advice.kind) {

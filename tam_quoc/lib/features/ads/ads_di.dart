@@ -35,6 +35,9 @@ final videosLeftProvider = Provider<Map<VideoGift, int>>((ref) {
   };
 });
 
+/// Nhận quà video mà không cần xem. App nối với Thẻ Trọn Đời.
+final skipsVideoProvider = Provider<bool>((ref) => false);
+
 final videoControllerProvider = Provider<VideoController>(VideoController.new);
 
 class VideoController {
@@ -47,6 +50,9 @@ class VideoController {
   Future<({VideoResult result, Reward? reward})> watch(VideoGift gift) async {
     if ((_ref.read(videosLeftProvider)[gift] ?? 0) == 0) {
       return (result: VideoResult.unavailable, reward: null);
+    }
+    if (_ref.read(skipsVideoProvider)) {
+      return (result: VideoResult.earned, reward: _give(gift));
     }
     final audio = _ref.read(gameAudioProvider);
     Reward? reward;

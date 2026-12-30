@@ -50,5 +50,9 @@ abstract final class AppRoutes {
   static const building = '/building';
   static const forge = '/forge';
   static const shop = '/shop';
+  static const store = '/store';
+  static const firstPay = '/store/first';
+  static const totalPay = '/store/total';
+  static const storeLimit = '/store/limit';
   static const heroTraining = '/hero/training';
 }
