@@ -11,6 +11,7 @@ import '../../../../core/drawing/ink/ink_math.dart';
 import '../../../../core/entities/hero_traits.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../domain/entities/battle_event.dart';
+import '../../domain/entities/battle_report.dart';
 import '../../domain/entities/skill.dart';
 import 'battle_game.dart';
 import 'battle_layout.dart';
@@ -31,7 +32,23 @@ class BattleDirector extends Component with HasGameReference<BattleGame> {
   double _length = 0.5;
 
   /// Đòn thường diễn nhanh cho trận gọn; ultimate giữ nhịp để kịp nhìn.
-  static const _basicPace = 1.4;
+  static const _basicPace = 1.5;
+
+  /// Trận dài chừng này giây ở tốc độ x1, không kể phim ultimate.
+  static double secondsOf(BattleReport report) =>
+      _plainSeconds(report) / hasteOf(report);
+
+  /// Trận nhiều lượt thì diễn nhanh hơn một chút để không kéo quá 40 giây; quá
+  /// 1,25 lần thì khó nhìn nên dừng ở đó.
+  static double hasteOf(BattleReport report) =>
+      (_plainSeconds(report) / 40).clamp(1, 1.25);
+
+  static double _plainSeconds(BattleReport report) => report.events.fold(
+    0.5,
+    (sum, event) =>
+        event is ActionStarted ? sum + (event.isUltimate ? 1.35 : 0.42) : sum,
+  );
+
   double _pace = 1;
   final _tasks = <_Task>[];
   bool _isFinished = false;
@@ -90,8 +107,22 @@ class BattleDirector extends Component with HasGameReference<BattleGame> {
 
   /// Gọi [apply] mỗi khung hình với phần đã chạy từ 0 tới 1; luôn có lần cuối
   /// đúng bằng 1.
-  void tween(double start, double duration, void Function(double k) apply) =>
-      _tasks.add(_Task(start, start + duration, apply));
+  ///
+  /// Có [owner] thì là phần đuôi của riêng tướng đó, như lùi về chỗ hay ngã
+  /// xuống: lượt sau cứ bắt đầu, phần này diễn nốt song song.
+  void tween(
+    double start,
+    double duration,
+    void Function(double k) apply, {
+    BattleUnitView? owner,
+  }) => _tasks.add(_Task(start, start + duration, apply, owner));
+
+  /// Đưa mọi chuyển động dở của [view] tới đích trước khi nó diễn việc mới.
+  void _settle(BattleUnitView view) {
+    for (final task in List.of(_tasks)) {
+      if (task.owner == view && task.finish(_time)) _tasks.remove(task);
+    }
+  }
 
   /// Tới thẳng giây [time] của lượt, bỏ các việc chưa tới lượt trước đó.
   void jumpTo(double time) {
@@ -109,13 +140,18 @@ class BattleDirector extends Component with HasGameReference<BattleGame> {
   // ---- Một lượt
 
   void _play(BattleTurn turn) {
-    // Chuyển động còn dở của lượt trước phải tới đích, không dừng giữa chừng.
-    for (final task in List.of(_tasks)) {
-      task.finish();
-    }
-    _tasks.clear();
-    _time = 0;
     final view = game.views[turn.unit];
+    // Quan Vũ kéo cả khung hình theo nên mọi thứ khác phải yên trước đã.
+    final needsQuiet = view is QuanVuUnitView;
+    for (final task in List.of(_tasks)) {
+      if (task.owner == null || task.owner == view || needsQuiet) {
+        task.finish();
+        _tasks.remove(task);
+      } else {
+        task.shift(-_time);
+      }
+    }
+    _time = 0;
     final action = turn.action;
     if (action != null) view.isStunned = false;
     final hero = view.unit.member.hero;
@@ -164,15 +200,15 @@ class BattleDirector extends Component with HasGameReference<BattleGame> {
         view
           ..offset = lunge * easeIn(k)
           ..tilt = -0.16 * k;
-      });
+      }, owner: view);
       tween(impact + 0.12, 0.3, (k) {
         final back = easeInOut(k);
         view
           ..offset = lunge * (1 - back) - Offset(0, 22 * 4 * back * (1 - back))
           ..tilt = -0.16 * (1 - k);
-      });
+      }, owner: view);
     } else {
-      tween(start, 0.24, (k) => view.tilt = 0.12 * _bump(k));
+      tween(start, 0.24, (k) => view.tilt = 0.12 * _bump(k), owner: view);
       for (final target in targets) {
         _shoot(view, target, start + 0.14, impact);
       }
@@ -181,7 +217,7 @@ class BattleDirector extends Component with HasGameReference<BattleGame> {
     for (final (index, hit) in turn.hits.indexed) {
       at(impact, () => strike(hit, targets[index]));
     }
-    return impact + (isMelee ? 0.55 : 0.5);
+    return impact + 0.25;
   }
 
   void _shoot(
@@ -221,7 +257,7 @@ class BattleDirector extends Component with HasGameReference<BattleGame> {
     final hero = view.unit.member.hero;
     final targets = targetsOf(turn);
     final color = colorOf(view);
-    final impact = start + 1.05;
+    final impact = start + 0.85;
     at(start, () {
       apply(turn.cost);
       game.audio.play(SoundEffect.cast);
@@ -235,14 +271,14 @@ class BattleDirector extends Component with HasGameReference<BattleGame> {
       );
       effect(
         TimedEffect(
-          duration: 1.1,
+          duration: 0.95,
           priority: EffectLayer.ground,
-          draw: (c, t) => _runeCircle(c, view.home, t, 1.1, color),
+          draw: (c, t) => _runeCircle(c, view.home, t, 0.95, color),
         ),
       );
     });
     tween(start, 0.25, (k) => game.dim.strength = 0.5 * k);
-    tween(start + 0.8, 0.22, (k) {
+    tween(start + 0.62, 0.2, (k) {
       view.offset = Offset(18 * view.direction * _bump(k), -12 * _bump(k));
     });
     if (targets.isEmpty) {
@@ -266,16 +302,16 @@ class BattleDirector extends Component with HasGameReference<BattleGame> {
     for (final (index, hit) in turn.hits.indexed) {
       if (targets.isEmpty) break;
       final target = targets[index];
-      at(impact + index * 0.1, () {
+      at(impact + index * 0.08, () {
         game
           ..shake(6)
           ..audio.play(SoundEffect.hit);
         strike(hit, target, color: color, size: 1.25);
       });
     }
-    final end = impact + (targets.length - 1).clamp(0, 9) * 0.1 + 0.5;
-    tween(end - 0.2, 0.25, (k) => game.dim.strength = 0.5 * (1 - k));
-    return end + 0.3;
+    final end = impact + (targets.length - 1).clamp(0, 9) * 0.08 + 0.35;
+    tween(end - 0.2, 0.2, (k) => game.dim.strength = 0.5 * (1 - k));
+    return end;
   }
 
   void _runeCircle(
@@ -326,6 +362,7 @@ class BattleDirector extends Component with HasGameReference<BattleGame> {
     double push = 22,
   }) {
     if (hit.firstOrNull is DamageDealt) {
+      _settle(target);
       final at = target.chest;
       effect(
         TimedEffect(
@@ -341,8 +378,8 @@ class BattleDirector extends Component with HasGameReference<BattleGame> {
         target
           ..offset = Offset(-target.direction * push * bump, 0)
           ..tilt = 0.3 * bump;
-      });
-      tween(_time, 0.18, (k) => target.flash = 1 - k);
+      }, owner: target);
+      tween(_time, 0.18, (k) => target.flash = 1 - k, owner: target);
     }
     apply(hit, size: size);
   }
@@ -396,7 +433,8 @@ class BattleDirector extends Component with HasGameReference<BattleGame> {
           text(unit, AppStrings.battleNotice(notice.name), _TextKind.status);
         case UnitRevived(:final unit):
           final view = game.views[unit];
-          tween(_time, 0.4, (k) => view.presence = k);
+          _settle(view);
+          tween(_time, 0.4, (k) => view.presence = k, owner: view);
         case UnitDefeated(:final unit):
           _fall(game.views[unit]);
         case RoundStarted() || TurnStarted() || ActionStarted():
@@ -406,7 +444,7 @@ class BattleDirector extends Component with HasGameReference<BattleGame> {
   }
 
   void _fall(BattleUnitView view) =>
-      tween(_time, 0.6, (k) => view.presence = 1 - easeIn(k));
+      tween(_time, 0.6, (k) => view.presence = 1 - easeIn(k), owner: view);
 
   static const _textStyles = {
     _TextKind.damage: (
@@ -511,21 +549,37 @@ class _FloatingText extends TimedEffect {
 }
 
 class _Task {
-  _Task(this._start, this._end, this._apply);
+  _Task(this._start, this._end, this._apply, [this.owner]);
 
-  final double _start;
-  final double _end;
+  double _start;
+  double _end;
   final void Function(double) _apply;
+  final BattleUnitView? owner;
+  bool _isDone = false;
 
-  void finish() => _apply(1);
+  /// Tới thẳng đích. Có [time] thì bỏ qua việc chưa tới giờ, trả về false.
+  bool finish([double? time]) {
+    if (time != null && time < _start) return false;
+    if (!_isDone) {
+      _isDone = true;
+      _apply(1);
+    }
+    return true;
+  }
+
+  void shift(double by) {
+    _start += by;
+    _end += by;
+  }
 
   bool endsBefore(double time) => _end < time;
 
   /// Trả về true khi đã xong.
   bool run(double time) {
+    if (_isDone) return true;
     if (time < _start) return false;
-    final isDone = time >= _end;
-    _apply(isDone ? 1 : (time - _start) / (_end - _start));
-    return isDone;
+    if (time >= _end) return finish();
+    _apply((time - _start) / (_end - _start));
+    return false;
   }
 }

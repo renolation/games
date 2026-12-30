@@ -120,6 +120,15 @@ class _Confirm extends ConsumerWidget {
             padding: const EdgeInsets.only(top: 4),
             child: Text(line, textAlign: TextAlign.center),
           ),
+        if (product.kind == ProductKind.pass && rights.isPassLate)
+          Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: Text(
+              StoreStrings.passLate(rights.seasonDaysLeft, rights.passReach),
+              textAlign: TextAlign.center,
+              style: AppTextStyles.body.copyWith(color: AppColors.red),
+            ),
+          ),
         const SizedBox(height: 8),
         row(StoreStrings.vipRow, '+${product.price ~/ 1000}'),
         row(StoreStrings.spentRow, StoreStrings.price(rights.spentThisMonth)),

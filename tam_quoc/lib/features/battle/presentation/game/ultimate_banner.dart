@@ -32,7 +32,7 @@ class UltimateBanner extends Component {
   final bool isEnemy;
   final InkText _title;
 
-  static const _duration = 1.0;
+  static const _duration = 0.9;
   static const _titleSize = 36.0;
   static const _width = AppLayout.width;
   static const _top = 190.0;

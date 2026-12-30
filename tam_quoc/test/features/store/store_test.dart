@@ -373,6 +373,17 @@ void main() {
       expect(phone.jade - before, 10000);
     });
 
+    test('cấp Chiến Lệnh còn kịp tới giảm dần theo ngày', () async {
+      final phone = _Phone();
+      await phone.open();
+      phone.pass(Duration(days: phone.rights.seasonDaysLeft));
+      expect(phone.rights.seasonDaysLeft, 30);
+      expect(phone.rights.isPassLate, isFalse);
+      phone.pass(const Duration(days: 27));
+      expect(phone.rights.passReach, 3);
+      expect(phone.rights.isPassLate, isTrue);
+    });
+
     test('mua Chiến Lệnh muộn vẫn nhận bù, sang mùa gửi vào thư', () async {
       phone.game
           .read(gameSaveProvider.notifier)

@@ -9,7 +9,11 @@ OverlayEntry? _current;
 
 /// Thông báo ngắn ở gần đáy màn, tự tắt, nổi trên cả cửa sổ đang mở và không
 /// chặn thao tác. Cái mới thay cái cũ ngay.
-void showGameToast(BuildContext context, String message) {
+void showGameToast(BuildContext context, String message) =>
+    showToastOn(Overlay.of(context, rootOverlay: true), message);
+
+/// Dùng khi nơi báo nằm ngoài mọi màn, như lúc mở app.
+void showToastOn(OverlayState overlay, String message) {
   _current?.remove();
   late final OverlayEntry entry;
   entry = OverlayEntry(
@@ -24,7 +28,7 @@ void showGameToast(BuildContext context, String message) {
     ),
   );
   _current = entry;
-  Overlay.of(context, rootOverlay: true).insert(entry);
+  overlay.insert(entry);
 }
 
 class _Toast extends StatefulWidget {

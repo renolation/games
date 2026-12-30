@@ -184,6 +184,22 @@ void main() {
     expect(find.text(StoreStrings.claimed), findsWidgets);
   });
 
+  testWidgets('Chiến Lệnh sát cuối mùa thì báo còn kịp tới cấp nào', (
+    tester,
+  ) async {
+    final game = await start(tester);
+    final rights = game.read(storeRightsProvider);
+    await open(tester, AppRoutes.store, StoreTab.pass);
+    await tap(
+      tester,
+      find.text(StoreStrings.openFor(StoreStrings.price(99000))),
+    );
+    expect(
+      find.text(StoreStrings.passLate(rights.seasonDaysLeft, rights.passReach)),
+      rights.isPassLate ? findsOneWidget : findsNothing,
+    );
+  });
+
   testWidgets('dưới 18 tuổi chạm mức thì được dẫn tới giới hạn', (
     tester,
   ) async {

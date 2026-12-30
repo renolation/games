@@ -6,10 +6,12 @@ import 'package:material_ui/material_ui.dart';
 import '../core/audio/game_audio.dart';
 import '../core/constants/app_routes.dart';
 import '../core/constants/app_strings.dart';
+import '../core/constants/store_strings.dart';
 import '../core/core_di.dart';
 import '../core/settings/game_settings.dart';
 import '../core/widgets/game_stage.dart';
 import '../core/widgets/game_tab_bar.dart';
+import '../core/widgets/game_toast.dart';
 import '../core/widgets/home_tab_bar.dart';
 import '../core/widgets/route_watcher.dart';
 import '../features/profile/presentation/widgets/lord_level_up.dart';
@@ -46,7 +48,7 @@ class _TamQuocAppState extends ConsumerState<TamQuocApp> {
       onShow: () {
         ref.invalidate(todayProvider);
         ref.read(onlineSessionProvider.notifier).start();
-        _resumePurchases();
+        unawaited(_resumePurchases());
       },
     );
     // Chờ màn đầu tiên hiện ra rồi mới tải, để mở app không bị chậm.
@@ -59,7 +61,7 @@ class _TamQuocAppState extends ConsumerState<TamQuocApp> {
         ..load().ignore();
       ref.read(dayChangeProvider)();
       ref.read(onlineSessionProvider.notifier).start();
-      _resumePurchases();
+      unawaited(_resumePurchases());
     });
   }
 
@@ -93,9 +95,14 @@ class _TamQuocAppState extends ConsumerState<TamQuocApp> {
   }
 
   /// Lần mua dở từ trước, như tắt app lúc cửa hàng chưa trả lời, được trao ở
-  /// đây. Người chơi thấy quà trong túi, không cần bấm gì.
-  void _resumePurchases() =>
-      unawaited(ref.read(storeControllerProvider).resume());
+  /// đây. Người chơi không cần bấm gì, chỉ được báo là quà đã vào túi.
+  Future<void> _resumePurchases() async {
+    final reward = await ref.read(storeControllerProvider).resume();
+    if (reward == null || !mounted) return;
+    final overlay = ref.read(navigatorKeyProvider).currentState?.overlay;
+    if (overlay == null || !overlay.mounted) return;
+    showToastOn(overlay, StoreStrings.lateGift);
+  }
 
   @override
   Widget build(BuildContext context) {

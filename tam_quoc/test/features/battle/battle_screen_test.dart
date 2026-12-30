@@ -16,6 +16,7 @@ import 'package:tam_quoc/core/settings/game_settings.dart';
 import 'package:tam_quoc/features/battle/battle_di.dart';
 import 'package:tam_quoc/features/battle/domain/entities/battle_member.dart';
 import 'package:tam_quoc/features/battle/domain/entities/battle_mission.dart';
+import 'package:tam_quoc/features/battle/presentation/game/battle_director.dart';
 import 'package:tam_quoc/features/battle/presentation/game/battle_game.dart';
 import 'package:tam_quoc/features/campaign/campaign_di.dart';
 import 'package:tam_quoc/features/campaign/domain/entities/stage.dart';
@@ -273,6 +274,46 @@ void main() {
       expect(tester.takeException(), isNull, reason: boss.label);
       expectSettled(game);
     }
+  });
+
+  testWidgets('số giây ước đoán khớp với lúc diễn thật', (tester) async {
+    await enter(tester);
+    final navigator = tester.state<NavigatorState>(find.byType(Navigator));
+    final app = ProviderScope.containerOf(
+      tester.element(find.byType(Navigator)),
+    );
+    final map = app.read(campaignMapProvider);
+    var estimated = 0.0;
+    var played = 0.0;
+    for (final chapter in const [3, 8, 14]) {
+      final stage = map.chapterStages(Difficulty.normal, chapter)[6];
+      final mission = app.read(campaignControllerProvider).missionFor(stage);
+      navigator.popUntil((route) => route.isFirst);
+      await tester.pumpAndSettle();
+      unawaited(
+        navigator.pushNamed(
+          AppRoutes.battle,
+          arguments: BattleMission(
+            title: mission.title,
+            ally: mission.enemy,
+            enemy: mission.enemy,
+            settle: (_) => const BattleOutcome(),
+          ),
+        ),
+      );
+      await waitForGame(tester);
+      final game = gameOf(tester);
+      var seconds = 0.0;
+      while (find.text(AppStrings.battleLeave).evaluate().isEmpty) {
+        await tester.pump(const Duration(milliseconds: 40));
+        if (!game.isFilmPlaying.value) seconds += 0.04;
+        expect(seconds, lessThan(120));
+      }
+      played += seconds;
+      estimated += BattleDirector.secondsOf(game.report);
+    }
+    // Số ước đoán là thứ dùng để đo mọi ải, nên phải khớp với lúc diễn thật.
+    expect(played / estimated, closeTo(1, 0.1));
   });
 
   testWidgets('vào trận đổi nhạc, ra trận về nhạc thành, tắt được', (

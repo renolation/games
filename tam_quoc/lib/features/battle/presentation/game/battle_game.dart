@@ -86,6 +86,7 @@ class BattleGame extends FlameGame {
 
   /// Tốc độ diễn, không áp cho đoạn ultimate kín màn hình.
   double speed = 1;
+  late final _haste = BattleDirector.hasteOf(report);
 
   double _shake = 0;
   double _shakeTime = 0;
@@ -126,7 +127,7 @@ class BattleGame extends FlameGame {
   void update(double dt) {
     // App vừa trở lại sau khi bị ẩn thì không nhảy cóc.
     final step = min(dt, 1 / 15);
-    super.update(isFilmPlaying.value ? step : step * speed);
+    super.update(isFilmPlaying.value ? step : step * speed * _haste);
     for (final view in views) {
       view.isCloseUp = zoom > 1.3;
     }

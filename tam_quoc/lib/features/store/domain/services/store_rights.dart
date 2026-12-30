@@ -11,6 +11,9 @@ typedef StoreGift = ({String key, Reward reward, bool isReached});
 
 enum PurchaseBlock { none, soldOut, notOpen, owned, overLimit, waiting }
 
+/// Điểm khi làm đủ nhiệm vụ một ngày, không kể video.
+const fullDayPoints = 100;
+
 /// Mọi quyền tính lại từ danh sách giao dịch, nên không có cờ "đã mua" nào phải
 /// giữ khớp với danh sách.
 class StoreRights {
@@ -126,6 +129,20 @@ class StoreRights {
     catalog.passFree.length,
     book.passPoints ~/ catalog.passPointsPerLevel,
   );
+
+  /// Cấp tới được nếu làm đủ nhiệm vụ từ hôm nay tới hết mùa. Điểm hôm nay đã
+  /// kiếm thì không tính hai lần.
+  int get passReach => min(
+    catalog.passFree.length,
+    (book.passPoints - book.questPoints + seasonDaysLeft * fullDayPoints).clamp(
+          book.passPoints,
+          double.infinity,
+        ) ~/
+        catalog.passPointsPerLevel,
+  );
+
+  /// Mua lúc này thì không còn kịp lấy hết quà của mùa.
+  bool get isPassLate => passReach < catalog.passFree.length;
 
   List<StoreGift> get fundGifts => [
     for (final step in catalog.fund)

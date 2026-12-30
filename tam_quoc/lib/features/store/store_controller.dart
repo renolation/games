@@ -449,7 +449,7 @@ class StoreController {
       book.copyWith(
         questPoints: after,
         passPoints: book.passPoints + points,
-        freeVipPoints: before < 100 && after >= 100
+        freeVipPoints: before < fullDayPoints && after >= fullDayPoints
             ? book.freeVipPoints +
                   _ref.read(storeCatalogProvider).questVipPoints
             : null,

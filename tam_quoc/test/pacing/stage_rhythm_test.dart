@@ -3,11 +3,11 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tam_quoc/features/battle/battle_di.dart';
-import 'package:tam_quoc/features/battle/domain/entities/battle_event.dart';
 import 'package:tam_quoc/features/battle/domain/entities/battle_member.dart';
 import 'package:tam_quoc/features/battle/domain/entities/battle_report.dart';
 import 'package:tam_quoc/features/battle/domain/entities/lineup.dart';
 import 'package:tam_quoc/features/battle/domain/services/battle_engine.dart';
+import 'package:tam_quoc/features/battle/presentation/game/battle_director.dart';
 import 'package:tam_quoc/features/campaign/campaign_di.dart';
 import 'package:tam_quoc/features/campaign/domain/entities/stage.dart';
 import 'package:tam_quoc/features/campaign/domain/services/stage_enemies.dart';
@@ -94,7 +94,7 @@ void main() {
           enemies: enemies,
           seed: seed * 7919,
         );
-        seconds += secondsOf(report);
+        seconds += BattleDirector.secondsOf(report);
         if (report.isWin) {
           wins++;
         } else {
@@ -210,15 +210,6 @@ abstract final class Schedule {
           0,
           Stage.count,
         );
-}
-
-/// Trận dài chừng này giây ở tốc độ x1, theo giờ diễn trong `BattleDirector`.
-double secondsOf(BattleReport report) {
-  var seconds = 0.5;
-  for (final event in report.events) {
-    if (event is ActionStarted) seconds += event.isUltimate ? 2.1 : 0.66;
-  }
-  return seconds;
 }
 
 extension on BattleReport {

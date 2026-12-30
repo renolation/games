@@ -73,6 +73,9 @@ abstract final class StoreStrings {
   static const passPaid = 'Chiến Lệnh Vàng';
   static const passRule =
       'Lên cấp bằng nhiệm vụ ngày.\nMua muộn vẫn nhận bù đủ.';
+  static String passLate(int days, int level) =>
+      'Mùa này chỉ còn $days ngày, làm đủ nhiệm vụ thì tới khoảng cấp $level. '
+      'Mùa mới phải mua lại.';
   static String openFor(String price) => 'Mở $price';
 
   // VIP
@@ -143,6 +146,7 @@ abstract final class StoreStrings {
       'Kiểm Tra Lại: cửa hàng xác nhận xong thì quà tự vào túi.';
   static const recheck = 'Kiểm Tra Lại';
   static const nothingWaiting = 'Không có giao dịch nào chờ trao quà.';
+  static const lateGift = 'Lần mua trước đã xong, quà đã vào túi.';
   static const waitingText = 'Lần mua trước của gói này chưa xong.';
 
   // Mời gói phá ải
