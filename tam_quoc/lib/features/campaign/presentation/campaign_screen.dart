@@ -9,6 +9,8 @@ import '../../../core/constants/app_routes.dart';
 import '../../../core/constants/app_strings.dart';
 import '../../../core/constants/app_text_styles.dart';
 import '../../../core/drawing/game_icon.dart';
+import '../../../core/entities/game_feature.dart';
+import '../../../core/entities/reward.dart';
 import '../../../core/widgets/coach_target.dart';
 import '../../../core/widgets/game_scaffold.dart';
 import '../../../core/widgets/game_tap.dart';
@@ -19,10 +21,13 @@ import '../../../core/widgets/home_tab_bar.dart';
 import '../../../core/widgets/paper_panel.dart';
 import '../../../core/widgets/player_header.dart';
 import '../../../core/widgets/round_icon_button.dart';
+import '../../battle/battle_di.dart';
+import '../../battle/domain/entities/hero_profile.dart';
 import '../../battle/domain/entities/lineup.dart';
 import '../../heroes/heroes_di.dart';
 import '../../profile/profile_di.dart';
 import '../campaign_di.dart';
+import '../domain/entities/campaign_progress.dart';
 import '../domain/entities/stage.dart';
 import 'stage_popup.dart';
 import 'widgets/idle_banner.dart';
@@ -41,6 +46,13 @@ class CampaignScreen extends ConsumerWidget {
     // Hết ải đánh được thì vẫn đứng ở ải cuối đã qua.
     final chapter = Stage.chapterOf(next?.number ?? cleared);
     final map = ref.watch(campaignMapProvider);
+
+    final prize = next == null
+        ? null
+        : _prizeOf(
+            map.chapterStages(progress.difficulty, chapter).last,
+            ref.watch(heroesProvider),
+          );
 
     void open() {
       if (next == null) {
@@ -68,6 +80,13 @@ class CampaignScreen extends ConsumerWidget {
                     onTap: open,
                   ),
                 ),
+                if (prize != null)
+                  Positioned(
+                    left: 70,
+                    right: 70,
+                    top: 14,
+                    child: Center(child: _PrizeTag(prize)),
+                  ),
                 Positioned(
                   left: 4,
                   top: 8,
@@ -105,6 +124,67 @@ class CampaignScreen extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// Thứ mới nhận được khi hạ trùm chương, báo trước trên bản đồ.
+String? _prizeOf(Stage boss, Map<String, HeroProfile> heroes) {
+  final reward = boss.reward;
+  if (reward.heroes.firstOrNull case final id?) {
+    return AppStrings.prizeHero(heroes[id]!.name);
+  }
+  if (reward.shards.entries.firstOrNull case final shards?) {
+    return AppStrings.prizeShards(shards.value, heroes[shards.key]!.name);
+  }
+  if (reward.items[ItemKind.ssrShard] case final count?) {
+    return AppStrings.prizeSsr(count);
+  }
+  if (boss.difficulty != Difficulty.normal) return null;
+  if (boss.number == CampaignProgress.highLevelStage) {
+    return AppStrings.prizeLevelCap;
+  }
+  final opened = GameFeature.values
+      .where((feature) => feature.unlockStage == boss.number)
+      .firstOrNull;
+  return switch (opened) {
+    GameFeature.dailyBoss => AppStrings.prizeOpens(AppStrings.trials),
+    GameFeature.pass => AppStrings.prizeOpens(AppStrings.pass),
+    _ => null,
+  };
+}
+
+class _PrizeTag extends StatelessWidget {
+  const _PrizeTag(this.prize);
+
+  final String prize;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.fromLTRB(8, 3, 12, 3),
+    decoration: BoxDecoration(
+      color: AppColors.textBacking,
+      borderRadius: BorderRadius.circular(14),
+    ),
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const GameIconView(GameIcon.chest, size: 20),
+        const SizedBox(width: 6),
+        Flexible(
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              AppStrings.chapterPrize(prize),
+              style: AppTextStyles.body.copyWith(
+                color: AppColors.textOnDark,
+                fontSize: 15,
+                height: 1.2,
+              ),
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
 }
 
 class _Road extends ConsumerWidget {

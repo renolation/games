@@ -71,12 +71,17 @@ class BattleResult extends ConsumerWidget {
                           ref.watch(rewardTilesProvider)(outcome.reward),
                         )
                       else
-                        ..._defeat(ref.watch(sparePowerProvider)),
+                        ..._defeat(),
                     ],
                   ),
                 ),
               ),
             ),
+            if (!report.isWin)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+                child: _BestTip(ref.watch(bestTipProvider)),
+              ),
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
               child: Row(
@@ -164,7 +169,10 @@ class BattleResult extends ConsumerWidget {
     ];
   }
 
-  List<Widget> _defeat(List<SpareItem> spare) {
+  List<Widget> _defeat() {
+    // Còn sống thì không bao giờ ghi 0%.
+    final left = BattleStats.enemyHealthLeft(report);
+    final percent = left == 0 ? 0 : max(1, (left * 100).round());
     final damage = BattleStats.damageDealt(report);
     final allies = [
       for (final (index, unit) in report.units.indexed)
@@ -179,7 +187,20 @@ class BattleResult extends ConsumerWidget {
           fontSize: 18,
         ),
       ),
-      const SizedBox(height: 12),
+      const SizedBox(height: 10),
+      Text(
+        AppStrings.enemyHealthLeft(percent),
+        style: AppTextStyles.display(28, color: AppColors.textOnDark),
+      ),
+      Padding(
+        padding: const EdgeInsets.fromLTRB(40, 6, 40, 0),
+        child: InkProgressBar(
+          left,
+          height: 14,
+          colors: const [Color(0xFFD9582F), AppColors.ribbon],
+        ),
+      ),
+      const SizedBox(height: 14),
       Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16),
         child: PaperPanel(
@@ -220,45 +241,30 @@ class BattleResult extends ConsumerWidget {
           ),
         ),
       ),
-      const SizedBox(height: 12),
-      Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        child: PaperPanel(
-          width: double.infinity,
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(AppStrings.getStronger, style: AppTextStyles.display(21)),
-              // Nhiều hơn thì người chơi không đọc.
-              for (final item in spare.take(2)) _SpareTip(item),
-              const _Tip(
-                icon: GameIcon.exp,
-                title: AppStrings.tipTrain,
-                subtitle: AppStrings.tipTrainHint,
-                route: AppRoutes.heroes,
-              ),
-              const _Tip(
-                icon: GameIcon.swords,
-                title: AppStrings.tipFormation,
-                subtitle: AppStrings.tipFormationHint,
-                route: AppRoutes.formation,
-              ),
-              const _Tip(
-                icon: GameIcon.book,
-                title: AppStrings.guide,
-                subtitle: AppStrings.guideStuckHint,
-                route: AppRoutes.guide,
-                argument: 'stuck',
-              ),
-            ],
-          ),
-        ),
-      ),
     ];
   }
 
   static final _row = AppTextStyles.body.copyWith(fontSize: 16, height: 1.2);
+}
+
+/// Một việc đáng làm nhất, nằm ngay trên nút Đánh Lại.
+class _BestTip extends StatelessWidget {
+  const _BestTip(this.item);
+
+  final SpareItem item;
+
+  @override
+  Widget build(BuildContext context) => PaperPanel(
+    width: double.infinity,
+    padding: const EdgeInsets.all(14),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(AppStrings.getStronger, style: AppTextStyles.display(20)),
+        _SpareTip(item),
+      ],
+    ),
+  );
 }
 
 /// Lời khuyên theo đúng thứ người chơi đang có.
@@ -268,36 +274,72 @@ class _SpareTip extends ConsumerWidget {
   final SpareItem item;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => switch (item.kind) {
-    SparePower.recruit => _Tip(
-      icon: GameIcon.recruitOrder,
-      title: AppStrings.tipRecruit,
-      subtitle: AppStrings.tipRecruitHint(item.count),
-      route: AppRoutes.recruit,
-    ),
-    SparePower.stars => _Tip(
-      icon: GameIcon.helmet,
-      title: AppStrings.tipStars,
-      subtitle: AppStrings.tipStarsHint(item.hero!.profile.name),
-      route: AppRoutes.heroStars,
-      argument: item.hero!.id,
-    ),
-    SparePower.milestones => const _Tip(
-      icon: GameIcon.scroll,
-      title: AppStrings.tipMilestones,
-      subtitle: AppStrings.tipMilestonesHint,
-      route: AppRoutes.milestones,
-    ),
-    SparePower.chests => _Tip(
-      icon: GameIcon.chest,
-      title: AppStrings.tipChests,
-      subtitle: AppStrings.tipChestsHint(item.count),
-      onGo: () {
-        ref.read(homeTabProvider.notifier).open(GameTab.bag);
-        Navigator.popUntil(context, (route) => route.isFirst);
-      },
-    ),
-  };
+  Widget build(BuildContext context, WidgetRef ref) {
+    final name = item.hero?.profile.name ?? '';
+    return switch (item.kind) {
+      SparePower.breakthrough => _Tip(
+        icon: GameIcon.breakthroughPill,
+        title: AppStrings.tipBreakthrough,
+        subtitle: AppStrings.adviceBreakthrough(name),
+        route: AppRoutes.heroBreakthrough,
+        argument: item.hero!.id,
+      ),
+      SparePower.swap => _Tip(
+        icon: GameIcon.swords,
+        title: AppStrings.tipSwap,
+        subtitle: AppStrings.tipSwapHint(name),
+        route: AppRoutes.formation,
+      ),
+      SparePower.gear => _Tip(
+        icon: GameIcon.weapon,
+        title: AppStrings.tipGear,
+        subtitle: AppStrings.adviceGear(name),
+        route: AppRoutes.heroGear,
+        argument: item.hero!.id,
+      ),
+      SparePower.train => _Tip(
+        icon: GameIcon.exp,
+        title: AppStrings.tipTrain,
+        subtitle: AppStrings.tipTrainHint(name),
+        route: AppRoutes.heroTraining,
+        argument: item.hero!.id,
+      ),
+      SparePower.stars => _Tip(
+        icon: GameIcon.helmet,
+        title: AppStrings.tipStars,
+        subtitle: AppStrings.tipStarsHint(name),
+        route: AppRoutes.heroStars,
+        argument: item.hero!.id,
+      ),
+      SparePower.chests => _Tip(
+        icon: GameIcon.chest,
+        title: AppStrings.tipChests,
+        subtitle: AppStrings.tipChestsHint(item.count),
+        onGo: () {
+          ref.read(homeTabProvider.notifier).open(GameTab.bag);
+          Navigator.popUntil(context, (route) => route.isFirst);
+        },
+      ),
+      SparePower.milestones => const _Tip(
+        icon: GameIcon.scroll,
+        title: AppStrings.tipMilestones,
+        subtitle: AppStrings.tipMilestonesHint,
+        route: AppRoutes.milestones,
+      ),
+      SparePower.recruit => _Tip(
+        icon: GameIcon.recruitOrder,
+        title: AppStrings.tipRecruit,
+        subtitle: AppStrings.tipRecruitHint(item.count),
+        route: AppRoutes.recruit,
+      ),
+      SparePower.formation => const _Tip(
+        icon: GameIcon.swords,
+        title: AppStrings.tipFormation,
+        subtitle: AppStrings.tipFormationHint,
+        route: AppRoutes.formation,
+      ),
+    };
+  }
 }
 
 class _Tip extends StatelessWidget {

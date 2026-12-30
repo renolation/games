@@ -162,7 +162,11 @@ void main() {
             isTrue,
           );
         }
-        if (step.spot == 'map.drum') clearStage(0.95);
+        if (step.spot == 'map.drum') {
+          // Trùm đầu tiên cố ý căng hơn: thua một lần rồi nâng cấp là qua.
+          final next = game.read(campaignProvider).normalCleared + 1;
+          clearStage(next == Stage.perChapter ? 0.75 : 0.95);
+        }
       }
       game
           .read(gameSaveProvider.notifier)

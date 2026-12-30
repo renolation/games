@@ -91,6 +91,12 @@ abstract final class AppStrings {
   static const milestones = 'Tiến Độ';
   static const milestonesIcon = 'Thưởng Tiến Độ';
   static const firstReward = 'Thưởng lần đầu';
+  static String chapterPrize(String prize) => 'Hạ trùm: $prize';
+  static String prizeHero(String name) => 'nhận tướng $name';
+  static String prizeShards(int count, String name) => '$count mảnh $name';
+  static String prizeSsr(int count) => '$count mảnh SSR tự chọn';
+  static String prizeOpens(String feature) => 'mở $feature';
+  static const prizeLevelCap = 'mở trần cấp 180';
   static const versus = 'Đấu';
   static const campaignDone = 'Đã qua hết các ải ở độ khó này.';
   static const teamEmpty = 'Đội chưa có tướng. Vào Xếp Trận trước nhé.';
@@ -380,7 +386,7 @@ abstract final class AppStrings {
 
   // Trận đấu
   static const damageDealt = 'Sát thương gây ra';
-  static const getStronger = 'Cách mạnh lên';
+  static const getStronger = 'Làm việc này rồi đánh lại';
   static const tipRecruit = 'Chiêu mộ thêm tướng';
   static String tipRecruitHint(int orders) => 'Bạn có $orders lệnh chưa dùng';
   static const tipChests = 'Mở rương';
@@ -390,10 +396,15 @@ abstract final class AppStrings {
   static String tipStarsHint(String hero) => '$hero thêm được một sao';
   static const tipMilestones = 'Thưởng tiến độ';
   static const tipMilestonesHint = 'Có quà qua ải chưa nhận';
+  static const tipBreakthrough = 'Đột phá';
+  static const tipGear = 'Mặc đồ tốt hơn';
   static const tipTrain = 'Bồi dưỡng tướng';
-  static const tipTrainHint = 'Lên cấp cho tướng yếu nhất trước';
+  static String tipTrainHint(String hero) => '$hero đủ đồ để lên cấp';
+  static const tipSwap = 'Đổi người ra trận';
+  static String tipSwapHint(String hero) => '$hero mạnh hơn mà đang ngồi ngoài';
   static const tipFormation = 'Đổi trận hình';
   static const tipFormationHint = 'Tướng Thủ nên đứng hàng trước';
+  static String enemyHealthLeft(int percent) => 'Địch còn $percent% máu';
   static const battleNextFight = 'Trận Kế';
   static String battleSummary(String title, int rounds) =>
       '$title · $rounds vòng';

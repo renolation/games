@@ -1,5 +1,6 @@
 import '../../../battle/domain/entities/battle_member.dart';
 import '../../../battle/domain/entities/hero_profile.dart';
+import '../../../battle/domain/entities/hero_stats.dart';
 import '../../../battle/domain/entities/skill.dart';
 import '../../../battle/domain/services/hero_growth.dart';
 import '../entities/stage.dart';
@@ -36,6 +37,7 @@ abstract final class StageEnemies {
         slot: enemy.slot,
         level: enemy.level,
         scale: enemy.scale * extraScale,
+        vigor: stage.vigor,
         extraPassives: enemy.heroId == stage.bossId
             ? bossPassives(stage.difficulty)
             : const [],
@@ -43,13 +45,13 @@ abstract final class StageEnemies {
   ];
 
   static int powerOf(List<BattleMember> members) =>
-      members
-          .fold<double>(
-            0,
-            (sum, member) =>
-                sum + HeroGrowth.statsOf(member).power * member.scale,
-          )
-          .round() ~/
+      members.fold<double>(0, (sum, member) {
+        final stats = HeroGrowth.statsOf(member);
+        // Máu bị bớt thì lực chiến hiện ra cũng phải bớt.
+        final lost = stats.health * (1 - member.vigor);
+        return sum +
+            (stats.power - lost * HeroStats.healthPower) * member.scale;
+      }).round() ~/
       10 *
       10;
 }

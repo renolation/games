@@ -92,26 +92,64 @@ final adviceProvider = Provider.autoDispose<Advice>((ref) {
 });
 
 /// Thứ làm đội mạnh lên ngay mà người chơi đang để không.
-enum SparePower { recruit, chests, stars, milestones }
+enum SparePower {
+  breakthrough,
+  swap,
+  gear,
+  train,
+  stars,
+  chests,
+  milestones,
+  recruit,
+  formation,
+}
 
 typedef SpareItem = ({SparePower kind, int count, RosterHero? hero});
 
-final sparePowerProvider = Provider.autoDispose<List<SpareItem>>((ref) {
-  final orders = ref.watch(walletProvider)[GameResource.recruitOrder];
+/// Tướng ngồi ngoài phải hơn hẳn người yếu nhất trong đội mới đáng nhắc đổi.
+const _worthSwapping = 1.2;
+
+/// Một việc đáng làm nhất sau khi thua. Nhiều hơn thì người chơi không đọc.
+final bestTipProvider = Provider.autoDispose<SpareItem>((ref) {
+  final wallet = ref.watch(walletProvider);
+  final team =
+      ref.watch(squadProvider(LineupKind.campaign)).heroes.values.toList()
+        ..sort((a, b) => a.power.compareTo(b.power));
+  SpareItem tip(SparePower kind, {int count = 1, RosterHero? hero}) =>
+      (kind: kind, count: count, hero: hero);
+  RosterHero? firstWith(bool Function(HeroTodo todo) has) =>
+      team.where((it) => has(ref.watch(heroTodoProvider(it.id)))).firstOrNull;
+
+  if (firstWith((todo) => todo.breakthrough) case final hero?) {
+    return tip(SparePower.breakthrough, hero: hero);
+  }
+  final reserve = ref
+      .watch(rosterHeroesProvider)
+      .where((hero) => team.every((it) => it.id != hero.id))
+      .firstOrNull;
+  if (reserve != null &&
+      team.isNotEmpty &&
+      reserve.power > team.first.power * _worthSwapping) {
+    return tip(SparePower.swap, hero: reserve);
+  }
+  if (firstWith((todo) => todo.gear) case final hero?) {
+    return tip(SparePower.gear, hero: hero);
+  }
+  final training = ref.watch(heroTrainingProvider);
+  for (final hero in team) {
+    if (training.levelBlock(hero.owned, wallet) == TrainingBlock.none) {
+      return tip(SparePower.train, hero: hero);
+    }
+  }
+  if (firstWith((todo) => todo.star) case final hero?) {
+    return tip(SparePower.stars, hero: hero);
+  }
   final bag = ref.watch(bagProvider);
   final chests =
       bag.countOf(ItemKind.stageChest) + bag.countOf(ItemKind.gearChest);
-  final star = ref
-      .watch(squadProvider(LineupKind.campaign))
-      .heroes
-      .values
-      .where((hero) => ref.watch(heroTodoProvider(hero.id)).star)
-      .firstOrNull;
-  return [
-    if (star != null) (kind: SparePower.stars, count: 1, hero: star),
-    if (chests > 0) (kind: SparePower.chests, count: chests, hero: null),
-    if (orders >= 10) (kind: SparePower.recruit, count: orders, hero: null),
-    if (ref.watch(hasMilestoneRewardProvider))
-      (kind: SparePower.milestones, count: 1, hero: null),
-  ];
+  if (chests > 0) return tip(SparePower.chests, count: chests);
+  if (ref.watch(hasMilestoneRewardProvider)) return tip(SparePower.milestones);
+  final orders = wallet[GameResource.recruitOrder];
+  if (orders >= 10) return tip(SparePower.recruit, count: orders);
+  return tip(SparePower.formation);
 });

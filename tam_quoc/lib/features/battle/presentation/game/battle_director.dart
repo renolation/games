@@ -29,6 +29,10 @@ class BattleDirector extends Component with HasGameReference<BattleGame> {
   int _next = 0;
   double _time = 0;
   double _length = 0.5;
+
+  /// Đòn thường diễn nhanh cho trận gọn; ultimate giữ nhịp để kịp nhìn.
+  static const _basicPace = 1.4;
+  double _pace = 1;
   final _tasks = <_Task>[];
   bool _isFinished = false;
 
@@ -38,7 +42,7 @@ class BattleDirector extends Component with HasGameReference<BattleGame> {
   @override
   void update(double dt) {
     if (_isFinished) return;
-    _time += dt;
+    _time += dt * _pace;
     // Việc đang chạy có thể kết thúc cả trận (bỏ qua) hoặc thêm việc mới.
     for (final task in List.of(_tasks)) {
       if (task.run(_time)) _tasks.remove(task);
@@ -122,6 +126,8 @@ class BattleDirector extends Component with HasGameReference<BattleGame> {
       upcoming: [for (final next in _turns.skip(_next).take(5)) next.unit],
       move: (action?.isUltimate ?? false) ? hero.ultimate.name : null,
     );
+
+    _pace = action?.isUltimate ?? false ? 1 : _basicPace;
 
     var start = 0.0;
     if (turn.opening.isNotEmpty) {

@@ -37,4 +37,14 @@ abstract final class BattleStats {
     }
     return totals;
   }
+
+  /// Phần máu đội địch còn lại khi trận kết thúc, từ 0 tới 1.
+  static double enemyHealthLeft(BattleReport report) {
+    var left = 0.0, full = 0.0;
+    for (final unit in report.units.where((unit) => unit.isEnemy)) {
+      left += unit.last.health;
+      full += unit.last.maxHealth;
+    }
+    return full == 0 ? 0 : (left / full).clamp(0, 1);
+  }
 }

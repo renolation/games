@@ -14,6 +14,7 @@ class BattleMember {
     this.gear = HeroStats.zero,
     this.boost = StatBoost.none,
     this.scale = 1,
+    this.vigor = 1,
     this.extraPassives = const [],
   }) : assert(slot >= 1 && slot <= 9, 'slot must be 1..9');
 
@@ -33,5 +34,8 @@ class BattleMember {
 
   /// Hệ số máu và công, dùng cho trùm và leo tháp.
   final double scale;
+
+  /// Nhân riêng vào máu. Địch của ải ít máu mà đánh đau thì trận ngắn, vẫn khó.
+  final double vigor;
   final List<Passive> extraPassives;
 }

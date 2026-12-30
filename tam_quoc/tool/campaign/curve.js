@@ -31,10 +31,8 @@ const placeOf = s => ((s - 1) % PER_CHAPTER) + 1;
 const isBoss = s => placeOf(s) === 15;
 const isGuard = s => placeOf(s) === 5 || placeOf(s) === 10;
 
-// 1-1 tới 1-9 giữ đúng địch đã thử với người mới; trùm chương 1 là trùm 1-10 cũ
-// và 2-1 là 2-1 cũ, vì hướng dẫn dẫn thẳng tới đó.
-const KEPT = { 15: 10, 16: 11 };
-const keptFrom = (k, s) => (k > 0 ? null : s <= 9 ? s : KEPT[s] ?? null);
+// 1-1 tới 1-9 giữ đúng địch đã thử với người mới.
+const keptFrom = (k, s) => (k === 0 && s <= 9 ? s : null);
 
 const BOSS_SCALE = 1.2, LAST_BOSS_SCALE = 1.35, GUARD_SCALE = 1.15;
 // Trùm Khó có Nổi Giận, trùm Ác Mộng thêm Hộ Trận, như trong bado.js.

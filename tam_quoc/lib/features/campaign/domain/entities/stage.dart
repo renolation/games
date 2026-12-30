@@ -14,6 +14,7 @@ class Stage {
     required this.enemies,
     required this.reward,
     this.bossId,
+    this.vigor = 1,
   });
 
   static const perChapter = 15;
@@ -34,6 +35,9 @@ class Stage {
   final Reward reward;
   final String? bossId;
 
+  /// Phần máu của cả đội địch so với chỉ số gốc.
+  final double vigor;
+
   int get chapter => chapterOf(number);
   String get label => labelOf(number);
   bool get isBoss => bossId != null;
@@ -41,6 +45,10 @@ class Stage {
   /// Có tướng canh ải: mạnh hơn ải thường và rơi rương trang bị.
   static bool isGuarded(int number) =>
       number % guardEvery == 0 && number % perChapter != 0;
+
+  /// Ải có quà lớn: hai ải canh, ải tiếp sức trước trùm, và trùm.
+  static bool isRewarding(int number) =>
+      number % guardEvery == 0 || number % perChapter == perChapter - 1;
 
   static int chapterOf(int number) => (number - 1) ~/ perChapter + 1;
   static String labelOf(int number) =>

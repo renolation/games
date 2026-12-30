@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 
 import '../../../../core/constants/app_colors.dart';
+import '../../../../core/drawing/game_icon.dart';
 import '../../domain/entities/stage.dart';
 
 /// Con đường mười lăm ải và cảnh vật quanh nó. Chương 1 là vườn đào, chương 2 là
@@ -162,7 +163,19 @@ class _ScenePainter extends CustomPainter {
         ..drawOval(dot, _ink);
       if (isBoss) _pennant(canvas, point, AppColors.red);
       if (isGuarded) _pennant(canvas, point, AppColors.teal);
+      if (index >= cleared && Stage.isRewarding(index + 1)) {
+        _gift(canvas, point, isBoss ? 26 : 20);
+      }
     }
+    canvas.restore();
+  }
+
+  /// Rương quà nằm cạnh ải chưa qua, để người chơi thấy trước mà cố.
+  void _gift(Canvas canvas, Offset at, double size) {
+    canvas
+      ..save()
+      ..translate(at.dx - 13 - size * 0.7, at.dy - size * 0.95);
+    GameIcon.chest.paint(canvas, size);
     canvas.restore();
   }
 

@@ -95,6 +95,7 @@ Stage _stage(
         scale: (raw[3]! as num).toDouble(),
       ),
   ],
+  vigor: (json['vigor'] as num?)?.toDouble() ?? 1,
   reward: Reward.fromJson({
     ...json['reward']! as Map<String, Object?>,
     ItemKind.ssrShard.name: json['ssrShards'],

@@ -734,7 +734,7 @@ class _Unit {
     return _Unit._(
       member,
       side,
-      maxHealth: stats.health * factionBonus * member.scale,
+      maxHealth: stats.health * factionBonus * member.scale * member.vigor,
       attack: stats.attack * factionBonus * member.scale,
       defense: stats.defense.toDouble(),
       speed: stats.speed.toDouble(),

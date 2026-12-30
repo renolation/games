@@ -22,7 +22,11 @@ const RESOURCE = { vang: 'gold', kn: 'exp', dan: 'breakthroughPill', lenh: 'recr
 
 // Ải 1-1 đánh bằng ba tướng cấp 1, ải 1-6 đánh ngay sau khi học treo máy: theo
 // đúng hướng dẫn thì phải thắng chắc.
-const NEWCOMER_EASE = { 1: 0.8, 6: 0.92 };
+const NEWCOMER_EASE = { 1: 0.8, 6: 0.92, 7: 0.95, 8: 0.95, 9: 0.93, 12: 0.93, 14: 0.88, 15: 0.78, 16: 0.98, 25: 0.9, 75: 0.93, 150: 0.95 };
+
+// Phần máu của địch: ải thường xong trong nửa phút, trùm lâu hơn. Bớt máu thì
+// tool/campaign/rhythm.js tăng công cho đủ khó. Chín ải dẫn tay giữ nguyên.
+const vigorOf = (k, s) => (k === 0 && s <= 9 ? 1 : isBoss(s) ? 0.42 : isGuard(s) ? 0.32 : 0.27);
 
 // Phần thưởng lần đầu qua ải: [Thường, Khó, Ác Mộng]. Chín ải đầu giữ đúng số đã
 // thử với người mới. Vàng, kinh nghiệm và đan lớn theo số ải đã đi được.
@@ -44,6 +48,48 @@ function gift(k, s) {
   };
 }
 
+// Quà lần đầu dồn khoảng sáu phần mười vào ải 5, 10, 14, 15; tổng cả chương giữ
+// nguyên. Ải 14 nặng đồ nâng cấp để kịp mạnh lên trước trùm. Chương 1 mức Thường
+// giữ số đã thử với người mới.
+const SUPPLY = { 5: 0.1, 10: 0.14, 14: 0.2, 15: 0.16 }, TREASURE = { 5: 0.12, 10: 0.14, 14: 0.08, 15: 0.26 };
+const WEIGHTS = { vang: SUPPLY, kn: SUPPLY, dan: SUPPLY, hoa: SUPPLY, lenh: TREASURE, ngoc: TREASURE };
+const STEPS = { vang: 100, kn: 100, ngoc: 5 };
+const chapterGifts = new Map();
+function giftOf(k, s) {
+  const chapter = Math.ceil(s / PER_CHAPTER), key = `${k}:${chapter}`;
+  if (k === 0 && chapter === 1) return gift(k, s);
+  if (!chapterGifts.has(key)) {
+    const first = (chapter - 1) * PER_CHAPTER + 1;
+    const given = Array.from({ length: PER_CHAPTER }, (_, i) => gift(k, first + i));
+    for (const [item, weights] of Object.entries(WEIGHTS)) {
+      const step = STEPS[item] ?? 1;
+      const total = given.reduce((sum, it) => sum + (it[item] ?? 0), 0) / step;
+      const rest = (1 - Object.values(weights).reduce((a, b) => a + b)) / (PER_CHAPTER - 4);
+      // Cộng dồn rồi mới làm tròn để tổng cả chương không lệch.
+      let share = 0, paid = 0;
+      given.forEach((it, i) => {
+        share += weights[i + 1] ?? rest;
+        const upTo = Math.round(total * share);
+        it[item] = (upTo - paid) * step;
+        paid = upTo;
+      });
+    }
+    chapterGifts.set(key, given);
+  }
+  return chapterGifts.get(key)[placeOf(s) - 1];
+}
+
+// Mỗi chương Thường có một thứ mới khi hạ trùm. Chương 1, 2, 10 mở tính năng và
+// trần cấp nên không cần thêm; từ chương 11 ba chương góp đủ mảnh một tướng.
+const JOINS = { 3: 'thai_van_co', 4: 'hoang_cai', 5: 'tuan_uc', 6: 'truong_cap', 7: 'tu_ma_huy', 8: 'lo_tuc', 9: 'phap_chinh' };
+const PIECES = ['khuong_duy', 'manh_hoach', 'luc_ton'];
+function novelty(k, s) {
+  const chapter = s / PER_CHAPTER;
+  if (k > 0 || !isBoss(s)) return {};
+  if (JOINS[chapter]) return { heroes: [JOINS[chapter]] };
+  return chapter > 10 && chapter < CHAPTERS.length ? { shards: { [PIECES[Math.floor((chapter - 11) / 3)]]: 10 } } : {};
+}
+
 // Rương rơi khi qua ải: tướng canh ải và trùm rơi rương trang bị, còn lại rương ải.
 const chests = (k, s) => (isBoss(s) || isGuard(s) ? { gearChest: k + 1 } : { stageChest: k + 1 });
 
@@ -51,18 +97,20 @@ const stage = (k, s) => {
   const kept = keptFrom(k, s);
   const ease = k === 0 ? NEWCOMER_EASE[s] ?? 1 : 1;
   const enemies = kept ? economy.dich(kept) : squad(k, s, SCALES[k][s - 1]);
-  const given = gift(k, s);
+  const given = giftOf(k, s);
   const reward = {};
   for (const [from, to] of Object.entries(RESOURCE)) if (given[from]) reward[to] = given[from];
-  Object.assign(reward, chests(k, s));
+  Object.assign(reward, chests(k, s), novelty(k, s));
   // Món đầu tiên, để học cách mặc đồ.
   if (k === 0 && s === 4) reward.gear = ['weapon_1'];
   return {
     // Mỗi địch: mã tướng, ô đứng, cấp, hệ số máu và công.
     enemies: enemies.map(x => [slug(x.n), x.o, x.L, +(x.k * ease).toFixed(3)]),
+    ...(vigorOf(k, s) < 1 ? { vigor: vigorOf(k, s) } : {}),
     ...(isBoss(s) ? { boss: slug(chapterOf(s).boss) } : {}),
     reward,
-    ...(given.manh ? { ssrShards: given.manh } : {}),
+    // Trùm cuối mức Thường cho 10 mảnh SSR tự chọn.
+    ...(given.manh || (k === 0 && s === COUNT) ? { ssrShards: given.manh || 10 } : {}),
   };
 };
 const numbers = Array.from({ length: COUNT }, (_, i) => i + 1);
