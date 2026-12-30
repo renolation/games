@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/constants/account_strings.dart';
 import '../../../core/constants/app_assets.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_routes.dart';
@@ -17,8 +18,9 @@ import '../../../core/widgets/game_scaffold.dart';
 import '../../../core/widgets/game_tap.dart';
 import '../../../core/widgets/game_toast.dart';
 import '../../../core/widgets/paper_panel.dart';
-import '../../../core/widgets/paper_row.dart';
 import '../../../core/widgets/screen_title_bar.dart';
+import '../../../core/widgets/setting_row.dart';
+import '../../account/account_di.dart';
 import '../../store/domain/entities/store_mode.dart';
 import '../../store/store_controller.dart';
 import '../../store/store_di.dart';
@@ -114,7 +116,7 @@ class SettingsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final on = ref.watch(settingsProvider);
-    Widget toggle(GameSetting setting, String name, String hint) => _Row(
+    Widget toggle(GameSetting setting, String name, String hint) => SettingRow(
       name: name,
       hint: hint,
       action: _InkSwitch(
@@ -129,7 +131,7 @@ class SettingsScreen extends ConsumerWidget {
       String button,
       VoidCallback onTap, {
       GameButtonStyle style = GameButtonStyle.teal,
-    }) => _Row(
+    }) => SettingRow(
       name: name,
       hint: hint,
       action: GameButton(
@@ -176,6 +178,21 @@ class SettingsScreen extends ConsumerWidget {
                 ],
               ),
             ),
+            if (ref.watch(hasAccountsProvider)) ...[
+              const SizedBox(height: 12),
+              PaperPanel(
+                width: double.infinity,
+                padding: const EdgeInsets.all(18),
+                child: row(
+                  AccountStrings.account,
+                  AccountStrings.accountHint,
+                  AppStrings.open,
+                  () => unawaited(
+                    Navigator.pushNamed(context, AppRoutes.account),
+                  ),
+                ),
+              ),
+            ],
             if (ref.watch(isStoreOpenProvider)) ...[
               const SizedBox(height: 12),
               PaperPanel(
@@ -260,40 +277,6 @@ class SettingsScreen extends ConsumerWidget {
       ),
     );
   }
-}
-
-class _Row extends StatelessWidget {
-  const _Row({required this.name, required this.hint, required this.action});
-
-  final String name;
-  final String hint;
-  final Widget action;
-
-  @override
-  Widget build(BuildContext context) => PaperRow(
-    child: Row(
-      children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(name, style: AppTextStyles.body.copyWith(fontSize: 19)),
-              Text(
-                hint,
-                style: AppTextStyles.body.copyWith(
-                  fontSize: 15,
-                  height: 1.2,
-                  color: AppColors.textMuted,
-                ),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(width: 10),
-        action,
-      ],
-    ),
-  );
 }
 
 class _InkSwitch extends StatelessWidget {

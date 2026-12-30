@@ -2,10 +2,10 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/core_di.dart';
+import '../../core/utils/uuid.dart';
 import '../campaign/campaign_di.dart';
 import 'data/fake_store.dart';
 import 'data/store_codecs.dart' as codecs;
-import 'data/uuid.dart';
 import 'domain/entities/store_book.dart';
 import 'domain/entities/store_catalog.dart';
 import 'domain/entities/store_mode.dart';
@@ -30,7 +30,7 @@ final storeCatalogProvider = Provider<StoreCatalog>(
 final fakeStoreProvider = Provider<FakeStore>((ref) {
   final catalog = ref.watch(storeCatalogProvider);
   return FakeStore(
-    ref.watch(keyValueStoreProvider),
+    ref.watch(playerStoreProvider),
     isPermanent: (id) => catalog.products[id]?.kind.isPermanent ?? false,
   );
 });

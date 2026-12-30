@@ -14,6 +14,9 @@ import '../core/widgets/game_tab_bar.dart';
 import '../core/widgets/game_toast.dart';
 import '../core/widgets/home_tab_bar.dart';
 import '../core/widgets/route_watcher.dart';
+import '../features/account/account_controller.dart';
+import '../features/account/account_di.dart';
+import '../features/account/presentation/widgets/save_clash_popup.dart';
 import '../features/profile/presentation/widgets/lord_level_up.dart';
 import '../features/profile/profile_di.dart';
 import '../features/store/presentation/stage_offer.dart';
@@ -43,6 +46,7 @@ class _TamQuocAppState extends ConsumerState<TamQuocApp> {
       onHide: () {
         ref.read(onlineSessionProvider.notifier).stop();
         unawaited(ref.read(keyValueStoreProvider).flush());
+        if (ref.read(hasAccountsProvider)) unawaited(_syncOnHide());
       },
       // Hẹn giờ không chạy khi app ngủ, nên mở lại thì xem đã sang ngày chưa.
       onShow: () {
@@ -80,11 +84,22 @@ class _TamQuocAppState extends ConsumerState<TamQuocApp> {
     super.dispose();
   }
 
+  Future<void> _syncOnHide() async {
+    await ref.read(accountProvider.notifier).sync(canPull: false);
+    if (mounted) await ref.read(keyValueStoreProvider).flush();
+  }
+
   /// Báo chúa công lên cấp khi về tới màn chính và không có gì khác để chỉ.
   void _celebrateLevel() {
-    final up = ref.read(profileControllerProvider).claimLevelUp();
     final navigator = ref.read(navigatorKeyProvider).currentState;
     if (navigator == null) return;
+    // Phải chọn bản tiến độ trước, để quà không vào bản sắp bị thay.
+    if (ref.read(hasAccountsProvider) &&
+        ref.read(accountProvider).clash != null) {
+      unawaited(askSaveClash(navigator.context, ref));
+      return;
+    }
+    final up = ref.read(profileControllerProvider).claimLevelUp();
     if (up != null) {
       unawaited(showLordLevelUp(navigator.context, up));
     } else if (ref.read(homeTabProvider) == GameTab.city) {
@@ -114,6 +129,10 @@ class _TamQuocAppState extends ConsumerState<TamQuocApp> {
       settingsProvider.select((on) => on.contains(GameSetting.music)),
       (_, isOn) => ref.read(gameAudioProvider).setMusicEnabled(enabled: isOn),
     );
+    // Mỗi nhân vật có giao dịch dở của riêng mình.
+    ref.listen(saveScopeProvider, (_, scope) {
+      if (scope != null) unawaited(_resumePurchases());
+    });
     ref.listen(todayProvider, (_, _) => ref.read(dayChangeProvider)());
     return MaterialApp(
       title: AppStrings.appName,

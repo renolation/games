@@ -24,6 +24,22 @@ void main() {
     expect(reopened.read('gone'), isNull);
   });
 
+  test('vừa ghi hay xóa là đọc thấy ngay, chưa cần đợi ghi xong', () async {
+    SharedPreferencesAsyncPlatform.instance =
+        InMemorySharedPreferencesAsync.empty();
+    final store = await SharedPreferencesStore.open()
+      ..write('key', 1);
+    expect(store.read('key'), 1);
+    store.write('key', 2);
+    expect(store.read('key'), 2);
+    await store.flush();
+    expect(store.read('key'), 2);
+    store.remove('key');
+    expect(store.read('key'), isNull);
+    await store.flush();
+    expect(store.read('key'), isNull);
+  });
+
   test('kiểu không hỗ trợ thì bỏ qua, các lần ghi sau vẫn chạy', () async {
     SharedPreferencesAsyncPlatform.instance =
         InMemorySharedPreferencesAsync.empty();

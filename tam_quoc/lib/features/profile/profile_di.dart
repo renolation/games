@@ -115,14 +115,14 @@ class ProfileController {
   /// Mã chứa toàn bộ tiến trình lúc này.
   String backupCode() {
     _ref
-        .read(keyValueStoreProvider)
+        .read(playerStoreProvider)
         .write(_backupDayKey, _ref.read(todayProvider).number);
     return BackupCode.encode(_ref.read(saveDocumentProvider).export());
   }
 
   /// Đã bao nhiêu ngày từ lần chép mã gần nhất; null khi chưa chép.
   int? get daysSinceBackup =>
-      switch (_ref.read(keyValueStoreProvider).read(_backupDayKey)) {
+      switch (_ref.read(playerStoreProvider).read(_backupDayKey)) {
         final int day =>
           _ref.read(todayProvider).daysSince(GameDay(day)).clamp(0, 99999),
         _ => null,

@@ -9,10 +9,13 @@ import '../core/core_di.dart';
 import '../core/drawing/hero_art.dart';
 import '../core/entities/game_feature.dart';
 import '../core/entities/reward.dart';
+import '../core/storage/game_save.dart';
 import '../core/storage/key_value_store.dart';
 import '../core/storage/save_document.dart';
 import '../core/widgets/game_tab_bar.dart';
 import '../core/widgets/home_tab_bar.dart';
+import '../features/account/account_di.dart';
+import '../features/account/domain/entities/character.dart';
 import '../features/ads/ads_di.dart';
 import '../features/ads/data/video_codecs.dart';
 import '../features/arena/arena_di.dart' hide arenaSlice;
@@ -24,7 +27,7 @@ import '../features/battle/domain/entities/lineup.dart';
 import '../features/camp/camp_di.dart' hide campSlice;
 import '../features/camp/data/camp_codecs.dart';
 import '../features/camp/domain/entities/camp.dart';
-import '../features/campaign/campaign_di.dart';
+import '../features/campaign/campaign_di.dart' hide campaignSlice;
 import '../features/campaign/data/campaign_codecs.dart';
 import '../features/campaign/domain/entities/stage.dart';
 import '../features/city/city_di.dart';
@@ -107,12 +110,44 @@ Future<List<Override>> loadGame(
   final trials = jsonDecode(trialsJson) as Map<String, Object?>;
   final start = Reward.fromJson(economy['start']! as Map<String, Object?>);
 
-  final document = SaveDocument(store);
-  if (document.isEmpty) document.write(newGame(start, heroes));
-
   return [
     keyValueStoreProvider.overrideWithValue(store),
-    saveDocumentProvider.overrideWithValue(document),
+    saveDocumentProvider.overrideWith((ref) {
+      final document = SaveDocument(ref.watch(playerStoreProvider));
+      if (document.isEmpty) document.write(newGame(start, heroes));
+      return document;
+    }),
+    // Có tài khoản thì phải chọn nhân vật rồi mới mở bản lưu.
+    initialScopeProvider.overrideWith(
+      (ref) => ref.watch(hasAccountsProvider) ? null : '',
+    ),
+    characterReaderProvider.overrideWithValue((document, playedAt) {
+      final save = SaveSnapshot(document);
+      final profile = save.read(profileSlice);
+      return Character(
+        name: profile.name,
+        faceId: profile.faceId,
+        level: profile.level,
+        stage: save.read(campaignSlice).normalCleared,
+        heroes: save.read(rosterSlice).heroes.length,
+        playedAt: playedAt,
+      );
+    }),
+    scopeOpenerProvider.overrideWith(
+      (ref) => (scope) {
+        // Giờ đã chơi thuộc về nhân vật sắp rời.
+        ref.read(onlineSessionProvider.notifier).stop();
+        ref.read(saveScopeProvider.notifier).open(scope);
+        ref
+          ..invalidate(saveDocumentProvider)
+          ..invalidate(tutorialProvider)
+          ..invalidate(homeTabProvider);
+        if (scope == null) return;
+        ref
+          ..read(dayChangeProvider)()
+          ..read(onlineSessionProvider.notifier).start();
+      },
+    ),
     heroArtProvider.overrideWithValue(HeroArt(manifest.listAssets().toSet())),
     heroesProvider.overrideWithValue(heroes),
     heroEconomyProvider.overrideWithValue(parseHeroEconomy(economy)),

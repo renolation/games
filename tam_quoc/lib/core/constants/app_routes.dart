@@ -54,5 +54,8 @@ abstract final class AppRoutes {
   static const firstPay = '/store/first';
   static const totalPay = '/store/total';
   static const storeLimit = '/store/limit';
+  static const servers = '/servers';
+  static const account = '/account';
+  static const serverTests = '/account/tests';
   static const heroTraining = '/hero/training';
 }

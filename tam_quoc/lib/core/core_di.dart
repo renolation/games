@@ -11,6 +11,7 @@ import 'entities/resource_bag.dart';
 import 'random/game_random.dart';
 import 'storage/game_save.dart';
 import 'storage/key_value_store.dart';
+import 'storage/prefixed_store.dart';
 import 'storage/save_document.dart';
 import 'time/game_day.dart';
 
@@ -19,8 +20,32 @@ final keyValueStoreProvider = Provider<KeyValueStore>(
   (ref) => throw StateError('keyValueStoreProvider must be overridden'),
 );
 
+/// Ngăn mở lúc khởi động, xem [saveScopeProvider]. App đổi khi có tài khoản.
+final initialScopeProvider = Provider<String?>((ref) => '');
+
+/// Ngăn chứa bản lưu của nhân vật đang chơi. Chuỗi rỗng là bản lưu không thuộc
+/// tài khoản nào; null khi chưa vào nhân vật nào.
+final saveScopeProvider = NotifierProvider<SaveScope, String?>(SaveScope.new);
+
+class SaveScope extends Notifier<String?> {
+  @override
+  String? build() => ref.watch(initialScopeProvider);
+
+  void open(String? scope) => state = scope;
+}
+
+/// Kho riêng của nhân vật đang chơi. Tùy chọn của máy thì nằm ở
+/// [keyValueStoreProvider].
+final playerStoreProvider = Provider<KeyValueStore>((ref) {
+  final scope = ref.watch(saveScopeProvider);
+  // Chưa vào nhân vật nào thì không được đụng tới bản lưu nào.
+  if (scope == null) return MemoryStore();
+  final store = ref.watch(keyValueStoreProvider);
+  return scope.isEmpty ? store : PrefixedStore(store, scope);
+});
+
 final saveDocumentProvider = Provider<SaveDocument>(
-  (ref) => SaveDocument(ref.watch(keyValueStoreProvider)),
+  (ref) => SaveDocument(ref.watch(playerStoreProvider)),
 );
 
 final gameSaveProvider = NotifierProvider<GameSave, SaveSnapshot>(GameSave.new);

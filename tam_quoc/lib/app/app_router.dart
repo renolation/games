@@ -1,6 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../core/constants/app_routes.dart';
+import '../features/account/presentation/account_screen.dart';
+import '../features/account/presentation/server_tests_screen.dart';
+import '../features/account/presentation/servers_screen.dart';
 import '../features/ads/presentation/videos_screen.dart';
 import '../features/arena/presentation/arena_screen.dart';
 import '../features/battle/domain/entities/battle_mission.dart';
@@ -56,7 +59,7 @@ import '../features/store/store_di.dart';
 import '../features/story/presentation/boss_talk_screen.dart';
 import '../features/story/presentation/chapter_end_screen.dart';
 import '../features/story/presentation/chapter_intro_screen.dart';
-import '../features/story/presentation/opening_screen.dart';
+
 import '../features/story/presentation/prologue_screen.dart';
 import '../features/story/presentation/story_screen.dart';
 import '../features/tower/presentation/tower_screen.dart';
@@ -65,6 +68,7 @@ import '../features/welfare/presentation/login_screen.dart';
 import '../features/welfare/presentation/online_screen.dart';
 import '../features/welfare/presentation/welfare_screen.dart';
 import 'fade_route.dart';
+import 'first_screen.dart';
 import 'home_screen.dart';
 
 /// Nơi duy nhất biết màn hình của mọi feature, để các feature không phải
@@ -132,7 +136,10 @@ Route<void> onGenerateRoute(RouteSettings settings) {
     ),
     (AppRoutes.chapterEnd, final int chapter) => ChapterEndScreen(chapter),
     (AppRoutes.milestones, _) => const MilestonesScreen(),
-    (AppRoutes.opening, _) => const OpeningScreen(),
+    (AppRoutes.opening, _) => const FirstScreen(),
+    (AppRoutes.servers, _) => const ServersScreen(),
+    (AppRoutes.account, _) => const AccountScreen(),
+    (AppRoutes.serverTests, _) => const ServerTestsScreen(),
     (AppRoutes.prologue, _) => const PrologueScreen(),
     (AppRoutes.naming, _) => const NamingScreen(),
     (AppRoutes.recruit, _) => const RecruitScreen(),

@@ -11,6 +11,10 @@ class SharedPreferencesStore implements KeyValueStore {
   /// Nối đuôi các lần ghi để lần ghi cũ không đè lên lần ghi mới hơn.
   Future<void> _pending = Future.value();
 
+  /// Những gì chưa ghi xong, null là đã xóa. Nhờ nó, vừa ghi là đọc lại được
+  /// ngay như trong bộ nhớ.
+  final _unsaved = <String, Object?>{};
+
   static Future<KeyValueStore> open() async {
     try {
       return SharedPreferencesStore._(
@@ -25,11 +29,13 @@ class SharedPreferencesStore implements KeyValueStore {
   }
 
   @override
-  Object? read(String key) => _preferences.get(key);
+  Object? read(String key) =>
+      _unsaved.containsKey(key) ? _unsaved[key] : _preferences.get(key);
 
   @override
   void write(String key, Object value) => _enqueue(
     key,
+    value,
     () => switch (value) {
       final int number => _preferences.setInt(key, number),
       final bool flag => _preferences.setBool(key, flag),
@@ -39,15 +45,19 @@ class SharedPreferencesStore implements KeyValueStore {
   );
 
   @override
-  void remove(String key) => _enqueue(key, () => _preferences.remove(key));
+  void remove(String key) =>
+      _enqueue(key, null, () => _preferences.remove(key));
 
   @override
   Future<void> flush() => _pending;
 
-  void _enqueue(String key, Future<void> Function() action) {
+  void _enqueue(String key, Object? value, Future<void> Function() action) {
+    _unsaved[key] = value;
     _pending = _pending.then((_) async {
       try {
         await action();
+        // Đã có lần ghi mới hơn thì để nó tự dọn.
+        if (identical(_unsaved[key], value)) _unsaved.remove(key);
       } on Object catch (error) {
         debugPrint('Could not save "$key": $error');
       }
