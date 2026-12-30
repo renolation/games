@@ -4,6 +4,7 @@ import 'package:flame_audio/flame_audio.dart';
 import 'package:flutter/foundation.dart';
 
 import 'game_audio.dart';
+import 'sound_voices.dart';
 
 class FlameGameAudio implements GameAudio {
   static const _effects = {
@@ -35,11 +36,6 @@ class FlameGameAudio implements GameAudio {
   /// Nhiều sự kiện cùng loại trong một khoảnh khắc chỉ phát một tiếng.
   static const _minGap = Duration(milliseconds: 60);
 
-  /// Dài hơn mọi tiếng. Máy bận thì `AudioPool` có thể lỡ mất tin "đã phát
-  /// xong", khi đó máy phát bị giữ mãi và màn hình vẽ lại liên tục; quá giờ này
-  /// thì tự trả lại. Tiếng đã xong rồi thì lệnh dừng không làm gì.
-  static const _longest = Duration(seconds: 10);
-
   /// Trộn với nhạc người chơi đang nghe; trên iOS còn tuân theo nút gạt im lặng.
   static AudioContext get _context => AudioContext(
     android: AudioContextConfig(focus: AudioContextConfigFocus.mixWithOthers)
@@ -47,8 +43,7 @@ class FlameGameAudio implements GameAudio {
     iOS: AudioContextConfig(respectSilence: true).buildIOS(),
   );
 
-  final _pools = <SoundEffect, AudioPool>{};
-  final _stops = <SoundEffect, StopFunction>{};
+  final _voices = <SoundEffect, SoundVoices>{};
   final _lastPlayed = <SoundEffect, Duration>{};
   final _clock = Stopwatch()..start();
   bool _isEnabled = true;
@@ -65,11 +60,11 @@ class FlameGameAudio implements GameAudio {
     try {
       final context = _context;
       for (final MapEntry(key: effect, value: sound) in _effects.entries) {
-        _pools[effect] = await FlameAudio.createPool(
+        _voices[effect] = await SoundVoices.load(
           sound.file,
-          minPlayers: sound.voices,
-          maxPlayers: sound.voices,
-          audioContext: context,
+          count: sound.voices,
+          volume: sound.volume,
+          context: context,
         );
       }
       // Mặc định gói hỏi vị trí bài nhạc ở mỗi khung hình, làm máy phải vẽ liên
@@ -86,13 +81,13 @@ class FlameGameAudio implements GameAudio {
 
   @override
   void play(SoundEffect effect) {
-    final pool = _pools[effect];
-    if (!_isEnabled || pool == null) return;
+    final voices = _voices[effect];
+    if (!_isEnabled || voices == null) return;
     final now = _clock.elapsed;
     final last = _lastPlayed[effect];
     if (last != null && now - last < _minGap) return;
     _lastPlayed[effect] = now;
-    unawaited(_start(effect, pool));
+    unawaited(_guard(voices.play()));
   }
 
   @override
@@ -126,15 +121,9 @@ class FlameGameAudio implements GameAudio {
 
   @override
   void stop(SoundEffect effect) {
-    final stop = _stops.remove(effect);
-    if (stop != null) unawaited(_guard(stop()));
+    final voices = _voices[effect];
+    if (voices != null) unawaited(_guard(voices.stop()));
   }
-
-  Future<void> _start(SoundEffect effect, AudioPool pool) => _guard(() async {
-    final stop = await pool.start(volume: _effects[effect]!.volume);
-    _stops[effect] = stop;
-    Timer(_longest, () => unawaited(_guard(stop())));
-  }());
 
   Future<void> _guard(Future<void> action) async {
     try {
