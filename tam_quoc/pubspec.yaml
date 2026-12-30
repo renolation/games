@@ -2,7 +2,7 @@ name: tam_quoc
 description: "Game xếp tướng, đánh theo lượt tự động, chủ đề Tam Quốc."
 publish_to: 'none'
 
-version: 0.2.0+2
+version: 0.3.0+3
 
 environment:
   sdk: ^3.14.0
