@@ -11,9 +11,12 @@ import 'package:tam_quoc/core/entities/reward.dart';
 import 'package:tam_quoc/core/random/game_random.dart';
 import 'package:tam_quoc/features/arena/arena_di.dart';
 import 'package:tam_quoc/features/battle/battle_di.dart';
+import 'package:tam_quoc/features/battle/domain/entities/battle_member.dart';
 import 'package:tam_quoc/features/battle/domain/entities/battle_mission.dart';
+import 'package:tam_quoc/features/battle/domain/entities/hero_profile.dart';
 import 'package:tam_quoc/features/battle/domain/entities/lineup.dart';
 import 'package:tam_quoc/features/battle/domain/services/battle_engine.dart';
+import 'package:tam_quoc/features/battle/domain/services/hero_growth.dart';
 import 'package:tam_quoc/features/battle/domain/services/team_picker.dart';
 import 'package:tam_quoc/features/camp/camp_di.dart';
 import 'package:tam_quoc/features/camp/domain/entities/camp.dart';
@@ -45,13 +48,14 @@ import 'pass_traveller.dart';
 /// Một người chơi giả trên đúng luật và số liệu của game, không xem video:
 /// nhận thu nhập, rút tướng, nuôi đội, ghé các khu và đánh ải.
 class FakePlayer {
-  FakePlayer._(this.game, this._clock, int luck)
+  FakePlayer._(this.game, this._clock, int luck, {required this.isWise})
     : random = GameRandom(luck * 7919);
 
   static Future<FakePlayer> create({
     required int luck,
     required DateTime start,
     bool hasStore = false,
+    bool isWise = false,
   }) async {
     rootBundle.clear();
     final clock = [start];
@@ -64,12 +68,18 @@ class FakePlayer {
       ],
     );
     addTearDown(game.dispose);
-    return FakePlayer._(game, clock, luck)..startUp();
+    return FakePlayer._(game, clock, luck, isWise: isWise)..startUp();
   }
 
   final ProviderContainer game;
   final GameRandom random;
   final List<DateTime> _clock;
+
+  /// Biết tính: đổi ngọc rút cho tới SSR, và nhắm đúng đội đánh tốt nhất khi
+  /// ngang cấp rồi nuôi từng người một vào đội. Không thì chỉ giữ đội cũ.
+  final bool isWise;
+  Set<String> _dreamTeam = {};
+  int _dreamDay = 0;
 
   /// Mở app vào giờ này: sang ngày mới nếu cần, lấy treo máy, rút tướng.
   void openAt(DateTime time) {
@@ -81,7 +91,105 @@ class FakePlayer {
     final recruit = game.read(recruitControllerProvider)
       ..draw(RecruitStand.premium, 1);
     while (recruit.draw(RecruitStand.premium, 10) != null) {}
+    if (isWise) _drawToSsr();
     while (recruit.claimMilestone()) {}
+  }
+
+  /// Đổi ngọc lấy lượt rút, chỉ khi đủ để chắc chắn tới SSR.
+  void _drawToSsr() {
+    final rules = game.read(recruitRulesProvider);
+    final recruit = game.read(recruitControllerProvider);
+    while (true) {
+      final wallet = game.read(walletProvider);
+      final need = rules.pity - game.read(recruitProvider).sinceSsr;
+      final draws =
+          wallet[GameResource.recruitOrder] +
+          wallet[GameResource.jade] ~/ rules.orderJade;
+      if (draws < (need / 10).ceil() * 10) return;
+      if (recruit.draw(RecruitStand.premium, 10, usesJade: true) == null) {
+        return;
+      }
+    }
+  }
+
+  /// Vài ngày một lần tính lại đội đáng nuôi nhất, thử ở cùng một cấp để tướng
+  /// mới rút không bị chê chỉ vì chưa nuôi.
+  void _planTeam() {
+    final today = game.read(todayProvider).number;
+    if (_dreamTeam.isNotEmpty && today - _dreamDay < 5) return;
+    _dreamDay = today;
+    final owned = {
+      for (final hero in game.read(rosterHeroesProvider)) hero.id: hero,
+    };
+    final level = game
+        .read(squadProvider(LineupKind.campaign))
+        .heroes
+        .values
+        .map((hero) => hero.owned.level)
+        .reduce((a, b) => a > b ? a : b);
+    BattleMember even(HeroProfile hero, int slot) => BattleMember(
+      hero: hero,
+      slot: slot,
+      level: level,
+      stars: owned[hero.id]!.owned.stars,
+      boost: owned[hero.id]!.boost,
+    );
+    final byWorth = [for (final hero in owned.values) hero.profile]
+      ..sort((a, b) {
+        double worth(HeroProfile hero) =>
+            HeroGrowth.statsOf(even(hero, 1)).power *
+            (1 + 0.08 * hero.passives.length);
+        return worth(b).compareTo(worth(a));
+      });
+    _dreamTeam = {
+      ...TeamPicker(
+        shape: game.read(lineupsProvider).of(LineupKind.campaign).shape,
+        memberAt: even,
+        rivals: game.read(upcomingRivalsProvider),
+      ).pick(byWorth).slots.values,
+    };
+  }
+
+  /// Nuôi một người đáng giá cho gần kịp đội rồi mới thay vào. True khi còn
+  /// đang dồn đồ cho người đó.
+  bool _trainNext() {
+    _planTeam();
+    final care = game.read(heroesControllerProvider);
+    final heroes = game.read(heroesProvider);
+    while (true) {
+      final lineup = game.read(lineupsProvider).of(LineupKind.campaign);
+      final team = lineup.slots.values.toList();
+      int levelOf(String id) => game.read(rosterProvider)[id]!.level;
+      final next = _dreamTeam.where((id) => !team.contains(id)).toList()
+        ..sort((a, b) => levelOf(b).compareTo(levelOf(a)));
+      final leaving = team.where((id) => !_dreamTeam.contains(id)).toList()
+        ..sort((a, b) => levelOf(a).compareTo(levelOf(b)));
+      if (next.isEmpty || leaving.isEmpty) return false;
+      final goal = team.map(levelOf).reduce((a, b) => a < b ? a : b) - 3;
+      final id = next.first;
+      while (levelOf(id) < goal &&
+          (care.levelUp(id) > 0 || care.breakThrough(id))) {}
+      if (levelOf(id) < goal) {
+        final hero = game.read(rosterProvider)[id]!;
+        shopFor(
+          game.read(heroEconomyProvider).breakthroughs[hero.breakthrough].cost,
+        );
+        return true;
+      }
+      team[team.indexOf(leaving.first)] = id;
+      game
+          .read(gameSaveProvider.notifier)
+          .commit(
+            (draft) => draft.update(
+              lineupsSlice,
+              (all) => all.withLineup(
+                LineupKind.campaign,
+                Lineup(shape: lineup.shape)
+                    .fill([for (final id in team) heroes[id]!]),
+              ),
+            ),
+          );
+    }
   }
 
   int cleared() => game
@@ -206,7 +314,19 @@ class FakePlayer {
     for (final pile in game.read(shardPilesProvider)) {
       bag.merge(pile.heroId);
     }
-    if (!keepsTeam) pickTeam();
+    if (!keepsTeam) {
+      pickTeam();
+    } else if (isWise) {
+      for (final id in _dreamTeam) {
+        while (care.starUp(id)) {}
+        if (game.read(heroesProvider)[id]!.rarity == Rarity.ssr) {
+          bag
+            ..useWildShards(id)
+            ..merge(id);
+        }
+      }
+      if (_trainNext()) return;
+    }
     final team = game
         .read(lineupsProvider)
         .of(LineupKind.campaign)
@@ -259,6 +379,7 @@ class FakePlayer {
 
   /// Kẹt mà còn dư của thì nuôi thêm dự bị rồi bấm Ra Trận Nhanh.
   void tryOtherTeam() {
+    if (isWise) return;
     final care = game.read(heroesControllerProvider);
     final heroes = game.read(heroesProvider);
     final roster = game.read(rosterProvider).heroes;

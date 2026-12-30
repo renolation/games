@@ -51,6 +51,7 @@ void main() {
     const hours = [8, 12, 18, 22];
     final player = await FakePlayer.create(
       luck: luck,
+      isWise: const bool.fromEnvironment('WISE'),
       start: DateTime(2026, 5, 4, hours.first),
     );
     final game = player.game;

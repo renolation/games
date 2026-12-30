@@ -107,6 +107,16 @@ abstract final class StoreStrings {
   static const chooseSr = 'Chọn Tướng SR';
   static const chooseSsr = 'Chọn Tướng SSR';
   static const chooseHint = 'Tướng đã có thì thành một bản trùng.';
+  static const chooseOwned = 'Đã có';
+  static const chooseYes = 'Chọn';
+  static const chooseAgain = 'Chọn Lại';
+  static String chooseSure(
+    String name, {
+    required bool isSsr,
+    required bool isOwned,
+  }) =>
+      'Nhận $name${isOwned ? ' thành một bản trùng' : ''}? '
+      '${isSsr ? 'Quyền này chỉ dùng được một lần.' : 'Tuần sau mới chọn tiếp được.'}';
 
   // Nạp lần đầu, tích nạp
   static const firstPay = 'Nạp Lần Đầu';

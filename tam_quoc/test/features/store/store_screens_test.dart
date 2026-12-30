@@ -14,6 +14,7 @@ import 'package:tam_quoc/core/widgets/game_tab_bar.dart';
 import 'package:tam_quoc/core/widgets/home_tab_bar.dart';
 import 'package:tam_quoc/features/campaign/campaign_di.dart';
 import 'package:tam_quoc/features/campaign/domain/entities/stage.dart';
+import 'package:tam_quoc/features/heroes/heroes_di.dart';
 import 'package:tam_quoc/features/store/domain/entities/store_catalog.dart';
 import 'package:tam_quoc/features/store/domain/entities/store_mode.dart';
 import 'package:tam_quoc/features/store/presentation/widgets/purchase_flow.dart';
@@ -161,6 +162,34 @@ void main() {
       await tap(tester, find.text(StoreStrings.ok));
       expect(game.read(storeBookProvider).purchases.last.productId, product.id);
     }
+  });
+
+  testWidgets('chọn tướng VIP hỏi lại trước khi mất lượt', (tester) async {
+    final game = await start(tester);
+    final control = game.read(storeControllerProvider)
+      ..saveLimits(monthlyLimit: null, birthYear: 1990);
+    for (var i = 0; i < 21; i++) {
+      await control.buy('jade_999');
+    }
+    await open(tester, AppRoutes.store, StoreTab.vip);
+    for (final (button, name) in [
+      (StoreStrings.chooseSr, 'Lục Tốn'),
+      (StoreStrings.chooseSsr, 'Tư Mã Ý'),
+    ]) {
+      await tap(tester, find.text(button));
+      await tap(tester, find.text(name));
+      await tap(tester, find.text(StoreStrings.chooseAgain));
+      final rights = game.read(storeRightsProvider);
+      expect(rights.canChooseSsr, isTrue);
+      expect(rights.canChooseSr, button == StoreStrings.chooseSr);
+      await tap(tester, find.text(name));
+      await tap(tester, find.text(StoreStrings.chooseYes));
+      await tap(tester, find.widgetWithText(GameButton, AppStrings.done));
+    }
+    final roster = game.read(rosterProvider);
+    expect(roster.owns('luc_ton') && roster.owns('tu_ma_y'), isTrue);
+    expect(find.text(StoreStrings.chooseSr), findsNothing);
+    expect(find.text(StoreStrings.chooseSsr), findsNothing);
   });
 
   testWidgets('hủy, mất mạng, kiểm tra lại', (tester) async {
