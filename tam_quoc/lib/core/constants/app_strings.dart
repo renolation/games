@@ -1062,7 +1062,7 @@ abstract final class AppStrings {
   static String eraseText(int heroes) =>
       '$heroes tướng và mọi đồ đạc sẽ mất. Không lấy lại được nếu chưa sao '
       'lưu.';
-  static const version = 'Phiên bản 0.3.0';
+  static const version = 'Phiên bản 0.4.0';
   static const backup = 'Sao Lưu';
   static const backupSave = 'Lưu tiến trình';
   static const backupSaveText =
