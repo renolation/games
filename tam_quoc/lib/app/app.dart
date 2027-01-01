@@ -84,6 +84,12 @@ class _TamQuocAppState extends ConsumerState<TamQuocApp> {
     super.dispose();
   }
 
+  /// Việc đầu ngày ghi bản lưu nhiều lần, nên phải đợi Riverpod cập nhật xong
+  /// lượt đang dở rồi mới chạy. Ghi xen vào giữa thì provider bị hỏng.
+  void _startDay() => scheduleMicrotask(() {
+    if (mounted) ref.read(dayChangeProvider)();
+  });
+
   Future<void> _syncOnHide() async {
     await ref.read(accountProvider.notifier).sync(canPull: false);
     if (mounted) await ref.read(keyValueStoreProvider).flush();
@@ -133,7 +139,7 @@ class _TamQuocAppState extends ConsumerState<TamQuocApp> {
     ref.listen(saveScopeProvider, (_, scope) {
       if (scope != null) unawaited(_resumePurchases());
     });
-    ref.listen(todayProvider, (_, _) => ref.read(dayChangeProvider)());
+    ref.listen(todayProvider, (_, _) => _startDay());
     return MaterialApp(
       title: AppStrings.appName,
       debugShowCheckedModeBanner: false,
