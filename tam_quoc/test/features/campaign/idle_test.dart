@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tam_quoc/app/day_change.dart';
 import 'package:tam_quoc/core/core_di.dart';
 import 'package:tam_quoc/core/entities/game_resource.dart';
 import 'package:tam_quoc/core/entities/reward.dart';
@@ -79,11 +80,32 @@ void main() {
     expect(game.read(walletProvider), wallet);
   });
 
-  test('giờ máy từng ở tương lai xa thì tính lại từ bây giờ', () {
+  test('giờ máy từng ở tương lai xa thì mở app là tính lại từ bây giờ', () {
     openIdle(5);
     now = start.subtract(const Duration(days: 40));
-    expect(campaign().claimIdle(), isNull);
+    game.read(dayChangeProvider)();
     now = now.add(const Duration(hours: 1));
     expect(campaign().idleStore().time, const Duration(hours: 1));
+  });
+
+  test('bản lưu thiếu mốc treo máy thì mở app là bắt đầu đếm', () {
+    void clearOnly(int cleared) => game
+        .read(gameSaveProvider.notifier)
+        .commit(
+          (draft) => draft.update(
+            campaignSlice,
+            (progress) =>
+                progress.copyWith(cleared: {Difficulty.normal: cleared}),
+          ),
+        );
+    clearOnly(1);
+    game.read(dayChangeProvider)();
+    expect(game.read(campaignProvider).idleSince, isNull);
+
+    clearOnly(33);
+    game.read(dayChangeProvider)();
+    now = now.add(const Duration(hours: 2));
+    game.read(dayChangeProvider)();
+    expect(campaign().idleStore().time, const Duration(hours: 2));
   });
 }

@@ -228,24 +228,30 @@ class CampaignController {
         );
   }
 
+  /// Bản lưu thiếu mốc treo máy, hoặc giờ máy từng bị chỉnh tới tương lai xa,
+  /// thì tính lại từ bây giờ. Không làm vậy thì kho đứng ở 0 mãi.
+  void repairIdle() {
+    final now = _ref.read(clockProvider)();
+    final progress = _ref.read(campaignProvider);
+    if (progress.normalCleared < GameFeature.idle.unlockStage) return;
+    final since = progress.idleSince;
+    if (since != null && since.difference(now) <= const Duration(days: 1)) {
+      return;
+    }
+    _ref
+        .read(gameSaveProvider.notifier)
+        .commit(
+          (draft) =>
+              draft.write(campaignSlice, progress.copyWith(idleSince: now)),
+        );
+  }
+
   /// Lấy hết kho; null khi chưa có gì.
   Reward? claimIdle() {
     final now = _ref.read(clockProvider)();
     final progress = _ref.read(campaignProvider);
     final reward = idleStore().reward;
-    if (reward.isEmpty) {
-      // Giờ máy từng bị chỉnh tới tương lai xa thì tính lại từ bây giờ.
-      final since = progress.idleSince;
-      if (since == null || since.difference(now) > const Duration(days: 1)) {
-        _ref
-            .read(gameSaveProvider.notifier)
-            .commit(
-              (draft) =>
-                  draft.write(campaignSlice, progress.copyWith(idleSince: now)),
-            );
-      }
-      return null;
-    }
+    if (reward.isEmpty) return null;
     _ref.read(gameSaveProvider.notifier).commit((draft) {
       draft.write(campaignSlice, progress.copyWith(idleSince: now));
       _track(draft, Activity.idleClaim);
