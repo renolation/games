@@ -4,7 +4,7 @@ import '../entities/user.dart';
 
 /// Lý do server từ chối. App dựa vào đây, không dựa vào câu chữ của server.
 enum AccountError {
-  /// Không tới được server.
+  /// Không tới được server, hoặc server đang lỗi.
   offline,
 
   /// Server đang bảo trì, xem [AccountException.until].

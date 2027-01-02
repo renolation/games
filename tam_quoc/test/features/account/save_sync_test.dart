@@ -11,6 +11,22 @@ void main() {
     expect(accountModeFor(testFlag: true, isRelease: false), AccountMode.test);
   });
 
+  test('địa chỉ server phải là https, trừ máy đang thử', () {
+    Uri? url(String raw, {bool isRelease = false}) =>
+        apiUrlFor(raw, isRelease: isRelease);
+    expect(url(''), isNull);
+    expect(url('api.test'), isNull);
+    expect(url('http://api.test'), isNull);
+    expect(url('http://127.0.0.1:3000')?.port, 3000);
+    expect(url('http://127.0.0.1:3000', isRelease: true), isNull);
+    expect(url('http://localhost.evil.test'), isNull);
+    final real = url('https://api.test', isRelease: true);
+    expect(
+      accountModeFor(testFlag: true, isRelease: true, apiUrl: real),
+      AccountMode.live,
+    );
+  });
+
   test('chỉ hỏi người chơi khi cả hai bên cùng đổi', () {
     SyncStep step(
       int base,
